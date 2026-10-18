@@ -1,0 +1,328 @@
+<?php
+/**
+ * ASISTENCIA QR - Módulo Docentes
+ * Archivo: CrudDocentes.php
+ * Responsabilidad: Operaciones CRUD (alta manual, edición y activación/desactivación de estado).
+ */
+
+declare(strict_types=1);
+
+require_once __DIR__ . '/FuncionesDocentes.php';
+
+/**
+ * Procesa la acción de activar o desactivar a un docente.
+ */
+function procesarToggleEstado(PDO $pdo): ?array
+{
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !isset($_POST['accion_toggle_estado'])) {
+        return null;
+    }
+
+    $tokenEnviado = campoPost('csrf_token');
+    if ($tokenEnviado === '' || !hash_equals((string) $_SESSION[CSRF_CLAVE_ALTA], $tokenEnviado)) {
+        return [
+            'tipo' => 'error',
+            'texto' => 'La sesión del formulario expiró. Recargue la página e intente de nuevo.',
+            'seccion' => 'listado',
+        ];
+    }
+
+    $numDoc = mb_strtoupper(trim(campoPost('numero_docente')), 'UTF-8');
+    $stmtBusq = $pdo->prepare('SELECT estado, nombre, apellido_paterno FROM usuarios WHERE numero_docente = :num AND id_rol = 2 LIMIT 1');
+    $stmtBusq->execute([':num' => $numDoc]);
+    $docenteFila = $stmtBusq->fetch(PDO::FETCH_ASSOC);
+
+    if ($docenteFila) {
+        $nuevoEstado = ($docenteFila['estado'] === 'Activo') ? 'Inactivo' : 'Activo';
+        $stmtUpd = $pdo->prepare('UPDATE usuarios SET estado = :nuevo WHERE numero_docente = :num AND id_rol = 2');
+        $stmtUpd->execute([':nuevo' => $nuevoEstado, ':num' => $numDoc]);
+
+        $_SESSION[CSRF_CLAVE_ALTA] = bin2hex(random_bytes(32));
+        $nombreDoc = trim("{$docenteFila['nombre']} {$docenteFila['apellido_paterno']}");
+        $accionTxt = ($nuevoEstado === 'Activo') ? 'activar' : 'desactivar';
+        $mensajeTxt = ($nuevoEstado === 'Activo')
+            ? "Se ha activado correctamente el docente {$nombreDoc}."
+            : "Se ha desactivado correctamente el docente {$nombreDoc}.";
+
+        return [
+            'tipo'    => 'exito',
+            'texto'   => $mensajeTxt,
+            'accion'  => $accionTxt,
+            'nombre'  => $nombreDoc,
+            'seccion' => 'listado',
+        ];
+    }
+
+    return [
+        'tipo'    => 'error',
+        'texto'   => 'No fue posible localizar el registro del docente.',
+        'accion'  => 'error',
+        'nombre'  => '',
+        'seccion' => 'listado',
+    ];
+}
+
+/**
+ * Procesa la edición de información de un docente existente.
+ */
+function procesarEdicionDocente(PDO $pdo): ?array
+{
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !isset($_POST['accion_editar_docente'])) {
+        return null;
+    }
+
+    $tokenEnviado = campoPost('csrf_token');
+    if ($tokenEnviado === '' || !hash_equals((string) $_SESSION[CSRF_CLAVE_ALTA], $tokenEnviado)) {
+        return [
+            'tipo' => 'error',
+            'texto' => 'La sesión del formulario expiró. Recargue la página e intente de nuevo.',
+            'seccion' => 'listado',
+        ];
+    }
+
+    $numDoc = mb_strtoupper(trim(campoPost('numero_docente')), 'UTF-8');
+    $nom = limpiarTexto(campoPost('nombre'));
+    $apPat = limpiarTexto(campoPost('apellido_paterno'));
+    $apMat = limpiarTexto(campoPost('apellido_materno'));
+    $correo = mb_strtolower(trim(campoPost('correo_institucional')), 'UTF-8');
+    $tel = limpiarTexto(campoPost('telefono'));
+
+    if ($numDoc === '' || $nom === '' || $apPat === '' || $apMat === '' || $correo === '' || $tel === '') {
+        return [
+            'tipo' => 'error',
+            'texto' => 'El nombre, apellido paterno, apellido materno, número celular y correo institucional son obligatorios.',
+            'seccion' => 'listado',
+        ];
+    }
+
+    if (!textoPersonaValido($nom, 2, 80)) {
+        return [
+            'tipo' => 'error',
+            'texto' => 'El nombre debe tener entre 2 y 80 caracteres válidos.',
+            'seccion' => 'listado',
+        ];
+    }
+
+    if (!textoPersonaValido($apPat, 2, 60)) {
+        return [
+            'tipo' => 'error',
+            'texto' => 'El apellido paterno debe tener entre 2 y 60 caracteres válidos.',
+            'seccion' => 'listado',
+        ];
+    }
+
+    if (!textoPersonaValido($apMat, 2, 60)) {
+        return [
+            'tipo' => 'error',
+            'texto' => 'El apellido materno debe tener entre 2 y 60 caracteres válidos.',
+            'seccion' => 'listado',
+        ];
+    }
+
+    if (!validarTelefono($tel)) {
+        return [
+            'tipo' => 'error',
+            'texto' => 'El número celular debe contener entre 7 y 20 caracteres y al menos 7 dígitos válidos.',
+            'seccion' => 'listado',
+        ];
+    }
+
+    if (!filter_var($correo, FILTER_VALIDATE_EMAIL)) {
+        return [
+            'tipo' => 'error',
+            'texto' => 'El formato del correo institucional no es válido.',
+            'seccion' => 'listado',
+        ];
+    }
+
+    // Verificar que no choque con correo de otro usuario
+    $stmtCor = $pdo->prepare('SELECT numero_docente FROM usuarios WHERE correo_institucional = :correo AND numero_docente != :num LIMIT 1');
+    $stmtCor->execute([':correo' => $correo, ':num' => $numDoc]);
+    if ($stmtCor->fetch()) {
+        return [
+            'tipo' => 'error',
+            'texto' => "El correo '{$correo}' ya se encuentra registrado por otro usuario.",
+            'seccion' => 'listado',
+        ];
+    }
+
+    // Actualización: numero_docente e id_rol NUNCA se alteran
+    $stmtUpdDoc = $pdo->prepare(
+        'UPDATE usuarios
+            SET nombre = :nom,
+                apellido_paterno = :apPat,
+                apellido_materno = :apMat,
+                correo_institucional = :correo,
+                telefono = :tel
+          WHERE numero_docente = :num AND id_rol = 2'
+    );
+    $stmtUpdDoc->execute([
+        ':nom' => $nom,
+        ':apPat' => $apPat,
+        ':apMat' => $apMat,
+        ':correo' => $correo,
+        ':tel' => $tel,
+        ':num' => $numDoc,
+    ]);
+
+    $_SESSION[CSRF_CLAVE_ALTA] = bin2hex(random_bytes(32));
+    $nombreDoc = trim("{$nom} {$apPat}");
+    return [
+        'tipo'    => 'exito',
+        'texto'   => "Se ha actualizado correctamente el docente {$nombreDoc}.",
+        'nombre'  => $nombreDoc,
+        'seccion' => 'listado',
+    ];
+}
+
+/**
+ * Procesa el registro individual manual de un nuevo docente.
+ */
+function procesarAltaIndividual(PDO $pdo, bool $rolDisponible, array &$valores): array
+{
+    $errores = [];
+    $altaExitosa = null;
+
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST' || isset($_POST['accion_toggle_estado']) || isset($_POST['accion_editar_docente']) || isset($_POST['accion_importar'])) {
+        return [
+            'errores' => $errores,
+            'altaExitosa' => $altaExitosa,
+        ];
+    }
+
+    $tokenEnviado = campoPost('csrf_token');
+    if ($tokenEnviado === '' || !hash_equals((string) $_SESSION[CSRF_CLAVE_ALTA], $tokenEnviado)) {
+        $errores['general'] = 'El formulario expiró o el token de seguridad no es válido. Actualice la página e intente de nuevo.';
+        return ['errores' => $errores, 'altaExitosa' => $altaExitosa];
+    }
+
+    if (!$rolDisponible) {
+        $errores['general'] = 'No es posible registrar docentes porque el rol no está disponible en la base de datos.';
+        return ['errores' => $errores, 'altaExitosa' => $altaExitosa];
+    }
+
+    $campos = ['numero_docente', 'nombre', 'apellido_paterno', 'apellido_materno', 'correo_institucional', 'telefono'];
+    foreach ($campos as $campo) {
+        if (!mb_check_encoding(campoPost($campo), 'UTF-8')) {
+            $errores['general'] = 'Se detectaron caracteres no válidos en el formulario.';
+            return ['errores' => $errores, 'altaExitosa' => $altaExitosa];
+        }
+    }
+
+    $valores = [
+        'numero_docente' => mb_strtoupper(trim(campoPost('numero_docente')), 'UTF-8'),
+        'nombre' => limpiarTexto(campoPost('nombre')),
+        'apellido_paterno' => limpiarTexto(campoPost('apellido_paterno')),
+        'apellido_materno' => limpiarTexto(campoPost('apellido_materno')),
+        'correo_institucional' => mb_strtolower(trim(campoPost('correo_institucional')), 'UTF-8'),
+        'telefono' => limpiarTexto(campoPost('telefono')),
+    ];
+
+    if ($valores['numero_docente'] === '' || mb_strlen($valores['numero_docente']) < 3 || mb_strlen($valores['numero_docente']) > 30) {
+        $errores['numero_docente'] = 'El número de docente debe tener entre 3 y 30 caracteres.';
+    } elseif (preg_match('/^[A-Z0-9_\-]+$/', $valores['numero_docente']) !== 1) {
+        $errores['numero_docente'] = 'Use solo letras sin acento, números, guion (-) o guion bajo (_).';
+    }
+
+    if ($valores['nombre'] === '' || !textoPersonaValido($valores['nombre'], 2, 80)) {
+        $errores['nombre'] = 'El nombre es obligatorio y debe tener entre 2 y 80 caracteres.';
+    }
+
+    if ($valores['apellido_paterno'] === '' || !textoPersonaValido($valores['apellido_paterno'], 2, 60)) {
+        $errores['apellido_paterno'] = 'El apellido paterno es obligatorio (2-60 caracteres).';
+    }
+
+    if ($valores['apellido_materno'] === '' || !textoPersonaValido($valores['apellido_materno'], 2, 60)) {
+        $errores['apellido_materno'] = 'El apellido materno es obligatorio (2-60 caracteres).';
+    }
+
+    if ($valores['correo_institucional'] === '' || filter_var($valores['correo_institucional'], FILTER_VALIDATE_EMAIL) === false) {
+        $errores['correo_institucional'] = 'Ingrese una dirección de correo institucional válida.';
+    }
+
+    if ($valores['telefono'] === '') {
+        $errores['telefono'] = 'El número celular es obligatorio.';
+    } elseif (!validarTelefono($valores['telefono'])) {
+        $errores['telefono'] = 'El número celular debe contener entre 7 y 20 caracteres y al menos 7 dígitos válidos.';
+    }
+
+    if (empty($errores)) {
+        try {
+            $stmtDup = $pdo->prepare(
+                'SELECT numero_docente, correo_institucional
+                   FROM usuarios
+                  WHERE numero_docente = :numero OR correo_institucional = :correo'
+            );
+            $stmtDup->execute([
+                ':numero' => $valores['numero_docente'],
+                ':correo' => $valores['correo_institucional'],
+            ]);
+            $coincidencias = $stmtDup->fetchAll();
+
+            foreach ($coincidencias as $fila) {
+                if (mb_strtoupper(trim((string) $fila['numero_docente']), 'UTF-8') === $valores['numero_docente']) {
+                    $errores['numero_docente'] = 'Ya existe un usuario registrado con este número de docente.';
+                }
+                if (mb_strtolower(trim((string) $fila['correo_institucional']), 'UTF-8') === $valores['correo_institucional']) {
+                    $errores['correo_institucional'] = 'Este correo institucional ya está registrado.';
+                }
+            }
+            if (!empty($coincidencias) && empty($errores)) {
+                $errores['general'] = 'El número de docente o el correo ya se encuentran registrados.';
+            }
+        } catch (PDOException $ex) {
+            error_log('[AltaDocentes] Error al verificar duplicados: ' . $ex->getMessage());
+            $errores['general'] = 'No fue posible verificar los datos en este momento. Intente nuevamente.';
+        }
+    }
+
+    if (empty($errores)) {
+        $contrasenaProvisional = generarContrasenaProvisional(12);
+        $contrasenaHash = password_hash($contrasenaProvisional, PASSWORD_DEFAULT);
+
+        try {
+            $stmtInsert = $pdo->prepare(
+                'INSERT INTO usuarios (
+                    numero_docente, id_rol, nombre, apellido_paterno, apellido_materno,
+                    telefono, correo_institucional, contrasena_hash, estado
+                ) VALUES (
+                    :numero_docente, :id_rol, :nombre, :apellido_paterno, :apellido_materno,
+                    :telefono, :correo_institucional, :contrasena_hash, :estado
+                )'
+            );
+            $stmtInsert->execute([
+                ':numero_docente' => $valores['numero_docente'],
+                ':id_rol' => ID_ROL_DOCENTE,
+                ':nombre' => $valores['nombre'],
+                ':apellido_paterno' => $valores['apellido_paterno'],
+                ':apellido_materno' => $valores['apellido_materno'],
+                ':telefono' => $valores['telefono'],
+                ':correo_institucional' => $valores['correo_institucional'],
+                ':contrasena_hash' => $contrasenaHash,
+                ':estado' => 'Activo',
+            ]);
+
+            $altaExitosa = [
+                'numero_docente' => $valores['numero_docente'],
+                'nombre_completo' => trim($valores['nombre'] . ' ' . $valores['apellido_paterno'] . ' ' . $valores['apellido_materno']),
+                'correo' => $valores['correo_institucional'],
+                'contrasena' => $contrasenaProvisional,
+            ];
+
+            $_SESSION[CSRF_CLAVE_ALTA] = bin2hex(random_bytes(32));
+            $valores = array_fill_keys(array_keys($valores), '');
+        } catch (PDOException $ex) {
+            if ((string) $ex->getCode() === '23000') {
+                $errores['general'] = 'El número de docente o el correo ya se encuentran registrados.';
+            } else {
+                error_log('[AltaDocentes] Error al insertar docente: ' . $ex->getMessage());
+                $errores['general'] = 'No fue posible registrar al docente. Intente nuevamente.';
+            }
+        }
+    }
+
+    return [
+        'errores' => $errores,
+        'altaExitosa' => $altaExitosa,
+    ];
+}

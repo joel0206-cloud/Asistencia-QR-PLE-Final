@@ -1,0 +1,171 @@
+<?php
+/**
+ * ASISTENCIA QR - Módulo Docentes
+ * Archivo: DirectorioDocentes.php
+ * Responsabilidad: Vista de la opción 3 (Directorio, búsqueda, filtros y acciones de docentes).
+ */
+
+declare(strict_types=1);
+
+require_once __DIR__ . '/FuncionesDocentes.php';
+?>
+<!-- ==============================================================
+     OPCIÓN 1: FILTRAR Y DESCARGAR INFORMACIÓN (DIRECTORIO)
+     ============================================================== -->
+<div id="seccionDirectorioDocentes" role="tabpanel" aria-labelledby="navTabDirectorio" style="<?= (($tabActivo ?? 'directorio') === 'directorio') ? '' : 'display: none;' ?>">
+
+
+    <section class="ad-directory-card" aria-labelledby="tituloDirectorio">
+        <header class="ad-form-header">
+            <span class="ad-form-header-badge">Control de Personal</span>
+            <h2 id="tituloDirectorio">Directorio y Gestión de Profesores</h2>
+            <p>Filtre por nombre o estado, edite los datos personales, active o desactive cuentas de acceso y descargue reportes completos.</p>
+        </header>
+
+        <!-- Barra de Herramientas: Búsqueda, Filtro y Descarga -->
+        <div class="ad-toolbar">
+            <div class="ad-search-filters">
+                <div class="ad-search-box">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input type="text" id="buscarDocenteInput" class="ad-search-input"
+                        placeholder="Buscar por nombre, clave o correo…" aria-label="Buscar docentes">
+                </div>
+
+                <select id="filtroEstadoSelect" class="ad-filter-select" aria-label="Filtrar por estado">
+                    <option value="todos">Todos los estados</option>
+                    <option value="activo">Solo Activos</option>
+                    <option value="inactivo">Solo Inactivos</option>
+                </select>
+            </div>
+
+            <a href="AltaDocentes.php?accion=exportar_docentes" class="ad-btn-export" id="btnExportarDocentes"
+                title="Descargar nómina docente en formato CSV/Excel">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                <span>Descargar Información (CSV)</span>
+            </a>
+        </div>
+
+        <!-- Barra de Metadatos -->
+        <div class="ad-table-meta-bar">
+            <span id="contadorDocentes">Mostrando <?= count($todosDocentes) ?> de <?= count($todosDocentes) ?> docentes</span>
+            <span class="ad-role-badge">Docente</span>
+        </div>
+
+        <!-- Tabla de Docentes Registrados -->
+        <div class="ad-table-container">
+            <table class="ad-data-table" id="tablaDocentes">
+                <thead>
+                    <tr>
+                        <th>Clave Docente</th>
+                        <th>Profesor(a)</th>
+                        <th>Correo Institucional</th>
+                        <th>Teléfono</th>
+                        <th>Estado</th>
+                        <th>Fecha y Hora Registro</th>
+                        <th style="text-align: right;">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php if (empty($todosDocentes)): ?>
+                        <tr id="rowSinDocentes">
+                            <td colspan="7" style="text-align: center; padding: 2.5rem; color: var(--text-muted);">
+                                No hay docentes registrados en el sistema. Utilice la pestaña "Registrar Docente" para dar de alta profesores.
+                            </td>
+                        </tr>
+                    <?php else: ?>
+                        <?php foreach ($todosDocentes as $doc): ?>
+                            <?php
+                            $nomDoc = trim("{$doc['nombre']} {$doc['apellido_paterno']} " . ($doc['apellido_materno'] ?? ''));
+                            $estadoClass = ($doc['estado'] === 'Activo') ? 'activo' : 'inactivo';
+                            $tsRegistro = !empty($doc['fecha_registro']) ? strtotime((string)$doc['fecha_registro']) : false;
+                            $fechaFmt = $tsRegistro ? date('d/m/Y', $tsRegistro) : '—';
+                            $horaFmt = $tsRegistro ? date('h:i:s A', $tsRegistro) : '';
+                            $hora24 = $tsRegistro ? date('H:i:s', $tsRegistro) : '';
+                            ?>
+                            <tr class="fila-docente"
+                                data-numero="<?= e($doc['numero_docente']) ?>"
+                                data-nombre="<?= e($doc['nombre']) ?>"
+                                data-paterno="<?= e($doc['apellido_paterno']) ?>"
+                                data-materno="<?= e($doc['apellido_materno'] ?? '') ?>"
+                                data-correo="<?= e($doc['correo_institucional']) ?>"
+                                data-telefono="<?= e($doc['telefono'] ?? '') ?>"
+                                data-estado="<?= strtolower($doc['estado']) ?>">
+                                <td><span class="ad-doc-number"><?= e($doc['numero_docente']) ?></span></td>
+                                <td><strong><?= e($nomDoc) ?></strong></td>
+                                <td><?= e($doc['correo_institucional']) ?></td>
+                                <td><?= e($doc['telefono'] ?: '—') ?></td>
+                                <td>
+                                    <span class="ad-status-badge <?= $estadoClass ?>">
+                                        <span></span> <?= e($doc['estado']) ?>
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="ad-datetime-cell" title="Hora de registro: <?= e($hora24) ?> hrs">
+                                        <span class="ad-date-val"><?= e($fechaFmt) ?></span>
+                                        <?php if ($horaFmt !== ''): ?>
+                                            <span class="ad-datetime-sep">-</span>
+                                            <span class="ad-time-val"><?= e($horaFmt) ?></span>
+                                        <?php endif; ?>
+                                    </div>
+                                </td>
+                                <td style="text-align: right;">
+                                    <div class="ad-actions-cell" style="justify-content: flex-end;">
+                                        <!-- Botón Editar Información -->
+                                        <button type="button" class="btn-table-action edit btn-edit-docente"
+                                            data-numero="<?= e($doc['numero_docente']) ?>"
+                                            data-nombre="<?= e($doc['nombre']) ?>"
+                                            data-paterno="<?= e($doc['apellido_paterno']) ?>"
+                                            data-materno="<?= e($doc['apellido_materno'] ?? '') ?>"
+                                            data-correo="<?= e($doc['correo_institucional']) ?>"
+                                            data-telefono="<?= e($doc['telefono'] ?? '') ?>"
+                                            title="Editar datos del docente">
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                                            </svg>
+                                            <span>Editar</span>
+                                        </button>
+
+                                        <!-- Botón Activar / Desactivar (Abre Modal de Confirmación) -->
+                                        <?php if ($doc['estado'] === 'Activo'): ?>
+                                            <button type="button" class="btn-table-action toggle-deactivate btn-toggle-estado-docente"
+                                                data-numero="<?= e($doc['numero_docente']) ?>"
+                                                data-nombre="<?= e($doc['nombre'] . ' ' . $doc['apellido_paterno'] . ($doc['apellido_materno'] ? ' ' . $doc['apellido_materno'] : '')) ?>"
+                                                data-estado="Activo"
+                                                title="Desactivar cuenta del docente">
+                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                    <circle cx="12" cy="12" r="10"></circle>
+                                                    <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
+                                                </svg>
+                                                <span>Desactivar</span>
+                                            </button>
+                                        <?php else: ?>
+                                            <button type="button" class="btn-table-action toggle-activate btn-toggle-estado-docente"
+                                                data-numero="<?= e($doc['numero_docente']) ?>"
+                                                data-nombre="<?= e($doc['nombre'] . ' ' . $doc['apellido_paterno'] . ($doc['apellido_materno'] ? ' ' . $doc['apellido_materno'] : '')) ?>"
+                                                data-estado="Inactivo"
+                                                title="Activar cuenta del docente">
+                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                                                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                                                </svg>
+                                                <span>Activar</span>
+                                            </button>
+                                        <?php endif; ?>
+                                    </div>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>

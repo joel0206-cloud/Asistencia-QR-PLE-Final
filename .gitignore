@@ -1,0 +1,14 @@
+# Asistente de IA y entorno de desarrollo
+.gemini/
+
+# Archivos de bloqueo de instalación local
+config/.coord_instalado.lock
+
+# Archivos del sistema y editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Logs y volcados temporales
+*.log
