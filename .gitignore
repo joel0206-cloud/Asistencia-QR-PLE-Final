@@ -1,5 +1,7 @@
 # Asistente de IA y entorno de desarrollo
 .gemini/
+.agents/
+AGENTS.md
 
 # Archivos de bloqueo de instalación local
 config/.coord_instalado.lock
