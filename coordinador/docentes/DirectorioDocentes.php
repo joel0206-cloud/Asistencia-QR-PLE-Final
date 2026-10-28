@@ -8,6 +8,10 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/FuncionesDocentes.php';
+
+// Fallbacks de variables cuando la vista es inspeccionada de forma aislada
+$tabActivo = $tabActivo ?? 'directorio';
+$todosDocentes = $todosDocentes ?? [];
 ?>
 <!-- ==============================================================
      OPCIÓN 1: FILTRAR Y DESCARGAR INFORMACIÓN (DIRECTORIO)
@@ -41,15 +45,40 @@ require_once __DIR__ . '/FuncionesDocentes.php';
                 </select>
             </div>
 
-            <a href="AltaDocentes.php?accion=exportar_docentes" class="ad-btn-export" id="btnExportarDocentes"
-                title="Descargar nómina docente en formato CSV/Excel">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                    <polyline points="7 10 12 15 17 10"></polyline>
-                    <line x1="12" y1="15" x2="12" y2="3"></line>
-                </svg>
-                <span>Descargar Información (CSV)</span>
-            </a>
+            <div class="export-actions" aria-label="Opciones de exportación">
+                <a href="AltaDocentes.php?accion=exportar_docentes&amp;formato=xlsx"
+                    class="btn-export excel js-exportar-docentes" data-formato="xlsx"
+                    title="Exportar resultados a Microsoft Excel (.xlsx)">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="8" y1="13" x2="16" y2="17"></line>
+                        <line x1="16" y1="13" x2="8" y2="17"></line>
+                    </svg>
+                    Excel
+                </a>
+                <a href="AltaDocentes.php?accion=exportar_docentes&amp;formato=pdf"
+                    class="btn-export pdf js-exportar-docentes" data-formato="pdf"
+                    title="Exportar resultados a PDF (.pdf)">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <path d="M9 15h6"></path>
+                        <path d="M9 11h6"></path>
+                    </svg>
+                    PDF
+                </a>
+                <a href="AltaDocentes.php?accion=exportar_docentes&amp;formato=csv"
+                    class="btn-export csv js-exportar-docentes" data-formato="csv"
+                    title="Exportar resultados a CSV (.csv)">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7 10 12 15 17 10"></polyline>
+                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                    CSV
+                </a>
+            </div>
         </div>
 
         <!-- Barra de Metadatos -->
@@ -63,6 +92,7 @@ require_once __DIR__ . '/FuncionesDocentes.php';
             <table class="ad-data-table" id="tablaDocentes">
                 <thead>
                     <tr>
+                        <th style="width: 60px; text-align: center;">#</th>
                         <th>Clave Docente</th>
                         <th>Profesor(a)</th>
                         <th>Correo Institucional</th>
@@ -75,12 +105,15 @@ require_once __DIR__ . '/FuncionesDocentes.php';
                 <tbody>
                     <?php if (empty($todosDocentes)): ?>
                         <tr id="rowSinDocentes">
-                            <td colspan="7" style="text-align: center; padding: 2.5rem; color: var(--text-muted);">
+                            <td colspan="8" style="text-align: center; padding: 2.5rem; color: var(--text-muted);">
                                 No hay docentes registrados en el sistema. Utilice la pestaña "Registrar Docente" para dar de alta profesores.
                             </td>
                         </tr>
                     <?php else: ?>
-                        <?php foreach ($todosDocentes as $doc): ?>
+                        <?php 
+                        $numDocente = 1;
+                        foreach ($todosDocentes as $doc): 
+                        ?>
                             <?php
                             $nomDoc = trim("{$doc['nombre']} {$doc['apellido_paterno']} " . ($doc['apellido_materno'] ?? ''));
                             $estadoClass = ($doc['estado'] === 'Activo') ? 'activo' : 'inactivo';
@@ -97,6 +130,7 @@ require_once __DIR__ . '/FuncionesDocentes.php';
                                 data-correo="<?= e($doc['correo_institucional']) ?>"
                                 data-telefono="<?= e($doc['telefono'] ?? '') ?>"
                                 data-estado="<?= strtolower($doc['estado']) ?>">
+                                <td style="text-align: center; font-weight: 700; color: var(--text-muted);">#<?= $numDocente++ ?></td>
                                 <td><span class="ad-doc-number"><?= e($doc['numero_docente']) ?></span></td>
                                 <td><strong><?= e($nomDoc) ?></strong></td>
                                 <td><?= e($doc['correo_institucional']) ?></td>

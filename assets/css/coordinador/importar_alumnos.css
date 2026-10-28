@@ -1,0 +1,604 @@
+/* ==========================================================================
+   Importación Masiva de Alumnos - ASISTENCIA QR (Coordinador)
+   Archivo: assets/css/coordinador/importar_alumnos.css
+   Paleta institucional: Rosa Frambuesa, Vino Profundo, Blanco Cálido
+   ========================================================================== */
+
+.ia-importar-container {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 1.5rem clamp(1rem, 2.2vw, 2.5rem);
+  box-sizing: border-box;
+}
+
+@media (max-width: 640px) {
+  .ia-importar-container {
+    padding: 1rem 0.85rem;
+  }
+}
+
+/* --- Breadcrumb ----------------------------------------------------------- */
+.ia-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.84rem;
+  color: var(--text-muted, #865d86);
+  margin-bottom: 1.25rem;
+}
+
+.ia-breadcrumb a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--primary, #db2777);
+  text-decoration: none;
+  font-weight: 600;
+  transition: color 0.2s ease;
+}
+
+.ia-breadcrumb a:hover {
+  color: var(--primary-hover, #be185d);
+  text-decoration: underline;
+}
+
+.ia-breadcrumb-sep {
+  color: var(--border-subtle, #fbcfe8);
+}
+
+.ia-breadcrumb-cur {
+  color: var(--text-muted, #865d86);
+  font-weight: 600;
+}
+
+/* --- Header de la página -------------------------------------------------- */
+.ia-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.ia-header-info h2 {
+  font-size: 1.65rem;
+  font-weight: 700;
+  color: var(--text-main, #27102a);
+  letter-spacing: -0.02em;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin: 0;
+}
+
+.ia-header-info h2 svg {
+  color: var(--primary, #db2777);
+  flex-shrink: 0;
+}
+
+.ia-header-info p {
+  color: var(--text-muted, #865d86);
+  font-size: 0.92rem;
+  margin: 0.35rem 0 0;
+}
+
+.ia-header-actions {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.ia-btn-secundario {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem 1.15rem;
+  background: #ffffff;
+  color: var(--text-main, #27102a);
+  border: 1px solid var(--border-subtle, #fbcfe8);
+  border-radius: 12px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.ia-btn-secundario:hover {
+  background: #fdf2f8;
+  border-color: var(--primary, #db2777);
+  color: var(--primary, #db2777);
+}
+
+/* --- Alerta de Resumen de Importación -------------------------------------- */
+.ia-alert {
+  border-radius: 14px;
+  padding: 1.35rem 1.5rem;
+  margin-bottom: 1.75rem;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+}
+
+.ia-alert-success {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #166534;
+}
+
+.ia-alert-warning {
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  color: #92400e;
+}
+
+.ia-alert-error {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+}
+
+.ia-alert-head {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 0.5rem;
+}
+
+.ia-alert-head h3 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+.ia-alert p {
+  font-size: 0.92rem;
+  margin: 0.25rem 0;
+  line-height: 1.5;
+}
+
+.ia-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+
+.ia-stat-card {
+  background: #ffffff;
+  border-radius: 10px;
+  padding: 0.85rem 1rem;
+  text-align: center;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.ia-stat-card.success {
+  border-top: 3px solid #16a34a;
+}
+
+.ia-stat-card.warning {
+  border-top: 3px solid #d97706;
+}
+
+.ia-stat-card.error {
+  border-top: 3px solid #dc2626;
+}
+
+.ia-stat-num {
+  display: block;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--text-main, #27102a);
+}
+
+.ia-stat-lbl {
+  font-size: 0.78rem;
+  color: var(--text-muted, #865d86);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+/* Detalle de errores en lista */
+.ia-error-details {
+  margin-top: 1.25rem;
+  background: #ffffff;
+  border: 1px solid #fecaca;
+  border-radius: 10px;
+  padding: 0.85rem 1.15rem;
+}
+
+.ia-error-details summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: #991b1b;
+  font-size: 0.9rem;
+}
+
+.ia-error-list {
+  margin: 0.75rem 0 0;
+  padding-left: 1.25rem;
+  max-height: 200px;
+  overflow-y: auto;
+  font-size: 0.84rem;
+  color: #7f1d1d;
+  line-height: 1.5;
+}
+
+/* --- Tarjeta Principal de Carga ------------------------------------------- */
+.ia-card {
+  background: var(--bg-card, #ffffff);
+  border: 1px solid var(--border-color, #fbcfe8);
+  border-radius: 16px;
+  box-shadow: var(--shadow-md, 0 4px 20px rgba(74, 15, 60, 0.08));
+  padding: 2rem;
+  margin-bottom: 2rem;
+}
+
+.ia-card-header {
+  border-bottom: 1px dashed var(--border-subtle, #fbcfe8);
+  padding-bottom: 1.15rem;
+  margin-bottom: 1.75rem;
+}
+
+.ia-card-badge {
+  display: inline-block;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--primary, #db2777);
+  background: #fdf2f8;
+  border: 1px solid #fbcfe8;
+  padding: 0.25rem 0.65rem;
+  border-radius: 20px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.5rem;
+}
+
+.ia-card-header h3 {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--text-main, #27102a);
+  margin: 0 0 0.35rem;
+}
+
+.ia-card-header p {
+  color: var(--text-muted, #865d86);
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+/* --- Dropzone / Zona de Arrastre ------------------------------------------ */
+.ia-dropzone {
+  border: 2px dashed #f472b6;
+  border-radius: 16px;
+  padding: 2.75rem 1.5rem;
+  text-align: center;
+  background: #fff8fc;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  position: relative;
+  margin-bottom: 1.75rem;
+  outline: none;
+}
+
+.ia-dropzone:hover,
+.ia-dropzone.dragover,
+.ia-dropzone:focus-visible {
+  border-color: var(--primary, #db2777);
+  background: #fdf2f8;
+  box-shadow: 0 0 0 6px rgba(219, 39, 119, 0.12);
+  transform: scale(1.003);
+}
+
+.ia-file-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  z-index: 10;
+}
+
+.ia-dropzone-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 1px solid #fbcfe8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--primary, #db2777);
+  margin: 0 auto 1.15rem;
+  box-shadow: 0 4px 14px rgba(219, 39, 119, 0.14);
+}
+
+.ia-dropzone h4 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-main, #27102a);
+  margin: 0 0 0.35rem;
+}
+
+.ia-dropzone-hint {
+  font-size: 0.86rem;
+  color: var(--text-muted, #865d86);
+  margin: 0 0 1.25rem;
+}
+
+/* Chips de Formatos Admitidos */
+.ia-format-chips {
+  display: flex;
+  justify-content: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.ia-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.4rem 0.85rem;
+  border-radius: 20px;
+}
+
+.ia-chip-csv {
+  background: #f0f9ff;
+  color: #0369a1;
+  border: 1px solid #bae6fd;
+}
+
+.ia-chip-excel {
+  background: #ecfdf5;
+  color: #047857;
+  border: 1px solid #a7f3d0;
+}
+
+/* Caja de Archivo Seleccionado */
+.ia-file-selected {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  background: #ffffff;
+  border: 1px solid #fbcfe8;
+  border-radius: 12px;
+  padding: 0.85rem 1.35rem;
+  max-width: 500px;
+  margin: 1.25rem auto 0;
+  position: relative;
+  z-index: 20;
+  box-shadow: 0 4px 12px rgba(219, 39, 119, 0.08);
+}
+
+.ia-file-info {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  overflow: hidden;
+  text-align: left;
+}
+
+.ia-file-icon {
+  color: var(--primary, #db2777);
+  flex-shrink: 0;
+}
+
+.ia-file-name {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text-main, #27102a);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin: 0;
+}
+
+.ia-file-size {
+  font-size: 0.76rem;
+  color: var(--text-muted, #865d86);
+}
+
+.ia-remove-btn {
+  background: #fdf2f8;
+  border: 1px solid #fbcfe8;
+  color: #be185d;
+  font-size: 1.3rem;
+  line-height: 1;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.ia-remove-btn:hover {
+  background: #fce7f3;
+  color: #9d174d;
+  transform: scale(1.05);
+}
+
+.ia-error-msg {
+  color: #dc2626;
+  font-size: 0.86rem;
+  font-weight: 600;
+  margin: 0.75rem 0 1.25rem;
+  text-align: center;
+  display: none;
+}
+
+/* --- Guía y Tabla de Columnas --------------------------------------------- */
+.ia-guide {
+  background: #faf5f9;
+  border: 1px solid var(--border-subtle, #fbcfe8);
+  border-radius: 14px;
+  padding: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.ia-guide-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.15rem;
+}
+
+.ia-guide-header h4 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text-main, #27102a);
+  margin: 0;
+}
+
+.ia-template-actions {
+  display: flex;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.ia-btn-template {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.55rem 0.95rem;
+  border-radius: 10px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.ia-btn-template.csv {
+  background: #f0fdf4;
+  color: #15803d;
+  border: 1px solid #bbf7d0;
+}
+
+.ia-btn-template.csv:hover {
+  background: #dcfce7;
+  border-color: #86efac;
+}
+
+.ia-btn-template.xlsx {
+  background: #ecfdf5;
+  color: #047857;
+  border: 1px solid #a7f3d0;
+}
+
+.ia-btn-template.xlsx:hover {
+  background: #d1fae5;
+  border-color: #6ee7b7;
+}
+
+.ia-table-wrap {
+  overflow-x: auto;
+  border-radius: 10px;
+  border: 1px solid #fbcfe8;
+  background: #ffffff;
+}
+
+.ia-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+  text-align: left;
+}
+
+.ia-table th {
+  background: #fdf2f8;
+  color: #831843;
+  padding: 0.75rem 1rem;
+  font-weight: 700;
+  border-bottom: 1px solid #fbcfe8;
+  white-space: nowrap;
+}
+
+.ia-table td {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid #fdf2f8;
+  color: var(--text-main, #27102a);
+  vertical-align: middle;
+}
+
+.ia-table tr:last-child td {
+  border-bottom: none;
+}
+
+.ia-table code {
+  background: #fdf2f8;
+  color: #be185d;
+  padding: 0.2rem 0.45rem;
+  border-radius: 6px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.ia-badge-req {
+  display: inline-block;
+  padding: 0.2rem 0.55rem;
+  background: #fee2e2;
+  color: #991b1b;
+  border-radius: 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.ia-badge-opt {
+  display: inline-block;
+  padding: 0.2rem 0.55rem;
+  background: #f3f4f6;
+  color: #4b5563;
+  border-radius: 6px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+/* --- Botones de Acción del Formulario ------------------------------------- */
+.ia-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 1rem;
+  align-items: center;
+  margin-top: 1.5rem;
+}
+
+.ia-btn-submit {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.75rem 1.6rem;
+  background: linear-gradient(135deg, #e11d48 0%, #db2777 50%, #be185d 100%);
+  color: #ffffff;
+  border: none;
+  border-radius: 12px;
+  font-size: 0.94rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(219, 39, 119, 0.35);
+  transition: all 0.2s ease;
+}
+
+.ia-btn-submit:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(219, 39, 119, 0.45);
+  filter: brightness(1.05);
+}
+
+.ia-btn-submit:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}

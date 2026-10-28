@@ -34,6 +34,25 @@ if (!function_exists('campoPost')) {
     }
 }
 
+/**
+ * Devuelve el mensaje de validación del número de docente o null si es válido.
+ */
+if (!function_exists('obtenerErrorNumeroDocente')) {
+    function obtenerErrorNumeroDocente(string $numeroDocente): ?string
+    {
+        $longitud = mb_strlen($numeroDocente, 'UTF-8');
+        if ($numeroDocente === '' || $longitud < 3 || $longitud > 30) {
+            return 'El número de docente debe tener entre 3 y 30 caracteres.';
+        }
+
+        if (preg_match('/^[A-Z0-9_-]+$/', $numeroDocente) !== 1) {
+            return 'Use solo letras sin acento, números, guion (-) o guion bajo (_).';
+        }
+
+        return null;
+    }
+}
+
 /** Recorta extremos y colapsa espacios internos repetidos. */
 if (!function_exists('limpiarTexto')) {
     function limpiarTexto(string $valor): string

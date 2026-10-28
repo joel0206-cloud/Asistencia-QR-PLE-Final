@@ -3,7 +3,7 @@
  * Pantalla de Inicio de Sesión - Control de Asistencia QR
  * Redirecciona según el rol:
  *   - Rol 1: Coordinador / Administrador -> coordinador/PanelCoordinador.php
- *   - Rol 2: Docente -> docentes/panelDocente.php
+ *   - Rol 2: Docente -> docentes/panel_docente.php
  */
 session_start();
 
@@ -13,7 +13,7 @@ if (isset($_SESSION['usuario_id']) && isset($_SESSION['id_rol'])) {
     header('Location: coordinador/PanelCoordinador.php');
     exit;
   } elseif ((int) $_SESSION['id_rol'] === 2) {
-    header('Location: docentes/panelDocente.php');
+    header('Location: docentes/panel_docente.php');
     exit;
   }
 }
@@ -73,7 +73,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 header('Location: coordinador/PanelCoordinador.php');
                 exit;
               } elseif ((int) $usuario['id_rol'] === 2) {
-                header('Location: docentes/panelDocente.php');
+                header('Location: docentes/panel_docente.php');
                 exit;
               } else {
                 $errores[] = 'Su usuario no tiene un rol autorizado en el sistema.';

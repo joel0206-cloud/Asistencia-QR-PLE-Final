@@ -2,113 +2,126 @@
 /**
  * ASISTENCIA QR - Módulo Docentes
  * Archivo: FormularioImportacion.php
- * Responsabilidad: Vista de la opción 2 (Importación de docentes por CSV, Excel o PDF).
+ * Responsabilidad: Vista de importación de docentes mediante archivos CSV o TXT delimitados.
  */
 
 declare(strict_types=1);
 
 require_once __DIR__ . '/FuncionesDocentes.php';
+
+// Fallbacks de variables cuando la vista es inspeccionada de forma aislada
+$tabActivo = $tabActivo ?? 'directorio';
+$resultadoImportacion = $resultadoImportacion ?? null;
+$rolDisponible = $rolDisponible ?? true;
+$csrfToken = $csrfToken ?? '';
 ?>
 <!-- ==============================================================
-     OPCIÓN 3: IMPORTAR DOCENTES (CARGA MASIVA CSV)
+     OPCIÓN 3: IMPORTAR DOCENTES (CARGA MASIVA CSV/TXT)
      ============================================================== -->
 <div id="panelMasivo" role="tabpanel" aria-labelledby="navTabMasivo"
     style="<?= (($tabActivo ?? 'directorio') === 'masivo') ? '' : 'display: none;' ?>">
 
     <?php if ($resultadoImportacion !== null): ?>
-        <?php if ($resultadoImportacion['tipo'] === 'exito'): ?>
-            <section class="ad-alert ad-alert-success" role="status" aria-live="polite">
-                <div class="ad-alert-head">
+        <?php
+        $tipoResultado = (string) ($resultadoImportacion['tipo'] ?? 'error');
+        $configuracionResultado = [
+            'exito' => ['clase' => 'success', 'titulo' => 'Importación completada'],
+            'parcial' => ['clase' => 'warning', 'titulo' => 'Importación completada parcialmente'],
+            'vacio' => ['clase' => 'warning', 'titulo' => 'Archivo sin datos'],
+            'sin_cambios' => ['clase' => 'warning', 'titulo' => 'Importación sin cambios'],
+            'sin_validos' => ['clase' => 'error', 'titulo' => 'No se encontraron filas válidas'],
+            'aviso' => ['clase' => 'warning', 'titulo' => 'Formato de archivo no compatible'],
+            'error' => ['clase' => 'error', 'titulo' => 'No fue posible procesar la importación'],
+        ];
+        $presentacionResultado = $configuracionResultado[$tipoResultado] ?? $configuracionResultado['error'];
+        $tieneEstadisticas = array_key_exists('exitosos', $resultadoImportacion);
+        ?>
+        <section class="ad-alert ad-alert-<?= e($presentacionResultado['clase']) ?>"
+            role="<?= $presentacionResultado['clase'] === 'success' ? 'status' : 'alert' ?>" aria-live="polite">
+            <div class="ad-alert-head">
+                <?php if ($presentacionResultado['clase'] === 'success'): ?>
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
                         <polyline points="22 4 12 14.01 9 11.01"></polyline>
                     </svg>
-                    <h2>Importación completada con éxito</h2>
-                </div>
-                <p>Archivo procesado: <strong><?= e($resultadoImportacion['archivo']) ?></strong></p>
-
-                <div class="ad-import-stats">
-                    <div class="ad-stat-box success">
-                        <span class="ad-stat-num"><?= e((string)$resultadoImportacion['exitosos']) ?></span>
-                        <span class="ad-stat-lbl">Docentes registrados</span>
-                    </div>
-                    <div class="ad-stat-box warning">
-                        <span class="ad-stat-num"><?= e((string)$resultadoImportacion['duplicados']) ?></span>
-                        <span class="ad-stat-lbl">Omitidos (Ya existían)</span>
-                    </div>
-                    <div class="ad-stat-box">
-                        <span class="ad-stat-num"><?= e((string)count($resultadoImportacion['errores'])) ?></span>
-                        <span class="ad-stat-lbl">Filas con error</span>
-                    </div>
-                </div>
-
-                <?php if (!empty($resultadoImportacion['docentes'])): ?>
-                    <h4 style="margin: 1rem 0 0.5rem; font-size: 0.95rem; color: #065f46;">Credenciales provisionales generadas:</h4>
-                    <div class="ad-columns-table-wrap" style="max-height: 260px; overflow-y: auto;">
-                        <table class="ad-columns-table">
-                            <thead>
-                                <tr>
-                                    <th>Clave</th>
-                                    <th>Docente</th>
-                                    <th>Correo de acceso</th>
-                                    <th>Contraseña provisional</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <?php foreach ($resultadoImportacion['docentes'] as $docImp): ?>
-                                    <tr>
-                                        <td><code><?= e($docImp['numero_docente']) ?></code></td>
-                                        <td><strong><?= e($docImp['nombre_completo']) ?></strong></td>
-                                        <td><?= e($docImp['correo']) ?></td>
-                                        <td class="ad-password-cell">
-                                            <code><?= e($docImp['contrasena']) ?></code>
-                                        </td>
-                                    </tr>
-                                <?php endforeach; ?>
-                            </tbody>
-                        </table>
-                    </div>
-                <?php endif; ?>
-
-                <?php if (!empty($resultadoImportacion['errores'])): ?>
-                    <details class="ad-import-errors-details" style="margin-top: 1rem;">
-                        <summary style="cursor: pointer; font-weight: 600; color: #991b1b;">
-                            Ver detalle de filas omitidas por error (<?= count($resultadoImportacion['errores']) ?>)
-                        </summary>
-                        <ul class="ad-import-errors-list" style="margin-top: 0.5rem;">
-                            <?php foreach ($resultadoImportacion['errores'] as $errFila): ?>
-                                <li><?= e($errFila) ?></li>
-                            <?php endforeach; ?>
-                        </ul>
-                    </details>
-                <?php endif; ?>
-            </section>
-        <?php elseif ($resultadoImportacion['tipo'] === 'aviso'): ?>
-            <div class="ad-alert ad-alert-warning" role="alert">
-                <div class="ad-alert-head">
+                <?php elseif ($presentacionResultado['clase'] === 'warning'): ?>
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
                         <line x1="12" y1="9" x2="12" y2="13"></line>
                         <line x1="12" y1="17" x2="12.01" y2="17"></line>
                     </svg>
-                    <h2>Formato de archivo detectado</h2>
-                </div>
-                <p><?= e($resultadoImportacion['mensaje']) ?></p>
-            </div>
-        <?php else: ?>
-            <div class="ad-alert ad-alert-error" role="alert">
-                <div class="ad-alert-head">
+                <?php else: ?>
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <circle cx="12" cy="12" r="10"></circle>
                         <line x1="12" y1="8" x2="12" y2="12"></line>
                         <line x1="12" y1="16" x2="12.01" y2="16"></line>
                     </svg>
-                    <h2>No fue posible procesar la importación</h2>
-                </div>
-                <p><?= e($resultadoImportacion['mensaje']) ?></p>
+                <?php endif; ?>
+                <h2><?= e($presentacionResultado['titulo']) ?></h2>
             </div>
-        <?php endif; ?>
+
+            <p><?= e((string) ($resultadoImportacion['mensaje'] ?? 'No fue posible determinar el resultado de la importación.')) ?></p>
+            <?php if (!empty($resultadoImportacion['archivo'])): ?>
+                <p>Archivo procesado: <strong><?= e((string) $resultadoImportacion['archivo']) ?></strong></p>
+            <?php endif; ?>
+
+            <?php if ($tieneEstadisticas): ?>
+                <div class="ad-import-stats">
+                    <div class="ad-stat-box success">
+                        <span class="ad-stat-num"><?= e((string) ($resultadoImportacion['exitosos'] ?? 0)) ?></span>
+                        <span class="ad-stat-lbl">Docentes registrados</span>
+                    </div>
+                    <div class="ad-stat-box warning">
+                        <span class="ad-stat-num"><?= e((string) ($resultadoImportacion['duplicados'] ?? 0)) ?></span>
+                        <span class="ad-stat-lbl">Omitidos (Ya existían)</span>
+                    </div>
+                    <div class="ad-stat-box">
+                        <span class="ad-stat-num"><?= e((string) count((array) ($resultadoImportacion['errores'] ?? []))) ?></span>
+                        <span class="ad-stat-lbl">Filas con error</span>
+                    </div>
+                </div>
+            <?php endif; ?>
+
+            <?php if (!empty($resultadoImportacion['docentes'])): ?>
+                <h4 style="margin: 1rem 0 0.5rem; font-size: 0.95rem; color: #1F2A44;">Credenciales provisionales generadas:</h4>
+                <div class="ad-columns-table-wrap" style="max-height: 260px; overflow-y: auto;">
+                    <table class="ad-columns-table">
+                        <thead>
+                            <tr>
+                                <th>Clave</th>
+                                <th>Docente</th>
+                                <th>Correo de acceso</th>
+                                <th>Contraseña provisional</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($resultadoImportacion['docentes'] as $docImp): ?>
+                                <tr>
+                                    <td><code><?= e($docImp['numero_docente']) ?></code></td>
+                                    <td><strong><?= e($docImp['nombre_completo']) ?></strong></td>
+                                    <td><?= e($docImp['correo']) ?></td>
+                                    <td class="ad-password-cell"><code><?= e($docImp['contrasena']) ?></code></td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+            <?php endif; ?>
+
+            <?php if (!empty($resultadoImportacion['errores'])): ?>
+                <details class="ad-import-errors-details" style="margin-top: 1rem;">
+                    <summary style="cursor: pointer; font-weight: 600; color: #991b1b;">
+                        Ver detalle de filas omitidas por error (<?= count($resultadoImportacion['errores']) ?>)
+                    </summary>
+                    <ul class="ad-import-errors-list" style="margin-top: 0.5rem;">
+                        <?php foreach ($resultadoImportacion['errores'] as $errFila): ?>
+                            <li><?= e($errFila) ?></li>
+                        <?php endforeach; ?>
+                    </ul>
+                </details>
+            <?php endif; ?>
+        </section>
     <?php endif; ?>
 
     <section class="ad-form-card" aria-labelledby="tituloImportacion">
@@ -124,8 +137,8 @@ require_once __DIR__ . '/FuncionesDocentes.php';
 
             <div class="ad-dropzone" id="dropzoneDocentes" tabindex="0" role="button" aria-label="Zona de carga de archivo">
                 <input type="file" id="inputArchivoDocentes" name="archivo_docentes" class="ad-file-input"
-                    accept=".csv, .txt, .xlsx, .xls, .pdf, text/csv, text/plain, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel, application/pdf" required>
-                
+                    accept=".csv,.txt,text/csv,text/plain" aria-describedby="archivoDocentesError" required>
+
                 <div class="ad-dropzone-empty" id="dropzoneEmpty">
                     <div class="ad-dropzone-icon">
                         <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -135,7 +148,7 @@ require_once __DIR__ . '/FuncionesDocentes.php';
                         </svg>
                     </div>
                     <h3>Arrastre su archivo aquí o haga clic para examinar</h3>
-                    <p>Formatos permitidos: <strong>CSV</strong> (recomendado), <strong>Excel (.xlsx)</strong> o <strong>PDF</strong> &bull; Máx. 5 MB</p>
+                    <p>Formatos permitidos: <strong>CSV</strong> o <strong>TXT delimitado</strong> &bull; Máx. 5 MB</p>
                 </div>
 
                 <div class="ad-dropzone-preview" id="dropzonePreview" style="display: none;">
@@ -154,6 +167,7 @@ require_once __DIR__ . '/FuncionesDocentes.php';
                     <button type="button" class="ad-remove-file-btn" id="removeFileBtn" title="Quitar archivo">&times;</button>
                 </div>
             </div>
+            <p class="ad-error" id="archivoDocentesError" role="alert" aria-live="polite"></p>
 
             <div class="ad-import-guidelines">
                 <div class="ad-guide-header">
@@ -182,13 +196,13 @@ require_once __DIR__ . '/FuncionesDocentes.php';
                             <tr>
                                 <td><code>numero_docente</code></td>
                                 <td><span class="req-badge">Obligatorio</span></td>
-                                <td>Identificador único del profesor (3-30 caracteres)</td>
+                                <td>Identificador único del profesor</td>
                                 <td>DOC001</td>
                             </tr>
                             <tr>
                                 <td><code>nombre</code></td>
                                 <td><span class="req-badge">Obligatorio</span></td>
-                                <td>Nombre o nombres de pila</td>
+                                <td>Nombrs</td>
                                 <td>Juan Carlos</td>
                             </tr>
                             <tr>

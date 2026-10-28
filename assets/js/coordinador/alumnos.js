@@ -1,0 +1,268 @@
+/**
+ * alumnos.js - ASISTENCIA QR
+ * Módulo de Alumnos (Coordinador) - Etapa 1
+ *
+ * Control de modales accesibles, filtrado dinámico en cliente y sincronización de exportaciones.
+ */
+
+document.addEventListener('DOMContentLoaded', function () {
+    // -------------------------------------------------------------
+    // 1. Elementos del DOM
+    // -------------------------------------------------------------
+    const inputBusqueda = document.getElementById('inputBusqueda');
+    const selectFiltroCarrera = document.getElementById('selectFiltroCarrera');
+    const selectFiltroEstado = document.getElementById('selectFiltroEstado');
+    const btnLimpiarFiltros = document.getElementById('btnLimpiarFiltros');
+    const tablaAlumnos = document.getElementById('tablaAlumnos');
+    const filasAlumnos = tablaAlumnos ? tablaAlumnos.querySelectorAll('tbody tr:not(.fila-vacia)') : [];
+    const filaVacia = document.getElementById('filaSinResultados');
+    const badgeContadorVisible = document.getElementById('contadorFilasVisibles');
+
+    // Botones de exportación
+    const btnExportarCsv = document.getElementById('btnExportarCsv');
+    const btnExportarXlsx = document.getElementById('btnExportarXlsx');
+    const btnExportarPdf = document.getElementById('btnExportarPdf');
+
+    // Modales
+    const modalCrear = document.getElementById('modalCrearAlumno');
+    const modalEditar = document.getElementById('modalEditarAlumno');
+    const modalToggle = document.getElementById('modalToggleEstadoAlumno');
+
+    const btnAbrirCrear = document.getElementById('btnAbrirModalCrear');
+
+    // Formularios
+    const formEditar = document.getElementById('formEditarAlumno');
+    const formToggle = document.getElementById('formToggleEstadoAlumno');
+
+    // -------------------------------------------------------------
+    // 2. Control de Modales Accesibles
+    // -------------------------------------------------------------
+    function abrirModal(modal) {
+        if (!modal) return;
+        modal.classList.add('activo');
+        modal.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+
+        // Foco al primer input editable o botón
+        const primerInput = modal.querySelector('input:not([type="hidden"]):not([readonly]):not([disabled]), select:not([disabled]), button:not([disabled])');
+        if (primerInput) {
+            setTimeout(() => primerInput.focus(), 50);
+        }
+    }
+
+    function cerrarModal(modal) {
+        if (!modal) return;
+        modal.classList.remove('activo');
+        modal.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+    }
+
+    // Cerrar con botones data-dismiss / data-cerrar-modal
+    document.querySelectorAll('[data-cerrar-modal]').forEach(btn => {
+        btn.addEventListener('click', function () {
+            const modal = this.closest('.modal-alumnos');
+            cerrarModal(modal);
+        });
+    });
+
+    // Cerrar al hacer clic en el backdrop / overlay exterior
+    document.querySelectorAll('.modal-alumnos').forEach(modal => {
+        modal.addEventListener('click', function (e) {
+            if (e.target === this) {
+                cerrarModal(this);
+            }
+        });
+    });
+
+    // Cerrar con tecla ESC
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+            const modalAbierto = document.querySelector('.modal-alumnos.activo');
+            if (modalAbierto) {
+                cerrarModal(modalAbierto);
+            }
+        }
+    });
+
+    // Abrir modal de creación
+    if (btnAbrirCrear) {
+        btnAbrirCrear.addEventListener('click', function () {
+            abrirModal(modalCrear);
+        });
+    }
+
+    // -------------------------------------------------------------
+    // 3. Apertura y llenado de Modal Editar
+    // -------------------------------------------------------------
+    document.querySelectorAll('.btn-editar-alumno').forEach(btn => {
+        btn.addEventListener('click', function () {
+            const matricula = this.getAttribute('data-matricula') || '';
+            const nombre = this.getAttribute('data-nombre') || '';
+            const apPaterno = this.getAttribute('data-ap-paterno') || '';
+            const apMaterno = this.getAttribute('data-ap-materno') || '';
+            const telefono = this.getAttribute('data-telefono') || '';
+            const idCarrera = this.getAttribute('data-carrera') || '';
+            const semestre = this.getAttribute('data-semestre') || '1';
+            const grupo = this.getAttribute('data-grupo') || '';
+            const sede = this.getAttribute('data-sede') || 'Presencial';
+
+            // Llenar campos en formEditar
+            if (formEditar) {
+                const inputMatricula = formEditar.querySelector('#edit_matricula');
+                const textMatriculaBadge = formEditar.querySelector('#edit_matricula_badge');
+                const inputNombre = formEditar.querySelector('#edit_nombre');
+                const inputApPaterno = formEditar.querySelector('#edit_apellido_paterno');
+                const inputApMaterno = formEditar.querySelector('#edit_apellido_materno');
+                const inputTelefono = formEditar.querySelector('#edit_telefono');
+                const selectCarrera = formEditar.querySelector('#edit_id_carrera');
+                const inputSemestre = formEditar.querySelector('#edit_semestre_actual');
+                const inputGrupo = formEditar.querySelector('#edit_grupo_academico');
+                const selectSede = formEditar.querySelector('#edit_sede_modalidad');
+
+                if (inputMatricula) inputMatricula.value = matricula;
+                if (textMatriculaBadge) textMatriculaBadge.textContent = matricula;
+                if (inputNombre) inputNombre.value = nombre;
+                if (inputApPaterno) inputApPaterno.value = apPaterno;
+                if (inputApMaterno) inputApMaterno.value = apMaterno;
+                if (inputTelefono) inputTelefono.value = telefono;
+                if (selectCarrera) selectCarrera.value = idCarrera;
+                if (inputSemestre) inputSemestre.value = semestre;
+                if (inputGrupo) inputGrupo.value = grupo;
+                if (selectSede) selectSede.value = sede;
+            }
+
+            abrirModal(modalEditar);
+        });
+    });
+
+    // -------------------------------------------------------------
+    // 4. Apertura y llenado de Modal Toggle Estado
+    // -------------------------------------------------------------
+    document.querySelectorAll('.btn-toggle-estado').forEach(btn => {
+        btn.addEventListener('click', function () {
+            const matricula = this.getAttribute('data-matricula') || '';
+            const nombreCompleto = this.getAttribute('data-nombre-completo') || '';
+            const estadoActual = this.getAttribute('data-estado-actual') || 'Activo';
+
+            if (formToggle) {
+                const inputMatricula = formToggle.querySelector('#toggle_matricula');
+                const textMatricula = formToggle.querySelector('#toggle_matricula_texto');
+                const textNombre = formToggle.querySelector('#toggle_nombre_texto');
+                const textAccion = formToggle.querySelector('#toggle_accion_texto');
+                const btnSubmit = formToggle.querySelector('#btnSubmitToggle');
+                const boxAdvertencia = formToggle.querySelector('#toggle_advertencia_box');
+
+                if (inputMatricula) inputMatricula.value = matricula;
+                if (textMatricula) textMatricula.textContent = matricula;
+                if (textNombre) textNombre.textContent = nombreCompleto;
+
+                if (estadoActual === 'Activo') {
+                    if (textAccion) textAccion.textContent = 'desactivar';
+                    if (btnSubmit) {
+                        btnSubmit.textContent = 'Confirmar Desactivación';
+                        btnSubmit.className = 'btn-danger';
+                    }
+                    if (boxAdvertencia) {
+                        boxAdvertencia.innerHTML = '<strong>Advertencia:</strong> El alumno quedará inactivo. No podrá ser seleccionado en nuevas asistencias o grupos activos mientras permanezca inactivo.';
+                    }
+                } else {
+                    if (textAccion) textAccion.textContent = 'activar';
+                    if (btnSubmit) {
+                        btnSubmit.textContent = 'Confirmar Activación';
+                        btnSubmit.className = 'btn-success';
+                    }
+                    if (boxAdvertencia) {
+                        boxAdvertencia.innerHTML = '<strong>Información:</strong> El alumno se habilitará nuevamente en el directorio para participar en asignaciones y asistencias.';
+                    }
+                }
+            }
+
+            abrirModal(modalToggle);
+        });
+    });
+
+    // -------------------------------------------------------------
+    // 5. Filtrado Dinámico y Sincronización de Enlaces de Exportación
+    // -------------------------------------------------------------
+    function actualizarFiltros() {
+        const query = (inputBusqueda ? inputBusqueda.value : '').trim().toLowerCase();
+        const carreraId = selectFiltroCarrera ? selectFiltroCarrera.value : '';
+        const estadoFiltro = selectFiltroEstado ? selectFiltroEstado.value : '';
+
+        let visibles = 0;
+
+        filasAlumnos.forEach(fila => {
+            const fMatricula = (fila.getAttribute('data-matricula') || '').toLowerCase();
+            const fNombre = (fila.getAttribute('data-nombre-completo') || '').toLowerCase();
+            const fTelefono = (fila.getAttribute('data-telefono') || '').toLowerCase();
+            const fCarrera = fila.getAttribute('data-id-carrera') || '';
+            const fEstado = fila.getAttribute('data-estado') || '';
+
+            const coincideBusqueda = query === '' || fMatricula.includes(query) || fNombre.includes(query) || fTelefono.includes(query);
+            const coincideCarrera = carreraId === '' || fCarrera === carreraId;
+            const coincideEstado = estadoFiltro === '' || fEstado.toLowerCase() === estadoFiltro.toLowerCase();
+
+            if (coincideBusqueda && coincideCarrera && coincideEstado) {
+                fila.style.display = '';
+                visibles++;
+            } else {
+                fila.style.display = 'none';
+            }
+        });
+
+        // Fila vacía cuando no hay coincidencias
+        if (filaVacia) {
+            filaVacia.style.display = (visibles === 0 && filasAlumnos.length > 0) ? '' : 'none';
+        }
+
+        // Contador visible
+        if (badgeContadorVisible) {
+            badgeContadorVisible.textContent = visibles;
+        }
+
+        // Actualizar parámetros en URLs de exportación
+        actualizarUrlsExportacion(query, carreraId, estadoFiltro);
+    }
+
+    function actualizarUrlsExportacion(busqueda, carrera, estado) {
+        const params = new URLSearchParams();
+        if (busqueda) params.set('busqueda', busqueda);
+        if (carrera) params.set('carrera', carrera);
+        if (estado) params.set('estado', estado);
+
+        const queryString = params.toString() ? '&' + params.toString() : '';
+
+        if (btnExportarCsv) {
+            btnExportarCsv.href = 'Index.php?exportar=csv' + queryString;
+        }
+        if (btnExportarXlsx) {
+            btnExportarXlsx.href = 'Index.php?exportar=xlsx' + queryString;
+        }
+        if (btnExportarPdf) {
+            btnExportarPdf.href = 'Index.php?exportar=pdf' + queryString;
+        }
+    }
+
+    if (inputBusqueda) {
+        inputBusqueda.addEventListener('input', actualizarFiltros);
+    }
+    if (selectFiltroCarrera) {
+        selectFiltroCarrera.addEventListener('change', actualizarFiltros);
+    }
+    if (selectFiltroEstado) {
+        selectFiltroEstado.addEventListener('change', actualizarFiltros);
+    }
+
+    if (btnLimpiarFiltros) {
+        btnLimpiarFiltros.addEventListener('click', function (e) {
+            e.preventDefault();
+            if (inputBusqueda) inputBusqueda.value = '';
+            if (selectFiltroCarrera) selectFiltroCarrera.value = '';
+            if (selectFiltroEstado) selectFiltroEstado.value = '';
+            actualizarFiltros();
+        });
+    }
+
+    // Inicializar URLs con los valores cargados del servidor
+    actualizarFiltros();
+});

@@ -1,122 +1,116 @@
 /**
  * ASISTENCIA QR - Módulo de Niveles
- * Archivo: assets/js/coordinador/niveles/niveles.js
+ * Archivo: assets/js/coordinador/niveles.js
  * Responsabilidad: Interacción del usuario, modales accesibles, filtrado dinámico y confirmaciones.
  */
 
 document.addEventListener('DOMContentLoaded', function () {
   'use strict';
 
-  // 1. Elementos del Modal
-  var modal = document.getElementById('nivelModal');
-  var modalForm = document.getElementById('nivelModalForm');
-  var modalTitle = document.getElementById('modalTitleText');
-  var inputId = document.getElementById('modalIdNivel');
-  var inputCodigo = document.getElementById('modalNombreLevel');
-  var charCounter = document.getElementById('charCount');
-  var modalActionInput = document.getElementById('modalActionInput');
+  // 1. Elementos de los Modales de Crear y Editar Nivel
+  var modalCrear = document.getElementById('modalCrearNivel');
+  var modalEditar = document.getElementById('modalEditarNivel');
   var btnOpenNew = document.getElementById('btnOpenNewModal');
-  var btnCloseModal = document.getElementById('btnCloseModal');
-  var btnCancelModal = document.getElementById('btnCancelModal');
 
-  // Función para abrir el modal
-  function openModal(mode, data) {
-    if (!modal) return;
+  var inputCrearCodigo = document.getElementById('crearNombreLevel');
+  var charCounterCrear = document.getElementById('charCountCrear');
 
-    if (mode === 'crear') {
-      if (modalTitle) modalTitle.textContent = 'Registrar Nuevo Nivel';
-      if (modalActionInput) modalActionInput.name = 'accion_alta_nivel';
-      if (inputId) inputId.value = '';
-      if (inputCodigo) {
-        inputCodigo.value = '';
-        inputCodigo.readOnly = false;
-      }
-    } else if (mode === 'editar') {
-      if (modalTitle) modalTitle.textContent = 'Editar Código de Nivel';
-      if (modalActionInput) modalActionInput.name = 'accion_editar_nivel';
-      if (inputId) inputId.value = data.id || '';
-      if (inputCodigo) {
-        inputCodigo.value = data.codigo || '';
-        inputCodigo.readOnly = false;
-      }
-    }
+  var inputEditarId = document.getElementById('editarIdNivel');
+  var inputEditarCodigo = document.getElementById('editarNombreLevel');
+  var charCounterEditar = document.getElementById('charCountEditar');
 
-    updateCharCount();
-    modal.classList.add('active');
-    modal.setAttribute('aria-hidden', 'false');
-
-    // Foco accesible al campo
+  function openModal(m, inputFocus) {
+    if (!m) return;
+    m.classList.add('active');
+    m.setAttribute('aria-hidden', 'false');
     setTimeout(function () {
-      if (inputCodigo) {
-        inputCodigo.focus();
-        inputCodigo.select();
+      if (inputFocus) {
+        inputFocus.focus();
+        inputFocus.select();
       }
     }, 150);
   }
 
-  // Función para cerrar el modal
-  function closeModal() {
-    if (!modal) return;
-    modal.classList.remove('active');
-    modal.setAttribute('aria-hidden', 'true');
-    if (btnOpenNew) btnOpenNew.focus();
+  function closeModal(m) {
+    if (!m) return;
+    m.classList.remove('active');
+    m.setAttribute('aria-hidden', 'true');
   }
 
-  // Actualizar contador de caracteres
-  function updateCharCount() {
-    if (!inputCodigo || !charCounter) return;
-    var len = inputCodigo.value.length;
-    charCounter.textContent = len + ' / 10';
+  function updateCharCount(input, counter) {
+    if (!input || !counter) return;
+    var len = input.value.length;
+    counter.textContent = len + ' / 10';
     if (len > 10) {
-      charCounter.style.color = '#ef4444';
+      counter.style.color = '#ef4444';
     } else {
-      charCounter.style.color = '';
+      counter.style.color = '';
     }
   }
 
-  // Eventos de apertura
+  // Apertura modal crear
   if (btnOpenNew) {
     btnOpenNew.addEventListener('click', function () {
-      openModal('crear', {});
+      if (inputCrearCodigo) {
+        inputCrearCodigo.value = '';
+        updateCharCount(inputCrearCodigo, charCounterCrear);
+      }
+      openModal(modalCrear, inputCrearCodigo);
     });
   }
 
-  // Botones de editar en la tabla
+  // Apertura modal editar desde botones de la tabla
   var editButtons = document.querySelectorAll('.btn-edit-nivel');
   editButtons.forEach(function (btn) {
     btn.addEventListener('click', function () {
       var id = this.getAttribute('data-id');
       var codigo = this.getAttribute('data-codigo');
-      openModal('editar', { id: id, codigo: codigo });
+      if (inputEditarId) inputEditarId.value = id || '';
+      if (inputEditarCodigo) {
+        inputEditarCodigo.value = codigo || '';
+        updateCharCount(inputEditarCodigo, charCounterEditar);
+      }
+      openModal(modalEditar, inputEditarCodigo);
     });
   });
 
-  // Eventos de cierre
-  if (btnCloseModal) btnCloseModal.addEventListener('click', closeModal);
-  if (btnCancelModal) btnCancelModal.addEventListener('click', closeModal);
+  // Cierre mediante botones data-close-modal o backdrop
+  document.querySelectorAll('[data-close-modal]').forEach(function (btn) {
+    btn.addEventListener('click', function (e) {
+      var m = e.target.closest('.modal-overlay, .modal-backdrop');
+      if (m) {
+        m.classList.remove('active');
+        m.classList.remove('open');
+        m.setAttribute('aria-hidden', 'true');
+      }
+    });
+  });
 
-  // Cerrar al presionar Escape o clic fuera
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && modal && modal.classList.contains('active')) {
-      closeModal();
+  [modalCrear, modalEditar].forEach(function (m) {
+    if (m) {
+      m.addEventListener('click', function (e) {
+        if (e.target === m) closeModal(m);
+      });
     }
   });
 
-  if (modal) {
-    modal.addEventListener('click', function (e) {
-      if (e.target === modal) {
-        closeModal();
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      [modalCrear, modalEditar].forEach(closeModal);
+    }
+  });
+
+  // Auto-uppercase y contador en los inputs de código de nivel
+  document.querySelectorAll('.input-nivel-codigo').forEach(function (inp) {
+    inp.addEventListener('input', function () {
+      this.value = this.value.toUpperCase();
+      if (this === inputCrearCodigo) {
+        updateCharCount(this, charCounterCrear);
+      } else if (this === inputEditarCodigo) {
+        updateCharCount(this, charCounterEditar);
       }
     });
-  }
-
-  // Auto-uppercase y contador en el input del modal
-  if (inputCodigo) {
-    inputCodigo.addEventListener('input', function () {
-      this.value = this.value.toUpperCase();
-      updateCharCount();
-    });
-  }
+  });
 
   // 2. Confirmación accesible mediante Modal Estilizado antes de alternar estado
   var modalConfirmarNivel = document.getElementById('modalConfirmarEstadoNivel');

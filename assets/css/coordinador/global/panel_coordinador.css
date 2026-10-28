@@ -46,6 +46,18 @@
   --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
+/* Neutralización de transiciones durante la carga inicial de página (evita parpadeo/FOUC) */
+.preload,
+.preload *,
+body.preload,
+body.preload * {
+  -webkit-transition: none !important;
+  -moz-transition: none !important;
+  -ms-transition: none !important;
+  -o-transition: none !important;
+  transition: none !important;
+}
+
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
@@ -87,6 +99,7 @@ body {
   transition: var(--transition);
   box-shadow: 4px 0 20px rgba(33, 11, 38, 0.25);
   border-right: 1px solid rgba(244, 63, 94, 0.15);
+  overflow-x: hidden;
 }
 
 .sidebar-header {
@@ -167,6 +180,17 @@ body {
    ========================================================================== */
 .sidebar.collapsed {
   width: var(--sidebar-collapsed-width, 76px) !important;
+  overflow-x: hidden !important;
+}
+
+.sidebar.collapsed .sidebar-nav {
+  padding: 0.75rem 0.35rem !important;
+  overflow-x: hidden !important;
+}
+
+.sidebar.collapsed .sidebar-footer {
+  padding: 0.75rem 0.35rem !important;
+  overflow-x: hidden !important;
 }
 
 .sidebar.collapsed .brand-text,
@@ -212,33 +236,50 @@ body {
   margin-left: var(--sidebar-collapsed-width, 76px);
 }
 
-/* Tooltip al pasar el cursor sobre iconos en modo colapsado */
+/* ==========================================================================
+   Tooltip Flotante Universal del Menú Lateral Colapsado (Inmune a Overflow)
+   ========================================================================== */
 .sidebar.collapsed .nav-link-item::after {
-  content: attr(data-tooltip);
-  position: absolute;
-  left: calc(100% + 14px);
-  top: 50%;
-  transform: translateY(-50%);
+  display: none !important;
+}
+
+.sidebar-floating-tooltip {
+  position: fixed;
+  z-index: 99999;
   background: #1b0a1f;
   color: #ffffff;
   padding: 0.45rem 0.85rem;
   border-radius: 8px;
   font-size: 0.78rem;
   font-weight: 600;
+  letter-spacing: 0.01em;
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
   visibility: hidden;
-  transition: opacity 0.2s ease, transform 0.2s ease;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
-  border: 1px solid rgba(244, 63, 94, 0.3);
-  z-index: 1050;
+  transform: translateY(-50%) translateX(-6px);
+  transition: opacity 0.18s cubic-bezier(0.4, 0, 0.2, 1), transform 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(244, 63, 94, 0.35);
 }
 
-.sidebar.collapsed .nav-link-item:hover::after {
+.sidebar-floating-tooltip.visible {
   opacity: 1;
   visibility: visible;
-  transform: translateY(-50%) translateX(2px);
+  transform: translateY(-50%) translateX(0);
+}
+
+.sidebar-floating-tooltip::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: -5px;
+  transform: translateY(-50%);
+  width: 0;
+  height: 0;
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+  border-right: 5px solid #1b0a1f;
 }
 
 .close-sidebar-btn {
@@ -314,6 +355,23 @@ body {
   flex: 1;
   padding: 1rem;
   overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(244, 114, 182, 0.3) transparent;
+}
+
+.sidebar-nav::-webkit-scrollbar {
+  width: 5px;
+  height: 0px;
+}
+
+.sidebar-nav::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sidebar-nav::-webkit-scrollbar-thumb {
+  background: rgba(244, 114, 182, 0.25);
+  border-radius: 4px;
 }
 
 .nav-section-title {
@@ -405,6 +463,12 @@ body {
   transition: var(--transition);
 }
 
+.logout-link svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
 .logout-link:hover {
   background: rgba(244, 63, 94, 0.15);
   color: #ffffff;
@@ -415,6 +479,7 @@ body {
    ========================================================================== */
 .sidebar.collapsed {
   width: var(--sidebar-collapsed-width);
+  overflow-x: hidden;
 }
 
 .sidebar.collapsed .sidebar-header {
@@ -506,6 +571,7 @@ body {
   font-weight: 500;
   white-space: nowrap;
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
   transition: opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1), transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   box-shadow: 0 8px 22px rgba(17, 7, 20, 0.5);
@@ -523,6 +589,7 @@ body {
   border: 5px solid transparent;
   border-right-color: #2a112f;
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
   transition: opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   z-index: 1200;
@@ -531,12 +598,14 @@ body {
 .sidebar.collapsed .nav-item a:hover::after,
 .sidebar.collapsed .logout-link:hover::after {
   opacity: 1;
+  visibility: visible;
   transform: translateY(-50%) translateX(3px);
 }
 
 .sidebar.collapsed .nav-item a:hover::before,
 .sidebar.collapsed .logout-link:hover::before {
   opacity: 1;
+  visibility: visible;
 }
 
 /* ==========================================================================
@@ -549,6 +618,7 @@ body {
   flex-direction: column;
   min-height: 100vh;
   transition: var(--transition);
+  min-width: 0;
 }
 
 .main-content.sidebar-collapsed {
@@ -584,7 +654,14 @@ body {
   color: var(--primary);
   cursor: pointer;
   display: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
   transition: var(--transition);
+}
+
+.menu-toggle-btn svg {
+  pointer-events: none;
 }
 
 .menu-toggle-btn:hover {
@@ -708,7 +785,11 @@ body {
    Cuerpo del Dashboard
    ========================================================================== */
 .dashboard-body {
-  padding: 2rem;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 1.5rem clamp(1rem, 2.2vw, 2.5rem);
+  box-sizing: border-box;
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -779,7 +860,7 @@ body {
    ========================================================================== */
 .cards-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-template-columns: repeat(4, 1fr);
   gap: 1.5rem;
 }
 
@@ -909,6 +990,24 @@ body {
   background-color: #eff6ff;   /* Azul índigo suave */
   color: #2563eb;
   border: 1px solid #bfdbfe;
+}
+
+.card-icon-box.alumnos {
+  background-color: #f0fdfa;   /* Teal / turquesa suave */
+  color: #0d9488;
+  border: 1px solid #ccfbf1;
+}
+
+.card-icon-box.periodos {
+  background-color: #fdf2f8;   /* Rosa suave */
+  color: #db2777;
+  border: 1px solid #fbcfe8;
+}
+
+.card-icon-box.asignaciones {
+  background-color: #faf5ff;   /* Morado / Violeta suave */
+  color: #9333ea;
+  border: 1px solid #e9d5ff;
 }
 
 .card-icon-box.asistencias {
@@ -1210,7 +1309,7 @@ body {
 /* ==========================================================================
    Responsividad (Media Queries)
    ========================================================================== */
-@media (max-width: 1024px) {
+@media (max-width: 1200px) {
   .cards-grid {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -1266,6 +1365,55 @@ body {
 }
 
 @media (max-width: 640px) {
+  .top-header {
+    height: 62px;
+    min-height: 62px;
+    padding: 0 0.85rem;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    gap: 0.65rem;
+  }
+
+  .header-left {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    overflow: hidden;
+  }
+
+  .header-title-box {
+    min-width: 0;
+    flex: 1 1 auto;
+    overflow: hidden;
+  }
+
+  .header-title-box h1,
+  .header-title-box p {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .header-right {
+    width: auto;
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
+
+  .header-date-badge {
+    display: none;
+  }
+
+  .header-date-badge span {
+    overflow-wrap: anywhere;
+  }
+
   .header-user-details {
     display: none;
   }
@@ -1757,6 +1905,116 @@ body {
   color: #842029;
 }
 
+/* ==========================================================================
+   Componente Global Estandarizado de Exportaciones (Excel, PDF, CSV)
+   ========================================================================== */
+.export-actions,
+.toolbar-actions .export-btn-group,
+.export-btn-group,
+.export-dropdown,
+.ad-export-actions {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 0.5rem !important;
+  flex-wrap: wrap !important;
+  flex-shrink: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+}
+
+.export-label {
+  font-size: 0.78rem !important;
+  font-weight: 700 !important;
+  color: var(--text-muted, #865d86) !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.04em !important;
+  margin-right: 0.2rem !important;
+  white-space: nowrap !important;
+}
+
+.btn-export,
+.ad-btn-export {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 0.45rem !important;
+  padding: 0.55rem 0.92rem !important;
+  border-radius: 9px !important;
+  font-size: 0.84rem !important;
+  font-weight: 600 !important;
+  text-decoration: none !important;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  white-space: nowrap !important;
+  border: 1px solid transparent !important;
+  cursor: pointer !important;
+  line-height: 1 !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02) !important;
+}
+
+.btn-export svg,
+.ad-btn-export svg {
+  width: 15px !important;
+  height: 15px !important;
+  flex-shrink: 0 !important;
+}
+
+/* 1. Botón Excel (Verde Suave) */
+.btn-export.btn-xlsx,
+.btn-export.excel,
+.ad-btn-export-excel {
+  background: #f0fdf4 !important;
+  color: #15803d !important;
+  border-color: #bbf7d0 !important;
+}
+
+.btn-export.btn-xlsx:hover,
+.btn-export.excel:hover,
+.ad-btn-export-excel:hover {
+  background: #dcfce7 !important;
+  border-color: #86efac !important;
+  color: #166534 !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 4px 6px -1px rgba(21, 128, 61, 0.12) !important;
+}
+
+/* 2. Botón PDF (Rojo Suave) */
+.btn-export.btn-pdf,
+.btn-export.pdf,
+.ad-btn-export-pdf {
+  background: #fef2f2 !important;
+  color: #b91c1c !important;
+  border-color: #fecaca !important;
+}
+
+.btn-export.btn-pdf:hover,
+.btn-export.pdf:hover,
+.ad-btn-export-pdf:hover {
+  background: #fee2e2 !important;
+  border-color: #fca5a5 !important;
+  color: #991b1b !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 4px 6px -1px rgba(185, 28, 28, 0.12) !important;
+}
+
+/* 3. Botón CSV (Gris Slate Suave) */
+.btn-export.btn-csv,
+.btn-export.csv,
+.ad-btn-export-csv {
+  background: #f8fafc !important;
+  color: #334155 !important;
+  border-color: #cbd5e1 !important;
+}
+
+.btn-export.btn-csv:hover,
+.btn-export.csv:hover,
+.ad-btn-export-csv:hover {
+  background: #f1f5f9 !important;
+  border-color: #94a3b8 !important;
+  color: #0f172a !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 4px 6px -1px rgba(51, 65, 85, 0.12) !important;
+}
 
 
 

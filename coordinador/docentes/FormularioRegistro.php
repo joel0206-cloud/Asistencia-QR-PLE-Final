@@ -8,6 +8,21 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/FuncionesDocentes.php';
+
+// Fallbacks de variables cuando la vista es inspeccionada de forma aislada
+$tabActivo = $tabActivo ?? 'directorio';
+$altaExitosa = $altaExitosa ?? null;
+$rolDisponible = $rolDisponible ?? true;
+$errores = $errores ?? [];
+$valores = $valores ?? [
+    'numero_docente'   => '',
+    'nombre'           => '',
+    'apellido_paterno' => '',
+    'apellido_materno' => '',
+    'correo'           => '',
+    'telefono'         => '',
+];
+$csrfToken = $csrfToken ?? '';
 ?>
 <!-- ==============================================================
      OPCIÓN 2: SUBIR DOCENTE MANUALMENTE (REGISTRO INDIVIDUAL)

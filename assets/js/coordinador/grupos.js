@@ -1,6 +1,6 @@
 /**
  * ASISTENCIA QR - Módulo de Grupos
- * Archivo: assets/js/coordinador/grupos/grupos.js
+ * Archivo: assets/js/coordinador/grupos.js
  * Responsabilidad: Filtros en tiempo real, sincronización de exportaciones y control de modales accesibles.
  */
 
@@ -185,7 +185,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!btn) return;
 
     const idGrupo = btn.getAttribute('data-id');
-    const nombreGrupo = btn.getAttribute('data-nombre');
+    const nombreGrupo = btn.getAttribute('data-nombre') || '';
     const estadoActual = btn.getAttribute('data-estado');
     const dependencias = parseInt(btn.getAttribute('data-dependencias') || '0', 10);
 
@@ -198,13 +198,23 @@ document.addEventListener('DOMContentLoaded', () => {
     const accion = (estadoActual === 'Activo') ? 'desactivar' : 'activar';
     const accionCap = (estadoActual === 'Activo') ? 'Desactivar' : 'Activar';
 
-    let advertencia = `¿Está seguro de que desea ${accion} el grupo «<strong>${nombreGrupo}</strong>»?`;
-    if (estadoActual === 'Activo' && dependencias > 0) {
-      advertencia += `<br><br><span style="color: #b91c1c; font-size: 0.88rem;">Nota importante: Este grupo cuenta con ${dependencias} asignación(es) vinculadas. No se borrará ningún dato, pero quedará marcado como inactivo.</span>`;
-    }
-
     if (textoMensaje) {
-      textoMensaje.innerHTML = advertencia;
+      textoMensaje.replaceChildren();
+      textoMensaje.append(document.createTextNode(`¿Está seguro de que desea ${accion} el grupo «`));
+
+      const nombreDestacado = document.createElement('strong');
+      nombreDestacado.textContent = nombreGrupo;
+      textoMensaje.append(nombreDestacado, document.createTextNode('»?'));
+
+      if (estadoActual === 'Activo' && dependencias > 0) {
+        textoMensaje.append(document.createElement('br'), document.createElement('br'));
+
+        const notaDependencias = document.createElement('span');
+        notaDependencias.style.color = '#b91c1c';
+        notaDependencias.style.fontSize = '0.88rem';
+        notaDependencias.textContent = `Nota importante: Este grupo cuenta con ${dependencias} asignación(es) vinculadas. No se borrará ningún dato, pero quedará marcado como inactivo.`;
+        textoMensaje.append(notaDependencias);
+      }
     }
 
     if (btnSubmit) {

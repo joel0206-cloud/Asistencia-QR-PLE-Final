@@ -218,10 +218,9 @@ function procesarAltaIndividual(PDO $pdo, bool $rolDisponible, array &$valores):
         'telefono' => limpiarTexto(campoPost('telefono')),
     ];
 
-    if ($valores['numero_docente'] === '' || mb_strlen($valores['numero_docente']) < 3 || mb_strlen($valores['numero_docente']) > 30) {
-        $errores['numero_docente'] = 'El número de docente debe tener entre 3 y 30 caracteres.';
-    } elseif (preg_match('/^[A-Z0-9_\-]+$/', $valores['numero_docente']) !== 1) {
-        $errores['numero_docente'] = 'Use solo letras sin acento, números, guion (-) o guion bajo (_).';
+    $errorNumeroDocente = obtenerErrorNumeroDocente($valores['numero_docente']);
+    if ($errorNumeroDocente !== null) {
+        $errores['numero_docente'] = $errorNumeroDocente;
     }
 
     if ($valores['nombre'] === '' || !textoPersonaValido($valores['nombre'], 2, 80)) {

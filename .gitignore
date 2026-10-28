@@ -1,7 +1,15 @@
-# Asistente de IA y entorno de desarrollo
+# Asistente de IA (entorno local del IDE, memoria y agentes)
 .gemini/
 .agents/
+.codex/
 AGENTS.md
+GEMINI.md
+docs/ai-context/
+
+# Variables de entorno y credenciales sensibles locales
+.env
+.env.local
+.env.*.local
 
 # Archivos de bloqueo de instalación local
 config/.coord_instalado.lock

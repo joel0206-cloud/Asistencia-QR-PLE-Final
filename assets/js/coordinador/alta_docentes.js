@@ -84,7 +84,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const filtroEstado = document.getElementById('filtroEstadoSelect');
   const tablaDocentes = document.getElementById('tablaDocentes');
   const contadorDocentes = document.getElementById('contadorDocentes');
-  const btnExportar = document.getElementById('btnExportarDocentes');
+  const botonesExportar = document.querySelectorAll('.js-exportar-docentes');
 
   const normalizar = (texto) => (texto || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
 
@@ -129,16 +129,23 @@ document.addEventListener('DOMContentLoaded', () => {
       contadorDocentes.textContent = `Mostrando ${visibles} de ${total} docentes`;
     }
 
-    // Actualizar link de exportación con el estado actual filtrado si aplica
-    if (btnExportar) {
-      let urlExport = 'AltaDocentes.php?accion=exportar_docentes';
-      if (estadoSeleccionado === 'activo') {
-        urlExport += '&estado=Activo';
-      } else if (estadoSeleccionado === 'inactivo') {
-        urlExport += '&estado=Inactivo';
+    // Mantener búsqueda y estado en cada formato de exportación.
+    botonesExportar.forEach((boton) => {
+      const parametros = new URLSearchParams({
+        accion: 'exportar_docentes',
+        formato: boton.dataset.formato || 'csv'
+      });
+      const busquedaActual = buscarInput ? buscarInput.value.trim() : '';
+      if (busquedaActual !== '') {
+        parametros.set('busqueda', busquedaActual);
       }
-      btnExportar.href = urlExport;
-    }
+      if (estadoSeleccionado === 'activo') {
+        parametros.set('estado', 'Activo');
+      } else if (estadoSeleccionado === 'inactivo') {
+        parametros.set('estado', 'Inactivo');
+      }
+      boton.href = `AltaDocentes.php?${parametros.toString()}`;
+    });
   };
 
   if (buscarInput) {
@@ -262,14 +269,18 @@ document.addEventListener('DOMContentLoaded', () => {
   /* ==========================================================================
      5. Carga Masiva: Dropzone y Previsualización
      ========================================================================== */
-  const dropzone = document.getElementById('adDropzone');
-  const archivoInput = document.getElementById('archivoDocentes');
-  const fileSelectedBox = document.getElementById('fileSelectedBox');
+  const dropzone = document.getElementById('dropzoneDocentes');
+  const archivoInput = document.getElementById('inputArchivoDocentes');
+  const dropzoneEmpty = document.getElementById('dropzoneEmpty');
+  const fileSelectedBox = document.getElementById('dropzonePreview');
   const selectedFileName = document.getElementById('selectedFileName');
   const selectedFileSize = document.getElementById('selectedFileSize');
   const removeFileBtn = document.getElementById('removeFileBtn');
   const btnProcesarImportacion = document.getElementById('btnProcesarImportacion');
-  const formImportacion = document.getElementById('formImportacionMasiva');
+  const formImportacion = document.getElementById('formImportacionDocentes');
+  const archivoError = document.getElementById('archivoDocentesError');
+  const extensionesImportacionPermitidas = new Set(['csv', 'txt']);
+  const tamanoMaximoImportacion = 5 * 1024 * 1024;
 
   const formatearTamano = (bytes) => {
     if (bytes < 1024) return `${bytes} B`;
@@ -277,23 +288,67 @@ document.addEventListener('DOMContentLoaded', () => {
     return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
   };
 
+  const mostrarErrorArchivo = (mensaje) => {
+    if (archivoError) archivoError.textContent = mensaje;
+    if (dropzone) {
+      if (mensaje) {
+        dropzone.setAttribute('aria-invalid', 'true');
+      } else {
+        dropzone.removeAttribute('aria-invalid');
+      }
+    }
+    if (archivoInput) archivoInput.setCustomValidity(mensaje);
+  };
+
+  const obtenerErrorArchivo = (archivo) => {
+    if (!archivo) return 'Seleccione un archivo CSV o TXT para continuar.';
+
+    const partesNombre = archivo.name.toLowerCase().split('.');
+    const extension = partesNombre.length > 1 ? partesNombre.pop() : '';
+    if (!extensionesImportacionPermitidas.has(extension)) {
+      return 'El formato seleccionado no es compatible. Utilice únicamente archivos CSV o TXT.';
+    }
+
+    if (archivo.size > tamanoMaximoImportacion) {
+      return 'El archivo supera el límite máximo permitido de 5 MB.';
+    }
+
+    return '';
+  };
+
   const actualizarArchivoSeleccionado = (archivo) => {
     if (!archivo) {
       if (fileSelectedBox) fileSelectedBox.style.display = 'none';
+      if (dropzoneEmpty) dropzoneEmpty.style.display = '';
       if (btnProcesarImportacion) btnProcesarImportacion.disabled = true;
       return;
     }
 
     if (selectedFileName) selectedFileName.textContent = archivo.name;
     if (selectedFileSize) selectedFileSize.textContent = formatearTamano(archivo.size);
+    if (dropzoneEmpty) dropzoneEmpty.style.display = 'none';
     if (fileSelectedBox) fileSelectedBox.style.display = 'flex';
     if (btnProcesarImportacion) btnProcesarImportacion.disabled = false;
+  };
+
+  const procesarArchivoSeleccionado = (archivo) => {
+    const mensajeError = obtenerErrorArchivo(archivo);
+    if (mensajeError) {
+      if (archivoInput) archivoInput.value = '';
+      actualizarArchivoSeleccionado(null);
+      mostrarErrorArchivo(mensajeError);
+      return false;
+    }
+
+    mostrarErrorArchivo('');
+    actualizarArchivoSeleccionado(archivo);
+    return true;
   };
 
   if (archivoInput) {
     archivoInput.addEventListener('change', () => {
       const archivo = archivoInput.files && archivoInput.files[0];
-      actualizarArchivoSeleccionado(archivo);
+      procesarArchivoSeleccionado(archivo);
     });
   }
 
@@ -318,8 +373,32 @@ document.addEventListener('DOMContentLoaded', () => {
       const dt = e.dataTransfer;
       const archivos = dt ? dt.files : null;
       if (archivos && archivos.length > 0 && archivoInput) {
-        archivoInput.files = archivos;
-        actualizarArchivoSeleccionado(archivos[0]);
+        if (archivos.length > 1) {
+          archivoInput.value = '';
+          actualizarArchivoSeleccionado(null);
+          mostrarErrorArchivo('Seleccione un solo archivo CSV o TXT por importación.');
+          return;
+        }
+
+        const archivo = archivos[0];
+        const mensajeError = obtenerErrorArchivo(archivo);
+        if (mensajeError) {
+          archivoInput.value = '';
+          actualizarArchivoSeleccionado(null);
+          mostrarErrorArchivo(mensajeError);
+          return;
+        }
+
+        try {
+          archivoInput.files = archivos;
+        } catch {
+          archivoInput.value = '';
+          actualizarArchivoSeleccionado(null);
+          mostrarErrorArchivo('El navegador no pudo adjuntar el archivo arrastrado. Selecciónelo mediante el explorador de archivos.');
+          return;
+        }
+
+        procesarArchivoSeleccionado(archivoInput.files && archivoInput.files[0]);
       }
     });
   }
@@ -330,11 +409,22 @@ document.addEventListener('DOMContentLoaded', () => {
       e.stopPropagation();
       if (archivoInput) archivoInput.value = '';
       actualizarArchivoSeleccionado(null);
+      mostrarErrorArchivo('');
     });
   }
 
   if (formImportacion) {
-    formImportacion.addEventListener('submit', () => {
+    formImportacion.addEventListener('submit', (e) => {
+      const archivo = archivoInput && archivoInput.files ? archivoInput.files[0] : null;
+      const mensajeError = obtenerErrorArchivo(archivo);
+      if (mensajeError) {
+        e.preventDefault();
+        actualizarArchivoSeleccionado(null);
+        mostrarErrorArchivo(mensajeError);
+        if (dropzone) dropzone.focus();
+        return;
+      }
+
       if (btnProcesarImportacion) {
         btnProcesarImportacion.disabled = true;
         btnProcesarImportacion.textContent = 'Procesando archivo…';
@@ -529,10 +619,16 @@ document.addEventListener('DOMContentLoaded', () => {
     const accion = (estadoActual === 'Activo') ? 'desactivar' : 'activar';
     const accionCap = (estadoActual === 'Activo') ? 'Desactivar' : 'Activar';
 
-    const advertencia = `¿Está seguro de que desea ${accion} al docente «<strong>${nombre}</strong>» (${numero})?`;
-
     if (textoConfirmarDocente) {
-      textoConfirmarDocente.innerHTML = advertencia;
+      textoConfirmarDocente.replaceChildren();
+      textoConfirmarDocente.append(document.createTextNode(`¿Está seguro de que desea ${accion} al docente «`));
+
+      const nombreDestacado = document.createElement('strong');
+      nombreDestacado.textContent = nombre;
+      textoConfirmarDocente.append(
+        nombreDestacado,
+        document.createTextNode(`» (${numero})?`)
+      );
     }
 
     if (btnSubmitConfirmarDocente) {

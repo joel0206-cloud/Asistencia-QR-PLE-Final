@@ -1,0 +1,436 @@
+<?php
+/**
+ * ASISTENCIA QR - Módulo de Asignaciones Académicas
+ * Archivo: CrudAsignaciones.php
+ * Responsabilidad: Operaciones de escritura (asignar docente, reasignar, cambiar estado, inscribir, cambiar grupo y baja de alumnos)
+ *                  con estricto control transaccional, validaciones PDO y protección CSRF.
+ */
+
+declare(strict_types=1);
+
+require_once __DIR__ . '/ConsultasAsignaciones.php';
+
+const CSRF_CLAVE_ASIGNACIONES = 'csrf_token_asignaciones';
+
+/**
+ * Genera o recupera el token CSRF para el módulo de asignaciones.
+ */
+function obtenerCsrfTokenAsignaciones(): string
+{
+    if (empty($_SESSION[CSRF_CLAVE_ASIGNACIONES]) || !is_string($_SESSION[CSRF_CLAVE_ASIGNACIONES])) {
+        $_SESSION[CSRF_CLAVE_ASIGNACIONES] = bin2hex(random_bytes(32));
+    }
+    return $_SESSION[CSRF_CLAVE_ASIGNACIONES];
+}
+
+/**
+ * Valida un token CSRF provisto contra la sesión actual.
+ */
+function csrfAsignacionesValido(?string $token): bool
+{
+    return is_string($token) && hash_equals((string) ($_SESSION[CSRF_CLAVE_ASIGNACIONES] ?? ''), $token);
+}
+
+/**
+ * Estructura de retorno estandarizada para operaciones CRUD.
+ */
+function resultadoAsignacion(bool $exito, string $mensaje, string $tipo = '', string $nombre = '', string $accion = ''): array
+{
+    return [
+        'exito'   => $exito,
+        'mensaje' => $mensaje,
+        'tipo'    => $tipo,
+        'nombre'  => $nombre,
+        'accion'  => $accion,
+    ];
+}
+
+/**
+ * Valida que el periodo y el grupo existan y pertenezcan a un contexto académico activo.
+ */
+function validarContextoAsignable(PDO $pdo, int $periodo, int $grupo): ?string
+{
+    $stmt = $pdo->prepare('SELECT p.estado AS periodo_estado,
+                                  g.estado AS grupo_estado,
+                                  n.estado AS nivel_estado,
+                                  g.nombre_grupo,
+                                  n.nombre_level
+                             FROM periodos_escolares p 
+                            CROSS JOIN grupos g 
+                            INNER JOIN niveles n ON n.id_nivel = g.id_nivel 
+                            WHERE p.id_periodo = :periodo 
+                              AND g.id_grupo = :grupo 
+                            LIMIT 1');
+    $stmt->execute([':periodo' => $periodo, ':grupo' => $grupo]);
+    $fila = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    if (!$fila) {
+        return 'El periodo escolar o grupo seleccionado no existe en el sistema.';
+    }
+
+    if ($fila['periodo_estado'] !== 'Activo') {
+        return 'Solo es posible realizar o modificar asignaciones en periodos escolares activos.';
+    }
+
+    if ($fila['grupo_estado'] !== 'Activo' || $fila['nivel_estado'] !== 'Activo') {
+        return 'Tanto el grupo como su nivel de inglés deben estar activos para gestionar asignaciones.';
+    }
+
+    return null;
+}
+
+/**
+ * Crea una nueva asignación de docente a un grupo en un periodo escolar.
+ * Regla: Un grupo solo puede tener un docente activo por periodo escolar.
+ */
+function crearAsignacionDocente(PDO $pdo, int $periodo, int $grupo, string $docente): array
+{
+    if ($periodo <= 0 || $grupo <= 0 || trim($docente) === '') {
+        return resultadoAsignacion(false, 'Debe seleccionar un periodo escolar, un grupo y un docente válidos.');
+    }
+
+    $errorContexto = validarContextoAsignable($pdo, $periodo, $grupo);
+    if ($errorContexto !== null) {
+        return resultadoAsignacion(false, $errorContexto);
+    }
+
+    // Verificar docente activo (rol 2)
+    $stmtDoc = $pdo->prepare("SELECT CONCAT(nombre, ' ', apellido_paterno) AS nom FROM usuarios WHERE numero_docente = :docente AND id_rol = 2 AND estado = 'Activo'");
+    $stmtDoc->execute([':docente' => $docente]);
+    $docenteFila = $stmtDoc->fetch(PDO::FETCH_ASSOC);
+    if (!$docenteFila) {
+        return resultadoAsignacion(false, 'El docente seleccionado no existe o no se encuentra activo.');
+    }
+
+    // Obtener información del grupo para notificaciones comprensibles
+    $stmtG = $pdo->prepare('SELECT g.nombre_grupo, n.nombre_level FROM grupos g INNER JOIN niveles n ON n.id_nivel = g.id_nivel WHERE g.id_grupo = :grupo');
+    $stmtG->execute([':grupo' => $grupo]);
+    $infoG = $stmtG->fetch(PDO::FETCH_ASSOC) ?: ['nombre_grupo' => (string) $grupo, 'nombre_level' => ''];
+    $nombreDescriptivo = $infoG['nombre_level'] . ' - ' . $infoG['nombre_grupo'];
+
+    // Comprobar si ya existe un docente activo en este grupo y periodo
+    $stmtCheck = $pdo->prepare("SELECT 1 FROM asignaciones_docente WHERE id_grupo = :grupo AND id_periodo = :periodo AND estado = 'Activa'");
+    $stmtCheck->execute([':grupo' => $grupo, ':periodo' => $periodo]);
+    if ($stmtCheck->fetchColumn()) {
+        return resultadoAsignacion(false, 'El grupo seleccionado ya cuenta con un docente activo asignado en este periodo.');
+    }
+
+    try {
+        $insert = $pdo->prepare("INSERT INTO asignaciones_docente (numero_docente, id_grupo, id_periodo, estado) 
+                                 VALUES (:docente, :grupo, :periodo, 'Activa')");
+        $insert->execute([
+            ':docente' => $docente,
+            ':grupo'   => $grupo,
+            ':periodo' => $periodo,
+        ]);
+
+        return resultadoAsignacion(true, '', 'la asignación para el grupo', $nombreDescriptivo, 'crear');
+    } catch (PDOException $e) {
+        error_log('[BD Error] crearAsignacionDocente: ' . $e->getMessage());
+        if ($e->getCode() === '23000') {
+            return resultadoAsignacion(false, 'El grupo ya cuenta con una asignación activa en este periodo escolar.');
+        }
+        return resultadoAsignacion(false, 'No fue posible registrar la asignación docente debido a un error interno.');
+    }
+}
+
+/**
+ * Reasigna el docente de un grupo conservando el historial (desactiva la asignación actual e inserta la nueva).
+ */
+function reasignarDocente(PDO $pdo, int $idAsignacionDocente, string $nuevoDocente): array
+{
+    $actual = obtenerAsignacionPorId($pdo, $idAsignacionDocente);
+    if (!$actual || $actual['estado'] !== 'Activa') {
+        return resultadoAsignacion(false, 'La asignación docente seleccionada no existe o ya no se encuentra activa.');
+    }
+
+    if (trim($nuevoDocente) === '' || $nuevoDocente === $actual['numero_docente']) {
+        return resultadoAsignacion(false, 'Seleccione un docente activo diferente al actualmente asignado.');
+    }
+
+    $errorContexto = validarContextoAsignable($pdo, (int) $actual['id_periodo'], (int) $actual['id_grupo']);
+    if ($errorContexto !== null) {
+        return resultadoAsignacion(false, $errorContexto);
+    }
+
+    $stmtDoc = $pdo->prepare("SELECT 1 FROM usuarios WHERE numero_docente = :docente AND id_rol = 2 AND estado = 'Activo'");
+    $stmtDoc->execute([':docente' => $nuevoDocente]);
+    if (!$stmtDoc->fetchColumn()) {
+        return resultadoAsignacion(false, 'El nuevo docente seleccionado no está disponible.');
+    }
+
+    $nombreDescriptivo = $actual['nombre_level'] . ' - ' . $actual['nombre_grupo'];
+
+    $transaccionIniciadaAqui = false;
+    try {
+        if (!$pdo->inTransaction()) {
+            $pdo->beginTransaction();
+            $transaccionIniciadaAqui = true;
+        }
+
+        // 1. Desactivar asignación previa conservando su historial
+        $upd = $pdo->prepare("UPDATE asignaciones_docente 
+                                 SET estado = 'Inactiva' 
+                               WHERE id_asignacion_docente = :id 
+                                 AND estado = 'Activa'");
+        $upd->execute([':id' => $idAsignacionDocente]);
+
+        // 2. Insertar nueva asignación activa con el nuevo docente
+        $ins = $pdo->prepare("INSERT INTO asignaciones_docente (numero_docente, id_grupo, id_periodo, estado) 
+                              VALUES (:docente, :grupo, :periodo, 'Activa')");
+        $ins->execute([
+            ':docente' => $nuevoDocente,
+            ':grupo'   => $actual['id_grupo'],
+            ':periodo' => $actual['id_periodo'],
+        ]);
+
+        if ($transaccionIniciadaAqui && $pdo->inTransaction()) {
+            $pdo->commit();
+        }
+        return resultadoAsignacion(true, '', 'la reasignación docente para el grupo', $nombreDescriptivo, 'editar');
+    } catch (Throwable $e) {
+        if ($transaccionIniciadaAqui && $pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        error_log('[BD Error] reasignarDocente: ' . $e->getMessage());
+        return resultadoAsignacion(false, 'No fue posible completar la reasignación docente.');
+    }
+}
+
+/**
+ * Activa o desactiva una asignación docente existente.
+ */
+function cambiarEstadoAsignacionDocente(PDO $pdo, int $idAsignacionDocente): array
+{
+    $actual = obtenerAsignacionPorId($pdo, $idAsignacionDocente);
+    if (!$actual) {
+        return resultadoAsignacion(false, 'La asignación seleccionada no existe en el sistema.');
+    }
+
+    $errorContexto = validarContextoAsignable($pdo, (int) $actual['id_periodo'], (int) $actual['id_grupo']);
+    if ($errorContexto !== null) {
+        return resultadoAsignacion(false, $errorContexto);
+    }
+
+    $nuevoEstado = ($actual['estado'] === 'Activa') ? 'Inactiva' : 'Activa';
+    $nombreDescriptivo = $actual['nombre_level'] . ' - ' . $actual['nombre_grupo'];
+
+    // Si se desea activar, verificar que no haya otro docente activo en este grupo y periodo
+    if ($nuevoEstado === 'Activa') {
+        $stmtCheck = $pdo->prepare("SELECT 1 FROM asignaciones_docente 
+                                     WHERE id_grupo = :grupo 
+                                       AND id_periodo = :periodo 
+                                       AND estado = 'Activa' 
+                                       AND id_asignacion_docente <> :id");
+        $stmtCheck->execute([
+            ':grupo'   => $actual['id_grupo'],
+            ':periodo' => $actual['id_periodo'],
+            ':id'      => $idAsignacionDocente,
+        ]);
+        if ($stmtCheck->fetchColumn()) {
+            return resultadoAsignacion(false, 'No es posible activar esta asignación porque el grupo ya cuenta con otro docente activo en este periodo.');
+        }
+    }
+
+    try {
+        $upd = $pdo->prepare('UPDATE asignaciones_docente SET estado = :estado WHERE id_asignacion_docente = :id');
+        $upd->execute([
+            ':estado' => $nuevoEstado,
+            ':id'     => $idAsignacionDocente,
+        ]);
+
+        $accion = ($nuevoEstado === 'Activa') ? 'activar' : 'desactivar';
+        return resultadoAsignacion(true, '', 'la asignación docente del grupo', $nombreDescriptivo, $accion);
+    } catch (PDOException $e) {
+        error_log('[BD Error] cambiarEstadoAsignacionDocente: ' . $e->getMessage());
+        return resultadoAsignacion(false, 'No fue posible cambiar el estado de la asignación.');
+    }
+}
+
+/**
+ * Inscribe uno o varios alumnos a un grupo en un periodo escolar.
+ * Valida que el grupo tenga docente activo y que ningún alumno esté asignado a otro grupo en el mismo periodo.
+ */
+function inscribirAlumnos(PDO $pdo, int $periodo, int $grupo, array $matriculas): array
+{
+    $matriculasLimpias = array_values(array_unique(array_filter(array_map('trim', array_map('strval', $matriculas)))));
+    if (empty($matriculasLimpias)) {
+        return resultadoAsignacion(false, 'Seleccione al menos un alumno para inscribir en el grupo.');
+    }
+
+    $errorContexto = validarContextoAsignable($pdo, $periodo, $grupo);
+    if ($errorContexto !== null) {
+        return resultadoAsignacion(false, $errorContexto);
+    }
+
+    // Regla: El grupo debe tener docente activo asignado antes de inscribir alumnos
+    $stmtDoc = $pdo->prepare("SELECT 1 FROM asignaciones_docente WHERE id_grupo = :grupo AND id_periodo = :periodo AND estado = 'Activa'");
+    $stmtDoc->execute([':grupo' => $grupo, ':periodo' => $periodo]);
+    if (!$stmtDoc->fetchColumn()) {
+        return resultadoAsignacion(false, 'El grupo debe contar con un maestro activo asignado antes de poder inscribir alumnos.');
+    }
+
+    // Obtener nombre del grupo
+    $stmtG = $pdo->prepare('SELECT g.nombre_grupo, n.nombre_level FROM grupos g INNER JOIN niveles n ON n.id_nivel = g.id_nivel WHERE g.id_grupo = :grupo');
+    $stmtG->execute([':grupo' => $grupo]);
+    $infoG = $stmtG->fetch(PDO::FETCH_ASSOC) ?: ['nombre_grupo' => (string) $grupo, 'nombre_level' => ''];
+    $nombreGrupo = $infoG['nombre_level'] . ' - ' . $infoG['nombre_grupo'];
+
+    $transaccionIniciadaAqui = false;
+    try {
+        if (!$pdo->inTransaction()) {
+            $pdo->beginTransaction();
+            $transaccionIniciadaAqui = true;
+        }
+
+        $stmtValida = $pdo->prepare("SELECT 1 FROM alumnos a 
+                                      WHERE a.matricula = :mat 
+                                        AND a.estado = 'Activo' 
+                                        AND NOT EXISTS (
+                                            SELECT 1 FROM asignaciones_alumno aa 
+                                             WHERE aa.matricula = a.matricula 
+                                               AND aa.id_periodo = :periodo 
+                                               AND aa.fecha_fin IS NULL
+                                        )");
+
+        $stmtInserta = $pdo->prepare('INSERT INTO asignaciones_alumno (matricula, id_grupo, id_periodo, fecha_inicio) 
+                                      VALUES (:mat, :grupo, :periodo, CURDATE())');
+
+        foreach ($matriculasLimpias as $mat) {
+            $stmtValida->execute([':mat' => $mat, ':periodo' => $periodo]);
+            if (!$stmtValida->fetchColumn()) {
+                throw new RuntimeException("El alumno con matrícula '{$mat}' no está disponible o ya se encuentra asignado a un grupo en este periodo.");
+            }
+            $stmtInserta->execute([
+                ':mat'     => $mat,
+                ':grupo'   => $grupo,
+                ':periodo' => $periodo,
+            ]);
+        }
+
+        if ($transaccionIniciadaAqui && $pdo->inTransaction()) {
+            $pdo->commit();
+        }
+        $totalInscritos = count($matriculasLimpias);
+        return resultadoAsignacion(true, '', 'la inscripción de ' . $totalInscritos . ' alumno(s) en', $nombreGrupo, 'crear');
+    } catch (Throwable $e) {
+        if ($transaccionIniciadaAqui && $pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        error_log('[BD Error] inscribirAlumnos: ' . $e->getMessage());
+        return resultadoAsignacion(false, ($e instanceof RuntimeException) ? $e->getMessage() : 'No fue posible completar la inscripción de los alumnos.');
+    }
+}
+
+/**
+ * Da de baja a un alumno de su grupo actual conservando el historial (registra fecha_fin = CURDATE()).
+ */
+function darBajaAlumno(PDO $pdo, int $idAsignacionAlumno): array
+{
+    $stmt = $pdo->prepare('SELECT aa.*, p.estado AS periodo_estado,
+                                  CONCAT(a.nombre, " ", a.apellido_paterno) AS nombre_alumno,
+                                  g.nombre_grupo, n.nombre_level
+                             FROM asignaciones_alumno aa 
+                             INNER JOIN periodos_escolares p ON p.id_periodo = aa.id_periodo 
+                             INNER JOIN alumnos a ON a.matricula = aa.matricula
+                             INNER JOIN grupos g ON g.id_grupo = aa.id_grupo
+                             INNER JOIN niveles n ON n.id_nivel = g.id_nivel
+                            WHERE aa.id_asignacion_alumno = :id 
+                              AND aa.fecha_fin IS NULL 
+                            LIMIT 1');
+    $stmt->execute([':id' => $idAsignacionAlumno]);
+    $fila = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    if (!$fila) {
+        return resultadoAsignacion(false, 'La inscripción del alumno seleccionada no existe o ya fue dada de baja anteriormente.');
+    }
+
+    if ($fila['periodo_estado'] !== 'Activo') {
+        return resultadoAsignacion(false, 'Solo es posible gestionar bajas de alumnos en periodos escolares activos.');
+    }
+
+    try {
+        $upd = $pdo->prepare('UPDATE asignaciones_alumno SET fecha_fin = CURDATE() WHERE id_asignacion_alumno = :id');
+        $upd->execute([':id' => $idAsignacionAlumno]);
+
+        return resultadoAsignacion(true, '', 'la baja del alumno', (string) $fila['nombre_alumno'], 'desactivar');
+    } catch (PDOException $e) {
+        error_log('[BD Error] darBajaAlumno: ' . $e->getMessage());
+        return resultadoAsignacion(false, 'No fue posible procesar la baja del alumno.');
+    }
+}
+
+/**
+ * Cambia a un alumno de grupo en el mismo periodo conservando el historial.
+ * Cierra la inscripción previa (fecha_fin = CURDATE()) y crea una nueva en el grupo destino.
+ */
+function cambiarGrupoAlumno(PDO $pdo, int $idAsignacionAlumno, int $nuevoGrupo): array
+{
+    $stmt = $pdo->prepare('SELECT aa.*, 
+                                  CONCAT(a.nombre, " ", a.apellido_paterno) AS nombre_alumno
+                             FROM asignaciones_alumno aa 
+                             INNER JOIN alumnos a ON a.matricula = aa.matricula
+                            WHERE aa.id_asignacion_alumno = :id 
+                              AND aa.fecha_fin IS NULL 
+                            LIMIT 1');
+    $stmt->execute([':id' => $idAsignacionAlumno]);
+    $actual = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    if (!$actual) {
+        return resultadoAsignacion(false, 'La inscripción del alumno seleccionada no se encuentra activa.');
+    }
+
+    if ($nuevoGrupo <= 0 || $nuevoGrupo === (int) $actual['id_grupo']) {
+        return resultadoAsignacion(false, 'Seleccione un grupo destino diferente al grupo actual.');
+    }
+
+    $errorContexto = validarContextoAsignable($pdo, (int) $actual['id_periodo'], $nuevoGrupo);
+    if ($errorContexto !== null) {
+        return resultadoAsignacion(false, $errorContexto);
+    }
+
+    // Regla: El nuevo grupo debe tener un docente activo en este periodo
+    $stmtDoc = $pdo->prepare("SELECT 1 FROM asignaciones_docente WHERE id_grupo = :grupo AND id_periodo = :periodo AND estado = 'Activa'");
+    $stmtDoc->execute([':grupo' => $nuevoGrupo, ':periodo' => $actual['id_periodo']]);
+    if (!$stmtDoc->fetchColumn()) {
+        return resultadoAsignacion(false, 'El grupo destino no cuenta con un maestro activo asignado.');
+    }
+
+    // Nombre descriptivo del nuevo grupo
+    $stmtG = $pdo->prepare('SELECT g.nombre_grupo, n.nombre_level FROM grupos g INNER JOIN niveles n ON n.id_nivel = g.id_nivel WHERE g.id_grupo = :grupo');
+    $stmtG->execute([':grupo' => $nuevoGrupo]);
+    $infoG = $stmtG->fetch(PDO::FETCH_ASSOC) ?: ['nombre_grupo' => (string) $nuevoGrupo, 'nombre_level' => ''];
+    $nombreGrupoDestino = $infoG['nombre_level'] . ' - ' . $infoG['nombre_grupo'];
+
+    $transaccionIniciadaAqui = false;
+    try {
+        if (!$pdo->inTransaction()) {
+            $pdo->beginTransaction();
+            $transaccionIniciadaAqui = true;
+        }
+
+        // 1. Finalizar asignación previa
+        $upd = $pdo->prepare('UPDATE asignaciones_alumno SET fecha_fin = CURDATE() WHERE id_asignacion_alumno = :id');
+        $upd->execute([':id' => $idAsignacionAlumno]);
+
+        // 2. Crear nueva asignación en el grupo destino
+        $ins = $pdo->prepare('INSERT INTO asignaciones_alumno (matricula, id_grupo, id_periodo, fecha_inicio) 
+                              VALUES (:mat, :grupo, :periodo, CURDATE())');
+        $ins->execute([
+            ':mat'     => $actual['matricula'],
+            ':grupo'   => $nuevoGrupo,
+            ':periodo' => $actual['id_periodo'],
+        ]);
+
+        if ($transaccionIniciadaAqui && $pdo->inTransaction()) {
+            $pdo->commit();
+        }
+        return resultadoAsignacion(true, '', 'el cambio de grupo del alumno ' . $actual['nombre_alumno'] . ' hacia', $nombreGrupoDestino, 'editar');
+    } catch (Throwable $e) {
+        if ($transaccionIniciadaAqui && $pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        error_log('[BD Error] cambiarGrupoAlumno: ' . $e->getMessage());
+        return resultadoAsignacion(false, 'No fue posible realizar el cambio de grupo del alumno.');
+    }
+}

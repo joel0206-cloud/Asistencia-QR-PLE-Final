@@ -53,20 +53,59 @@ function obtenerNombreBaseDatos(PDO $pdo): string
 }
 
 /**
- * Obtiene todos los docentes registrados con rol docente (id_rol = 2).
+ * Obtiene docentes por búsqueda y estado mediante una consulta reutilizable.
+ *
+ * @param string $busqueda Texto para clave, nombre, apellidos, correo o teléfono.
+ * @param string $filtroEstado Estado permitido: Activo, Inactivo o vacío.
  */
-function obtenerTodosDocentes(PDO $pdo): array
+function obtenerDocentes(PDO $pdo, string $busqueda = '', string $filtroEstado = ''): array
 {
+    $sql = 'SELECT numero_docente, nombre, apellido_paterno, apellido_materno,
+                   correo_institucional, telefono, estado, fecha_registro
+              FROM usuarios
+             WHERE id_rol = :id_rol';
+    $parametros = [':id_rol' => ID_ROL_DOCENTE];
+
+    $busqueda = trim($busqueda);
+    if ($busqueda !== '') {
+        $sql .= ' AND (numero_docente LIKE :busqueda_numero
+                   OR nombre LIKE :busqueda_nombre
+                   OR apellido_paterno LIKE :busqueda_paterno
+                   OR apellido_materno LIKE :busqueda_materno
+                   OR correo_institucional LIKE :busqueda_correo
+                   OR telefono LIKE :busqueda_telefono
+                   OR CONCAT_WS(" ", nombre, apellido_paterno, apellido_materno) LIKE :busqueda_completa)';
+        $patron = '%' . $busqueda . '%';
+        $parametros[':busqueda_numero'] = $patron;
+        $parametros[':busqueda_nombre'] = $patron;
+        $parametros[':busqueda_paterno'] = $patron;
+        $parametros[':busqueda_materno'] = $patron;
+        $parametros[':busqueda_correo'] = $patron;
+        $parametros[':busqueda_telefono'] = $patron;
+        $parametros[':busqueda_completa'] = $patron;
+    }
+
+    if (in_array($filtroEstado, ['Activo', 'Inactivo'], true)) {
+        $sql .= ' AND estado = :estado';
+        $parametros[':estado'] = $filtroEstado;
+    }
+
+    $sql .= ' ORDER BY fecha_registro DESC, nombre ASC, apellido_paterno ASC';
+
     try {
-        $stmtTodos = $pdo->query(
-            'SELECT numero_docente, nombre, apellido_paterno, apellido_materno, correo_institucional, telefono, estado, fecha_registro
-               FROM usuarios
-              WHERE id_rol = 2
-           ORDER BY fecha_registro DESC, nombre ASC'
-        );
-        return $stmtTodos ? $stmtTodos->fetchAll(PDO::FETCH_ASSOC) : [];
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute($parametros);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
     } catch (PDOException $e) {
         error_log('[AltaDocentes] Error al obtener docentes: ' . $e->getMessage());
         return [];
     }
+}
+
+/**
+ * Conserva la interfaz existente para cargar el directorio completo.
+ */
+function obtenerTodosDocentes(PDO $pdo): array
+{
+    return obtenerDocentes($pdo);
 }

@@ -48,8 +48,21 @@ $valores = [
     'correo_institucional' => '',
     'telefono' => '',
 ];
+$claveFlashAltaDocente = 'docentes_alta_exitosa';
+$claveFlashImportacion = 'docentes_resultado_importacion';
 $altaExitosa = null;
 $resultadoImportacion = null;
+
+// Recuperar resultados sensibles de consumo único después de completar el PRG.
+if (isset($_SESSION[$claveFlashAltaDocente]) && is_array($_SESSION[$claveFlashAltaDocente])) {
+    $altaExitosa = $_SESSION[$claveFlashAltaDocente];
+}
+unset($_SESSION[$claveFlashAltaDocente]);
+
+if (isset($_SESSION[$claveFlashImportacion]) && is_array($_SESSION[$claveFlashImportacion])) {
+    $resultadoImportacion = $_SESSION[$claveFlashImportacion];
+}
+unset($_SESSION[$claveFlashImportacion]);
 
 // Procesamiento de peticiones POST con patrón PRG
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
@@ -79,12 +92,33 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         redirigirPRG('AltaDocentes.php#listado');
     } elseif (isset($_POST['accion_importar'])) {
         $resultadoImportacion = procesarImportacionDocentes($pdo, $rolDisponible);
+        if ($resultadoImportacion === null) {
+            $resultadoImportacion = [
+                'tipo' => 'error',
+                'mensaje' => 'No fue posible procesar la solicitud de importación.',
+            ];
+        }
+
+        $tipoImportacion = (string) ($resultadoImportacion['tipo'] ?? 'error');
+        $mensajeImportacion = (string) ($resultadoImportacion['mensaje'] ?? 'No fue posible procesar la importación.');
+        if ($tipoImportacion === 'exito') {
+            agregarMensajeFlash('success', $mensajeImportacion);
+        } elseif (in_array($tipoImportacion, ['parcial', 'vacio', 'sin_cambios', 'aviso'], true)) {
+            agregarMensajeFlash('warning', $mensajeImportacion);
+        } else {
+            notificarError($mensajeImportacion);
+        }
+
+        $_SESSION[$claveFlashImportacion] = $resultadoImportacion;
+        redirigirPRG('AltaDocentes.php#masivo');
     } else {
         $resAlta = procesarAltaIndividual($pdo, $rolDisponible, $valores);
         $errores = $resAlta['errores'];
         $altaExitosa = $resAlta['altaExitosa'];
         if ($altaExitosa !== null) {
+            $_SESSION[$claveFlashAltaDocente] = $altaExitosa;
             notificarCreacionExitosa('el docente', (string) ($altaExitosa['nombre_completo'] ?? $valores['nombre'] ?? ''));
+            redirigirPRG('AltaDocentes.php#individual');
         } elseif (!empty($errores['general'])) {
             notificarError($errores['general']);
         }
@@ -118,185 +152,22 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCompleto, 0
     <title>Gestión y Alta de Docentes | Control de Asistencia QR</title>
     <meta name="description"
         content="Registro individual, importación masiva, directorio con filtros y edición de docentes del programa de inglés.">
-    <link rel="stylesheet" href="../../assets/css/coordinador/global/panel_coordinador.css">
-    <link rel="stylesheet" href="../../assets/css/coordinador/docentes/alta_docentes.css">
-
-    <!-- Restauración inmediata del colapso del menú lateral sin parpadeo visual -->
-    <script>
-      try {
-        if (localStorage.getItem('asistencia_qr_sidebar_collapsed') === 'true' && window.innerWidth > 860) {
-          document.addEventListener('DOMContentLoaded', function() {
-            document.getElementById('sidebar')?.classList.add('collapsed');
-            document.getElementById('mainContent')?.classList.add('sidebar-collapsed');
-            const btn = document.getElementById('collapseSidebarBtn');
-            if (btn) {
-              btn.setAttribute('aria-expanded', 'false');
-              btn.setAttribute('aria-label', 'Expandir menú lateral');
-              btn.setAttribute('title', 'Expandir menú lateral');
-            }
-          });
-        }
-      } catch (e) {}
-    </script>
+    <link rel="stylesheet" href="../../assets/css/coordinador/global/panel_coordinador.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/global/panel_coordinador.css') ?>">
+    <link rel="stylesheet" href="../../assets/css/coordinador/alta_docentes.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/alta_docentes.css') ?>">
+    <link rel="stylesheet" href="../../assets/css/coordinador/global/mobile_coordinador.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/global/mobile_coordinador.css') ?>">
 </head>
 
-<body>
-    <div class="dashboard-wrapper">
-        <div class="sidebar-overlay" id="sidebarOverlay"></div>
-
-        <!-- ==================================================================
-             1. Menú Lateral (Sidebar)
-             ================================================================== -->
-        <aside class="sidebar" id="sidebar">
-            <div class="sidebar-header">
-                <div class="brand">
-                    <!-- Botón Cuadriculado para alternar / contraer menú lateral -->
-                    <button type="button" class="brand-icon-btn" id="collapseSidebarBtn"
-                        aria-label="Contraer o expandir menú lateral" title="Contraer o expandir menú lateral" aria-expanded="true">
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <rect x="3" y="3" width="7" height="7"></rect>
-                            <rect x="14" y="3" width="7" height="7"></rect>
-                            <rect x="14" y="14" width="7" height="7"></rect>
-                            <rect x="3" y="14" width="7" height="7"></rect>
-                        </svg>
-                    </button>
-                    <div class="brand-text">
-                        <h2>Asistencia QR</h2>
-                        <span>Coordinación de Inglés</span>
-                    </div>
-                </div>
-
-                <!-- Botón para cerrar drawer en móvil -->
-                <button type="button" class="close-sidebar-btn" id="closeSidebarBtn" aria-label="Cerrar menú">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                        stroke-linecap="round" stroke-linejoin="round">
-                        <line x1="18" y1="6" x2="6" y2="18"></line>
-                        <line x1="6" y1="6" x2="18" y2="18"></line>
-                    </svg>
-                </button>
-            </div>
-
-            <!-- Perfil del Coordinador -->
-            <div class="coordinator-profile" title="<?= e($nombreCompleto) ?>">
-                <div class="profile-avatar"><span><?= e($iniciales) ?></span></div>
-                <div class="profile-info">
-                    <p class="profile-name"><?= e($nombreCompleto) ?></p>
-                    <span class="profile-role">Coordinación Académica</span>
-                </div>
-            </div>
-
-            <!-- Navegación Principal con Tooltips -->
-            <nav class="sidebar-nav">
-                <div class="nav-section-title">Navegación</div>
-                <ul class="nav-list">
-                    <li class="nav-item">
-                        <a href="../PanelCoordinador.php" class="nav-link-item" data-tooltip="Panel Principal">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
-                                <polyline points="9 22 9 12 15 12 15 22"></polyline>
-                            </svg>
-                            <span>Panel Principal</span>
-                        </a>
-                    </li>
-
-                    <li class="nav-item active">
-                        <a href="AltaDocentes.php" class="nav-link-item" aria-current="page" data-tooltip="Gestión de Docentes">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                                <circle cx="9" cy="7" r="4"></circle>
-                                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-                                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-                            </svg>
-                            <span>Gestión de Docentes</span>
-                        </a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a href="../niveles/Index.php" class="nav-link-item" data-section="niveles" data-tooltip="Gestión de Niveles">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-                                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
-                            </svg>
-                            <span>Gestión de Niveles</span>
-                        </a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a href="../grupos/Index.php" class="nav-link-item" data-section="grupos" data-tooltip="Gestión de Grupos">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M17 21v-2a4 4 0 0 0-3-3.87"></path>
-                                <path d="M9 21v-2a4 4 0 0 1 3-3.87"></path>
-                                <rect x="3" y="4" width="18" height="12" rx="2"></rect>
-                                <line x1="8" y1="10" x2="16" y2="10"></line>
-                            </svg>
-                            <span>Gestión de Grupos</span>
-                        </a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a href="#" class="nav-link-item" data-section="asistencias" data-tooltip="Control de Asistencias">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                stroke-linecap="round" stroke-linejoin="round">
-                                <polyline points="9 11 12 14 22 4"></polyline>
-                                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
-                            </svg>
-                            <span>Control de Asistencias</span>
-                            <span class="nav-tag pending">Pendiente</span>
-                        </a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a href="#" class="nav-link-item" data-section="reportes" data-tooltip="Reportes y Métricas">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                stroke-linecap="round" stroke-linejoin="round">
-                                <line x1="18" y1="20" x2="18" y2="10"></line>
-                                <line x1="12" y1="20" x2="12" y2="4"></line>
-                                <line x1="6" y1="20" x2="6" y2="14"></line>
-                            </svg>
-                            <span>Reportes y Métricas</span>
-                            <span class="nav-tag pending">Pendiente</span>
-                        </a>
-                    </li>
-                </ul>
-
-                <div class="nav-section-title">Sistema</div>
-                <ul class="nav-list">
-                    <li class="nav-item">
-                        <a href="#" class="nav-link-item" data-section="configuracion" data-tooltip="Ajustes Generales">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                stroke-linecap="round" stroke-linejoin="round">
-                                <circle cx="12" cy="12" r="3"></circle>
-                                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-                            </svg>
-                            <span>Ajustes Generales</span>
-                            <span class="nav-tag pending">Pendiente</span>
-                        </a>
-                    </li>
-                </ul>
-            </nav>
-
-            <div class="sidebar-footer">
-                <a href="../../config/logout.php" class="logout-link" title="Cerrar sesión del sistema">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                        stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-                        <polyline points="16 17 21 12 16 7"></polyline>
-                        <line x1="21" y1="12" x2="9" y2="12"></line>
-                    </svg>
-                    <span>Cerrar Sesión</span>
-                </a>
-            </div>
-        </aside>
+<body class="preload">
+    <div class="dashboard-wrapper preload" id="dashboardWrapper">
+        <?php
+        $seccionActiva = 'docentes';
+        require_once __DIR__ . '/../menu.php';
+        ?>
 
         <!-- ==================================================================
              2. Contenedor Principal (Main Area)
              ================================================================== -->
-        <main class="main-content" id="mainContent">
+        <main class="main-content <?= (isset($_COOKIE['asistencia_qr_sidebar_collapsed']) && $_COOKIE['asistencia_qr_sidebar_collapsed'] === 'true') ? 'sidebar-collapsed' : '' ?>" id="mainContent">
             <!-- Encabezado Superior -->
             <header class="top-header">
                 <div class="header-left">
@@ -378,7 +249,7 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCompleto, 0
                             <line x1="20" y1="8" x2="20" y2="14"></line>
                             <line x1="23" y1="11" x2="17" y2="11"></line>
                         </svg>
-                        <span>Subir Docente Manualmente</span>
+                        <span>Subir Docente</span>
                     </button>
 
                     <button type="button" class="ad-top-nav-btn <?= ($tabActivo === 'masivo') ? 'active' : '' ?>"
@@ -451,8 +322,8 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCompleto, 0
     <!-- Contenedor Universal de Mensajes Emergentes Flotantes (Toasts - Consumo PRG) -->
     <?= renderizarContenedorNotificaciones() ?>
 
-    <script src="../../assets/js/coordinador/global/panel_coordinador.js"></script>
-    <script src="../../assets/js/coordinador/docentes/alta_docentes.js"></script>
+    <script src="../../assets/js/coordinador/global/panel_coordinador.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/global/panel_coordinador.js') ?>"></script>
+    <script src="../../assets/js/coordinador/alta_docentes.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/alta_docentes.js') ?>"></script>
 </body>
 
 </html>

@@ -2,12 +2,92 @@
 /**
  * ASISTENCIA QR - Módulo Docentes
  * Archivo: ImportacionDocentes.php
- * Responsabilidad: Procesamiento y registro masivo de docentes mediante CSV, XLSX o PDF.
+ * Responsabilidad: Procesamiento y registro masivo de docentes mediante CSV o TXT delimitado.
  */
 
 declare(strict_types=1);
 
 require_once __DIR__ . '/FuncionesDocentes.php';
+
+/**
+ * Reconoce exclusivamente la cabecera publicada por la plantilla oficial.
+ * Una primera fila distinta se conserva y se procesa como dato.
+ */
+function esEncabezadoImportacionDocentes(array $fila): bool
+{
+    $encabezadosEsperados = [
+        'numero_docente',
+        'nombre',
+        'apellido_paterno',
+        'apellido_materno',
+        'correo_institucional',
+        'telefono',
+    ];
+
+    if (count($fila) < count($encabezadosEsperados)) {
+        return false;
+    }
+
+    $encabezadosRecibidos = array_map(
+        static fn($valor): string => mb_strtolower(trim((string) $valor), 'UTF-8'),
+        array_slice($fila, 0, count($encabezadosEsperados))
+    );
+
+    return $encabezadosRecibidos === $encabezadosEsperados;
+}
+
+/**
+ * Determina el estado visible de la importación sin ocultar resultados parciales.
+ *
+ * @return array{tipo:string,mensaje:string}
+ */
+function clasificarResultadoImportacionDocentes(
+    int $filasDatos,
+    int $exitosos,
+    int $duplicados,
+    int $fallosInsercion,
+    array $erroresFilas
+): array {
+    if ($filasDatos === 0) {
+        return [
+            'tipo' => 'vacio',
+            'mensaje' => 'El archivo no contiene filas de datos para importar.',
+        ];
+    }
+
+    if ($exitosos > 0 && ($duplicados > 0 || !empty($erroresFilas))) {
+        return [
+            'tipo' => 'parcial',
+            'mensaje' => "Se registraron {$exitosos} docentes; algunas filas fueron omitidas o rechazadas.",
+        ];
+    }
+
+    if ($exitosos > 0) {
+        return [
+            'tipo' => 'exito',
+            'mensaje' => "Se registraron correctamente {$exitosos} docentes.",
+        ];
+    }
+
+    if ($fallosInsercion > 0) {
+        return [
+            'tipo' => 'error',
+            'mensaje' => 'La importación falló al registrar las filas válidas. No se creó ningún docente.',
+        ];
+    }
+
+    if ($duplicados > 0 && empty($erroresFilas)) {
+        return [
+            'tipo' => 'sin_cambios',
+            'mensaje' => 'No se registraron docentes nuevos porque todos los registros ya existían.',
+        ];
+    }
+
+    return [
+        'tipo' => 'sin_validos',
+        'mensaje' => 'El archivo no contiene filas válidas para registrar docentes.',
+    ];
+}
 
 /**
  * Procesa la carga y validación de archivos masivos de docentes.
@@ -80,23 +160,36 @@ function procesarImportacionDocentes(PDO $pdo, bool $rolDisponible): ?array
         }
 
         $filaNum = 0;
+        $filasDatos = 0;
         $exitosos = 0;
         $duplicados = 0;
+        $fallosInsercion = 0;
         $erroresFilas = [];
         $docentesRegistrados = [];
+        $primeraFilaConContenidoEvaluada = false;
 
-        $stmtVerif = $pdo->prepare(
-            'SELECT numero_docente, correo_institucional FROM usuarios WHERE numero_docente = :num OR correo_institucional = :correo LIMIT 1'
-        );
-        $stmtInsert = $pdo->prepare(
-            'INSERT INTO usuarios (
-                numero_docente, id_rol, nombre, apellido_paterno, apellido_materno,
-                telefono, correo_institucional, contrasena_hash, estado
-            ) VALUES (
-                :numero_docente, :id_rol, :nombre, :apellido_paterno, :apellido_materno,
-                :telefono, :correo_institucional, :contrasena_hash, :estado
-            )'
-        );
+        try {
+            $stmtVerif = $pdo->prepare(
+                'SELECT numero_docente, correo_institucional FROM usuarios WHERE numero_docente = :num OR correo_institucional = :correo LIMIT 1'
+            );
+            $stmtInsert = $pdo->prepare(
+                'INSERT INTO usuarios (
+                    numero_docente, id_rol, nombre, apellido_paterno, apellido_materno,
+                    telefono, correo_institucional, contrasena_hash, estado
+                ) VALUES (
+                    :numero_docente, :id_rol, :nombre, :apellido_paterno, :apellido_materno,
+                    :telefono, :correo_institucional, :contrasena_hash, :estado
+                )'
+            );
+        } catch (PDOException $ex) {
+            fclose($gestor);
+            error_log('[ImportacionDocentes] No fue posible preparar la importacion: ' . $ex->getMessage());
+
+            return [
+                'tipo' => 'error',
+                'mensaje' => 'No fue posible iniciar la importación. Intente nuevamente.',
+            ];
+        }
 
         while (($fila = fgetcsv($gestor, 2000, $delimitador)) !== false) {
             $filaNum++;
@@ -104,10 +197,13 @@ function procesarImportacionDocentes(PDO $pdo, bool $rolDisponible): ?array
                 continue;
             }
 
-            $col0 = mb_strtolower(trim((string) ($fila[0] ?? '')), 'UTF-8');
-            if ($filaNum === 1 && (str_contains($col0, 'numero') || str_contains($col0, 'docente') || str_contains($col0, 'id'))) {
-                continue;
+            if (!$primeraFilaConContenidoEvaluada) {
+                $primeraFilaConContenidoEvaluada = true;
+                if (esEncabezadoImportacionDocentes($fila)) {
+                    continue;
+                }
             }
+            $filasDatos++;
 
             $numDoc = mb_strtoupper(trim((string) ($fila[0] ?? '')), 'UTF-8');
             $nom = limpiarTexto((string) ($fila[1] ?? ''));
@@ -125,6 +221,12 @@ function procesarImportacionDocentes(PDO $pdo, bool $rolDisponible): ?array
                 if ($correo === '') $faltantes[] = 'correo institucional';
                 if ($tel === '') $faltantes[] = 'número celular';
                 $erroresFilas[] = "Fila {$filaNum}: Faltan campos obligatorios (" . implode(', ', $faltantes) . ').';
+                continue;
+            }
+
+            $errorNumeroDocente = obtenerErrorNumeroDocente($numDoc);
+            if ($errorNumeroDocente !== null) {
+                $erroresFilas[] = "Fila {$filaNum} ({$numDoc}): {$errorNumeroDocente}";
                 continue;
             }
 
@@ -149,8 +251,17 @@ function procesarImportacionDocentes(PDO $pdo, bool $rolDisponible): ?array
                 continue;
             }
 
-            $stmtVerif->execute([':num' => $numDoc, ':correo' => $correo]);
-            if ($stmtVerif->fetch()) {
+            try {
+                $stmtVerif->execute([':num' => $numDoc, ':correo' => $correo]);
+                $registroExistente = $stmtVerif->fetch();
+            } catch (PDOException $ex) {
+                $fallosInsercion++;
+                error_log('[ImportacionDocentes] Error al verificar fila ' . $filaNum . ': ' . $ex->getMessage());
+                $erroresFilas[] = "Fila {$filaNum} ({$numDoc}): No fue posible verificar el registro.";
+                break;
+            }
+
+            if ($registroExistente) {
                 $duplicados++;
                 continue;
             }
@@ -178,6 +289,8 @@ function procesarImportacionDocentes(PDO $pdo, bool $rolDisponible): ?array
                     'contrasena' => $pwdProv,
                 ];
             } catch (PDOException $ex) {
+                $fallosInsercion++;
+                error_log('[ImportacionDocentes] Error al insertar fila ' . $filaNum . ': ' . $ex->getMessage());
                 $erroresFilas[] = "Fila {$filaNum} ({$numDoc}): No se pudo insertar en la base de datos.";
             }
         }
@@ -185,11 +298,22 @@ function procesarImportacionDocentes(PDO $pdo, bool $rolDisponible): ?array
 
         $_SESSION[CSRF_CLAVE_ALTA] = bin2hex(random_bytes(32));
 
+        $clasificacion = clasificarResultadoImportacionDocentes(
+            $filasDatos,
+            $exitosos,
+            $duplicados,
+            $fallosInsercion,
+            $erroresFilas
+        );
+
         return [
-            'tipo' => 'exito',
+            'tipo' => $clasificacion['tipo'],
+            'mensaje' => $clasificacion['mensaje'],
             'archivo' => $nombreOriginal,
+            'filas_procesadas' => $filasDatos,
             'exitosos' => $exitosos,
             'duplicados' => $duplicados,
+            'fallos_insercion' => $fallosInsercion,
             'errores' => $erroresFilas,
             'docentes' => $docentesRegistrados,
         ];
@@ -206,7 +330,7 @@ function procesarImportacionDocentes(PDO $pdo, bool $rolDisponible): ?array
     } else {
         return [
             'tipo' => 'error',
-            'mensaje' => "El formato '.{$extension}' no es admitido. Seleccione un archivo CSV, Excel (.xlsx) o PDF.",
+            'mensaje' => "El formato '.{$extension}' no es admitido. Seleccione un archivo CSV o TXT delimitado.",
         ];
     }
 }
