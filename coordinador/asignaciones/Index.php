@@ -15,6 +15,9 @@ require_once __DIR__ . '/../../config/conexion.php';
 require_once __DIR__ . '/ConsultasAsignaciones.php';
 require_once __DIR__ . '/CrudAsignaciones.php';
 require_once __DIR__ . '/ExportadorAsignaciones.php';
+require_once __DIR__ . '/PlantillaInscripcionCsv.php';
+require_once __DIR__ . '/InscripcionManual.php';
+require_once __DIR__ . '/InscripcionCsv.php';
 
 // Atender descargas oficiales en CSV, XLSX o PDF antes de emitir HTML
 manejarExportacionesAsignaciones($pdo);
@@ -28,8 +31,20 @@ if (isset($_GET['api']) && $_GET['api'] === 'alumnos') {
     exit;
 }
 
-header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
-header('Pragma: no-cache');
+// Endpoint para descarga de plantilla institucional (Excel XLSX o CSV) para alumnos
+if (isset($_GET['accion']) && in_array($_GET['accion'], ['descargar_plantilla_xlsx', 'descargar_plantilla_csv'], true)) {
+    $idAsignacion = (int) ($_GET['id'] ?? 0);
+    $asig = obtenerAsignacionPorId($pdo, $idAsignacion);
+    if (!$asig) {
+        http_response_code(404);
+        exit('Asignación académica no encontrada.');
+    }
+    if ($_GET['accion'] === 'descargar_plantilla_xlsx') {
+        descargarPlantillaXlsxGrupo($asig);
+    } else {
+        descargarPlantillaCsvGrupo($asig);
+    }
+}
 
 // Parámetros de búsqueda y filtros
 $busqueda = trim((string) ($_GET['busqueda'] ?? ''));
@@ -43,13 +58,13 @@ if (!in_array($estado, ['Activa', 'Inactiva'], true)) {
 }
 
 // Consultas para la vista
-$asignaciones = obtenerAsignaciones($pdo, $busqueda, $periodo, $nivel, $grupo, $docente, $estado);
-$stats        = obtenerEstadisticasAsignaciones($pdo);
-$periodos     = obtenerPeriodosAsignables($pdo);
+$asignaciones  = obtenerAsignaciones($pdo, $busqueda, $periodo, $nivel, $grupo, $docente, $estado);
+$stats         = obtenerEstadisticasAsignaciones($pdo);
+$periodos      = obtenerPeriodosAsignables($pdo);
 $todosPeriodos = obtenerTodosPeriodos($pdo);
-$niveles      = obtenerNivelesAsignables($pdo);
-$grupos       = obtenerGruposAsignables($pdo);
-$docentes     = obtenerDocentesAsignables($pdo);
+$niveles       = obtenerNivelesAsignables($pdo);
+$grupos        = obtenerGruposAsignables($pdo);
+$docentes      = obtenerDocentesAsignables($pdo);
 
 // Token CSRF
 $csrfToken = obtenerCsrfTokenAsignaciones();
@@ -83,6 +98,7 @@ $exportPrefix = $queryStringExport !== '' ? '&' . $queryStringExport : '';
   <!-- Estilos Globales del Panel y Específicos del Módulo -->
   <link rel="stylesheet" href="../../assets/css/coordinador/global/panel_coordinador.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/global/panel_coordinador.css') ?>">
   <link rel="stylesheet" href="../../assets/css/coordinador/asignaciones.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/asignaciones.css') ?>">
+  <link rel="stylesheet" href="../../assets/css/coordinador/asignaciones-modal-alumnos.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/asignaciones-modal-alumnos.css') ?>">
   <link rel="stylesheet" href="../../assets/css/coordinador/global/mobile_coordinador.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/global/mobile_coordinador.css') ?>">
 </head>
 
@@ -480,47 +496,12 @@ $exportPrefix = $queryStringExport !== '' ? '&' . $queryStringExport : '';
     </div>
   </div>
 
-  <!-- Modal 2: Gestión de Alumnos del Grupo -->
-  <div class="modal-overlay" id="modalAlumnos" role="dialog" aria-modal="true" aria-hidden="true">
-    <div class="modal-card modal-wide">
-      <div class="modal-header">
-        <h3>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-          Gestión de Alumnos del Grupo
-        </h3>
-        <button type="button" class="modal-close-btn" data-cerrar aria-label="Cerrar modal">&times;</button>
-      </div>
-
-      <form action="Procesar.php" method="post" id="formAlumnos">
-        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
-        <input type="hidden" name="accion" value="inscribir_alumnos">
-        <input type="hidden" name="id_periodo" id="alumnosPeriodo">
-        <input type="hidden" name="id_grupo" id="alumnosGrupo">
-
-        <div class="modal-body">
-          <!-- Contenedor animado de mensajes contextuales del modal -->
-          <div id="alertModalAlumnos" class="modal-inline-alert" style="display:none;" role="alert"></div>
-
-          <div id="resumenAlumnos" class="alumnos-group-summary"></div>
-
-          <div class="section-subtitle">
-            <span>Alumnos Actualmente Inscritos en el Grupo</span>
-          </div>
-          <div id="listaInscritos"></div>
-
-          <div class="section-subtitle" style="margin-top: 1.5rem;">
-            <span>Inscribir Nuevos Alumnos Disponibles (Sin asignación en este periodo)</span>
-          </div>
-          <div id="listaDisponibles"></div>
-        </div>
-
-        <div class="modal-footer">
-          <button type="button" class="btn-secondary" data-cerrar>Cerrar</button>
-          <button class="btn-primary" type="submit">Inscribir Alumnos Seleccionados</button>
-        </div>
-      </form>
-    </div>
-  </div>
+  <!-- Modal 2: Gestión de Alumnos del Grupo (Modular y Reutilizable) -->
+  <?php
+  $csrfTokenAsignacionesModal = $csrfToken;
+  $origenVista = 'asignaciones';
+  require __DIR__ . '/ModalInscripcionAlumnos.php';
+  ?>
 
   <!-- Modal 3: Confirmar Activación / Desactivación de Asignación Docente -->
   <div class="modal-backdrop" id="modalConfirmarEstadoAsignacion" role="dialog" aria-modal="true" aria-labelledby="tituloModalConfirmarAsignacion" aria-hidden="true">
@@ -648,6 +629,9 @@ $exportPrefix = $queryStringExport !== '' ? '&' . $queryStringExport : '';
     window.gruposAsignables = <?= json_encode($grupos, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
   </script>
   <script src="../../assets/js/coordinador/global/panel_coordinador.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/global/panel_coordinador.js') ?>"></script>
+  <script src="../../assets/js/coordinador/asignaciones-modal-alumnos.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/asignaciones-modal-alumnos.js') ?>"></script>
+  <script src="../../assets/js/coordinador/asignaciones-inscripcion-manual.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/asignaciones-inscripcion-manual.js') ?>"></script>
+  <script src="../../assets/js/coordinador/asignaciones-inscripcion-csv.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/asignaciones-inscripcion-csv.js') ?>"></script>
   <script src="../../assets/js/coordinador/asignaciones.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/asignaciones.js') ?>"></script>
 </body>
 

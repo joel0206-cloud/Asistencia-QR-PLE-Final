@@ -381,6 +381,7 @@ $queryExportBase = !empty($paramsExport) ? '&' . http_build_query($paramsExport)
                               data-estado="Activo"
                               data-docentes="<?= (int) ($p['total_docentes'] ?? 0) ?>"
                               data-alumnos="<?= (int) ($p['total_alumnos'] ?? 0) ?>"
+                              data-alumnos-activos="<?= (int) ($p['total_alumnos_activos'] ?? 0) ?>"
                               title="Cerrar periodo escolar"
                               aria-label="Cerrar periodo <?= htmlspecialchars($p['nombre'], ENT_QUOTES, 'UTF-8') ?>">
                               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -396,6 +397,7 @@ $queryExportBase = !empty($paramsExport) ? '&' . http_build_query($paramsExport)
                               data-estado="Cerrado"
                               data-docentes="<?= (int) ($p['total_docentes'] ?? 0) ?>"
                               data-alumnos="<?= (int) ($p['total_alumnos'] ?? 0) ?>"
+                              data-alumnos-activos="<?= (int) ($p['total_alumnos_activos'] ?? 0) ?>"
                               title="Activar periodo escolar"
                               aria-label="Activar periodo <?= htmlspecialchars($p['nombre'], ENT_QUOTES, 'UTF-8') ?>">
                               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">

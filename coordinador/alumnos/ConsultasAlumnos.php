@@ -22,6 +22,7 @@ function obtenerAlumnos(PDO $pdo, string $busqueda = '', string $filtroCarrera =
                    a.nombre,
                    a.apellido_paterno,
                    a.apellido_materno,
+                   a.correo_institucional,
                    a.telefono,
                    a.semestre_actual,
                    a.grupo_academico,
@@ -46,6 +47,7 @@ function obtenerAlumnos(PDO $pdo, string $busqueda = '', string $filtroCarrera =
                     OR a.nombre LIKE :busq_nom 
                     OR a.apellido_paterno LIKE :busq_pat 
                     OR a.apellido_materno LIKE :busq_mat_ape 
+                    OR a.correo_institucional LIKE :busq_cor
                     OR a.telefono LIKE :busq_tel
                     OR CONCAT(a.nombre, " ", a.apellido_paterno, " ", IFNULL(a.apellido_materno, "")) LIKE :busq_comp)';
         $paramBusq = '%' . $busquedaLimpia . '%';
@@ -53,6 +55,7 @@ function obtenerAlumnos(PDO $pdo, string $busqueda = '', string $filtroCarrera =
         $params[':busq_nom']     = $paramBusq;
         $params[':busq_pat']     = $paramBusq;
         $params[':busq_mat_ape'] = $paramBusq;
+        $params[':busq_cor']     = $paramBusq;
         $params[':busq_tel']     = $paramBusq;
         $params[':busq_comp']    = $paramBusq;
     }
@@ -94,6 +97,7 @@ function obtenerAlumnoPorMatricula(PDO $pdo, string $matricula): ?array
                                   a.nombre,
                                   a.apellido_paterno,
                                   a.apellido_materno,
+                                  a.correo_institucional,
                                   a.telefono,
                                   a.semestre_actual,
                                   a.grupo_academico,

@@ -305,7 +305,7 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCoordinador
                         <table class="custom-table" id="tablaGrupos">
                             <thead>
                                 <tr>
-                                    <th class="col-id">ID</th>
+                                    <th class="col-id" style="width: 60px; text-align: center;">#</th>
                                     <th class="col-nivel">Nivel Asociado</th>
                                     <th class="col-nombre">Nombre del Grupo</th>
                                     <th class="col-estado">Estado</th>
@@ -315,7 +315,7 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCoordinador
                             </thead>
                             <tbody>
                                 <?php if (!empty($grupos)): ?>
-                                    <?php foreach ($grupos as $g): ?>
+                                    <?php $numFilaGrupo = 1; foreach ($grupos as $g): ?>
                                         <tr class="fila-grupo"
                                             data-id="<?= (int) $g['id_grupo'] ?>"
                                             data-id-nivel="<?= (int) $g['id_nivel'] ?>"
@@ -323,8 +323,8 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCoordinador
                                             data-nombre="<?= htmlspecialchars($g['nombre_grupo'], ENT_QUOTES, 'UTF-8') ?>"
                                             data-estado="<?= htmlspecialchars($g['estado'], ENT_QUOTES, 'UTF-8') ?>"
                                             data-dependencias="<?= (int) (($g['total_alumnos'] ?? 0) + ($g['total_docentes'] ?? 0)) ?>">
-                                            <td class="cell-id">
-                                                #<?= (int) $g['id_grupo'] ?>
+                                            <td class="cell-id" style="font-weight: 700; text-align: center; color: var(--text-muted);">
+                                                #<?= $numFilaGrupo++ ?>
                                             </td>
                                             <td class="cell-nivel">
                                                 <span class="badge-nivel">

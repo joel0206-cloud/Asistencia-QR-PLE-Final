@@ -201,7 +201,7 @@ function procesarAltaIndividual(PDO $pdo, bool $rolDisponible, array &$valores):
         return ['errores' => $errores, 'altaExitosa' => $altaExitosa];
     }
 
-    $campos = ['numero_docente', 'nombre', 'apellido_paterno', 'apellido_materno', 'correo_institucional', 'telefono'];
+    $campos = ['numero_docente', 'nombre', 'apellido_paterno', 'apellido_materno', 'correo_institucional', 'telefono', 'contrasena'];
     foreach ($campos as $campo) {
         if (!mb_check_encoding(campoPost($campo), 'UTF-8')) {
             $errores['general'] = 'Se detectaron caracteres no válidos en el formulario.';
@@ -216,6 +216,7 @@ function procesarAltaIndividual(PDO $pdo, bool $rolDisponible, array &$valores):
         'apellido_materno' => limpiarTexto(campoPost('apellido_materno')),
         'correo_institucional' => mb_strtolower(trim(campoPost('correo_institucional')), 'UTF-8'),
         'telefono' => limpiarTexto(campoPost('telefono')),
+        'contrasena' => trim(campoPost('contrasena')),
     ];
 
     $errorNumeroDocente = obtenerErrorNumeroDocente($valores['numero_docente']);
@@ -243,6 +244,12 @@ function procesarAltaIndividual(PDO $pdo, bool $rolDisponible, array &$valores):
         $errores['telefono'] = 'El número celular es obligatorio.';
     } elseif (!validarTelefono($valores['telefono'])) {
         $errores['telefono'] = 'El número celular debe contener entre 7 y 20 caracteres y al menos 7 dígitos válidos.';
+    }
+
+    if ($valores['contrasena'] === '') {
+        $errores['contrasena'] = 'La contraseña es obligatoria.';
+    } elseif (mb_strlen($valores['contrasena'], 'UTF-8') < 6) {
+        $errores['contrasena'] = 'La contraseña debe tener al menos 6 caracteres.';
     }
 
     if (empty($errores)) {
@@ -276,8 +283,8 @@ function procesarAltaIndividual(PDO $pdo, bool $rolDisponible, array &$valores):
     }
 
     if (empty($errores)) {
-        $contrasenaProvisional = generarContrasenaProvisional(12);
-        $contrasenaHash = password_hash($contrasenaProvisional, PASSWORD_DEFAULT);
+        $contrasenaCreada = $valores['contrasena'];
+        $contrasenaHash = password_hash($contrasenaCreada, PASSWORD_DEFAULT);
 
         try {
             $stmtInsert = $pdo->prepare(
@@ -305,7 +312,7 @@ function procesarAltaIndividual(PDO $pdo, bool $rolDisponible, array &$valores):
                 'numero_docente' => $valores['numero_docente'],
                 'nombre_completo' => trim($valores['nombre'] . ' ' . $valores['apellido_paterno'] . ' ' . $valores['apellido_materno']),
                 'correo' => $valores['correo_institucional'],
-                'contrasena' => $contrasenaProvisional,
+                'contrasena' => $contrasenaCreada,
             ];
 
             $_SESSION[CSRF_CLAVE_ALTA] = bin2hex(random_bytes(32));

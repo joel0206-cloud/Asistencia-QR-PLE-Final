@@ -84,7 +84,7 @@ $csrfToken = $csrfToken ?? '';
             <?php endif; ?>
 
             <?php if (!empty($resultadoImportacion['docentes'])): ?>
-                <h4 style="margin: 1rem 0 0.5rem; font-size: 0.95rem; color: #1F2A44;">Credenciales provisionales generadas:</h4>
+                <h4 style="margin: 1rem 0 0.5rem; font-size: 0.95rem; color: #1F2A44;">Docentes registrados y contraseñas asignadas:</h4>
                 <div class="ad-columns-table-wrap" style="max-height: 260px; overflow-y: auto;">
                     <table class="ad-columns-table">
                         <thead>
@@ -92,7 +92,7 @@ $csrfToken = $csrfToken ?? '';
                                 <th>Clave</th>
                                 <th>Docente</th>
                                 <th>Correo de acceso</th>
-                                <th>Contraseña provisional</th>
+                                <th>Contraseña asignada</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -228,6 +228,12 @@ $csrfToken = $csrfToken ?? '';
                                 <td><span class="req-badge">Obligatorio</span></td>
                                 <td>Número celular de contacto (7 a 20 caracteres)</td>
                                 <td>6241234567</td>
+                            </tr>
+                            <tr>
+                                <td><code>contrasena</code></td>
+                                <td><span class="req-badge">Obligatorio</span></td>
+                                <td>Contraseña de acceso inicial (mínimo 6 caracteres)</td>
+                                <td>Docente2026*</td>
                             </tr>
                         </tbody>
                     </table>

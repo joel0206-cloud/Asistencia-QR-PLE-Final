@@ -80,6 +80,12 @@ $carreras = $carreras ?? (isset($pdo) ? obtenerCarreras($pdo) : []);
           </div>
 
           <div class="form-grupo col-6">
+            <label for="edit_correo_institucional">Correo Institucional <span class="campo-obligatorio">*</span></label>
+            <input type="email" id="edit_correo_institucional" name="correo_institucional" required maxlength="100"
+              placeholder="Ej. 22180024@itsjc.edu.mx">
+          </div>
+
+          <div class="form-grupo col-6">
             <label for="edit_telefono">Teléfono <span class="campo-obligatorio">*</span></label>
             <input type="tel" id="edit_telefono" name="telefono" required maxlength="15"
               placeholder="Ej. 6241234567" pattern="[0-9\s\+\-\(\)]{7,15}"

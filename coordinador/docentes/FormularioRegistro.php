@@ -24,6 +24,7 @@ $valores = $valores ?? [
 ];
 $csrfToken = $csrfToken ?? '';
 ?>
+
 <!-- ==============================================================
      OPCIÓN 2: SUBIR DOCENTE MANUALMENTE (REGISTRO INDIVIDUAL)
      ============================================================== -->
@@ -55,7 +56,7 @@ $csrfToken = $csrfToken ?? '';
                     <dd><?= e($altaExitosa['correo']) ?></dd>
                 </div>
                 <div class="ad-credential-row">
-                    <dt>Contraseña provisional</dt>
+                    <dt>Contraseña asignada</dt>
                     <dd class="ad-password-cell">
                         <code id="contrasenaProvisional"><?= e($altaExitosa['contrasena']) ?></code>
                         <button type="button" class="ad-btn ad-btn-copy" id="btnCopiarContrasena"
@@ -65,8 +66,7 @@ $csrfToken = $csrfToken ?? '';
             </dl>
 
             <p class="ad-alert-note">
-                <strong>Importante:</strong> esta contraseña se muestra <strong>una sola vez</strong> y no puede
-                recuperarse después. Cópiela y entréguela al docente por un medio seguro.
+                <strong>Importante:</strong> la contraseña ingresada ha sido cifrada y almacenada correctamente. Cópiela o compártala con el docente para que pueda iniciar sesión.
             </p>
         </section>
         <?php unset($altaExitosa['contrasena']); ?>
@@ -89,8 +89,7 @@ $csrfToken = $csrfToken ?? '';
         <header class="ad-form-header">
             <span class="ad-form-header-badge">Modalidad Manual</span>
             <h2 id="tituloFormulario">Datos del docente</h2>
-            <p>Los campos marcados con <span class="ad-req" aria-hidden="true">*</span> son obligatorios. La
-                contraseña provisional se generará automáticamente al registrar.</p>
+            <p>Los campos marcados con <span class="ad-req" aria-hidden="true">*</span> son obligatorios. Ingrese los datos de acceso y la contraseña correspondiente.</p>
         </header>
 
         <form method="post" action="AltaDocentes.php" id="formAltaDocente" autocomplete="off">
@@ -175,7 +174,7 @@ $csrfToken = $csrfToken ?? '';
                         <p class="ad-error" id="error-telefono"><?= e($errores['telefono'] ?? '') ?></p>
                     </div>
 
-                    <div class="ad-field ad-field-full">
+                    <div class="ad-field">
                         <label for="correo_institucional">Correo institucional <span class="ad-req"
                                 aria-hidden="true">*</span></label>
                         <input type="email" id="correo_institucional" name="correo_institucional"
@@ -183,10 +182,31 @@ $csrfToken = $csrfToken ?? '';
                             maxlength="120" spellcheck="false" placeholder="nombre.apellido@itsjc.edu.mx"
                             aria-describedby="hint-correo_institucional error-correo_institucional"
                             <?= estadoCampo($errores, 'correo_institucional') ?>>
-                        <p class="ad-hint" id="hint-correo_institucional">Será el usuario de acceso del
-                            docente. Se guardará en minúsculas.</p>
+                        <p class="ad-hint" id="hint-correo_institucional">Será el usuario de acceso. Se guardará en minúsculas.</p>
                         <p class="ad-error" id="error-correo_institucional">
                             <?= e($errores['correo_institucional'] ?? '') ?>
+                        </p>
+                    </div>
+
+                    <div class="ad-field">
+                        <label for="contrasena">Contraseña de acceso <span class="ad-req" aria-hidden="true">*</span></label>
+                        <div class="ad-password-wrapper">
+                            <input type="password" id="contrasena" name="contrasena" class="ad-input"
+                                value="<?= e($valores['contrasena'] ?? '') ?>" required minlength="6" maxlength="72"
+                                placeholder="Mínimo 6 caracteres" aria-describedby="hint-contrasena error-contrasena"
+                                <?= estadoCampo($errores, 'contrasena') ?>>
+                            <button type="button" class="ad-toggle-password-btn" id="btnTogglePasswordDocente"
+                                aria-label="Mostrar u ocultar contraseña" title="Mostrar contraseña">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                    <circle cx="12" cy="12" r="3"></circle>
+                                </svg>
+                            </button>
+                        </div>
+                        <p class="ad-hint" id="hint-contrasena">Contraseña con la que el docente iniciará sesión.</p>
+                        <p class="ad-error" id="error-contrasena">
+                            <?= e($errores['contrasena'] ?? '') ?>
                         </p>
                     </div>
                 </div>

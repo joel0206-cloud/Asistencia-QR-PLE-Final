@@ -15,7 +15,17 @@ require_once __DIR__ . '/FuncionesDocentes.php';
  */
 function esEncabezadoImportacionDocentes(array $fila): bool
 {
-    $encabezadosEsperados = [
+    $encabezadosConPass = [
+        'numero_docente',
+        'nombre',
+        'apellido_paterno',
+        'apellido_materno',
+        'correo_institucional',
+        'telefono',
+        'contrasena',
+    ];
+
+    $encabezadosSinPass = [
         'numero_docente',
         'nombre',
         'apellido_paterno',
@@ -24,16 +34,20 @@ function esEncabezadoImportacionDocentes(array $fila): bool
         'telefono',
     ];
 
-    if (count($fila) < count($encabezadosEsperados)) {
-        return false;
-    }
-
-    $encabezadosRecibidos = array_map(
+    $filaLimpia = array_map(
         static fn($valor): string => mb_strtolower(trim((string) $valor), 'UTF-8'),
-        array_slice($fila, 0, count($encabezadosEsperados))
+        $fila
     );
 
-    return $encabezadosRecibidos === $encabezadosEsperados;
+    if (count($filaLimpia) >= count($encabezadosConPass) && array_slice($filaLimpia, 0, count($encabezadosConPass)) === $encabezadosConPass) {
+        return true;
+    }
+
+    if (count($filaLimpia) >= count($encabezadosSinPass) && array_slice($filaLimpia, 0, count($encabezadosSinPass)) === $encabezadosSinPass) {
+        return true;
+    }
+
+    return false;
 }
 
 /**
@@ -211,8 +225,9 @@ function procesarImportacionDocentes(PDO $pdo, bool $rolDisponible): ?array
             $apMat = limpiarTexto((string) ($fila[3] ?? ''));
             $correo = mb_strtolower(trim((string) ($fila[4] ?? '')), 'UTF-8');
             $tel = limpiarTexto((string) ($fila[5] ?? ''));
+            $passManual = trim((string) ($fila[6] ?? ''));
 
-            if ($numDoc === '' || $nom === '' || $apPat === '' || $apMat === '' || $correo === '' || $tel === '') {
+            if ($numDoc === '' || $nom === '' || $apPat === '' || $apMat === '' || $correo === '' || $tel === '' || $passManual === '') {
                 $faltantes = [];
                 if ($numDoc === '') $faltantes[] = 'número de docente';
                 if ($nom === '') $faltantes[] = 'nombre';
@@ -220,7 +235,13 @@ function procesarImportacionDocentes(PDO $pdo, bool $rolDisponible): ?array
                 if ($apMat === '') $faltantes[] = 'apellido materno';
                 if ($correo === '') $faltantes[] = 'correo institucional';
                 if ($tel === '') $faltantes[] = 'número celular';
+                if ($passManual === '') $faltantes[] = 'contraseña';
                 $erroresFilas[] = "Fila {$filaNum}: Faltan campos obligatorios (" . implode(', ', $faltantes) . ').';
+                continue;
+            }
+
+            if (mb_strlen($passManual, 'UTF-8') < 6) {
+                $erroresFilas[] = "Fila {$filaNum} ({$numDoc}): La contraseña debe tener al menos 6 caracteres.";
                 continue;
             }
 
@@ -266,8 +287,7 @@ function procesarImportacionDocentes(PDO $pdo, bool $rolDisponible): ?array
                 continue;
             }
 
-            $pwdProv = generarContrasenaProvisional(12);
-            $pwdHash = password_hash($pwdProv, PASSWORD_DEFAULT);
+            $pwdHash = password_hash($passManual, PASSWORD_DEFAULT);
 
             try {
                 $stmtInsert->execute([
@@ -286,7 +306,7 @@ function procesarImportacionDocentes(PDO $pdo, bool $rolDisponible): ?array
                     'numero_docente' => $numDoc,
                     'nombre_completo' => trim("{$nom} {$apPat} {$apMat}"),
                     'correo' => $correo,
-                    'contrasena' => $pwdProv,
+                    'contrasena' => $passManual,
                 ];
             } catch (PDOException $ex) {
                 $fallosInsercion++;

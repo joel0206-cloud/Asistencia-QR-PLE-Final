@@ -19,6 +19,23 @@ require_once __DIR__ . '/ArchivosDocentes.php';
 require_once __DIR__ . '/ImportacionDocentes.php';
 require_once __DIR__ . '/CrudDocentes.php';
 
+// Módulos especializados de asignaciones (Integración de pestaña 4)
+require_once __DIR__ . '/../asignaciones/ConsultasAsignaciones.php';
+require_once __DIR__ . '/../asignaciones/CrudAsignaciones.php';
+require_once __DIR__ . '/../asignaciones/ExportadorAsignaciones.php';
+
+// Atender exportaciones de asignaciones si se solicitan en esta vista
+if (isset($_GET['exportar_asig'])) {
+    $_GET['exportar'] = $_GET['exportar_asig'];
+    $_GET['busqueda'] = $_GET['busqueda_asig'] ?? '';
+    $_GET['periodo']  = $_GET['periodo_asig'] ?? '';
+    $_GET['nivel']    = $_GET['nivel_asig'] ?? '';
+    $_GET['grupo']    = $_GET['grupo_asig'] ?? '';
+    $_GET['docente']  = $_GET['docente_asig'] ?? '';
+    $_GET['estado']   = $_GET['estado_asig'] ?? '';
+    manejarExportacionesAsignaciones($pdo);
+}
+
 // Procesar descargas de plantilla o exportaciones CSV antes de generar salida HTML
 manejarAccionesArchivos($pdo);
 
@@ -47,6 +64,7 @@ $valores = [
     'apellido_materno' => '',
     'correo_institucional' => '',
     'telefono' => '',
+    'contrasena' => '',
 ];
 $claveFlashAltaDocente = 'docentes_alta_exitosa';
 $claveFlashImportacion = 'docentes_resultado_importacion';
@@ -126,17 +144,52 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 }
 
 // Determinación de la pestaña activa inicial (Filtrar y Descargar Información va primero por defecto)
+$tabParam = trim((string) ($_GET['tab'] ?? ''));
 $tabActivo = 'directorio';
-if ($resultadoImportacion !== null) {
+if ($tabParam === 'asignaciones') {
+    $tabActivo = 'asignaciones';
+} elseif ($resultadoImportacion !== null) {
     $tabActivo = 'masivo';
 } elseif ($altaExitosa !== null || !empty($errores)) {
     $tabActivo = 'individual';
 }
 
 $csrfToken = (string) $_SESSION[CSRF_CLAVE_ALTA];
+$csrfTokenAsignaciones = obtenerCsrfTokenAsignaciones();
 
 // Carga del directorio actualizado de docentes
 $todosDocentes = obtenerTodosDocentes($pdo);
+
+// Consultas y datos para la pestaña de asignaciones integradas
+$filtroBusquedaAsig = trim((string) ($_GET['busqueda_asig'] ?? ''));
+$filtroPeriodoAsig  = trim((string) ($_GET['periodo_asig'] ?? ''));
+$filtroNivelAsig    = trim((string) ($_GET['nivel_asig'] ?? ''));
+$filtroGrupoAsig    = trim((string) ($_GET['grupo_asig'] ?? ''));
+$filtroDocenteAsig  = trim((string) ($_GET['docente_asig'] ?? ''));
+$filtroEstadoAsig   = trim((string) ($_GET['estado_asig'] ?? ''));
+if (!in_array($filtroEstadoAsig, ['Activa', 'Inactiva'], true)) {
+    $filtroEstadoAsig = '';
+}
+
+$asignaciones       = obtenerAsignaciones($pdo, $filtroBusquedaAsig, $filtroPeriodoAsig, $filtroNivelAsig, $filtroGrupoAsig, $filtroDocenteAsig, $filtroEstadoAsig);
+$statsAsignaciones  = obtenerEstadisticasAsignaciones($pdo);
+$todosPeriodos      = obtenerTodosPeriodos($pdo);
+$periodosAsignables = obtenerPeriodosAsignables($pdo);
+$nivelesAsignables  = obtenerNivelesAsignables($pdo);
+$gruposAsignables   = obtenerGruposAsignables($pdo);
+$docentesAsignables = obtenerDocentesAsignables($pdo);
+
+// Query string para mantener filtros en botones de exportación de asignaciones
+$paramsExportAsig = [
+    'busqueda_asig' => $filtroBusquedaAsig,
+    'periodo_asig'  => $filtroPeriodoAsig,
+    'nivel_asig'    => $filtroNivelAsig,
+    'grupo_asig'    => $filtroGrupoAsig,
+    'docente_asig'  => $filtroDocenteAsig,
+    'estado_asig'   => $filtroEstadoAsig,
+];
+$queryStrExportAsig = http_build_query(array_filter($paramsExportAsig, fn($v) => $v !== ''));
+$exportPrefixAsig   = $queryStrExportAsig !== '' ? '&' . $queryStrExportAsig : '';
 
 // Datos del coordinador para la cabecera y sesión
 $nombreCompleto = $usuarioSesion['nombre_completo'] ?? ($_SESSION['usuario_nombre'] ?? 'Coordinador');
@@ -154,6 +207,8 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCompleto, 0
         content="Registro individual, importación masiva, directorio con filtros y edición de docentes del programa de inglés.">
     <link rel="stylesheet" href="../../assets/css/coordinador/global/panel_coordinador.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/global/panel_coordinador.css') ?>">
     <link rel="stylesheet" href="../../assets/css/coordinador/alta_docentes.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/alta_docentes.css') ?>">
+    <link rel="stylesheet" href="../../assets/css/coordinador/asignaciones.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/asignaciones.css') ?>">
+    <link rel="stylesheet" href="../../assets/css/coordinador/asignaciones-modal-alumnos.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/asignaciones-modal-alumnos.css') ?>">
     <link rel="stylesheet" href="../../assets/css/coordinador/global/mobile_coordinador.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/global/mobile_coordinador.css') ?>">
 </head>
 
@@ -219,10 +274,10 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCompleto, 0
                     <span aria-hidden="true">/</span>
                     <a href="AltaDocentes.php">Gestión de Docentes</a>
                     <span aria-hidden="true">/</span>
-                    <span id="breadcrumbCurrent"><?= $tabActivo === 'individual' ? 'Registrar Docente' : ($tabActivo === 'masivo' ? 'Importar Docentes' : 'Directorio y Gestión') ?></span>
+                    <span id="breadcrumbCurrent"><?= $tabActivo === 'individual' ? 'Registrar Docente' : ($tabActivo === 'masivo' ? 'Importar Docentes' : ($tabActivo === 'asignaciones' ? 'Asignaciones Académicas' : 'Directorio y Gestión')) ?></span>
                 </nav>
 
-                <!-- Pestañas de Nivel Superior: 3 Opciones Integradas de Gestión Docente -->
+                <!-- Pestañas de Nivel Superior: 4 Opciones Integradas de Gestión Docente -->
                 <nav class="ad-top-nav-tabs" role="tablist" aria-label="Opciones de Gestión de Docentes">
                     <button type="button" class="ad-top-nav-btn <?= ($tabActivo === 'directorio') ? 'active' : '' ?>"
                         id="navTabDirectorio" role="tab"
@@ -265,6 +320,19 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCompleto, 0
                         </svg>
                         <span>Importar Docentes (CSV)</span>
                     </button>
+
+                    <button type="button" class="ad-top-nav-btn <?= ($tabActivo === 'asignaciones') ? 'active' : '' ?>"
+                        id="navTabAsignaciones" role="tab"
+                        aria-selected="<?= ($tabActivo === 'asignaciones') ? 'true' : 'false' ?>"
+                        aria-controls="seccionAsignacionesDocentes">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="9" cy="7" r="4"></circle>
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                            <path d="M21 21v-2a4 4 0 0 0-3-3.87"></path>
+                        </svg>
+                        <span>Asignaciones Académicas (<?= number_format((int)($statsAsignaciones['activas'] ?? 0)) ?>)</span>
+                    </button>
                 </nav>
 
                 <!-- Componentes de Vistas -->
@@ -272,6 +340,7 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCompleto, 0
                     include __DIR__ . '/DirectorioDocentes.php';
                     include __DIR__ . '/FormularioRegistro.php';
                     include __DIR__ . '/FormularioImportacion.php';
+                    include __DIR__ . '/SeccionAsignaciones.php';
                 ?>
             </div>
         </main>
@@ -322,8 +391,16 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCompleto, 0
     <!-- Contenedor Universal de Mensajes Emergentes Flotantes (Toasts - Consumo PRG) -->
     <?= renderizarContenedorNotificaciones() ?>
 
+    <!-- Datos puente y scripts -->
+    <script>
+        window.gruposAsignables = <?= json_encode($gruposAsignables, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+    </script>
     <script src="../../assets/js/coordinador/global/panel_coordinador.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/global/panel_coordinador.js') ?>"></script>
     <script src="../../assets/js/coordinador/alta_docentes.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/alta_docentes.js') ?>"></script>
+    <script src="../../assets/js/coordinador/asignaciones-modal-alumnos.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/asignaciones-modal-alumnos.js') ?>"></script>
+    <script src="../../assets/js/coordinador/asignaciones-inscripcion-manual.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/asignaciones-inscripcion-manual.js') ?>"></script>
+    <script src="../../assets/js/coordinador/asignaciones-inscripcion-csv.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/asignaciones-inscripcion-csv.js') ?>"></script>
+    <script src="../../assets/js/coordinador/asignaciones.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/asignaciones.js') ?>"></script>
 </body>
 
 </html>

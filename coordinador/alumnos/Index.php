@@ -57,6 +57,30 @@ $queryExportBase = !empty($paramsExport) ? '&' . http_build_query($paramsExport)
 
 // 10. Generación de Token CSRF
 $tokenCsrf = obtenerCsrfTokenAlumnos();
+
+/**
+ * Retorna la abreviatura institucional de la carrera para visualización óptima en tabla.
+ */
+function abreviarCarreraAlumno(string $carrera): string
+{
+    $limpio = mb_strtoupper(trim($carrera), 'UTF-8');
+    if (str_contains($limpio, 'SISTEMAS') || str_contains($limpio, 'ISC')) {
+        return 'ISC';
+    }
+    if (str_contains($limpio, 'GESTION') || str_contains($limpio, 'GESTIÓN') || str_contains($limpio, 'IGEM')) {
+        return 'IGEM';
+    }
+    if (str_contains($limpio, 'AGRONOMIA') || str_contains($limpio, 'AGRONOMÍA') || str_contains($limpio, 'IAGR')) {
+        return 'IAGR';
+    }
+    if (str_contains($limpio, 'VETERINARIA') || str_contains($limpio, 'ZOOTECNIA') || str_contains($limpio, 'LMVZ')) {
+        return 'LMVZ';
+    }
+    if (str_contains($limpio, 'FORESTAL') || str_contains($limpio, 'IGF')) {
+        return 'IGF';
+    }
+    return $carrera !== '' ? $carrera : 'S/C';
+}
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -336,22 +360,23 @@ $tokenCsrf = obtenerCsrfTokenAlumnos();
             <table class="tabla-alumnos" id="tablaAlumnos">
               <thead>
                 <tr>
-                  <th scope="col" style="width: 60px; text-align: center;">#</th>
-                  <th scope="col">Matrícula</th>
+                  <th scope="col" style="width: 50px; text-align: center;">#</th>
+                  <th scope="col" style="width: 105px; text-align: center;">Matrícula</th>
                   <th scope="col">Nombre Completo</th>
-                  <th scope="col">Teléfono</th>
-                  <th scope="col">Carrera</th>
-                  <th scope="col" style="width: 90px; text-align: center;">Semestre</th>
-                  <th scope="col">Grupo</th>
+                  <th scope="col">Correo Institucional</th>
+                  <th scope="col" style="width: 115px; text-align: center;">Teléfono</th>
+                  <th scope="col" style="width: 85px; text-align: center;">Carrera</th>
+                  <th scope="col" style="width: 80px; text-align: center;">Semestre</th>
+                  <th scope="col" style="width: 90px; text-align: center;">Grupo</th>
                   <th scope="col">Sede / Modalidad</th>
-                  <th scope="col" style="width: 100px; text-align: center;">Estado</th>
-                  <th scope="col" style="width: 220px; text-align: center;">Acciones</th>
+                  <th scope="col" style="width: 95px; text-align: center;">Estado</th>
+                  <th scope="col" style="width: 200px; text-align: center;">Acciones</th>
                 </tr>
               </thead>
               <tbody>
                 <?php if (empty($alumnos)): ?>
                   <tr class="fila-vacia" id="filaSinRegistros">
-                    <td colspan="10">
+                    <td colspan="11">
                       <div class="estado-vacio">
                         <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
                           <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
@@ -370,16 +395,19 @@ $tokenCsrf = obtenerCsrfTokenAlumnos();
                     <?php
                       $nombreCompleto = trim($al['nombre'] . ' ' . $al['apellido_paterno'] . ' ' . ($al['apellido_materno'] ?? ''));
                       $estadoClase = ($al['estado'] === 'Activo') ? 'badge-activo' : 'badge-inactivo';
+                      $siglaCarrera = abreviarCarreraAlumno((string) ($al['nombre_carrera'] ?? ''));
+                      $correoAlumno = $al['correo_institucional'] ?? '';
                     ?>
                     <tr data-matricula="<?= htmlspecialchars($al['matricula'], ENT_QUOTES, 'UTF-8') ?>"
                         data-nombre-completo="<?= htmlspecialchars($nombreCompleto, ENT_QUOTES, 'UTF-8') ?>"
+                        data-correo="<?= htmlspecialchars($correoAlumno, ENT_QUOTES, 'UTF-8') ?>"
                         data-id-carrera="<?= (int) ($al['id_carrera'] ?? 0) ?>"
                         data-estado="<?= htmlspecialchars($al['estado'], ENT_QUOTES, 'UTF-8') ?>"
                         data-telefono="<?= htmlspecialchars($al['telefono'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
                       <td style="text-align: center; font-weight: 700; color: var(--text-muted);">
                         #<?= $numAlumno++ ?>
                       </td>
-                      <td>
+                      <td style="text-align: center;">
                         <strong class="matricula-col"><?= htmlspecialchars($al['matricula'], ENT_QUOTES, 'UTF-8') ?></strong>
                       </td>
                       <td>
@@ -389,19 +417,24 @@ $tokenCsrf = obtenerCsrfTokenAlumnos();
                         </div>
                       </td>
                       <td>
+                        <span class="correo-col" title="<?= htmlspecialchars($correoAlumno, ENT_QUOTES, 'UTF-8') ?>">
+                          <?= !empty($correoAlumno) ? htmlspecialchars($correoAlumno, ENT_QUOTES, 'UTF-8') : '<em class="texto-tenue">Sin correo</em>' ?>
+                        </span>
+                      </td>
+                      <td style="text-align: center;">
                         <span class="telefono-col">
                           <?= !empty($al['telefono']) ? htmlspecialchars($al['telefono'], ENT_QUOTES, 'UTF-8') : '<em class="texto-tenue">Sin teléfono</em>' ?>
                         </span>
                       </td>
-                      <td>
-                        <span class="carrera-tag" title="<?= htmlspecialchars($al['nombre_carrera'] ?? 'Sin Carrera', ENT_QUOTES, 'UTF-8') ?>">
-                          <?= htmlspecialchars($al['nombre_carrera'] ?? 'Sin Carrera', ENT_QUOTES, 'UTF-8') ?>
+                      <td style="text-align: center;">
+                        <span class="carrera-tag badge-carrera" title="<?= htmlspecialchars($al['nombre_carrera'] ?? 'Sin Carrera', ENT_QUOTES, 'UTF-8') ?>">
+                          <?= htmlspecialchars($siglaCarrera, ENT_QUOTES, 'UTF-8') ?>
                         </span>
                       </td>
                       <td style="text-align: center;">
                         <span class="semestre-chip"><?= (int) ($al['semestre_actual'] ?? 1) ?>°</span>
                       </td>
-                      <td>
+                      <td style="text-align: center;">
                         <?= !empty($al['grupo_academico']) ? htmlspecialchars($al['grupo_academico'], ENT_QUOTES, 'UTF-8') : '<em class="texto-tenue">No asignado</em>' ?>
                       </td>
                       <td>
@@ -419,6 +452,7 @@ $tokenCsrf = obtenerCsrfTokenAlumnos();
                             data-nombre="<?= htmlspecialchars($al['nombre'], ENT_QUOTES, 'UTF-8') ?>"
                             data-ap-paterno="<?= htmlspecialchars($al['apellido_paterno'], ENT_QUOTES, 'UTF-8') ?>"
                             data-ap-materno="<?= htmlspecialchars($al['apellido_materno'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                            data-correo="<?= htmlspecialchars($correoAlumno, ENT_QUOTES, 'UTF-8') ?>"
                             data-telefono="<?= htmlspecialchars($al['telefono'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
                             data-carrera="<?= (int) ($al['id_carrera'] ?? 0) ?>"
                             data-semestre="<?= (int) ($al['semestre_actual'] ?? 1) ?>"

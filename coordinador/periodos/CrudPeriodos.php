@@ -347,20 +347,60 @@ function procesarToggleEstadoPeriodo(PDO $pdo): array
     // Regla de Negocio: Advertencia / Auditoría de asignaciones vinculadas antes de cerrar
     $asig = contarAsignacionesPeriodo($pdo, $idPeriodo);
 
+    $transaccionIniciadaAqui = false;
     try {
+        if (!$pdo->inTransaction()) {
+            $pdo->beginTransaction();
+            $transaccionIniciadaAqui = true;
+        }
+
+        // 1. Actualizar estado del periodo escolar
         $stmt = $pdo->prepare('UPDATE periodos_escolares SET estado = :nuevo WHERE id_periodo = :id');
         $stmt->execute([
             ':nuevo' => $nuevoEstado,
             ':id'    => $idPeriodo,
         ]);
 
+        $alumnosFinalizados = 0;
+        if ($nuevoEstado === 'Cerrado') {
+            // 2. Al cerrar el periodo, finalizar las asignaciones activas de los alumnos fijando fecha_fin.
+            // Para asegurar que no se generen fechas de cierre anteriores a la fecha de inscripción (fecha_inicio),
+            // se aplica GREATEST(aa.fecha_inicio, LEAST(p.fecha_fin, CURDATE())).
+            $stmtCerrarAlumnos = $pdo->prepare('
+                UPDATE asignaciones_alumno aa
+                INNER JOIN periodos_escolares p ON p.id_periodo = aa.id_periodo
+                SET aa.fecha_fin = GREATEST(aa.fecha_inicio, LEAST(p.fecha_fin, CURDATE()))
+                WHERE aa.id_periodo = :id
+                  AND aa.fecha_fin IS NULL
+            ');
+            $stmtCerrarAlumnos->execute([':id' => $idPeriodo]);
+            $alumnosFinalizados = $stmtCerrarAlumnos->rowCount();
+
+            // 3. Desactivar asignaciones docentes vinculadas que estén activas
+            $stmtCerrarDocentes = $pdo->prepare("
+                UPDATE asignaciones_docente 
+                SET estado = 'Inactiva' 
+                WHERE id_periodo = :id 
+                  AND estado = 'Activa'
+            ");
+            $stmtCerrarDocentes->execute([':id' => $idPeriodo]);
+        }
+        // Nota: Si el periodo se reactiva ($nuevoEstado === 'Activo'), NO se restauran
+        // automáticamente las asignaciones finalizadas para respetar su historial de cierre.
+
+        if ($transaccionIniciadaAqui && $pdo->inTransaction()) {
+            $pdo->commit();
+        }
+
         $nombre = (string) $periodo['nombre'];
         if ($nuevoEstado === 'Activo') {
             $msg = "Se ha activado correctamente el periodo escolar {$nombre}.";
         } else {
-            $msg = "Se ha desactivado correctamente el periodo escolar {$nombre}.";
-            if ($asig['total'] > 0) {
-                $msg .= " (Se conservan {$asig['docentes']} docentes y {$asig['alumnos']} alumnos en el historial)";
+            $msg = "Se ha cerrado correctamente el periodo escolar {$nombre}.";
+            if ($alumnosFinalizados > 0) {
+                $msg .= " Se finalizaron {$alumnosFinalizados} asignación(es) activa(s) de alumno(s) conservando su historial.";
+            } elseif ($asig['total'] > 0) {
+                $msg .= " Se conservan {$asig['docentes']} docentes y {$asig['alumnos']} alumnos en el historial.";
             }
         }
 
@@ -371,7 +411,10 @@ function procesarToggleEstadoPeriodo(PDO $pdo): array
             'mensaje' => $msg,
             'titulo'  => '',
         ];
-    } catch (PDOException $e) {
+    } catch (Throwable $e) {
+        if ($transaccionIniciadaAqui && $pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
         error_log('[BD Error] Error en procesarToggleEstadoPeriodo: ' . $e->getMessage());
 
         return [

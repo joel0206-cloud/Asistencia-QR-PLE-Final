@@ -21,19 +21,21 @@ $estaEnRaizCoordinador = ($dirScript === $dirCoordinador);
 $urlBaseCoord = $estaEnRaizCoordinador ? '' : '../';
 $urlBaseRaiz  = $estaEnRaizCoordinador ? '../' : '../../';
 
-$rutaPanel      = $urlBaseCoord . 'PanelCoordinador.php';
-$rutaDocentes   = $urlBaseCoord . 'docentes/AltaDocentes.php';
-$rutaAlumnos    = $urlBaseCoord . 'alumnos/Index.php';
-$rutaNiveles    = $urlBaseCoord . 'niveles/Index.php';
-$rutaGrupos     = $urlBaseCoord . 'grupos/Index.php';
-$rutaPeriodos   = $urlBaseCoord . 'periodos/Index.php';
-$rutaAsignaciones = $urlBaseCoord . 'asignaciones/Index.php';
-$rutaLogout     = $urlBaseRaiz . 'config/logout.php';
+$rutaPanel        = $urlBaseCoord . 'PanelCoordinador.php';
+$rutaDocentes     = $urlBaseCoord . 'docentes/AltaDocentes.php';
+$rutaAsignaciones = $urlBaseCoord . 'docentes/AltaDocentes.php?tab=asignaciones#asignaciones';
+$rutaAlumnos      = $urlBaseCoord . 'alumnos/Index.php';
+$rutaNiveles      = $urlBaseCoord . 'niveles/Index.php';
+$rutaGrupos       = $urlBaseCoord . 'grupos/Index.php';
+$rutaPeriodos     = $urlBaseCoord . 'periodos/Index.php';
+$rutaLogout       = $urlBaseRaiz . 'config/logout.php';
 
 // 3. Auto-detección de la sección activa si no fue provista explícitamente
 if (!isset($seccionActiva) || empty($seccionActiva)) {
     if (strpos($scriptActual, '/docentes/') !== false) {
-        $seccionActiva = 'docentes';
+        $seccionActiva = (isset($_GET['tab']) && $_GET['tab'] === 'asignaciones') ? 'asignaciones' : 'docentes';
+    } elseif (strpos($scriptActual, '/asignaciones/') !== false) {
+        $seccionActiva = 'asignaciones';
     } elseif (strpos($scriptActual, '/alumnos/') !== false) {
         $seccionActiva = 'alumnos';
     } elseif (strpos($scriptActual, '/niveles/') !== false) {
@@ -42,8 +44,6 @@ if (!isset($seccionActiva) || empty($seccionActiva)) {
         $seccionActiva = 'grupos';
     } elseif (strpos($scriptActual, '/periodos/') !== false) {
         $seccionActiva = 'periodos';
-    } elseif (strpos($scriptActual, '/asignaciones/') !== false) {
-        $seccionActiva = 'asignaciones';
     } elseif (basename($scriptActual) === 'PanelCoordinador.php') {
         $seccionActiva = 'inicio';
     } else {
@@ -123,6 +123,19 @@ $inicialesCoordMostrar = $iniciales ?? ($usuarioSesion['iniciales'] ?? strtouppe
         </a>
       </li>
 
+      <li class="nav-item <?= ($seccionActiva === 'asignaciones') ? 'active' : '' ?>">
+        <a href="<?= htmlspecialchars($rutaAsignaciones, ENT_QUOTES, 'UTF-8') ?>" class="nav-link-item" data-section="asignaciones"
+          data-tooltip="Asignaciones Académicas" <?= ($seccionActiva === 'asignaciones') ? 'aria-current="page"' : '' ?>>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            <path d="M21 21v-2a4 4 0 0 0-3-3.87"></path>
+          </svg>
+          <span>Asignaciones Académicas</span>
+        </a>
+      </li>
+
       <li class="nav-item <?= ($seccionActiva === 'alumnos') ? 'active' : '' ?>">
         <a href="<?= htmlspecialchars($rutaAlumnos, ENT_QUOTES, 'UTF-8') ?>" class="nav-link-item" data-section="alumnos"
           data-tooltip="Alumnos" <?= ($seccionActiva === 'alumnos') ? 'aria-current="page"' : '' ?>>
@@ -172,19 +185,6 @@ $inicialesCoordMostrar = $iniciales ?? ($usuarioSesion['iniciales'] ?? strtouppe
             <line x1="3" y1="10" x2="21" y2="10"></line>
           </svg>
           <span>Periodos Escolares</span>
-        </a>
-      </li>
-
-      <li class="nav-item <?= ($seccionActiva === 'asignaciones') ? 'active' : '' ?>">
-        <a href="<?= htmlspecialchars($rutaAsignaciones, ENT_QUOTES, 'UTF-8') ?>" class="nav-link-item" data-section="asignaciones"
-          data-tooltip="Asignaciones Académicas" <?= ($seccionActiva === 'asignaciones') ? 'aria-current="page"' : '' ?>>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-            <circle cx="9" cy="7" r="4"></circle>
-            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-            <path d="M21 21v-2a4 4 0 0 0-3-3.87"></path>
-          </svg>
-          <span>Asignaciones</span>
         </a>
       </li>
 

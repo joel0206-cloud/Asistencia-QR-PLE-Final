@@ -100,6 +100,7 @@ document.addEventListener('DOMContentLoaded', function () {
             const nombre = this.getAttribute('data-nombre') || '';
             const apPaterno = this.getAttribute('data-ap-paterno') || '';
             const apMaterno = this.getAttribute('data-ap-materno') || '';
+            const correo = this.getAttribute('data-correo') || '';
             const telefono = this.getAttribute('data-telefono') || '';
             const idCarrera = this.getAttribute('data-carrera') || '';
             const semestre = this.getAttribute('data-semestre') || '1';
@@ -113,6 +114,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 const inputNombre = formEditar.querySelector('#edit_nombre');
                 const inputApPaterno = formEditar.querySelector('#edit_apellido_paterno');
                 const inputApMaterno = formEditar.querySelector('#edit_apellido_materno');
+                const inputCorreo = formEditar.querySelector('#edit_correo_institucional');
                 const inputTelefono = formEditar.querySelector('#edit_telefono');
                 const selectCarrera = formEditar.querySelector('#edit_id_carrera');
                 const inputSemestre = formEditar.querySelector('#edit_semestre_actual');
@@ -124,6 +126,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (inputNombre) inputNombre.value = nombre;
                 if (inputApPaterno) inputApPaterno.value = apPaterno;
                 if (inputApMaterno) inputApMaterno.value = apMaterno;
+                if (inputCorreo) inputCorreo.value = correo;
                 if (inputTelefono) inputTelefono.value = telefono;
                 if (selectCarrera) selectCarrera.value = idCarrera;
                 if (inputSemestre) inputSemestre.value = semestre;

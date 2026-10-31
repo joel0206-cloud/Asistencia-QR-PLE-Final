@@ -66,6 +66,7 @@ function procesarCreacionAlumno(PDO $pdo): array
     $nombre = trim((string) ($_POST['nombre'] ?? ''));
     $apellidoPaterno = trim((string) ($_POST['apellido_paterno'] ?? ''));
     $apellidoMaterno = trim((string) ($_POST['apellido_materno'] ?? ''));
+    $correoInstitucional = strtolower(trim((string) ($_POST['correo_institucional'] ?? '')));
     $telefono = trim((string) ($_POST['telefono'] ?? ''));
     $semestreActual = (int) ($_POST['semestre_actual'] ?? 0);
     $grupoAcademico = strtoupper(trim((string) ($_POST['grupo_academico'] ?? '')));
@@ -102,6 +103,15 @@ function procesarCreacionAlumno(PDO $pdo): array
         $errores[] = 'El apellido materno es obligatorio.';
     } elseif (mb_strlen($apellidoMaterno, 'UTF-8') > 60) {
         $errores[] = 'El apellido materno no puede superar los 60 caracteres.';
+    }
+
+    // Validación de Correo Institucional
+    if ($correoInstitucional === '') {
+        $correoInstitucional = strtolower($matricula) . '@itsjc.edu.mx';
+    } elseif (mb_strlen($correoInstitucional, 'UTF-8') > 100) {
+        $errores[] = 'El correo institucional no puede superar los 100 caracteres.';
+    } elseif (!filter_var($correoInstitucional, FILTER_VALIDATE_EMAIL)) {
+        $errores[] = 'El formato del correo institucional no es válido.';
     }
 
     // Validación de Teléfono (Obligatorio en base de datos: NOT NULL, varchar(15))
@@ -164,6 +174,7 @@ function procesarCreacionAlumno(PDO $pdo): array
             nombre,
             apellido_paterno,
             apellido_materno,
+            correo_institucional,
             telefono,
             semestre_actual,
             grupo_academico,
@@ -175,6 +186,7 @@ function procesarCreacionAlumno(PDO $pdo): array
             :nombre,
             :apellido_paterno,
             :apellido_materno,
+            :correo_institucional,
             :telefono,
             :semestre_actual,
             :grupo_academico,
@@ -184,16 +196,17 @@ function procesarCreacionAlumno(PDO $pdo): array
         )');
 
         $stmt->execute([
-            ':matricula'        => $matricula,
-            ':nombre'           => $nombre,
-            ':apellido_paterno' => $apellidoPaterno,
-            ':apellido_materno' => $apellidoMaterno !== '' ? $apellidoMaterno : null,
-            ':telefono'         => $telefono,
-            ':semestre_actual'  => $semestreActual,
-            ':grupo_academico'  => $grupoAcademico,
-            ':id_carrera'       => $idCarrera,
-            ':sede_modalidad'   => $sedeModalidad !== '' ? $sedeModalidad : null,
-            ':estado'           => $estado,
+            ':matricula'            => $matricula,
+            ':nombre'               => $nombre,
+            ':apellido_paterno'     => $apellidoPaterno,
+            ':apellido_materno'     => $apellidoMaterno !== '' ? $apellidoMaterno : null,
+            ':correo_institucional' => $correoInstitucional,
+            ':telefono'             => $telefono,
+            ':semestre_actual'      => $semestreActual,
+            ':grupo_academico'      => $grupoAcademico,
+            ':id_carrera'           => $idCarrera,
+            ':sede_modalidad'       => $sedeModalidad !== '' ? $sedeModalidad : null,
+            ':estado'               => $estado,
         ]);
 
         return [
@@ -265,6 +278,7 @@ function procesarEdicionAlumno(PDO $pdo): array
     $nombre = trim((string) ($_POST['nombre'] ?? ''));
     $apellidoPaterno = trim((string) ($_POST['apellido_paterno'] ?? ''));
     $apellidoMaterno = trim((string) ($_POST['apellido_materno'] ?? ''));
+    $correoInstitucional = strtolower(trim((string) ($_POST['correo_institucional'] ?? '')));
     $telefono = trim((string) ($_POST['telefono'] ?? ''));
     $semestreActual = (int) ($_POST['semestre_actual'] ?? 0);
     $grupoAcademico = strtoupper(trim((string) ($_POST['grupo_academico'] ?? '')));
@@ -288,6 +302,15 @@ function procesarEdicionAlumno(PDO $pdo): array
         $errores[] = 'El apellido materno es obligatorio.';
     } elseif (mb_strlen($apellidoMaterno, 'UTF-8') > 60) {
         $errores[] = 'El apellido materno no puede superar los 60 caracteres.';
+    }
+
+    // Validación de Correo Institucional
+    if ($correoInstitucional === '') {
+        $correoInstitucional = strtolower($matricula) . '@itsjc.edu.mx';
+    } elseif (mb_strlen($correoInstitucional, 'UTF-8') > 100) {
+        $errores[] = 'El correo institucional no puede superar los 100 caracteres.';
+    } elseif (!filter_var($correoInstitucional, FILTER_VALIDATE_EMAIL)) {
+        $errores[] = 'El formato del correo institucional no es válido.';
     }
 
     // Validación de Teléfono (Obligatorio en base de datos: NOT NULL, varchar(15))
@@ -342,6 +365,7 @@ function procesarEdicionAlumno(PDO $pdo): array
             nombre = :nombre,
             apellido_paterno = :apellido_paterno,
             apellido_materno = :apellido_materno,
+            correo_institucional = :correo_institucional,
             telefono = :telefono,
             semestre_actual = :semestre_actual,
             grupo_academico = :grupo_academico,
@@ -350,15 +374,16 @@ function procesarEdicionAlumno(PDO $pdo): array
             WHERE matricula = :matricula');
 
         $stmt->execute([
-            ':nombre'           => $nombre,
-            ':apellido_paterno' => $apellidoPaterno,
-            ':apellido_materno' => $apellidoMaterno !== '' ? $apellidoMaterno : null,
-            ':telefono'         => $telefono,
-            ':semestre_actual'  => $semestreActual,
-            ':grupo_academico'  => $grupoAcademico,
-            ':id_carrera'       => $idCarrera,
-            ':sede_modalidad'   => $sedeModalidad !== '' ? $sedeModalidad : null,
-            ':matricula'        => $matricula,
+            ':nombre'               => $nombre,
+            ':apellido_paterno'     => $apellidoPaterno,
+            ':apellido_materno'     => $apellidoMaterno !== '' ? $apellidoMaterno : null,
+            ':correo_institucional' => $correoInstitucional,
+            ':telefono'             => $telefono,
+            ':semestre_actual'      => $semestreActual,
+            ':grupo_academico'      => $grupoAcademico,
+            ':id_carrera'           => $idCarrera,
+            ':sede_modalidad'       => $sedeModalidad !== '' ? $sedeModalidad : null,
+            ':matricula'            => $matricula,
         ]);
 
         return [

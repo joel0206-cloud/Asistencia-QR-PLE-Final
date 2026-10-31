@@ -12,21 +12,72 @@ require_once __DIR__ . '/../../includes/auth_coordinador.php';
 require_once __DIR__ . '/../../includes/notificaciones.php';
 require_once __DIR__ . '/../../config/conexion.php';
 require_once __DIR__ . '/CrudAsignaciones.php';
+require_once __DIR__ . '/InscripcionCsv.php';
+require_once __DIR__ . '/InscripcionManual.php';
+require_once __DIR__ . '/PlantillaInscripcionCsv.php';
+
+// Detectar si la petición espera respuesta en formato JSON (AJAX)
+$esPeticionAjax = (
+    ($_POST['formato'] ?? '') === 'json' ||
+    str_contains($_SERVER['HTTP_ACCEPT'] ?? '', 'application/json') ||
+    (strtolower($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'xmlhttprequest')
+);
 
 // Exigir método POST
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
-    redirigirPRG('Index.php');
+    if ($esPeticionAjax) {
+        header('Content-Type: application/json; charset=UTF-8');
+        echo json_encode(['exito' => false, 'mensaje' => 'Método no permitido.'], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+    $urlFallback = (($_REQUEST['origen'] ?? '') === 'docentes') ? '../docentes/AltaDocentes.php#asignaciones' : 'Index.php';
+    redirigirPRG($urlFallback);
 }
 
 // Validación de Token CSRF
 if (!csrfAsignacionesValido($_POST['csrf_token'] ?? null)) {
+    if ($esPeticionAjax) {
+        header('Content-Type: application/json; charset=UTF-8');
+        echo json_encode(['exito' => false, 'mensaje' => 'El token de seguridad ha expirado o no es válido. Por favor recargue la página.'], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
     notificarError('El token de seguridad ha expirado o no es válido. Por favor recargue la página e intente nuevamente.');
-    redirigirPRG('Index.php');
+    $urlFallback = (($_POST['origen'] ?? '') === 'docentes') ? '../docentes/AltaDocentes.php#asignaciones' : 'Index.php';
+    redirigirPRG($urlFallback);
 }
 
 $accion = (string) ($_POST['accion'] ?? '');
 
 switch ($accion) {
+    case 'validar_csv_alumnos':
+        header('Content-Type: application/json; charset=UTF-8');
+        $idAsignacion = (int) ($_POST['id_asignacion_docente'] ?? 0);
+        $archivo = $_FILES['archivo_csv'] ?? null;
+
+        if (!$archivo || empty($archivo['tmp_name']) || (int) $archivo['error'] !== UPLOAD_ERR_OK) {
+            echo json_encode(['exito' => false, 'mensaje' => 'Debe seleccionar un archivo CSV válido.'], JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+
+        $resVal = procesarYValidarCsvAlumnos($pdo, $idAsignacion, (string) $archivo['tmp_name']);
+        echo json_encode($resVal, JSON_UNESCAPED_UNICODE);
+        exit;
+
+    case 'inscribir_alumnos_manual':
+    case 'inscribir_alumnos_csv':
+        $periodo    = (int) ($_POST['id_periodo'] ?? 0);
+        $grupo      = (int) ($_POST['id_grupo'] ?? 0);
+        $matriculas = is_array($_POST['matriculas'] ?? null) ? $_POST['matriculas'] : [];
+
+        $r = inscribirAlumnos($pdo, $periodo, $grupo, $matriculas);
+
+        if ($esPeticionAjax) {
+            header('Content-Type: application/json; charset=UTF-8');
+            echo json_encode($r, JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+        break;
+
     case 'crear_docente':
         $periodo = (int) ($_POST['id_periodo'] ?? 0);
         $grupo   = (int) ($_POST['id_grupo'] ?? 0);
@@ -94,4 +145,8 @@ if ($r['exito']) {
     notificarError($r['mensaje'] ?? 'Ha ocurrido un error al procesar la solicitud.');
 }
 
-redirigirPRG('Index.php');
+$urlRedireccion = (($_POST['origen'] ?? '') === 'docentes') 
+    ? '../docentes/AltaDocentes.php#asignaciones' 
+    : 'Index.php';
+
+redirigirPRG($urlRedireccion);

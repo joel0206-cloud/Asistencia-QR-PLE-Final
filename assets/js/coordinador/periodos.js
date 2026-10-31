@@ -204,6 +204,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const estadoActual = btnToggle.getAttribute('data-estado');
         const docentes = parseInt(btnToggle.getAttribute('data-docentes') || '0', 10);
         const alumnos = parseInt(btnToggle.getAttribute('data-alumnos') || '0', 10);
+        const alumnosActivos = parseInt(btnToggle.getAttribute('data-alumnos-activos') || '0', 10);
 
         const inputId = document.getElementById('toggle_id_periodo');
         const txtMensaje = document.getElementById('togglePeriodoMensaje');
@@ -233,8 +234,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
           if (infoAsignaciones) {
             infoAsignaciones.style.display = 'block';
-            if (docentes > 0 || alumnos > 0) {
-              infoAsignaciones.innerHTML = `<strong>Dependencias vinculadas:</strong> Este periodo cuenta con <strong>${docentes} docente(s)</strong> y <strong>${alumnos} alumno(s)</strong> asignados. Al desactivarlo se conservará íntegro todo el historial de clases y asistencias.`;
+            if (alumnosActivos > 0) {
+              infoAsignaciones.innerHTML = `<strong>Cierre de periodo:</strong> Este periodo cuenta con <strong>${docentes} docente(s)</strong> y <strong>${alumnos} alumno(s)</strong> en su historial. Al cerrarlo, se finalizarán formalmente <strong>${alumnosActivos} asignación(es) activa(s) de alumno(s)</strong> estableciendo su fecha de fin, permitiéndoles inscribirse en futuros ciclos escolares sin perder su historial académico previo.`;
+            } else if (docentes > 0 || alumnos > 0) {
+              infoAsignaciones.innerHTML = `<strong>Dependencias vinculadas:</strong> Este periodo cuenta con <strong>${docentes} docente(s)</strong> y <strong>${alumnos} alumno(s)</strong> registrados. No cuenta con asignaciones activas de alumnos pendientes de cierre. Se conservará íntegro todo el historial.`;
             } else {
               infoAsignaciones.innerHTML = `Este periodo escolar no cuenta actualmente con asignaciones de docentes ni alumnos registradas.`;
             }

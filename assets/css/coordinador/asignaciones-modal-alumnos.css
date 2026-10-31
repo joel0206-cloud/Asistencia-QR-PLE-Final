@@ -1,0 +1,573 @@
+/**
+ * ASISTENCIA QR - Módulo Asignaciones Académicas
+ * Archivo: asignaciones-modal-alumnos.css
+ * Responsabilidad: Estilos especializados del modal «Gestión de Alumnos del Grupo»,
+ *                  sub-pestañas de inscripción (Manual y CSV), buscador reactivo, tabla de disponibles,
+ *                  zona de carga CSV, badges de validación y tabla de vista previa.
+ */
+
+/* Asegurar visibilidad accesible y transiciones al abrir modales */
+.modal-overlay.open,
+.modal-overlay.active {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+.modal-backdrop.open,
+.modal-backdrop.active {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+/* Modal Card de Alumnos: Dimensiones amplias para abarcar el ancho del área de trabajo */
+.modal-card.modal-wide.modal-alumnos-card {
+  width: min(1680px, 94vw) !important;
+  max-width: 1680px !important;
+  min-width: min(100%, 360px) !important;
+  margin: auto !important;
+  border-radius: 16px !important;
+  overflow: hidden !important;
+  box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.35) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  max-height: 92vh !important;
+  background: #ffffff !important;
+}
+
+.modal-alumnos-card .modal-header {
+  padding: 1.25rem 1.75rem !important;
+  background: #ffffff !important;
+  border-bottom: 1px solid #f1f5f9 !important;
+  flex-shrink: 0 !important;
+}
+
+.modal-alumnos-card .modal-body.modal-alumnos-body {
+  padding: 1.5rem 1.75rem !important;
+  overflow-y: auto !important;
+  flex: 1 1 auto !important;
+}
+
+.modal-alumnos-card .modal-footer {
+  padding: 1rem 1.75rem !important;
+  background: #f8fafc !important;
+  border-top: 1px solid #e2e8f0 !important;
+  display: flex !important;
+  justify-content: flex-end !important;
+  align-items: center !important;
+  gap: 0.75rem !important;
+  flex-shrink: 0 !important;
+  border-bottom-left-radius: 16px !important;
+  border-bottom-right-radius: 16px !important;
+}
+
+.modal-alumnos-card .modal-footer .btn-cerrar-modal,
+.modal-alumnos-card .modal-footer .btn-primary-action {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 0.5rem !important;
+  background: var(--primary, #d61f69) !important;
+  background: linear-gradient(135deg, #d61f69 0%, #be185d 100%) !important;
+  color: #ffffff !important;
+  padding: 0.68rem 1.4rem !important;
+  border-radius: 10px !important;
+  border: none !important;
+  font-weight: 600 !important;
+  font-size: 0.9rem !important;
+  cursor: pointer !important;
+  box-shadow: 0 4px 12px rgba(214, 31, 105, 0.28) !important;
+  transition: all 0.2s ease !important;
+  min-width: 140px !important;
+  justify-content: center !important;
+}
+
+.modal-alumnos-card .modal-footer .btn-cerrar-modal:hover,
+.modal-alumnos-card .modal-footer .btn-primary-action:hover {
+  background: linear-gradient(135deg, #be185d 0%, #9d174d 100%) !important;
+  box-shadow: 0 6px 16px rgba(214, 31, 105, 0.38) !important;
+  transform: translateY(-1px) !important;
+}
+
+.modal-alumnos-card .modal-footer .btn-cerrar-modal svg {
+  stroke: #ffffff !important;
+}
+
+/* Sub-pestañas internas del Modal */
+.modal-subtabs-nav {
+  display: flex;
+  gap: 0.5rem;
+  border-bottom: 2px solid #f1f5f9;
+  margin-top: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.modal-subtab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.7rem 1.25rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #64748b;
+  background: transparent;
+  border: none;
+  border-bottom: 3px solid transparent;
+  border-radius: 8px 8px 0 0;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.modal-subtab-btn:hover {
+  color: #be185d;
+  background: rgba(190, 24, 93, 0.04);
+}
+
+.modal-subtab-btn.active {
+  color: #be185d;
+  border-bottom-color: #be185d;
+  background: rgba(190, 24, 93, 0.06);
+}
+
+.modal-subtab-panel {
+  display: block;
+}
+
+/* Modalidad 1: Toolbar de búsqueda manual */
+.manual-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.search-input-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 260px;
+}
+
+.search-input-wrap .search-icon {
+  position: absolute;
+  left: 0.85rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #94a3b8;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+}
+
+.search-input-styled {
+  width: 100%;
+  padding: 0.65rem 0.85rem 0.65rem 2.4rem;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  color: #1e293b;
+  background: #ffffff;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.search-input-styled:focus {
+  border-color: #be185d;
+  box-shadow: 0 0 0 3px rgba(190, 24, 93, 0.12);
+}
+
+.manual-action-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.counter-badge {
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 0.45rem 0.85rem;
+  border-radius: 20px;
+  background: #f1f5f9;
+  color: #64748b;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.counter-badge.has-selected {
+  background: #fce7f3;
+  color: #be185d;
+  font-weight: 700;
+}
+
+.btn-inscribir-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.6rem 1.15rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-inscribir-action:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  filter: grayscale(0.5);
+}
+
+/* Tabla de alumnos disponibles */
+.table-responsive-modal {
+  max-height: 400px;
+  overflow-y: auto;
+  overflow-x: auto;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.tabla-alumnos-disponibles {
+  width: 100% !important;
+  table-layout: fixed !important;
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+  font-size: 0.86rem;
+}
+
+.tabla-alumnos-disponibles thead th {
+  position: sticky;
+  top: 0;
+  background: #f8fafc !important;
+  color: #475569 !important;
+  font-weight: 700 !important;
+  padding: 0.75rem 0.85rem !important;
+  border-bottom: 2px solid #e2e8f0 !important;
+  z-index: 2;
+  font-size: 0.78rem !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.04em !important;
+  vertical-align: middle !important;
+}
+
+.tabla-alumnos-disponibles tbody td {
+  padding: 0.75rem 0.85rem !important;
+  border-bottom: 1px solid #f1f5f9 !important;
+  color: #334155 !important;
+  vertical-align: middle !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Anchos y alineaciones por columna */
+.tabla-alumnos-disponibles .th-chk,
+.tabla-alumnos-disponibles .td-chk {
+  width: 46px !important;
+  text-align: center !important;
+  padding-left: 0.5rem !important;
+  padding-right: 0.5rem !important;
+}
+
+.tabla-alumnos-disponibles .th-chk input[type="checkbox"],
+.tabla-alumnos-disponibles .td-chk input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+  accent-color: #be185d;
+  margin: 0;
+}
+
+.tabla-alumnos-disponibles .th-mat,
+.tabla-alumnos-disponibles .td-mat {
+  width: 125px !important;
+  text-align: center !important;
+  font-weight: 700 !important;
+  color: #9d174d !important;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace !important;
+  font-size: 0.88rem !important;
+}
+
+.tabla-alumnos-disponibles .th-nom,
+.tabla-alumnos-disponibles .td-nom {
+  width: 28% !important;
+  text-align: left !important;
+  font-weight: 600 !important;
+  color: #0f172a !important;
+}
+
+.tabla-alumnos-disponibles .th-cor,
+.tabla-alumnos-disponibles .td-cor {
+  width: 26% !important;
+  text-align: left !important;
+  color: #64748b !important;
+  font-size: 0.83rem !important;
+}
+
+.tabla-alumnos-disponibles .th-grp,
+.tabla-alumnos-disponibles .td-grp {
+  width: 95px !important;
+  text-align: center !important;
+}
+
+.tabla-alumnos-disponibles .th-tel,
+.tabla-alumnos-disponibles .td-tel {
+  width: 125px !important;
+  text-align: center !important;
+  color: #475569 !important;
+  font-size: 0.84rem !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabla-alumnos-disponibles .th-est,
+.tabla-alumnos-disponibles .td-est {
+  width: 110px !important;
+  text-align: center !important;
+}
+
+/* Badge estilizado para el Grupo de carrera / procedencia */
+.badge-grupo-proc {
+  display: inline-block;
+  padding: 0.22rem 0.6rem;
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 0.8rem;
+  background: #f1f5f9;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+  letter-spacing: 0.02em;
+}
+
+/* Efectos hover y seleccionados */
+.tabla-alumnos-disponibles tbody tr {
+  transition: background-color 0.15s ease;
+  cursor: pointer;
+}
+
+.tabla-alumnos-disponibles tbody tr:nth-child(even) {
+  background-color: #fafbfc;
+}
+
+.tabla-alumnos-disponibles tbody tr:hover {
+  background-color: #fff1f2 !important;
+}
+
+.tabla-alumnos-disponibles tbody tr.selected {
+  background-color: #fdf2f8 !important;
+}
+
+.tabla-alumnos-disponibles tbody tr.selected td {
+  border-bottom-color: #fbcfe8 !important;
+}
+
+.tabla-vista-previa-csv {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+}
+
+.tabla-vista-previa-csv thead th {
+  position: sticky;
+  top: 0;
+  background: #f8fafc;
+  color: #475569;
+  font-weight: 700;
+  padding: 0.65rem 0.85rem;
+  text-align: left;
+  border-bottom: 1.5px solid #e2e8f0;
+  z-index: 2;
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.tabla-vista-previa-csv tbody td {
+  padding: 0.6rem 0.85rem;
+  border-bottom: 1px solid #f1f5f9;
+  color: #334155;
+  vertical-align: middle;
+}
+
+.tabla-vista-previa-csv tbody tr:hover {
+  background: #fff1f2;
+}
+
+/* Modalidad 2: CSV - Info card y Dropzone */
+.csv-info-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  background: #fdf2f8;
+  border: 1px solid #fbcfe8;
+  border-radius: 10px;
+  margin-bottom: 1.25rem;
+}
+
+.csv-info-text h4 {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #9d174d;
+  margin: 0 0 0.25rem 0;
+}
+
+.csv-info-text p {
+  font-size: 0.84rem;
+  color: #831843;
+  margin: 0;
+  line-height: 1.4;
+}
+
+.btn-descargar-csv {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1.1rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #be185d;
+  background: #ffffff;
+  border: 1.5px solid #f472b6;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.btn-descargar-csv:hover {
+  background: #fdf2f8;
+  border-color: #be185d;
+}
+
+.csv-dropzone {
+  border: 2px dashed #f472b6;
+  border-radius: 12px;
+  padding: 2.25rem 1.5rem;
+  text-align: center;
+  background: #fffbfd;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.csv-dropzone:hover,
+.csv-dropzone.dragover {
+  background: #fce7f3;
+  border-color: #be185d;
+  box-shadow: 0 4px 12px rgba(190, 24, 93, 0.08);
+}
+
+.csv-dropzone h4 {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #1e293b;
+  margin: 0.75rem 0 0.25rem 0;
+}
+
+.csv-dropzone p {
+  font-size: 0.82rem;
+  color: #64748b;
+  margin: 0;
+}
+
+/* Vista Previa CSV: Stats Chips */
+.csv-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+}
+
+.csv-stat-chip {
+  padding: 0.65rem 0.5rem;
+  border-radius: 8px;
+  text-align: center;
+  border: 1px solid transparent;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.csv-stat-chip .chip-num {
+  font-size: 1.25rem;
+  font-weight: 800;
+  display: block;
+  line-height: 1.1;
+  margin-bottom: 0.2rem;
+}
+
+.csv-stat-chip.stat-total { background: #f8fafc; border-color: #e2e8f0; color: #475569; }
+.csv-stat-chip.stat-validos { background: #dcfce7; border-color: #86efac; color: #166534; }
+.csv-stat-chip.stat-duplicados { background: #fef3c7; border-color: #fcd34d; color: #92400e; }
+.csv-stat-chip.stat-inactivos { background: #fee2e2; border-color: #fca5a5; color: #991b1b; }
+.csv-stat-chip.stat-no-encontrados { background: #f1f5f9; border-color: #cbd5e1; color: #475569; }
+.csv-stat-chip.stat-discrepancias { background: #e0f2fe; border-color: #7dd3fc; color: #075985; }
+
+/* Badges de Validación en Tablas */
+.badge-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 12px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.badge-valido { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+.badge-duplicado { background: #fef3c7; color: #b45309; border: 1px solid #fcd34d; }
+.badge-activa { background: #ffedd5; color: #c2410c; border: 1px solid #fdba74; }
+.badge-error { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+.badge-diff { background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; }
+
+.csv-preview-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid #f1f5f9;
+}
+
+.spinner-inline {
+  display: inline-block;
+  width: 28px;
+  height: 28px;
+  border: 3px solid rgba(190, 24, 93, 0.2);
+  border-top-color: #be185d;
+  border-radius: 50%;
+  animation: spinnerRotate 0.7s linear infinite;
+}
+
+@keyframes spinnerRotate {
+  to { transform: rotate(360deg); }
+}
+
+/* Responsividad para móviles */
+@media (max-width: 640px) {
+  .modal-subtabs-nav {
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+  .manual-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .manual-action-bar {
+    justify-content: space-between;
+  }
+  .csv-info-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .csv-preview-actions {
+    flex-direction: column;
+  }
+  .csv-preview-actions button {
+    width: 100%;
+  }
+}
+

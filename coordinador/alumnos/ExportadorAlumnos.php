@@ -49,6 +49,7 @@ function exportarAlumnosCsv(PDO $pdo, string $busqueda = '', string $filtroCarre
             'Nombre',
             'Apellido Paterno',
             'Apellido Materno',
+            'Correo Institucional',
             'Telefono',
             'Carrera',
             'Semestre',
@@ -66,6 +67,7 @@ function exportarAlumnosCsv(PDO $pdo, string $busqueda = '', string $filtroCarre
                 sanitizarParaFormula((string) $a['nombre']),
                 sanitizarParaFormula((string) $a['apellido_paterno']),
                 sanitizarParaFormula((string) ($a['apellido_materno'] ?? '')),
+                sanitizarParaFormula((string) ($a['correo_institucional'] ?? '')),
                 sanitizarParaFormula((string) ($a['telefono'] ?? '')),
                 sanitizarParaFormula((string) ($a['nombre_carrera'] ?? 'Sin carrera')),
                 (int) $a['semestre_actual'],
@@ -101,6 +103,7 @@ function exportarAlumnosXlsx(PDO $pdo, string $busqueda = '', string $filtroCarr
     $headers = [
         'Matrícula',
         'Nombre Completo',
+        'Correo Institucional',
         'Teléfono',
         'Carrera',
         'Semestre',
@@ -134,35 +137,39 @@ function exportarAlumnosXlsx(PDO $pdo, string $busqueda = '', string $filtroCarr
         $safeNom = htmlspecialchars(sanitizarParaFormula($nombreComp), ENT_XML1, 'UTF-8');
         $sheetXml .= '<c r="B' . $r . '" t="inlineStr"><is><t>' . $safeNom . '</t></is></c>';
 
-        // C: Teléfono
+        // C: Correo Institucional
+        $safeCorreo = htmlspecialchars(sanitizarParaFormula((string) ($a['correo_institucional'] ?? '')), ENT_XML1, 'UTF-8');
+        $sheetXml .= '<c r="C' . $r . '" t="inlineStr"><is><t>' . $safeCorreo . '</t></is></c>';
+
+        // D: Teléfono
         $safeTel = htmlspecialchars(sanitizarParaFormula((string) ($a['telefono'] ?? '')), ENT_XML1, 'UTF-8');
-        $sheetXml .= '<c r="C' . $r . '" t="inlineStr"><is><t>' . $safeTel . '</t></is></c>';
+        $sheetXml .= '<c r="D' . $r . '" t="inlineStr"><is><t>' . $safeTel . '</t></is></c>';
 
-        // D: Carrera
+        // E: Carrera
         $safeCar = htmlspecialchars(sanitizarParaFormula((string) ($a['nombre_carrera'] ?? 'Sin carrera')), ENT_XML1, 'UTF-8');
-        $sheetXml .= '<c r="D' . $r . '" t="inlineStr"><is><t>' . $safeCar . '</t></is></c>';
+        $sheetXml .= '<c r="E' . $r . '" t="inlineStr"><is><t>' . $safeCar . '</t></is></c>';
 
-        // E: Semestre (número)
-        $sheetXml .= '<c r="E' . $r . '"><v>' . (int) $a['semestre_actual'] . '</v></c>';
+        // F: Semestre (número)
+        $sheetXml .= '<c r="F' . $r . '"><v>' . (int) $a['semestre_actual'] . '</v></c>';
 
-        // F: Grupo Origen
+        // G: Grupo Origen
         $safeGpo = htmlspecialchars(sanitizarParaFormula((string) $a['grupo_academico']), ENT_XML1, 'UTF-8');
-        $sheetXml .= '<c r="F' . $r . '" t="inlineStr"><is><t>' . $safeGpo . '</t></is></c>';
+        $sheetXml .= '<c r="G' . $r . '" t="inlineStr"><is><t>' . $safeGpo . '</t></is></c>';
 
-        // G: Sede
+        // H: Sede
         $safeSede = htmlspecialchars(sanitizarParaFormula((string) ($a['sede_modalidad'] ?? 'Principal')), ENT_XML1, 'UTF-8');
-        $sheetXml .= '<c r="G' . $r . '" t="inlineStr"><is><t>' . $safeSede . '</t></is></c>';
+        $sheetXml .= '<c r="H' . $r . '" t="inlineStr"><is><t>' . $safeSede . '</t></is></c>';
 
-        // H: Estado
+        // I: Estado
         $safeEst = htmlspecialchars(sanitizarParaFormula((string) $a['estado']), ENT_XML1, 'UTF-8');
-        $sheetXml .= '<c r="H' . $r . '" t="inlineStr"><is><t>' . $safeEst . '</t></is></c>';
+        $sheetXml .= '<c r="I' . $r . '" t="inlineStr"><is><t>' . $safeEst . '</t></is></c>';
 
-        // I: Asignación Activa
+        // J: Asignación Activa
         $asigTxt = ((int) ($a['tiene_asignacion_activa'] ?? 0)) > 0 ? 'Sí (Asignado)' : 'Sin Asignar';
-        $sheetXml .= '<c r="I' . $r . '" t="inlineStr"><is><t>' . $asigTxt . '</t></is></c>';
+        $sheetXml .= '<c r="J' . $r . '" t="inlineStr"><is><t>' . $asigTxt . '</t></is></c>';
 
-        // J: Fecha Registro
-        $sheetXml .= '<c r="J' . $r . '" t="inlineStr"><is><t>' . (string) $a['fecha_registro'] . '</t></is></c>';
+        // K: Fecha Registro
+        $sheetXml .= '<c r="K' . $r . '" t="inlineStr"><is><t>' . (string) $a['fecha_registro'] . '</t></is></c>';
 
         $sheetXml .= '</row>' . "\n";
         $r++;
@@ -313,13 +320,14 @@ function exportarAlumnosPdf(PDO $pdo, string $busqueda = '', string $filtroCarre
         // Encabezado de la tabla
         $stream .= "0.12 0.16 0.24 rg\n50 " . ($y - 5) . " 512 22 re\nf\n";
 
-        $stream .= "1 1 1 rg\nBT\n/F2 8.5 Tf\n";
+        $stream .= "1 1 1 rg\nBT\n/F2 8 Tf\n";
         $stream .= "56 " . ($y + 2) . " Td (MATRICULA) Tj\n";
-        $stream .= "68 0 Td (NOMBRE COMPLETO) Tj\n";
-        $stream .= "135 0 Td (TELEFONO) Tj\n";
-        $stream .= "75 0 Td (CARRERA) Tj\n";
-        $stream .= "118 0 Td (SEM./GPO.) Tj\n";
-        $stream .= "60 0 Td (ESTADO) Tj\n";
+        $stream .= "60 0 Td (NOMBRE COMPLETO) Tj\n";
+        $stream .= "110 0 Td (CORREO INSTITUCIONAL) Tj\n";
+        $stream .= "135 0 Td (CARRERA) Tj\n";
+        $stream .= "50 0 Td (SEM./GPO.) Tj\n";
+        $stream .= "55 0 Td (TELEFONO) Tj\n";
+        $stream .= "50 0 Td (ESTADO) Tj\n";
         $stream .= "ET\n";
 
         $y -= 22;
@@ -336,28 +344,52 @@ function exportarAlumnosPdf(PDO $pdo, string $busqueda = '', string $filtroCarre
                 }
                 $zebra = !$zebra;
 
-                $stream .= "0.15 0.18 0.25 rg\nBT\n/F1 8.5 Tf\n";
+                $stream .= "0.15 0.18 0.25 rg\nBT\n/F1 8 Tf\n";
                 $stream .= "56 " . ($y + 1) . " Td (" . addcslashes((string) $item['matricula'], "()\\") . ") Tj\n";
 
                 $nombreComp = trim($item['nombre'] . ' ' . $item['apellido_paterno'] . ' ' . ($item['apellido_materno'] ?? ''));
-                if (mb_strlen($nombreComp, 'UTF-8') > 22) {
-                    $nombreComp = mb_substr($nombreComp, 0, 20, 'UTF-8') . '..';
+                if (mb_strlen($nombreComp, 'UTF-8') > 19) {
+                    $nombreComp = mb_substr($nombreComp, 0, 17, 'UTF-8') . '..';
                 }
-                $stream .= "68 0 Td (" . addcslashes($nombreComp, "()\\") . ") Tj\n";
+                $stream .= "60 0 Td (" . addcslashes($nombreComp, "()\\") . ") Tj\n";
+
+                $correoTxt = (string) ($item['correo_institucional'] ?? '');
+                if (mb_strlen($correoTxt, 'UTF-8') > 24) {
+                    $correoTxt = mb_substr($correoTxt, 0, 22, 'UTF-8') . '..';
+                }
+                $stream .= "110 0 Td (" . addcslashes($correoTxt !== '' ? $correoTxt : 'S/C', "()\\") . ") Tj\n";
+
+                $carreraRaw = (string) ($item['nombre_carrera'] ?? 'Sin carrera');
+                $carreraSigla = 'S/C';
+                $cNorm = mb_strtolower($carreraRaw, 'UTF-8');
+                if (strpos($cNorm, 'sistemas') !== false || $cNorm === 'isc') {
+                    $carreraSigla = 'ISC';
+                } elseif (strpos($cNorm, 'gestion') !== false || strpos($cNorm, 'gestión') !== false || $cNorm === 'igem') {
+                    $carreraSigla = 'IGEM';
+                } elseif (strpos($cNorm, 'agronom') !== false || strpos($cNorm, 'agronomía') !== false || $cNorm === 'iagr') {
+                    $carreraSigla = 'IAGR';
+                } elseif (strpos($cNorm, 'veterinaria') !== false || strpos($cNorm, 'zootecnia') !== false || $cNorm === 'lmvz') {
+                    $carreraSigla = 'LMVZ';
+                } elseif (strpos($cNorm, 'forestal') !== false || $cNorm === 'igf') {
+                    $carreraSigla = 'IGF';
+                } else {
+                    $carreraSigla = mb_substr($carreraRaw, 0, 6, 'UTF-8');
+                }
+                $stream .= "135 0 Td (" . addcslashes($carreraSigla, "()\\") . ") Tj\n";
+
+                $semGpo = (int) $item['semestre_actual'] . '° ' . (string) $item['grupo_academico'];
+                if (mb_strlen($semGpo, 'UTF-8') > 9) {
+                    $semGpo = mb_substr($semGpo, 0, 8, 'UTF-8') . '.';
+                }
+                $stream .= "50 0 Td (" . addcslashes($semGpo, "()\\") . ") Tj\n";
 
                 $telTxt = (string) ($item['telefono'] ?? '');
-                $stream .= "135 0 Td (" . addcslashes($telTxt !== '' ? $telTxt : 'S/T', "()\\") . ") Tj\n";
-
-                $carreraTxt = (string) ($item['nombre_carrera'] ?? 'Sin carrera');
-                if (mb_strlen($carreraTxt, 'UTF-8') > 18) {
-                    $carreraTxt = mb_substr($carreraTxt, 0, 16, 'UTF-8') . '..';
+                if (mb_strlen($telTxt, 'UTF-8') > 12) {
+                    $telTxt = mb_substr($telTxt, 0, 10, 'UTF-8') . '..';
                 }
-                $stream .= "75 0 Td (" . addcslashes($carreraTxt, "()\\") . ") Tj\n";
+                $stream .= "55 0 Td (" . addcslashes($telTxt !== '' ? $telTxt : 'S/T', "()\\") . ") Tj\n";
 
-                $semGpo = 'Sem ' . (int) $item['semestre_actual'] . ' (' . (string) $item['grupo_academico'] . ')';
-                $stream .= "118 0 Td (" . addcslashes($semGpo, "()\\") . ") Tj\n";
-
-                $stream .= "60 0 Td (" . addcslashes((string) $item['estado'], "()\\") . ") Tj\n";
+                $stream .= "50 0 Td (" . addcslashes((string) $item['estado'], "()\\") . ") Tj\n";
                 $stream .= "ET\n";
 
                 $stream .= "0.90 0.92 0.95 RG\n0.5 w\n50 " . ($y - 4) . " m 562 " . ($y - 4) . " l S\n";

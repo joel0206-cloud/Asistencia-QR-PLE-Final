@@ -5,20 +5,22 @@
 
 document.addEventListener('DOMContentLoaded', () => {
   /* ==========================================================================
-     1. Pestañas de Nivel Superior: 3 Opciones de Gestión Docente
+     1. Pestañas de Nivel Superior: 4 Opciones de Gestión Docente
      ========================================================================== */
   const navTabDirectorio = document.getElementById('navTabDirectorio');
   const navTabIndividual = document.getElementById('navTabIndividual');
   const navTabMasivo = document.getElementById('navTabMasivo');
+  const navTabAsignaciones = document.getElementById('navTabAsignaciones');
 
   const panelIndividual = document.getElementById('panelIndividual');
   const panelMasivo = document.getElementById('panelMasivo');
   const seccionDirectorio = document.getElementById('seccionDirectorioDocentes');
+  const seccionAsignaciones = document.getElementById('seccionAsignacionesDocentes');
   const breadcrumbCurrent = document.getElementById('breadcrumbCurrent');
 
   const activarOpcionDocente = (opcion) => {
     // Resetear estados
-    [navTabDirectorio, navTabIndividual, navTabMasivo].forEach(tab => {
+    [navTabDirectorio, navTabIndividual, navTabMasivo, navTabAsignaciones].forEach(tab => {
       if (tab) {
         tab.classList.remove('active');
         tab.setAttribute('aria-selected', 'false');
@@ -28,6 +30,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (panelIndividual) panelIndividual.style.display = 'none';
     if (panelMasivo) panelMasivo.style.display = 'none';
     if (seccionDirectorio) seccionDirectorio.style.display = 'none';
+    if (seccionAsignaciones) seccionAsignaciones.style.display = 'none';
 
     if (opcion === 'individual' || opcion === 'registro') {
       if (navTabIndividual) {
@@ -45,6 +48,14 @@ document.addEventListener('DOMContentLoaded', () => {
       if (panelMasivo) panelMasivo.style.display = '';
       if (breadcrumbCurrent) breadcrumbCurrent.textContent = 'Importar Docentes';
       try { history.replaceState(null, '', '#masivo'); } catch (e) {}
+    } else if (opcion === 'asignaciones') {
+      if (navTabAsignaciones) {
+        navTabAsignaciones.classList.add('active');
+        navTabAsignaciones.setAttribute('aria-selected', 'true');
+      }
+      if (seccionAsignaciones) seccionAsignaciones.style.display = '';
+      if (breadcrumbCurrent) breadcrumbCurrent.textContent = 'Asignaciones Académicas';
+      try { history.replaceState(null, '', '#asignaciones'); } catch (e) {}
     } else {
       // Opción predeterminada: Directorio (Filtrar y Descargar Información)
       if (navTabDirectorio) {
@@ -66,16 +77,29 @@ document.addEventListener('DOMContentLoaded', () => {
   if (navTabMasivo) {
     navTabMasivo.addEventListener('click', () => activarOpcionDocente('masivo'));
   }
+  if (navTabAsignaciones) {
+    navTabAsignaciones.addEventListener('click', () => activarOpcionDocente('asignaciones'));
+  }
 
   // Detección automática por URL hash o resultados activos de importación/mensajes
-  const currentHash = window.location.hash.toLowerCase();
-  if (currentHash === '#masivo' || (panelMasivo && panelMasivo.querySelector('.ad-alert, .ad-import-stats'))) {
-    activarOpcionDocente('masivo');
-  } else if (currentHash === '#individual' || (panelIndividual && panelIndividual.querySelector('.ad-alert-success, .ad-alert-error'))) {
-    activarOpcionDocente('individual');
-  } else {
-    activarOpcionDocente('directorio');
-  }
+  const sincronizarPestanaDesdeUrl = () => {
+    const currentHash = window.location.hash.toLowerCase();
+    const urlParams = new URLSearchParams(window.location.search);
+    const paramTab = urlParams.get('tab');
+
+    if (currentHash === '#asignaciones' || paramTab === 'asignaciones') {
+      activarOpcionDocente('asignaciones');
+    } else if (currentHash === '#masivo' || (panelMasivo && panelMasivo.querySelector('.ad-alert, .ad-import-stats'))) {
+      activarOpcionDocente('masivo');
+    } else if (currentHash === '#individual' || (panelIndividual && panelIndividual.querySelector('.ad-alert-success, .ad-alert-error'))) {
+      activarOpcionDocente('individual');
+    } else {
+      activarOpcionDocente('directorio');
+    }
+  };
+
+  sincronizarPestanaDesdeUrl();
+  window.addEventListener('hashchange', sincronizarPestanaDesdeUrl);
 
   /* ==========================================================================
      3. Buscador y Filtros en Tiempo Real en el Directorio Docente
@@ -582,6 +606,30 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         botonCopiar.textContent = 'Presione Ctrl+C';
       }
+    });
+  }
+
+  /* ==========================================================================
+     7.1. Alternar Visibilidad de Contraseña en Formulario de Alta
+     ========================================================================== */
+  const btnTogglePasswordDocente = document.getElementById('btnTogglePasswordDocente');
+  const inputPasswordDocente = document.getElementById('contrasena');
+  if (btnTogglePasswordDocente && inputPasswordDocente) {
+    btnTogglePasswordDocente.addEventListener('click', () => {
+      const esPassword = inputPasswordDocente.type === 'password';
+      inputPasswordDocente.type = esPassword ? 'text' : 'password';
+      btnTogglePasswordDocente.setAttribute('title', esPassword ? 'Ocultar contraseña' : 'Mostrar contraseña');
+      btnTogglePasswordDocente.setAttribute('aria-label', esPassword ? 'Ocultar contraseña' : 'Mostrar contraseña');
+
+      btnTogglePasswordDocente.innerHTML = esPassword
+        ? `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+            <line x1="1" y1="1" x2="23" y2="23"></line>
+          </svg>`
+        : `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>`;
     });
   }
 

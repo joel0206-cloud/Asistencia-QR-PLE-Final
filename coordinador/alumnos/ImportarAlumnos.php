@@ -46,6 +46,7 @@ if (isset($_GET['plantilla'])) {
                 'nombre',
                 'apellido_paterno',
                 'apellido_materno',
+                'correo_institucional',
                 'telefono',
                 'carrera',
                 'semestre',
@@ -53,9 +54,9 @@ if (isset($_GET['plantilla'])) {
                 'modalidad'
             ]);
             // Registros de ejemplo representativos y completos
-            fputcsv($out, ['22180001', 'Juan Carlos', 'Pérez', 'Gómez', '6241234567', $carrera1, '1', 'TI-1A', 'Escolarizado']);
-            fputcsv($out, ['22180002', 'María Elena', 'Hernández', 'López', '6247654321', $carrera2, '2', 'TI-2B', 'Sabatino']);
-            fputcsv($out, ['22180003', 'Carlos Eduardo', 'Ramírez', 'Torres', '6249876543', $carrera3, '1', 'TI-1A', 'Escolarizado']);
+            fputcsv($out, ['22180001', 'Juan Carlos', 'Pérez', 'Gómez', '22180001@itsjc.edu.mx', '6241234567', $carrera1, '1', 'TI-1A', 'Escolarizado']);
+            fputcsv($out, ['22180002', 'María Elena', 'Hernández', 'López', '22180002@itsjc.edu.mx', '6247654321', $carrera2, '2', 'TI-2B', 'Sabatino']);
+            fputcsv($out, ['22180003', 'Carlos Eduardo', 'Ramírez', 'Torres', '22180003@itsjc.edu.mx', '6249876543', $carrera3, '1', 'TI-1A', 'Escolarizado']);
             fclose($out);
         }
         exit;
@@ -67,6 +68,7 @@ if (isset($_GET['plantilla'])) {
             'nombre',
             'apellido_paterno',
             'apellido_materno',
+            'correo_institucional',
             'telefono',
             'carrera',
             'semestre',
@@ -75,9 +77,9 @@ if (isset($_GET['plantilla'])) {
         ];
 
         $filasEjemplo = [
-            ['22180001', 'Juan Carlos', 'Pérez', 'Gómez', '6241234567', $carrera1, 1, 'TI-1A', 'Escolarizado'],
-            ['22180002', 'María Elena', 'Hernández', 'López', '6247654321', $carrera2, 2, 'TI-2B', 'Sabatino'],
-            ['22180003', 'Carlos Eduardo', 'Ramírez', 'Torres', '6249876543', $carrera3, 1, 'TI-1A', 'Escolarizado'],
+            ['22180001', 'Juan Carlos', 'Pérez', 'Gómez', '22180001@itsjc.edu.mx', '6241234567', $carrera1, 1, 'TI-1A', 'Escolarizado'],
+            ['22180002', 'María Elena', 'Hernández', 'López', '22180002@itsjc.edu.mx', '6247654321', $carrera2, 2, 'TI-2B', 'Sabatino'],
+            ['22180003', 'Carlos Eduardo', 'Ramírez', 'Torres', '22180003@itsjc.edu.mx', '6249876543', $carrera3, 1, 'TI-1A', 'Escolarizado'],
         ];
 
         // Anchos de columna óptimos para cada campo
@@ -86,16 +88,17 @@ if (isset($_GET['plantilla'])) {
             2 => 24, // nombre
             3 => 22, // apellido_paterno
             4 => 22, // apellido_materno
-            5 => 18, // telefono
-            6 => 34, // carrera
-            7 => 14, // semestre
-            8 => 15, // grupo
-            9 => 18  // modalidad
+            5 => 28, // correo_institucional
+            6 => 18, // telefono
+            7 => 34, // carrera
+            8 => 14, // semestre
+            9 => 15, // grupo
+            10 => 18 // modalidad
         ];
 
         $sheetXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' . "\n";
         $sheetXml .= '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' . "\n";
-        $sheetXml .= '<dimension ref="A1:I4"/>' . "\n";
+        $sheetXml .= '<dimension ref="A1:J4"/>' . "\n";
         // Vista con panel superior congelado en la cabecera
         $sheetXml .= '<sheetViews><sheetView tabSelected="1" workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>' . "\n";
         $sheetXml .= '<sheetFormatPr defaultRowHeight="20"/>' . "\n";
@@ -387,6 +390,23 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['accion_import
     foreach ($carrerasBD as $c) {
         $carreraMap[(string) $c['id_carrera']] = (int) $c['id_carrera'];
         $carreraMap[mb_strtolower(trim($c['nombre_carrera']), 'UTF-8')] = (int) $c['id_carrera'];
+        // Mapeo automático de abreviaturas solicitadas
+        $nomUpper = mb_strtoupper(trim($c['nombre_carrera']), 'UTF-8');
+        if (str_contains($nomUpper, 'SISTEMAS')) {
+            $carreraMap['isc'] = (int) $c['id_carrera'];
+        }
+        if (str_contains($nomUpper, 'GESTION') || str_contains($nomUpper, 'GESTIÓN')) {
+            $carreraMap['igem'] = (int) $c['id_carrera'];
+        }
+        if (str_contains($nomUpper, 'AGRONOMIA') || str_contains($nomUpper, 'AGRONOMÍA')) {
+            $carreraMap['iagr'] = (int) $c['id_carrera'];
+        }
+        if (str_contains($nomUpper, 'VETERINARIA') || str_contains($nomUpper, 'ZOOTECNIA')) {
+            $carreraMap['lmvz'] = (int) $c['id_carrera'];
+        }
+        if (str_contains($nomUpper, 'FORESTAL')) {
+            $carreraMap['igf'] = (int) $c['id_carrera'];
+        }
     }
 
     $filasRaw = [];
@@ -442,10 +462,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['accion_import
     // Sentencias preparadas para inserción de alumnos
     $stmtVerif = $pdo->prepare('SELECT COUNT(*) FROM alumnos WHERE matricula = :mat');
     $stmtInsert = $pdo->prepare('INSERT INTO alumnos (
-        matricula, nombre, apellido_paterno, apellido_materno, telefono,
+        matricula, nombre, apellido_paterno, apellido_materno, correo_institucional, telefono,
         semestre_actual, grupo_academico, id_carrera, sede_modalidad, estado
     ) VALUES (
-        :matricula, :nombre, :apellido_paterno, :apellido_materno, :telefono,
+        :matricula, :nombre, :apellido_paterno, :apellido_materno, :correo_institucional, :telefono,
         :semestre_actual, :grupo_academico, :id_carrera, :sede_modalidad, :estado
     )');
 
@@ -472,11 +492,29 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['accion_import
         $nom = trim((string) ($fila[1] ?? ''));
         $apPat = trim((string) ($fila[2] ?? ''));
         $apMat = trim((string) ($fila[3] ?? ''));
-        $tel = trim((string) ($fila[4] ?? ''));
-        $carreraRaw = trim((string) ($fila[5] ?? ''));
-        $semRaw = trim((string) ($fila[6] ?? '1'));
-        $gpo = strtoupper(trim((string) ($fila[7] ?? '')));
-        $modalidad = trim((string) ($fila[8] ?? 'Escolarizado'));
+
+        // Detección flexible: 10 columnas (con correo_institucional) o 9 columnas (sin correo)
+        $tieneColumnaCorreo = count($fila) >= 10 || (isset($fila[4]) && strpos((string) $fila[4], '@') !== false);
+        if ($tieneColumnaCorreo) {
+            $correo = trim((string) ($fila[4] ?? ''));
+            $tel = trim((string) ($fila[5] ?? ''));
+            $carreraRaw = trim((string) ($fila[6] ?? ''));
+            $semRaw = trim((string) ($fila[7] ?? '1'));
+            $gpo = strtoupper(trim((string) ($fila[8] ?? '')));
+            $modalidad = trim((string) ($fila[9] ?? 'Escolarizado'));
+        } else {
+            $correo = '';
+            $tel = trim((string) ($fila[4] ?? ''));
+            $carreraRaw = trim((string) ($fila[5] ?? ''));
+            $semRaw = trim((string) ($fila[6] ?? '1'));
+            $gpo = strtoupper(trim((string) ($fila[7] ?? '')));
+            $modalidad = trim((string) ($fila[8] ?? 'Escolarizado'));
+        }
+
+        // Si correo está vacío, generar por defecto <matricula>@itsjc.edu.mx
+        if ($correo === '' && $mat !== '') {
+            $correo = strtolower($mat) . '@itsjc.edu.mx';
+        }
 
         // 1. Validaciones
         $filaErrores = [];
@@ -505,6 +543,14 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['accion_import
             $filaErrores[] = 'Apellido materno obligatorio';
         } elseif (mb_strlen($apMat, 'UTF-8') > 60) {
             $filaErrores[] = 'Apellido materno excede 60 caracteres';
+        }
+
+        if ($correo === '') {
+            $filaErrores[] = 'Correo institucional obligatorio';
+        } elseif (mb_strlen($correo, 'UTF-8') > 100) {
+            $filaErrores[] = 'Correo institucional excede 100 caracteres';
+        } elseif (!filter_var($correo, FILTER_VALIDATE_EMAIL)) {
+            $filaErrores[] = 'Correo institucional no tiene un formato válido';
         }
 
         if ($tel === '') {
@@ -562,16 +608,17 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['accion_import
         // 3. Inserción
         try {
             $stmtInsert->execute([
-                ':matricula'        => $mat,
-                ':nombre'           => $nom,
-                ':apellido_paterno' => $apPat,
-                ':apellido_materno' => $apMat !== '' ? $apMat : null,
-                ':telefono'         => $tel,
-                ':semestre_actual'  => $semestre,
-                ':grupo_academico'  => $gpo,
-                ':id_carrera'       => $idCarreraResuelta,
-                ':sede_modalidad'   => $modalidad,
-                ':estado'           => 'Activo',
+                ':matricula'            => $mat,
+                ':nombre'               => $nom,
+                ':apellido_paterno'     => $apPat,
+                ':apellido_materno'     => $apMat !== '' ? $apMat : null,
+                ':correo_institucional' => $correo,
+                ':telefono'             => $tel,
+                ':semestre_actual'      => $semestre,
+                ':grupo_academico'      => $gpo,
+                ':id_carrera'           => $idCarreraResuelta,
+                ':sede_modalidad'       => $modalidad,
+                ':estado'               => 'Activo',
             ]);
             $exitosos++;
         } catch (Throwable $e) {
@@ -878,6 +925,12 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCoordinador
                       <td><span class="ia-badge-req">Obligatorio</span></td>
                       <td>Segundo apellido del Alumno</td>
                       <td>Gómez</td>
+                    </tr>
+                    <tr>
+                      <td><code>Correo Institucional</code></td>
+                      <td><span class="ia-badge-req">Obligatorio</span></td>
+                      <td>Correo institucional del alumno (@itsjc.edu.mx)</td>
+                      <td>juanperez@itsjc.edu.mx</td>
                     </tr>
                     <tr>
                       <td><code>Telefono</code></td>

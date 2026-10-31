@@ -180,6 +180,7 @@ function obtenerDetalleAlumnosAsignacion(PDO $pdo, int $idAsignacion): array
     $inscritos = $pdo->prepare('SELECT aa.id_asignacion_alumno, aa.fecha_inicio,
                                        a.matricula,
                                        CONCAT(a.nombre, " ", a.apellido_paterno, IFNULL(CONCAT(" ", a.apellido_materno), "")) AS nombre_completo,
+                                       a.correo_institucional,
                                        a.grupo_academico, a.semestre_actual, a.telefono,
                                        c.nombre AS nombre_carrera,
                                        g.nombre_grupo,
@@ -201,6 +202,7 @@ function obtenerDetalleAlumnosAsignacion(PDO $pdo, int $idAsignacion): array
     // 2. Alumnos activos disponibles para inscribir (no asignados activamente en este periodo)
     $disponibles = $pdo->prepare('SELECT a.matricula,
                                          CONCAT(a.nombre, " ", a.apellido_paterno, IFNULL(CONCAT(" ", a.apellido_materno), "")) AS nombre_completo,
+                                         a.correo_institucional,
                                          a.grupo_academico, a.semestre_actual, a.telefono,
                                          c.nombre AS nombre_carrera
                                     FROM alumnos a 
@@ -209,12 +211,11 @@ function obtenerDetalleAlumnosAsignacion(PDO $pdo, int $idAsignacion): array
                                      AND NOT EXISTS (
                                          SELECT 1 
                                            FROM asignaciones_alumno aa 
-                                          WHERE aa.matricula = a.matricula 
-                                            AND aa.id_periodo = :periodo 
+                                          WHERE aa.matricula = a.matricula
                                             AND aa.fecha_fin IS NULL
                                      )
                                    ORDER BY a.apellido_paterno ASC, a.nombre ASC');
-    $disponibles->execute([':periodo' => $asignacion['id_periodo']]);
+    $disponibles->execute();
 
     return [
         'asignacion'  => $asignacion,

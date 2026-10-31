@@ -135,7 +135,7 @@ function crearAsignacionDocente(PDO $pdo, int $periodo, int $grupo, string $doce
 }
 
 /**
- * Reasigna el docente de un grupo conservando el historial (desactiva la asignación actual e inserta la nueva).
+ * Reasigna el docente de un grupo actualizando el registro activo.
  */
 function reasignarDocente(PDO $pdo, int $idAsignacionDocente, string $nuevoDocente): array
 {
@@ -161,37 +161,19 @@ function reasignarDocente(PDO $pdo, int $idAsignacionDocente, string $nuevoDocen
 
     $nombreDescriptivo = $actual['nombre_level'] . ' - ' . $actual['nombre_grupo'];
 
-    $transaccionIniciadaAqui = false;
     try {
-        if (!$pdo->inTransaction()) {
-            $pdo->beginTransaction();
-            $transaccionIniciadaAqui = true;
-        }
-
-        // 1. Desactivar asignación previa conservando su historial
+        // Actualizar directamente el docente asignado en el registro existente
         $upd = $pdo->prepare("UPDATE asignaciones_docente 
-                                 SET estado = 'Inactiva' 
+                                 SET numero_docente = :docente 
                                WHERE id_asignacion_docente = :id 
                                  AND estado = 'Activa'");
-        $upd->execute([':id' => $idAsignacionDocente]);
-
-        // 2. Insertar nueva asignación activa con el nuevo docente
-        $ins = $pdo->prepare("INSERT INTO asignaciones_docente (numero_docente, id_grupo, id_periodo, estado) 
-                              VALUES (:docente, :grupo, :periodo, 'Activa')");
-        $ins->execute([
+        $upd->execute([
             ':docente' => $nuevoDocente,
-            ':grupo'   => $actual['id_grupo'],
-            ':periodo' => $actual['id_periodo'],
+            ':id'      => $idAsignacionDocente,
         ]);
 
-        if ($transaccionIniciadaAqui && $pdo->inTransaction()) {
-            $pdo->commit();
-        }
         return resultadoAsignacion(true, '', 'la reasignación docente para el grupo', $nombreDescriptivo, 'editar');
     } catch (Throwable $e) {
-        if ($transaccionIniciadaAqui && $pdo->inTransaction()) {
-            $pdo->rollBack();
-        }
         error_log('[BD Error] reasignarDocente: ' . $e->getMessage());
         return resultadoAsignacion(false, 'No fue posible completar la reasignación docente.');
     }
@@ -283,24 +265,43 @@ function inscribirAlumnos(PDO $pdo, int $periodo, int $grupo, array $matriculas)
             $transaccionIniciadaAqui = true;
         }
 
-        $stmtValida = $pdo->prepare("SELECT 1 FROM alumnos a 
-                                      WHERE a.matricula = :mat 
-                                        AND a.estado = 'Activo' 
-                                        AND NOT EXISTS (
-                                            SELECT 1 FROM asignaciones_alumno aa 
-                                             WHERE aa.matricula = a.matricula 
-                                               AND aa.id_periodo = :periodo 
-                                               AND aa.fecha_fin IS NULL
-                                        )");
+        $stmtAlumno = $pdo->prepare("SELECT estado, CONCAT(nombre, ' ', apellido_paterno) AS nombre_completo FROM alumnos WHERE matricula = :mat LIMIT 1");
+
+        $stmtAsigActiva = $pdo->prepare("
+            SELECT aa.id_periodo, p.nombre AS periodo_nombre, g.nombre_grupo, n.nombre_level
+              FROM asignaciones_alumno aa
+             INNER JOIN periodos_escolares p ON p.id_periodo = aa.id_periodo
+             INNER JOIN grupos g ON g.id_grupo = aa.id_grupo
+             INNER JOIN niveles n ON n.id_nivel = g.id_nivel
+             WHERE aa.matricula = :mat
+               AND aa.fecha_fin IS NULL
+             LIMIT 1
+        ");
 
         $stmtInserta = $pdo->prepare('INSERT INTO asignaciones_alumno (matricula, id_grupo, id_periodo, fecha_inicio) 
                                       VALUES (:mat, :grupo, :periodo, CURDATE())');
 
         foreach ($matriculasLimpias as $mat) {
-            $stmtValida->execute([':mat' => $mat, ':periodo' => $periodo]);
-            if (!$stmtValida->fetchColumn()) {
-                throw new RuntimeException("El alumno con matrícula '{$mat}' no está disponible o ya se encuentra asignado a un grupo en este periodo.");
+            $stmtAlumno->execute([':mat' => $mat]);
+            $infoAlumno = $stmtAlumno->fetch(PDO::FETCH_ASSOC);
+            if (!$infoAlumno) {
+                throw new RuntimeException("El alumno con matrícula '{$mat}' no existe en el sistema.");
             }
+            if ($infoAlumno['estado'] !== 'Activo') {
+                throw new RuntimeException("El alumno con matrícula '{$mat}' ({$infoAlumno['nombre_completo']}) se encuentra inactivo.");
+            }
+
+            // Regla: Un alumno no puede tener dos asignaciones activas simultáneamente en ningún periodo
+            $stmtAsigActiva->execute([':mat' => $mat]);
+            $asigActiva = $stmtAsigActiva->fetch(PDO::FETCH_ASSOC);
+            if ($asigActiva) {
+                if ((int) $asigActiva['id_periodo'] === $periodo) {
+                    throw new RuntimeException("El alumno '{$infoAlumno['nombre_completo']}' ({$mat}) ya está inscrito en este periodo en el grupo {$asigActiva['nombre_level']} - {$asigActiva['nombre_grupo']}.");
+                } else {
+                    throw new RuntimeException("El alumno '{$infoAlumno['nombre_completo']}' ({$mat}) tiene una inscripción activa en el periodo '{$asigActiva['periodo_nombre']}' ({$asigActiva['nombre_level']} - {$asigActiva['nombre_grupo']}). Cierre o finalice dicha asignación antes de inscribirlo a un nuevo periodo.");
+                }
+            }
+
             $stmtInserta->execute([
                 ':mat'     => $mat,
                 ':grupo'   => $grupo,
@@ -318,6 +319,12 @@ function inscribirAlumnos(PDO $pdo, int $periodo, int $grupo, array $matriculas)
             $pdo->rollBack();
         }
         error_log('[BD Error] inscribirAlumnos: ' . $e->getMessage());
+
+        // Control defensivo de duplicidad (1062) ante operaciones simultáneas en la base de datos
+        if ($e instanceof PDOException && ($e->getCode() === '23000' || ($e->errorInfo[1] ?? 0) === 1062)) {
+            return resultadoAsignacion(false, 'Uno o más alumnos ya cuentan con una asignación activa registrada en el sistema o fueron inscritos de manera concurrente.');
+        }
+
         return resultadoAsignacion(false, ($e instanceof RuntimeException) ? $e->getMessage() : 'No fue posible completar la inscripción de los alumnos.');
     }
 }

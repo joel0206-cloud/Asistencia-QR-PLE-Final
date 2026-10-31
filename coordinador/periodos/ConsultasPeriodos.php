@@ -23,7 +23,8 @@ function obtenerPeriodos(PDO $pdo, string $busqueda = '', string $filtroEstado =
                    p.fecha_fin,
                    p.estado,
                    (SELECT COUNT(*) FROM asignaciones_docente ad WHERE ad.id_periodo = p.id_periodo) AS total_docentes,
-                   (SELECT COUNT(*) FROM asignaciones_alumno aa WHERE aa.id_periodo = p.id_periodo) AS total_alumnos
+                   (SELECT COUNT(*) FROM asignaciones_alumno aa WHERE aa.id_periodo = p.id_periodo) AS total_alumnos,
+                   (SELECT COUNT(*) FROM asignaciones_alumno aa WHERE aa.id_periodo = p.id_periodo AND aa.fecha_fin IS NULL) AS total_alumnos_activos
               FROM periodos_escolares p
              WHERE 1=1';
 
@@ -107,7 +108,7 @@ function existeNombrePeriodo(PDO $pdo, string $nombre, ?int $excluirId = null): 
 function contarAsignacionesPeriodo(PDO $pdo, int $idPeriodo): array
 {
     if ($idPeriodo <= 0) {
-        return ['docentes' => 0, 'alumnos' => 0, 'total' => 0];
+        return ['docentes' => 0, 'alumnos' => 0, 'alumnos_activos' => 0, 'total' => 0];
     }
 
     $stmtDoc = $pdo->prepare('SELECT COUNT(*) FROM asignaciones_docente WHERE id_periodo = :id');
@@ -118,10 +119,15 @@ function contarAsignacionesPeriodo(PDO $pdo, int $idPeriodo): array
     $stmtAlu->execute([':id' => $idPeriodo]);
     $alumnos = (int) $stmtAlu->fetchColumn();
 
+    $stmtAluAct = $pdo->prepare('SELECT COUNT(*) FROM asignaciones_alumno WHERE id_periodo = :id AND fecha_fin IS NULL');
+    $stmtAluAct->execute([':id' => $idPeriodo]);
+    $alumnosActivos = (int) $stmtAluAct->fetchColumn();
+
     return [
-        'docentes' => $docentes,
-        'alumnos'  => $alumnos,
-        'total'    => $docentes + $alumnos,
+        'docentes'        => $docentes,
+        'alumnos'         => $alumnos,
+        'alumnos_activos' => $alumnosActivos,
+        'total'           => $docentes + $alumnos,
     ];
 }
 

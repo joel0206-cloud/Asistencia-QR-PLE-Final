@@ -381,8 +381,8 @@ if ($dbConectada) {
             </div>
           </a>
 
-          <!-- Tarjeta: Asignaciones Académicas (Módulo Activo) -->
-          <a href="asignaciones/Index.php" class="info-card interactive-card" id="cardAsignaciones"
+          <!-- Tarjeta: Asignaciones Académicas (Módulo Integrado en Docentes) -->
+          <a href="docentes/AltaDocentes.php#asignaciones" class="info-card interactive-card" id="cardAsignaciones"
             data-module-name="Asignaciones Académicas"
             aria-label="Asignaciones Académicas: <?= number_format($totalAsignaciones) ?> grupos asignados. Clic para gestionar asignaciones.">
             <div class="card-top">
