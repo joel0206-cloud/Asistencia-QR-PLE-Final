@@ -311,9 +311,14 @@ $exportPrefixAsig = $exportPrefixAsig ?? '';
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg>
                 Asignar Docente a Grupo
             </h3>
-            <button type="button" class="modal-close-btn" data-cerrar aria-label="Cerrar modal">&times;</button>
+            <button type="button" class="modal-close-btn" data-cerrar aria-label="Cerrar modal">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
         </div>
-        <form action="../asignaciones/Procesar.php" method="post">
+        <form action="../asignaciones/Procesar.php" method="post" class="form-validable" data-validar-form novalidate>
             <input type="hidden" name="origen" value="docentes">
             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfTokenAsignaciones, ENT_QUOTES, 'UTF-8') ?>">
             <input type="hidden" name="accion" id="accionDocente" value="crear_docente">
@@ -322,7 +327,7 @@ $exportPrefixAsig = $exportPrefixAsig ?? '';
             <div class="modal-body">
                 <div class="form-group">
                     <label for="periodoDocente">Periodo Escolar Activo</label>
-                    <select name="id_periodo" id="periodoDocente" required>
+                    <select name="id_periodo" id="periodoDocente" required data-validar="select" data-etiqueta="el periodo escolar">
                         <?php foreach ($periodosAsignables as $item): ?>
                             <option value="<?= $item['id_periodo'] ?>">
                                 <?= htmlspecialchars($item['nombre'], ENT_QUOTES, 'UTF-8') ?> (<?= htmlspecialchars($item['fecha_inicio'] . ' al ' . $item['fecha_fin'], ENT_QUOTES, 'UTF-8') ?>)
@@ -333,7 +338,7 @@ $exportPrefixAsig = $exportPrefixAsig ?? '';
 
                 <div class="form-group">
                     <label for="grupoDocente">Grupo Académico</label>
-                    <select name="id_grupo" id="grupoDocente" required>
+                    <select name="id_grupo" id="grupoDocente" required data-validar="select" data-etiqueta="el grupo académico">
                         <?php foreach ($gruposAsignables as $item): ?>
                             <option value="<?= $item['id_grupo'] ?>">
                                 <?= htmlspecialchars($item['nombre_level'] . ' — ' . $item['nombre_grupo'], ENT_QUOTES, 'UTF-8') ?>
@@ -344,7 +349,7 @@ $exportPrefixAsig = $exportPrefixAsig ?? '';
 
                 <div class="form-group">
                     <label for="docenteSeleccionado">Maestro / Docente</label>
-                    <select name="numero_docente" id="docenteSeleccionado" required>
+                    <select name="numero_docente" id="docenteSeleccionado" required data-validar="select" data-etiqueta="el docente asignado">
                         <?php foreach ($docentesAsignables as $item): ?>
                             <option value="<?= htmlspecialchars($item['numero_docente'], ENT_QUOTES, 'UTF-8') ?>">
                                 <?= htmlspecialchars($item['nombre_completo'] . ' — ' . $item['correo_institucional'], ENT_QUOTES, 'UTF-8') ?>

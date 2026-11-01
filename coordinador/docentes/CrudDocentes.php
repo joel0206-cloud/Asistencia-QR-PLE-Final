@@ -122,15 +122,16 @@ function procesarEdicionDocente(PDO $pdo): ?array
     if (!validarTelefono($tel)) {
         return [
             'tipo' => 'error',
-            'texto' => 'El número celular debe contener entre 7 y 20 caracteres y al menos 7 dígitos válidos.',
+            'texto' => 'El número celular debe tener exactamente 10 dígitos (ej. 972 109 2922), sin incluir la lada +52.',
             'seccion' => 'listado',
         ];
     }
+    $tel = formatearTelefonoDocente($tel);
 
-    if (!filter_var($correo, FILTER_VALIDATE_EMAIL)) {
+    if (!filter_var($correo, FILTER_VALIDATE_EMAIL) || !str_ends_with(strtolower($correo), '@itsjc.edu.mx')) {
         return [
             'tipo' => 'error',
-            'texto' => 'El formato del correo institucional no es válido.',
+            'texto' => 'El correo institucional debe tener un formato válido y terminar en @itsjc.edu.mx.',
             'seccion' => 'listado',
         ];
     }
@@ -238,12 +239,16 @@ function procesarAltaIndividual(PDO $pdo, bool $rolDisponible, array &$valores):
 
     if ($valores['correo_institucional'] === '' || filter_var($valores['correo_institucional'], FILTER_VALIDATE_EMAIL) === false) {
         $errores['correo_institucional'] = 'Ingrese una dirección de correo institucional válida.';
+    } elseif (!str_ends_with(strtolower($valores['correo_institucional']), '@itsjc.edu.mx')) {
+        $errores['correo_institucional'] = 'El correo institucional debe terminar exactamente en @itsjc.edu.mx.';
     }
 
     if ($valores['telefono'] === '') {
         $errores['telefono'] = 'El número celular es obligatorio.';
     } elseif (!validarTelefono($valores['telefono'])) {
-        $errores['telefono'] = 'El número celular debe contener entre 7 y 20 caracteres y al menos 7 dígitos válidos.';
+        $errores['telefono'] = 'El número celular debe tener exactamente 10 dígitos (ej. 972 109 2922), sin lada +52.';
+    } else {
+        $valores['telefono'] = formatearTelefonoDocente($valores['telefono']);
     }
 
     if ($valores['contrasena'] === '') {

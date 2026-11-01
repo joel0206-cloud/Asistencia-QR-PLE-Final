@@ -31,7 +31,7 @@ if (basename($_SERVER['SCRIPT_FILENAME'] ?? '') === basename(__FILE__)) {
 
 // Variables necesarias para renderizar la interfaz modal
 $tokenCsrf = $tokenCsrf ?? obtenerCsrfTokenAlumnos();
-$carreras = $carreras ?? (isset($pdo) ? obtenerCarreras($pdo) : []);
+$carrerasEdicion = isset($pdo) ? obtenerCarreras($pdo, false) : ($carreras ?? []);
 ?>
 <!-- ============================================================== -->
 <!-- MODAL: EDITAR ALUMNO                                            -->
@@ -46,10 +46,15 @@ $carreras = $carreras ?? (isset($pdo) ? obtenerCarreras($pdo) : []);
         </svg>
         Editar Datos del Alumno
       </h3>
-      <button type="button" class="btn-cerrar-modal" data-cerrar-modal aria-label="Cerrar modal">&times;</button>
+      <button type="button" class="btn-cerrar-modal" data-cerrar-modal aria-label="Cerrar modal">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
     </div>
 
-    <form action="Editar.php" method="POST" id="formEditarAlumno">
+    <form action="Editar.php" method="POST" id="formEditarAlumno" class="form-validable" data-validar-form>
       <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($tokenCsrf, ENT_QUOTES, 'UTF-8') ?>">
       <input type="hidden" name="token_csrf" value="<?= htmlspecialchars($tokenCsrf, ENT_QUOTES, 'UTF-8') ?>">
       <input type="hidden" name="accion_editar_alumno" value="1">
@@ -66,39 +71,42 @@ $carreras = $carreras ?? (isset($pdo) ? obtenerCarreras($pdo) : []);
 
           <div class="form-grupo col-12">
             <label for="edit_nombre">Nombre(s) <span class="campo-obligatorio">*</span></label>
-            <input type="text" id="edit_nombre" name="nombre" required maxlength="50">
+            <input type="text" id="edit_nombre" name="nombre" data-validar="nombre_persona" required maxlength="80">
           </div>
 
           <div class="form-grupo col-6">
             <label for="edit_apellido_paterno">Apellido Paterno <span class="campo-obligatorio">*</span></label>
-            <input type="text" id="edit_apellido_paterno" name="apellido_paterno" required maxlength="50">
+            <input type="text" id="edit_apellido_paterno" name="apellido_paterno" data-validar="apellido_paterno" required maxlength="60">
           </div>
 
           <div class="form-grupo col-6">
             <label for="edit_apellido_materno">Apellido Materno <span class="campo-obligatorio">*</span></label>
-            <input type="text" id="edit_apellido_materno" name="apellido_materno" required maxlength="50">
+            <input type="text" id="edit_apellido_materno" name="apellido_materno" data-validar="apellido_materno" required maxlength="60">
           </div>
 
           <div class="form-grupo col-6">
             <label for="edit_correo_institucional">Correo Institucional <span class="campo-obligatorio">*</span></label>
             <input type="email" id="edit_correo_institucional" name="correo_institucional" required maxlength="100"
-              placeholder="Ej. 22180024@itsjc.edu.mx">
+              data-validar="correo_institucional" placeholder="Ej. 22180024@itsjc.edu.mx">
           </div>
 
           <div class="form-grupo col-6">
             <label for="edit_telefono">Teléfono <span class="campo-obligatorio">*</span></label>
-            <input type="tel" id="edit_telefono" name="telefono" required maxlength="15"
-              placeholder="Ej. 6241234567" pattern="[0-9\s\+\-\(\)]{7,15}"
-              title="Número telefónico de contacto (entre 7 y 15 dígitos)">
+            <input type="tel" id="edit_telefono" name="telefono" required maxlength="14"
+              data-validar="telefono" placeholder="Ej. 972 109 2922"
+              title="Número telefónico de 10 dígitos (ej. 972 109 2922)">
           </div>
 
           <div class="form-grupo col-12">
             <label for="edit_id_carrera">Carrera <span class="campo-obligatorio">*</span></label>
-            <select id="edit_id_carrera" name="id_carrera" required>
+            <select id="edit_id_carrera" name="id_carrera" data-validar="select" data-etiqueta="una carrera" required>
               <option value="">-- Seleccione una carrera técnica o profesional --</option>
-              <?php foreach ($carreras as $c): ?>
-                <option value="<?= (int) $c['id_carrera'] ?>">
-                  <?= htmlspecialchars($c['nombre_carrera'], ENT_QUOTES, 'UTF-8') ?>
+              <?php foreach ($carrerasEdicion as $c): ?>
+                <?php $esCarreraInactiva = (($c['estado'] ?? 'Activo') !== 'Activo'); ?>
+                <option value="<?= (int) $c['id_carrera'] ?>"
+                  data-estado-carrera="<?= htmlspecialchars((string) ($c['estado'] ?? 'Activo'), ENT_QUOTES, 'UTF-8') ?>"
+                  <?= $esCarreraInactiva ? 'hidden disabled' : '' ?>>
+                  <?= htmlspecialchars($c['nombre_carrera'], ENT_QUOTES, 'UTF-8') ?><?= $esCarreraInactiva ? ' (Inactiva - Actual)' : '' ?>
                 </option>
               <?php endforeach; ?>
             </select>
@@ -106,17 +114,19 @@ $carreras = $carreras ?? (isset($pdo) ? obtenerCarreras($pdo) : []);
 
           <div class="form-grupo col-4">
             <label for="edit_semestre_actual">Semestre <span class="campo-obligatorio">*</span></label>
-            <input type="number" id="edit_semestre_actual" name="semestre_actual" min="1" max="14" value="1" required>
+            <input type="number" id="edit_semestre_actual" name="semestre_actual" min="1" max="9" step="1" value="1"
+              data-validar="semestre" required>
           </div>
 
           <div class="form-grupo col-4">
             <label for="edit_grupo_academico">Grupo <span class="campo-obligatorio">*</span></label>
-            <input type="text" id="edit_grupo_academico" name="grupo_academico" maxlength="20" required>
+            <input type="text" id="edit_grupo_academico" name="grupo_academico" maxlength="30"
+              data-validar="grupo" required>
           </div>
 
           <div class="form-grupo col-4">
             <label for="edit_sede_modalidad">Modalidad <span class="campo-obligatorio">*</span></label>
-            <select id="edit_sede_modalidad" name="sede_modalidad" required>
+            <select id="edit_sede_modalidad" name="sede_modalidad" data-validar="select" data-etiqueta="la modalidad" required>
               <option value="">-- Seleccione modalidad --</option>
               <option value="Escolarizado">Escolarizado</option>
               <option value="Sabatino">Sabatino</option>

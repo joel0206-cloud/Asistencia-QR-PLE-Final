@@ -74,7 +74,7 @@ if (!isset($csrfToken)) {
             </button>
         </div>
 
-        <form method="POST" action="Editar.php" id="formEditarNivel">
+        <form method="POST" action="Editar.php" id="formEditarNivel" class="form-validable" data-validar-form novalidate>
             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
             <input type="hidden" name="accion_editar_nivel" value="1">
             <input type="hidden" name="id_nivel" id="editarIdNivel" value="">
@@ -87,7 +87,7 @@ if (!isset($csrfToken)) {
                         Código del Nivel <span class="required">*</span>
                     </label>
                     <input type="text" name="nombre_level" id="editarNombreLevel" class="modal-input input-nivel-codigo"
-                        maxlength="10" placeholder="Ej. A1-1, B2" required autocomplete="off">
+                        maxlength="10" placeholder="Ej. A1-1, B2" required autocomplete="off" data-validar="codigo_nivel">
                     <div class="input-hint">
                         <span>Máximo 10 caracteres alfanuméricos</span>
                         <span id="charCountEditar">0 / 10</span>

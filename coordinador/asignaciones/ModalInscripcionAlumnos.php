@@ -26,7 +26,12 @@ $origenVista = $origenVista ?? (str_contains($_SERVER['SCRIPT_NAME'] ?? '', '/do
                 </svg>
                 Gestión de Alumnos del Grupo
             </h3>
-            <button type="button" class="modal-close-btn" data-cerrar aria-label="Cerrar modal">&times;</button>
+            <button type="button" class="modal-close-btn" data-cerrar aria-label="Cerrar modal">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
         </div>
 
         <input type="hidden" id="modalAlumnosOrigen" value="<?= htmlspecialchars($origenVista, ENT_QUOTES, 'UTF-8') ?>">

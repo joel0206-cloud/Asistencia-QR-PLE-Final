@@ -21,6 +21,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
   function openModal(m, inputFocus) {
     if (!m) return;
+    var formInterno = m.querySelector('form');
+    if (formInterno && window.ValidacionQR) {
+      window.ValidacionQR.limpiarErroresFormulario(formInterno);
+    }
     m.classList.add('active');
     m.setAttribute('aria-hidden', 'false');
     setTimeout(function () {
@@ -33,6 +37,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
   function closeModal(m) {
     if (!m) return;
+    var formInterno = m.querySelector('form');
+    if (formInterno && window.ValidacionQR) {
+      window.ValidacionQR.limpiarErroresFormulario(formInterno);
+    }
     m.classList.remove('active');
     m.setAttribute('aria-hidden', 'true');
   }

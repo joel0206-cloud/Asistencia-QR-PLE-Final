@@ -63,10 +63,21 @@ $queryExportBase = !empty($paramsExport) ? '&' . http_build_query($paramsExport)
   <title>Gestión de Niveles | Control de Asistencia QR</title>
   <meta name="description"
     content="Administración, consulta, edición y control de estados de los niveles educativos del programa de inglés.">
+  <script>
+    (function() {
+      try {
+        var k = 'asistencia_qr_tema_r' + <?= (int) ($usuarioSesion['id_rol'] ?? ($_SESSION['id_rol'] ?? 1)) ?> + '_u' + encodeURIComponent(<?= json_encode((string) ($usuarioSesion['numero_docente'] ?? ($_SESSION['numero_docente'] ?? 'coord'))) ?>);
+        window.ASISTENCIA_QR_TEMA_KEY = k;
+        document.documentElement.setAttribute('data-theme', localStorage.getItem(k) === 'oscuro' ? 'oscuro' : 'claro');
+      } catch (e) {}
+    })();
+  </script>
 
   <!-- Estilos del Sistema -->
   <link rel="stylesheet" href="../../assets/css/coordinador/global/panel_coordinador.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/global/panel_coordinador.css') ?>">
+  <link rel="stylesheet" href="../../assets/css/compartido/validaciones.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/validaciones.css') ?>">
   <link rel="stylesheet" href="../../assets/css/coordinador/niveles.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/niveles.css') ?>">
+  <link rel="stylesheet" href="../../assets/css/compartido/modo_oscuro.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/modo_oscuro.css') ?>">
   <link rel="stylesheet" href="../../assets/css/coordinador/global/mobile_coordinador.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/global/mobile_coordinador.css') ?>">
 </head>
 
@@ -408,6 +419,7 @@ $queryExportBase = !empty($paramsExport) ? '&' . http_build_query($paramsExport)
   <?= renderizarContenedorNotificaciones() ?>
 
   <!-- Scripts del Módulo y Control Global del Panel -->
+  <script src="../../assets/js/compartido/validaciones.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/compartido/validaciones.js') ?>"></script>
   <script src="../../assets/js/coordinador/global/panel_coordinador.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/global/panel_coordinador.js') ?>"></script>
   <script src="../../assets/js/coordinador/niveles.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/niveles.js') ?>"></script>
 </body>

@@ -43,6 +43,35 @@
   flex-shrink: 0 !important;
 }
 
+.modal-alumnos-card .modal-header .modal-close-btn {
+  width: 42px !important;
+  height: 42px !important;
+  min-width: 42px !important;
+  min-height: 42px !important;
+  padding: 0 !important;
+  border-radius: 10px !important;
+  background: #fdf2f8 !important;
+  border: 1.5px solid #fbcfe8 !important;
+  color: #be185d !important;
+  font-size: 1.75rem !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  box-shadow: 0 2px 5px rgba(190, 24, 93, 0.1) !important;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+.modal-alumnos-card .modal-header .modal-close-btn:hover {
+  background: #ffe4e6 !important;
+  border-color: #fda4af !important;
+  color: #e11d48 !important;
+  transform: scale(1.06) !important;
+  box-shadow: 0 4px 10px rgba(225, 29, 72, 0.18) !important;
+}
+
 .modal-alumnos-card .modal-body.modal-alumnos-body {
   padding: 1.5rem 1.75rem !important;
   overflow-y: auto !important;

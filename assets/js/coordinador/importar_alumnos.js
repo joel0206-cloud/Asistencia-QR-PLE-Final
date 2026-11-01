@@ -37,6 +37,13 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   const obtenerErrorArchivo = (archivo) => {
+    if (window.ValidacionQR && window.ValidacionQR.Reglas) {
+      return window.ValidacionQR.Reglas.validarArchivo(archivo, {
+        extensiones: EXTENSIONES_VALIDAS,
+        maxMB: 8
+      });
+    }
+
     if (!archivo) {
       return 'Debe seleccionar un archivo para importar.';
     }
@@ -49,7 +56,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (archivo.size > MAX_SIZE_BYTES) {
-      return 'El archivo supera el límite máximo permitido de 5 MB.';
+      return 'El archivo supera el límite máximo permitido de 8 MB.';
     }
 
     return null;

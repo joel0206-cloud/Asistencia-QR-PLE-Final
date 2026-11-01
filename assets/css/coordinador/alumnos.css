@@ -1049,28 +1049,36 @@
   color: var(--primary, #db2777);
 }
 
-.btn-cerrar-modal,
+.modal-cabecera .btn-cerrar-modal,
 .modal-close-btn {
-  background: transparent;
-  border: none;
-  font-size: 1.6rem;
+  background: #fdf2f8;
+  border: 1.5px solid #fbcfe8;
+  font-size: 1.75rem;
+  font-weight: 700;
   line-height: 1;
-  color: var(--text-muted, #865d86);
+  color: #be185d;
   cursor: pointer;
-  width: 32px;
-  height: 32px;
-  border-radius: 6px;
-  display: flex;
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  min-height: 42px;
+  border-radius: 10px;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.2s ease;
+  flex-shrink: 0;
+  box-shadow: 0 2px 5px rgba(190, 24, 93, 0.1);
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   padding: 0;
 }
 
-.btn-cerrar-modal:hover,
+.modal-cabecera .btn-cerrar-modal:hover,
 .modal-close-btn:hover {
-  background: #fee2e2;
-  color: #dc2626;
+  background: #ffe4e6;
+  border-color: #fda4af;
+  color: #e11d48;
+  transform: scale(1.06);
+  box-shadow: 0 4px 10px rgba(225, 29, 72, 0.18);
 }
 
 .modal-cuerpo,

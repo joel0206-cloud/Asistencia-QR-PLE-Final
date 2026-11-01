@@ -1,0 +1,677 @@
+/* ==========================================================================
+   Sistema Compartido de Tema Oscuro - ASISTENCIA QR
+   Archivo: assets/css/compartido/modo_oscuro.css
+   Responsabilidad:
+   - Colores de superficie neutros oscuros, fondos, bordes, textos y controles.
+   - Estilos del modal accesible de Ajustes Generales.
+   - Respeta el acento institucional de cada rol (Rosa en Coordinador, Verde en Docente)
+     y mantiene intactos los colores semánticos de estado (éxito, advertencia, peligro).
+   ========================================================================== */
+
+html[data-theme="oscuro"] {
+  color-scheme: dark;
+}
+
+/* --------------------------------------------------------------------------
+   1. Superficies, Fondos y Controles Globales en Modo Oscuro
+   -------------------------------------------------------------------------- */
+html[data-theme="oscuro"] body {
+  background-color: var(--bg-body);
+  color: var(--text-main);
+}
+
+html[data-theme="oscuro"] .top-header {
+  background-color: var(--bg-card) !important;
+  border-bottom-color: var(--border-color) !important;
+}
+
+html[data-theme="oscuro"] .menu-toggle-btn {
+  background-color: var(--bg-elevated, #1e293b);
+  border-color: var(--border-subtle);
+  color: var(--primary);
+}
+
+html[data-theme="oscuro"] .header-user-badge {
+  background-color: var(--bg-elevated, #1e293b);
+  border-color: var(--border-color);
+}
+
+html[data-theme="oscuro"] .header-user-badge:hover {
+  background-color: var(--bg-card);
+  border-color: var(--primary-border);
+}
+
+html[data-theme="oscuro"] .header-date-badge {
+  color: var(--text-muted);
+}
+
+/* Tarjetas, Contenedores y Secciones */
+html[data-theme="oscuro"] .info-card,
+html[data-theme="oscuro"] .interactive-card,
+html[data-theme="oscuro"] .quick-overview-card,
+html[data-theme="oscuro"] .quick-teacher-actions,
+html[data-theme="oscuro"] .overview-section,
+html[data-theme="oscuro"] .upcoming-card,
+html[data-theme="oscuro"] .stat-chip,
+html[data-theme="oscuro"] .tarjeta-metrica,
+html[data-theme="oscuro"] .toolbar-card,
+html[data-theme="oscuro"] .toolbar-alumnos,
+html[data-theme="oscuro"] .table-toolbar,
+html[data-theme="oscuro"] .table-card,
+html[data-theme="oscuro"] .tabla-contenedor,
+html[data-theme="oscuro"] .ad-form-card,
+html[data-theme="oscuro"] .ad-directory-card,
+html[data-theme="oscuro"] .ad-table-container,
+html[data-theme="oscuro"] .ad-import-guidelines,
+html[data-theme="oscuro"] .ia-card {
+  background-color: var(--bg-card) !important;
+  border-color: var(--border-color) !important;
+  color: var(--text-main);
+}
+
+html[data-theme="oscuro"] .feature-item,
+html[data-theme="oscuro"] .quick-action-card,
+html[data-theme="oscuro"] .summary-card {
+  background-color: var(--bg-elevated, #1e293b) !important;
+  border-color: var(--border-color) !important;
+}
+
+html[data-theme="oscuro"] .feature-item:hover,
+html[data-theme="oscuro"] .quick-action-card:hover,
+html[data-theme="oscuro"] .summary-card:hover {
+  background-color: var(--bg-card) !important;
+  border-color: var(--primary) !important;
+}
+
+html[data-theme="oscuro"] .feature-icon,
+html[data-theme="oscuro"] .summary-icon {
+  background-color: var(--bg-card) !important;
+  border-color: var(--border-subtle) !important;
+  color: var(--primary);
+}
+
+/* Inputs, Selects, Buscadores y Controles de Formulario */
+html[data-theme="oscuro"] input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]):not([type="file"]),
+html[data-theme="oscuro"] select,
+html[data-theme="oscuro"] textarea,
+html[data-theme="oscuro"] .search-input,
+html[data-theme="oscuro"] .search-input-styled,
+html[data-theme="oscuro"] .filter-select,
+html[data-theme="oscuro"] .ad-input,
+html[data-theme="oscuro"] .ad-select,
+html[data-theme="oscuro"] .ad-search-input,
+html[data-theme="oscuro"] .ad-filter-select,
+html[data-theme="oscuro"] .modal-input,
+html[data-theme="oscuro"] .modal-select,
+html[data-theme="oscuro"] .campo-busqueda input,
+html[data-theme="oscuro"] .campo-filtro select {
+  background-color: var(--bg-input, #141c2b) !important;
+  border-color: var(--border-subtle) !important;
+  color: var(--text-main) !important;
+}
+
+html[data-theme="oscuro"] input::placeholder,
+html[data-theme="oscuro"] textarea::placeholder {
+  color: var(--text-muted) !important;
+  opacity: 0.78;
+}
+
+html[data-theme="oscuro"] input:focus:not([type="checkbox"]):not([type="radio"]),
+html[data-theme="oscuro"] select:focus,
+html[data-theme="oscuro"] textarea:focus,
+html[data-theme="oscuro"] .search-input:focus,
+html[data-theme="oscuro"] .filter-select:focus {
+  border-color: var(--primary) !important;
+  background-color: var(--bg-card) !important;
+}
+
+html[data-theme="oscuro"] .btn-limpiar,
+html[data-theme="oscuro"] .btn-filter-reset,
+html[data-theme="oscuro"] .btn-reset,
+html[data-theme="oscuro"] .ia-btn-secundario,
+html[data-theme="oscuro"] .btn-secondary {
+  background-color: var(--bg-elevated, #1e293b) !important;
+  border-color: var(--border-subtle) !important;
+  color: var(--text-main) !important;
+}
+
+html[data-theme="oscuro"] .btn-limpiar:hover,
+html[data-theme="oscuro"] .btn-filter-reset:hover,
+html[data-theme="oscuro"] .btn-reset:hover,
+html[data-theme="oscuro"] .ia-btn-secundario:hover,
+html[data-theme="oscuro"] .btn-secondary:hover {
+  border-color: var(--primary) !important;
+  color: var(--primary) !important;
+}
+
+/* Tablas en Todos los Módulos */
+html[data-theme="oscuro"] table thead tr,
+html[data-theme="oscuro"] table thead th,
+html[data-theme="oscuro"] .carreras-table thead tr,
+html[data-theme="oscuro"] .niveles-table thead tr,
+html[data-theme="oscuro"] .grupos-table thead tr,
+html[data-theme="oscuro"] .periodos-table thead tr,
+html[data-theme="oscuro"] .tabla-alumnos thead tr,
+html[data-theme="oscuro"] .asignaciones-table thead tr,
+html[data-theme="oscuro"] .ad-data-table th,
+html[data-theme="oscuro"] .ad-columns-table th,
+html[data-theme="oscuro"] .tabla-alumnos-disponibles thead th {
+  background-color: var(--bg-elevated, #1e293b) !important;
+  color: var(--text-muted) !important;
+  border-bottom-color: var(--border-subtle) !important;
+}
+
+html[data-theme="oscuro"] table tbody tr,
+html[data-theme="oscuro"] table tbody td,
+html[data-theme="oscuro"] .ad-data-table td,
+html[data-theme="oscuro"] .tabla-alumnos-disponibles tbody td {
+  background-color: transparent !important;
+  border-bottom-color: var(--border-color) !important;
+  color: var(--text-main) !important;
+}
+
+html[data-theme="oscuro"] table tbody tr:hover,
+html[data-theme="oscuro"] table tbody tr:hover td,
+html[data-theme="oscuro"] .custom-table tr:hover,
+html[data-theme="oscuro"] .custom-table tr:hover td,
+html[data-theme="oscuro"] .roster-table tbody tr:hover,
+html[data-theme="oscuro"] .roster-table tbody tr:hover td {
+  background-color: var(--row-hover-bg, rgba(236, 72, 153, 0.08)) !important;
+}
+
+html[data-theme="oscuro"] .table-footer,
+html[data-theme="oscuro"] .tabla-pie,
+html[data-theme="oscuro"] .tabla-cabecera-info,
+html[data-theme="oscuro"] .table-meta-bar,
+html[data-theme="oscuro"] .ad-table-meta-bar {
+  background-color: var(--bg-elevated, #1e293b) !important;
+  border-color: var(--border-color) !important;
+  color: var(--text-muted) !important;
+}
+
+/* Modales Existentes en Modo Oscuro */
+html[data-theme="oscuro"] .modal-content,
+html[data-theme="oscuro"] .modal-card,
+html[data-theme="oscuro"] .modal-dialog,
+html[data-theme="oscuro"] .ad-modal-card,
+html[data-theme="oscuro"] .modal-card.modal-wide.modal-alumnos-card {
+  background-color: var(--bg-card) !important;
+  border-color: var(--border-subtle) !important;
+  color: var(--text-main) !important;
+}
+
+html[data-theme="oscuro"] .modal-header,
+html[data-theme="oscuro"] .modal-cabecera,
+html[data-theme="oscuro"] .ad-modal-header,
+html[data-theme="oscuro"] .modal-alumnos-card .modal-header {
+  background-color: var(--bg-card) !important;
+  border-bottom-color: var(--border-color) !important;
+}
+
+html[data-theme="oscuro"] .modal-header h3,
+html[data-theme="oscuro"] .modal-cabecera h3,
+html[data-theme="oscuro"] .ad-modal-header h3 {
+  color: var(--text-main) !important;
+}
+
+html[data-theme="oscuro"] .modal-footer,
+html[data-theme="oscuro"] .modal-pie,
+html[data-theme="oscuro"] .ad-modal-footer,
+html[data-theme="oscuro"] .modal-alumnos-card .modal-footer {
+  background-color: var(--bg-elevated, #1e293b) !important;
+  border-top-color: var(--border-color) !important;
+}
+
+html[data-theme="oscuro"] .table-responsive-modal {
+  background-color: var(--bg-card) !important;
+  border-color: var(--border-color) !important;
+}
+
+/* Dropzones de Importación CSV/Excel */
+html[data-theme="oscuro"] .ad-dropzone,
+html[data-theme="oscuro"] .ia-dropzone {
+  background-color: var(--bg-elevated, #1e293b) !important;
+  border-color: var(--primary-border) !important;
+}
+
+html[data-theme="oscuro"] .ad-dropzone-icon,
+html[data-theme="oscuro"] .ad-file-selected-box,
+html[data-theme="oscuro"] .ia-stat-card {
+  background-color: var(--bg-card) !important;
+  border-color: var(--border-subtle) !important;
+}
+
+/* Botones de Exportación en Modo Oscuro (Legibilidad garantizada) */
+html[data-theme="oscuro"] .btn-export.btn-xlsx,
+html[data-theme="oscuro"] .btn-export.excel,
+html[data-theme="oscuro"] .ad-btn-export-excel {
+  background: rgba(16, 185, 129, 0.16) !important;
+  color: #34d399 !important;
+  border-color: rgba(52, 211, 153, 0.35) !important;
+}
+
+html[data-theme="oscuro"] .btn-export.btn-pdf,
+html[data-theme="oscuro"] .btn-export.pdf,
+html[data-theme="oscuro"] .ad-btn-export-pdf {
+  background: rgba(239, 68, 68, 0.16) !important;
+  color: #f87171 !important;
+  border-color: rgba(248, 113, 113, 0.35) !important;
+}
+
+html[data-theme="oscuro"] .btn-export.btn-csv,
+html[data-theme="oscuro"] .btn-export.csv,
+html[data-theme="oscuro"] .ad-btn-export-csv {
+  background: rgba(148, 163, 184, 0.16) !important;
+  color: #e2e8f0 !important;
+  border-color: rgba(148, 163, 184, 0.35) !important;
+}
+
+/* Botones de Acción en Tablas (Editar, Activar, Desactivar, Reasignar, Alumnos) */
+html[data-theme="oscuro"] .btn-table-action.edit,
+html[data-theme="oscuro"] .btn-accion-tabla.editar,
+html[data-theme="oscuro"] .btn-action-sm.reasignar,
+html[data-theme="oscuro"] .roster-btn.move {
+  background: rgba(56, 189, 248, 0.15) !important;
+  color: #38bdf8 !important;
+  border-color: rgba(56, 189, 248, 0.32) !important;
+}
+
+html[data-theme="oscuro"] .btn-action-sm.reasignar:hover,
+html[data-theme="oscuro"] .roster-btn.move:hover {
+  background: rgba(56, 189, 248, 0.28) !important;
+  color: #bae6fd !important;
+}
+
+html[data-theme="oscuro"] .btn-action-sm.alumnos {
+  background: rgba(236, 72, 153, 0.16) !important;
+  color: #f472b6 !important;
+  border-color: rgba(236, 72, 153, 0.35) !important;
+}
+
+html[data-theme="oscuro"] .btn-action-sm.alumnos:hover {
+  background: rgba(236, 72, 153, 0.28) !important;
+  color: #fbcfe8 !important;
+}
+
+html[data-theme="oscuro"] .btn-table-action.toggle-activate,
+html[data-theme="oscuro"] .btn-accion-tabla.activar,
+html[data-theme="oscuro"] .btn-action-sm.activar {
+  background: rgba(16, 185, 129, 0.15) !important;
+  color: #34d399 !important;
+  border-color: rgba(52, 211, 153, 0.32) !important;
+}
+
+html[data-theme="oscuro"] .btn-action-sm.activar:hover {
+  background: rgba(16, 185, 129, 0.28) !important;
+  color: #a7f3d0 !important;
+}
+
+html[data-theme="oscuro"] .btn-table-action.toggle-deactivate,
+html[data-theme="oscuro"] .btn-accion-tabla.desactivar,
+html[data-theme="oscuro"] .btn-action-sm.desactivar,
+html[data-theme="oscuro"] .roster-btn.drop {
+  background: rgba(239, 68, 68, 0.15) !important;
+  color: #f87171 !important;
+  border-color: rgba(248, 113, 113, 0.32) !important;
+}
+
+html[data-theme="oscuro"] .btn-action-sm.desactivar:hover,
+html[data-theme="oscuro"] .roster-btn.drop:hover {
+  background: rgba(239, 68, 68, 0.28) !important;
+  color: #fecaca !important;
+}
+
+/* Badges de Estado y Etiquetas en Tablas */
+html[data-theme="oscuro"] .status-badge.activo,
+html[data-theme="oscuro"] .ad-status-badge.activo,
+html[data-theme="oscuro"] .badge-estado.activo,
+html[data-theme="oscuro"] .badge-estado.badge-activo,
+html[data-theme="oscuro"] .vigente-pill,
+html[data-theme="oscuro"] .alumnos-count-badge {
+  background: rgba(16, 185, 129, 0.18) !important;
+  color: #34d399 !important;
+  border-color: rgba(52, 211, 153, 0.35) !important;
+}
+
+html[data-theme="oscuro"] .status-badge.inactivo,
+html[data-theme="oscuro"] .status-badge.cerrado,
+html[data-theme="oscuro"] .ad-status-badge.inactivo,
+html[data-theme="oscuro"] .badge-estado.inactivo,
+html[data-theme="oscuro"] .badge-estado.badge-inactivo,
+html[data-theme="oscuro"] .alumnos-pill.empty,
+html[data-theme="oscuro"] .groups-pill.empty,
+html[data-theme="oscuro"] .roster-badge-grupo {
+  background: rgba(148, 163, 184, 0.16) !important;
+  color: #cbd5e1 !important;
+  border-color: rgba(148, 163, 184, 0.3) !important;
+}
+
+html[data-theme="oscuro"] .badge-nivel,
+html[data-theme="oscuro"] .level-code-badge,
+html[data-theme="oscuro"] .matricula-col {
+  background: rgba(236, 72, 153, 0.16) !important;
+  color: #f472b6 !important;
+  border-color: rgba(236, 72, 153, 0.35) !important;
+}
+
+html[data-theme="oscuro"] .alumnos-pill.has-alumnos,
+html[data-theme="oscuro"] .groups-pill.has-groups,
+html[data-theme="oscuro"] .carrera-tag,
+html[data-theme="oscuro"] .semestre-chip,
+html[data-theme="oscuro"] .modalidad-tag {
+  background: rgba(56, 189, 248, 0.14) !important;
+  color: #7dd3fc !important;
+  border-color: rgba(56, 189, 248, 0.3) !important;
+}
+
+html[data-theme="oscuro"] .alumnos-group-summary {
+  background: var(--bg-elevated, #1e293b) !important;
+  border-color: var(--primary-border) !important;
+}
+
+/* --------------------------------------------------------------------------
+   2. Modal Accesible de Ajustes Generales (Claro y Oscuro)
+   -------------------------------------------------------------------------- */
+.ajustes-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.62);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2500;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.22s ease, visibility 0.22s ease;
+  padding: 1rem;
+}
+
+.ajustes-modal-backdrop.open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.ajustes-modal-card {
+  background: var(--bg-card, #ffffff);
+  color: var(--text-main, #1e293b);
+  border: 1px solid var(--border-color, #e2e8f0);
+  border-radius: 18px;
+  width: 100%;
+  max-width: 520px;
+  box-shadow: 0 22px 45px -10px rgba(0, 0, 0, 0.32);
+  overflow: hidden;
+  transform: scale(0.96) translateY(8px);
+  transition: transform 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.ajustes-modal-backdrop.open .ajustes-modal-card {
+  transform: scale(1) translateY(0);
+}
+
+.ajustes-modal-header {
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--border-color, #e2e8f0);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.ajustes-modal-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.ajustes-modal-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--primary-light, #fdf2f8);
+  color: var(--primary, #db2777);
+  border: 1px solid var(--primary-border, #fbcfe8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ajustes-modal-title-wrap h3 {
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin: 0;
+}
+
+.ajustes-modal-title-wrap p {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin: 0.15rem 0 0;
+}
+
+.ajustes-modal-close {
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  min-height: 42px;
+  border-radius: 10px;
+  background: var(--primary-light, #fdf2f8);
+  border: 1.5px solid var(--primary-border, #fbcfe8);
+  color: var(--primary, #db2777);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.ajustes-modal-close:hover {
+  transform: scale(1.05);
+  border-color: var(--primary);
+}
+
+.ajustes-modal-close:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.ajustes-modal-body {
+  padding: 1.5rem;
+}
+
+.ajustes-section-label {
+  display: block;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-bottom: 0.35rem;
+}
+
+.ajustes-section-desc {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-bottom: 1.1rem;
+  line-height: 1.45;
+}
+
+.tema-selector-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+@media (max-width: 480px) {
+  .tema-selector-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.tema-option-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 1.1rem;
+  border-radius: 14px;
+  border: 2px solid var(--border-color);
+  background: var(--bg-body);
+  color: var(--text-main);
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.2s ease;
+  position: relative;
+  width: 100%;
+  font-family: inherit;
+}
+
+.tema-option-btn:hover {
+  border-color: var(--primary-border);
+  transform: translateY(-2px);
+}
+
+.tema-option-btn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.tema-option-btn[aria-checked="true"] {
+  border-color: var(--primary);
+  background: var(--primary-light);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+}
+
+.tema-option-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.tema-option-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-card);
+  color: var(--primary);
+  border: 1px solid var(--border-color);
+}
+
+.tema-option-check {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: transparent;
+  transition: all 0.2s ease;
+}
+
+.tema-option-btn[aria-checked="true"] .tema-option-check {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
+.tema-option-title {
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--text-main);
+  display: block;
+}
+
+.tema-option-sub {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  display: block;
+  margin-top: 0.15rem;
+}
+
+.ajustes-user-note {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  background: var(--bg-body);
+  border: 1px solid var(--border-color);
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.ajustes-user-note svg {
+  color: var(--primary);
+  flex-shrink: 0;
+}
+
+.ajustes-modal-footer {
+  padding: 1rem 1.5rem;
+  background: var(--bg-body);
+  border-top: 1px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.btn-restablecer-tema {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.6rem 1rem;
+  border-radius: 10px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  background: transparent;
+  color: var(--text-muted);
+  border: 1.5px solid var(--border-subtle);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: inherit;
+}
+
+.btn-restablecer-tema:hover {
+  color: var(--primary);
+  border-color: var(--primary);
+  background: var(--primary-light);
+}
+
+.btn-restablecer-tema:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.btn-cerrar-ajustes {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.62rem 1.25rem;
+  border-radius: 10px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  background: var(--primary);
+  color: #ffffff;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: inherit;
+}
+
+.btn-cerrar-ajustes:hover {
+  background: var(--primary-hover);
+}
+
+.btn-cerrar-ajustes:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+

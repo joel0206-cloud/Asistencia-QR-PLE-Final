@@ -669,18 +669,39 @@
 }
 
 .modal-close-btn {
-  background: transparent;
-  border: none;
-  color: var(--text-muted);
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  min-height: 42px;
+  background: #fdf2f8;
+  border: 1.5px solid #fbcfe8;
+  color: #be185d;
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1;
   cursor: pointer;
-  padding: 0.4rem;
-  border-radius: 8px;
-  transition: var(--transition);
+  padding: 0;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 2px 5px rgba(190, 24, 93, 0.1);
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.modal-close-btn svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 2.5;
 }
 
 .modal-close-btn:hover {
-  background: var(--bg-body);
-  color: var(--text-main);
+  background: #ffe4e6;
+  border-color: #fda4af;
+  color: #e11d48;
+  transform: scale(1.06);
+  box-shadow: 0 4px 10px rgba(225, 29, 72, 0.18);
 }
 
 .modal-body {

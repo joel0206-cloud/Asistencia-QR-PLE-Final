@@ -46,6 +46,107 @@
   --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
+/* ==========================================================================
+   Variables de Identidad del Coordinador en Tema Oscuro (Acento Rosa)
+   ========================================================================== */
+html[data-theme="oscuro"] {
+  --primary: #ec4899;
+  --primary-hover: #db2777;
+  --primary-light: rgba(236, 72, 153, 0.16);
+  --primary-border: rgba(244, 114, 182, 0.34);
+  --bg-body: #0f131d;
+  --bg-card: #181f2e;
+  --bg-elevated: #21293c;
+  --bg-input: #131926;
+  --border-color: #2a344b;
+  --border-subtle: #384562;
+  --text-main: #f8fafc;
+  --text-muted: #b4c0d3;
+  --row-hover-bg: rgba(236, 72, 153, 0.07);
+  --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 4px 12px -1px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 12px 24px -3px rgba(0, 0, 0, 0.55);
+}
+
+html[data-theme="oscuro"] .status-badge-active,
+html[data-theme="oscuro"] .overview-tag,
+html[data-theme="oscuro"] .section-title-tag,
+html[data-theme="oscuro"] .ad-form-header-badge,
+html[data-theme="oscuro"] .ia-card-badge,
+html[data-theme="oscuro"] .ad-role-badge,
+html[data-theme="oscuro"] .ad-doc-number {
+  background-color: rgba(236, 72, 153, 0.16) !important;
+  color: #f472b6 !important;
+  border-color: rgba(244, 114, 182, 0.34) !important;
+}
+
+html[data-theme="oscuro"] .card-icon-box.docentes,
+html[data-theme="oscuro"] .card-icon-box.carreras,
+html[data-theme="oscuro"] .card-icon-box.periodos,
+html[data-theme="oscuro"] .qa-icon-wrap.individual,
+html[data-theme="oscuro"] .stat-chip-icon.primary,
+html[data-theme="oscuro"] .metrica-icono.icono-total {
+  background-color: rgba(236, 72, 153, 0.16) !important;
+  color: #f472b6 !important;
+  border-color: rgba(244, 114, 182, 0.34) !important;
+}
+
+html[data-theme="oscuro"] .card-icon-box.niveles,
+html[data-theme="oscuro"] .card-icon-box.asignaciones,
+html[data-theme="oscuro"] .metrica-icono.icono-carreras {
+  background-color: rgba(168, 85, 247, 0.16) !important;
+  color: #c084fc !important;
+  border-color: rgba(192, 132, 252, 0.32) !important;
+}
+
+html[data-theme="oscuro"] .card-icon-box.grupos,
+html[data-theme="oscuro"] .qa-icon-wrap.listado,
+html[data-theme="oscuro"] .stat-chip-icon.info {
+  background-color: rgba(59, 130, 246, 0.16) !important;
+  color: #60a5fa !important;
+  border-color: rgba(96, 165, 250, 0.32) !important;
+}
+
+html[data-theme="oscuro"] .card-icon-box.alumnos,
+html[data-theme="oscuro"] .stat-chip-icon.teal {
+  background-color: rgba(20, 184, 166, 0.16) !important;
+  color: #2dd4bf !important;
+  border-color: rgba(45, 212, 191, 0.32) !important;
+}
+
+html[data-theme="oscuro"] .card-icon-box.asistencias,
+html[data-theme="oscuro"] .qa-icon-wrap.masivo,
+html[data-theme="oscuro"] .stat-chip-icon.success,
+html[data-theme="oscuro"] .metrica-icono.icono-activos {
+  background-color: rgba(16, 185, 129, 0.16) !important;
+  color: #34d399 !important;
+  border-color: rgba(52, 211, 153, 0.32) !important;
+}
+
+html[data-theme="oscuro"] .card-icon-box.incidencias {
+  background-color: rgba(249, 115, 22, 0.16) !important;
+  color: #fb923c !important;
+  border-color: rgba(251, 146, 60, 0.32) !important;
+}
+
+html[data-theme="oscuro"] .modal-header .modal-close-btn,
+html[data-theme="oscuro"] .ad-modal-header .ad-modal-close-btn,
+html[data-theme="oscuro"] .modal-cabecera .btn-cerrar-modal,
+html[data-theme="oscuro"] .modal-header .btn-cerrar-modal {
+  background: rgba(236, 72, 153, 0.16) !important;
+  border-color: rgba(244, 114, 182, 0.36) !important;
+  color: #f472b6 !important;
+}
+
+html[data-theme="oscuro"] .modal-header .modal-close-btn:hover,
+html[data-theme="oscuro"] .ad-modal-header .ad-modal-close-btn:hover,
+html[data-theme="oscuro"] .modal-cabecera .btn-cerrar-modal:hover,
+html[data-theme="oscuro"] .modal-header .btn-cerrar-modal:hover {
+  background: rgba(244, 63, 94, 0.25) !important;
+  border-color: #fb7185 !important;
+  color: #fda4af !important;
+}
+
 /* Neutralización de transiciones durante la carga inicial de página (evita parpadeo/FOUC) */
 .preload,
 .preload *,
@@ -996,6 +1097,12 @@ body {
   background-color: #f0fdfa;   /* Teal / turquesa suave */
   color: #0d9488;
   border: 1px solid #ccfbf1;
+}
+
+.card-icon-box.carreras {
+  background-color: #fdf2f8;   /* Rosa institucional suave */
+  color: #be185d;
+  border: 1px solid #fbcfe8;
 }
 
 .card-icon-box.periodos {
@@ -2015,6 +2122,65 @@ body {
   transform: translateY(-1px) !important;
   box-shadow: 0 4px 6px -1px rgba(51, 65, 85, 0.12) !important;
 }
+
+/* ==========================================================================
+   Botón de Cerrar Modal Estandarizado (Cabecera Superior Derecha)
+   Diseño amplio, visible y de alto contraste en todos los paneles
+   ========================================================================== */
+.modal-header .modal-close-btn,
+.ad-modal-header .ad-modal-close-btn,
+.modal-cabecera .btn-cerrar-modal,
+.modal-header .btn-cerrar-modal {
+  width: 42px !important;
+  height: 42px !important;
+  min-width: 42px !important;
+  min-height: 42px !important;
+  padding: 0 !important;
+  border-radius: 10px !important;
+  background: #fdf2f8 !important;
+  border: 1.5px solid #fbcfe8 !important;
+  color: #be185d !important;
+  font-size: 1.75rem !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  flex-shrink: 0 !important;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  box-shadow: 0 2px 5px rgba(190, 24, 93, 0.1) !important;
+}
+
+.modal-header .modal-close-btn svg,
+.ad-modal-header .ad-modal-close-btn svg,
+.modal-cabecera .btn-cerrar-modal svg,
+.modal-header .btn-cerrar-modal svg {
+  width: 22px !important;
+  height: 22px !important;
+  stroke-width: 2.5 !important;
+  flex-shrink: 0 !important;
+}
+
+.modal-header .modal-close-btn:hover,
+.ad-modal-header .ad-modal-close-btn:hover,
+.modal-cabecera .btn-cerrar-modal:hover,
+.modal-header .btn-cerrar-modal:hover {
+  background: #ffe4e6 !important;
+  border-color: #fda4af !important;
+  color: #e11d48 !important;
+  transform: scale(1.06) !important;
+  box-shadow: 0 4px 10px rgba(225, 29, 72, 0.18) !important;
+}
+
+.modal-header .modal-close-btn:focus-visible,
+.ad-modal-header .ad-modal-close-btn:focus-visible,
+.modal-cabecera .btn-cerrar-modal:focus-visible,
+.modal-header .btn-cerrar-modal:focus-visible {
+  outline: 2px solid #db2777 !important;
+  outline-offset: 2px !important;
+}
+
 
 
 

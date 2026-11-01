@@ -311,6 +311,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const menuLinks = document.querySelectorAll('.nav-link-item');
   menuLinks.forEach((link) => {
     link.addEventListener('click', (event) => {
+      if (link.hasAttribute('data-open-ajustes')) {
+        if (window.innerWidth <= 860) {
+          closeSidebar();
+        }
+        return;
+      }
       const href = link.getAttribute('href');
       if (!href || href === '#' || href === 'javascript:void(0);') {
         event.preventDefault();

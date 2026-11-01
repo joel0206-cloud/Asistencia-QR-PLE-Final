@@ -307,6 +307,16 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
+  // Cerrar drawer móvil al abrir Ajustes Generales
+  const ajustesTriggers = document.querySelectorAll('[data-open-ajustes="true"]');
+  ajustesTriggers.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (window.innerWidth <= 860) {
+        closeSidebar();
+      }
+    });
+  });
+
   // Tarjetas de resumen en preparación
   const summaryCards = document.querySelectorAll('.summary-card');
   summaryCards.forEach((card) => {

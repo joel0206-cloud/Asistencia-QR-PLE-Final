@@ -52,9 +52,20 @@ $resumenItems = [
   <meta http-equiv="X-UA-Compatible" content="ie=edge">
   <title>Portal Docente | ASISTENCIA QR</title>
   <meta name="description" content="Portal docente para el control de asistencia y seguimiento académico institucional.">
+  <script>
+    (function() {
+      try {
+        var k = 'asistencia_qr_tema_r' + <?= (int) ($usuarioSesion['id_rol'] ?? ($_SESSION['id_rol'] ?? 2)) ?> + '_u' + encodeURIComponent(<?= json_encode((string) ($usuarioSesion['numero_docente'] ?? ($_SESSION['numero_docente'] ?? 'docente'))) ?>);
+        window.ASISTENCIA_QR_TEMA_KEY = k;
+        document.documentElement.setAttribute('data-theme', localStorage.getItem(k) === 'oscuro' ? 'oscuro' : 'claro');
+      } catch (e) {}
+    })();
+  </script>
 
   <!-- Estilos del Portal con Paleta Verde y Blanca Institucional -->
   <link rel="stylesheet" href="../assets/css/docente/global/panel_docente.css?v=<?= htmlspecialchars($versionarRecurso($rutaCss), ENT_QUOTES, 'UTF-8') ?>">
+  <link rel="stylesheet" href="../assets/css/compartido/modo_oscuro.css?v=<?= htmlspecialchars($versionarRecurso(__DIR__ . '/../assets/css/compartido/modo_oscuro.css'), ENT_QUOTES, 'UTF-8') ?>">
+  <link rel="stylesheet" href="../assets/css/compartido/validaciones.css?v=<?= htmlspecialchars($versionarRecurso(__DIR__ . '/../assets/css/compartido/validaciones.css'), ENT_QUOTES, 'UTF-8') ?>">
 </head>
 <body class="preload portal-docente">
   <div class="dashboard-wrapper preload" id="dashboardWrapper">
@@ -209,6 +220,7 @@ $resumenItems = [
   </div>
 
   <!-- Scripts del Portal Docente -->
+  <script src="../assets/js/compartido/validaciones.js?v=<?= htmlspecialchars($versionarRecurso(__DIR__ . '/../assets/js/compartido/validaciones.js'), ENT_QUOTES, 'UTF-8') ?>"></script>
   <script src="../assets/js/docente/global/panel_docente.js?v=<?= htmlspecialchars($versionarRecurso($rutaJs), ENT_QUOTES, 'UTF-8') ?>"></script>
 </body>
 </html>

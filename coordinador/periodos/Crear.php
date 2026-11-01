@@ -70,7 +70,7 @@ $filtroEstado = $filtroEstado ?? '';
       </button>
     </div>
 
-    <form method="POST" action="Crear.php">
+    <form method="POST" action="Crear.php" id="formCrearPeriodo" class="form-validable" data-validar-form novalidate>
       <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
       <input type="hidden" name="accion_crear_periodo" value="1">
       <input type="hidden" name="busqueda_actual" value="<?= htmlspecialchars($busqueda, ENT_QUOTES, 'UTF-8') ?>">
@@ -80,19 +80,19 @@ $filtroEstado = $filtroEstado ?? '';
         <div class="form-group">
           <label for="crear_nombre" class="form-label">Nombre del Periodo Escolar *</label>
           <input type="text" id="crear_nombre" name="nombre" class="form-input"
-            placeholder="Ej. Febrero - Julio 2026, Ago - Dic 2026" maxlength="80" required>
+            placeholder="Ej. Febrero - Julio 2026, Ago - Dic 2026" maxlength="80" required data-validar="nombre_periodo">
           <span class="form-hint">Máximo 80 caracteres. Debe ser único en el sistema.</span>
         </div>
 
         <div class="form-row">
           <div class="form-group">
             <label for="crear_fecha_inicio" class="form-label">Fecha de Inicio *</label>
-            <input type="date" id="crear_fecha_inicio" name="fecha_inicio" class="form-input" required>
+            <input type="date" id="crear_fecha_inicio" name="fecha_inicio" class="form-input" required data-validar="fecha_inicio">
           </div>
 
           <div class="form-group">
             <label for="crear_fecha_fin" class="form-label">Fecha de Fin *</label>
-            <input type="date" id="crear_fecha_fin" name="fecha_fin" class="form-input" required>
+            <input type="date" id="crear_fecha_fin" name="fecha_fin" class="form-input" required data-validar="fecha_fin">
           </div>
         </div>
 

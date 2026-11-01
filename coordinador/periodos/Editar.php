@@ -66,7 +66,7 @@ $filtroEstado = $filtroEstado ?? '';
       </button>
     </div>
 
-    <form method="POST" action="Editar.php">
+    <form method="POST" action="Editar.php" id="formEditarPeriodo" class="form-validable" data-validar-form novalidate>
       <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
       <input type="hidden" name="accion_editar_periodo" value="1">
       <input type="hidden" id="edit_id_periodo" name="id_periodo" value="">
@@ -82,18 +82,18 @@ $filtroEstado = $filtroEstado ?? '';
 
         <div class="form-group">
           <label for="edit_nombre" class="form-label">Nombre del Periodo Escolar *</label>
-          <input type="text" id="edit_nombre" name="nombre" class="form-input" maxlength="80" required>
+          <input type="text" id="edit_nombre" name="nombre" class="form-input" maxlength="80" required data-validar="nombre_periodo">
         </div>
 
         <div class="form-row">
           <div class="form-group">
             <label for="edit_fecha_inicio" class="form-label">Fecha de Inicio *</label>
-            <input type="date" id="edit_fecha_inicio" name="fecha_inicio" class="form-input" required>
+            <input type="date" id="edit_fecha_inicio" name="fecha_inicio" class="form-input" required data-validar="fecha_inicio">
           </div>
 
           <div class="form-group">
             <label for="edit_fecha_fin" class="form-label">Fecha de Fin *</label>
-            <input type="date" id="edit_fecha_fin" name="fecha_fin" class="form-input" required>
+            <input type="date" id="edit_fecha_fin" name="fecha_fin" class="form-input" required data-validar="fecha_fin">
           </div>
         </div>
 

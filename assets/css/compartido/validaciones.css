@@ -1,0 +1,92 @@
+/**
+ * ASISTENCIA QR - Recursos Compartidos
+ * Archivo: assets/css/compartido/validaciones.css
+ * Responsabilidad: Estilos accesibles y unificados para la validación de formularios en cliente (ValidacionQR).
+ *                  Compatible con los paneles de Coordinador, Docente, Login y futuros módulos.
+ */
+
+/* Estado de error en controles de formulario */
+input[aria-invalid="true"]:not([type="hidden"]),
+select[aria-invalid="true"],
+textarea[aria-invalid="true"],
+.vqr-input-error {
+  border-color: #dc2626 !important;
+  background-color: #fffafa !important;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12) !important;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+input[aria-invalid="true"]:focus:not([type="hidden"]),
+select[aria-invalid="true"]:focus,
+textarea[aria-invalid="true"]:focus,
+.vqr-input-error:focus {
+  border-color: #b91c1c !important;
+  box-shadow: 0 0 0 3.5px rgba(220, 38, 38, 0.22) !important;
+  outline: none !important;
+}
+
+/* Contenedor del mensaje de error junto al campo */
+.vqr-mensaje-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.35rem;
+  margin-top: 0.35rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  line-height: 1.35;
+  color: #dc2626;
+  animation: vqrFadeIn 0.18s ease-out;
+}
+
+.vqr-mensaje-error:empty {
+  display: none !important;
+  margin-top: 0 !important;
+}
+
+.vqr-mensaje-error::before {
+  content: "⚠";
+  font-size: 0.82rem;
+  line-height: 1.25;
+  flex-shrink: 0;
+}
+
+/* Compatibilidad con contenedores existentes como .ad-error */
+.ad-error:not(:empty) {
+  display: block;
+  margin-top: 0.35rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: #dc2626;
+}
+
+/* Animación sutil para llamar la atención al intentar enviar con errores */
+.vqr-shake {
+  animation: vqrShakeAnim 0.32s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@keyframes vqrFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes vqrShakeAnim {
+  10%, 90% { transform: translate3d(-1px, 0, 0); }
+  20%, 80% { transform: translate3d(2px, 0, 0); }
+  30%, 50%, 70% { transform: translate3d(-3px, 0, 0); }
+  40%, 60% { transform: translate3d(3px, 0, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vqr-mensaje-error,
+  .vqr-shake {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+

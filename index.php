@@ -33,6 +33,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (empty($correo) || !filter_var($correo, FILTER_VALIDATE_EMAIL)) {
       $errores[] = 'Ingrese un correo institucional válido.';
+    } elseif (!str_ends_with(strtolower($correo), '@itsjc.edu.mx')) {
+      $errores[] = 'El correo institucional debe terminar en @itsjc.edu.mx.';
     }
 
     if (empty($contrasena)) {
@@ -110,6 +112,7 @@ $csrfToken = $_SESSION['csrf_token'];
     rel="stylesheet">
   <!-- Estilos de Inicio de Sesión -->
   <link rel="stylesheet" href="assets/css/compartido/global/login.css">
+  <link rel="stylesheet" href="assets/css/compartido/validaciones.css">
 </head>
 
 <body>
@@ -137,7 +140,7 @@ $csrfToken = $_SESSION['csrf_token'];
       </div>
     <?php endif; ?>
 
-    <form method="POST" action="index.php" autocomplete="on">
+    <form method="POST" action="index.php" id="formLogin" class="form-validable" data-validar-form autocomplete="on" novalidate>
       <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken) ?>">
 
       <div class="form-group">
@@ -149,7 +152,7 @@ $csrfToken = $_SESSION['csrf_token'];
             <polyline points="22,6 12,13 2,6"></polyline>
           </svg>
           <input type="email" id="correo" name="correo" class="form-input" placeholder="usuario@itsjc.edu.mx"
-            value="<?= htmlspecialchars($correoVal) ?>" required autofocus>
+            value="<?= htmlspecialchars($correoVal) ?>" required autofocus data-validar="correo_institucional">
         </div>
       </div>
 
@@ -162,7 +165,7 @@ $csrfToken = $_SESSION['csrf_token'];
             <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
           </svg>
           <input type="password" id="contrasena" name="contrasena" class="form-input" placeholder="••••••••••••"
-            required>
+            required minlength="6" data-validar="contrasena">
         </div>
       </div>
 
@@ -177,6 +180,7 @@ $csrfToken = $_SESSION['csrf_token'];
     </form>
   </div>
 
+  <script src="assets/js/compartido/validaciones.js"></script>
 </body>
 
 </html>

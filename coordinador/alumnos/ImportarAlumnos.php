@@ -551,14 +551,19 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['accion_import
             $filaErrores[] = 'Correo institucional excede 100 caracteres';
         } elseif (!filter_var($correo, FILTER_VALIDATE_EMAIL)) {
             $filaErrores[] = 'Correo institucional no tiene un formato válido';
+        } elseif (!str_ends_with(strtolower($correo), '@itsjc.edu.mx')) {
+            $filaErrores[] = 'Correo institucional debe terminar en @itsjc.edu.mx';
         }
 
         if ($tel === '') {
             $filaErrores[] = 'Teléfono obligatorio';
-        } elseif (mb_strlen($tel, 'UTF-8') > 15) {
-            $filaErrores[] = 'Teléfono excede 15 caracteres';
-        } elseif (!preg_match('/^[0-9\s\+\-\(\)]{7,15}$/', $tel)) {
-            $filaErrores[] = 'Teléfono no cumple formato válido';
+        } else {
+            $digitosTel = preg_replace('/\D+/', '', $tel) ?? '';
+            if (str_starts_with(trim($tel), '+') || strlen($digitosTel) !== 10) {
+                $filaErrores[] = 'Teléfono debe tener exactamente 10 dígitos sin lada +52';
+            } else {
+                $tel = substr($digitosTel, 0, 3) . ' ' . substr($digitosTel, 3, 3) . ' ' . substr($digitosTel, 6, 4);
+            }
         }
 
         // Resolución de Carrera
@@ -568,14 +573,16 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['accion_import
             $filaErrores[] = "Carrera '{$carreraRaw}' no encontrada en el catálogo institucional";
         }
 
-        // Semestre (Obligatorio)
+        // Semestre (Obligatorio: entero de 1 a 9)
         $semestre = 1;
         if ($semRaw === '') {
             $filaErrores[] = 'Semestre obligatorio';
+        } elseif (!preg_match('/^\d+$/', (string) $semRaw)) {
+            $filaErrores[] = 'Semestre debe ser un número entero entre 1 y 9';
         } else {
             $semestre = (int) $semRaw;
-            if ($semestre < 1 || $semestre > 14) {
-                $filaErrores[] = 'Semestre debe ser un número entero entre 1 y 14';
+            if ($semestre < 1 || $semestre > 9) {
+                $filaErrores[] = 'Semestre debe ser un número entero entre 1 y 9';
             }
         }
 
@@ -670,11 +677,22 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCoordinador
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Importar Alumnos de Forma Masiva | ASISTENCIA QR</title>
   <meta name="description" content="Carga masiva de alumnos mediante archivo CSV o Excel respetando el catálogo de carreras.">
+  <script>
+    (function() {
+      try {
+        var k = 'asistencia_qr_tema_r' + <?= (int) ($usuarioSesion['id_rol'] ?? ($_SESSION['id_rol'] ?? 1)) ?> + '_u' + encodeURIComponent(<?= json_encode((string) ($usuarioSesion['numero_docente'] ?? ($_SESSION['numero_docente'] ?? 'coord'))) ?>);
+        window.ASISTENCIA_QR_TEMA_KEY = k;
+        document.documentElement.setAttribute('data-theme', localStorage.getItem(k) === 'oscuro' ? 'oscuro' : 'claro');
+      } catch (e) {}
+    })();
+  </script>
 
   <!-- Estilos Globales, de Módulo y Específicos de Importación -->
   <link rel="stylesheet" href="../../assets/css/coordinador/global/panel_coordinador.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/global/panel_coordinador.css') ?>">
+  <link rel="stylesheet" href="../../assets/css/compartido/validaciones.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/validaciones.css') ?>">
   <link rel="stylesheet" href="../../assets/css/coordinador/alumnos.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/alumnos.css') ?>">
   <link rel="stylesheet" href="../../assets/css/coordinador/importar_alumnos.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/importar_alumnos.css') ?>">
+  <link rel="stylesheet" href="../../assets/css/compartido/modo_oscuro.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/modo_oscuro.css') ?>">
   <link rel="stylesheet" href="../../assets/css/coordinador/global/mobile_coordinador.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/global/mobile_coordinador.css') ?>">
 </head>
 
@@ -986,6 +1004,7 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCoordinador
   </div>
 
   <!-- Scripts -->
+  <script src="../../assets/js/compartido/validaciones.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/compartido/validaciones.js') ?>"></script>
   <script src="../../assets/js/coordinador/global/panel_coordinador.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/global/panel_coordinador.js') ?>"></script>
   <script src="../../assets/js/coordinador/importar_alumnos.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/importar_alumnos.js') ?>"></script>
 </body>

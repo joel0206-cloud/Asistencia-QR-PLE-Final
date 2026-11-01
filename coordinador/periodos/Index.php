@@ -68,10 +68,21 @@ $queryExportBase = !empty($paramsExport) ? '&' . http_build_query($paramsExport)
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Gestión de Periodos Escolares | ASISTENCIA QR</title>
   <meta name="description" content="Administración y catálogo oficial de periodos escolares y ciclos académicos.">
+  <script>
+    (function() {
+      try {
+        var k = 'asistencia_qr_tema_r' + <?= (int) ($usuarioSesion['id_rol'] ?? ($_SESSION['id_rol'] ?? 1)) ?> + '_u' + encodeURIComponent(<?= json_encode((string) ($usuarioSesion['numero_docente'] ?? ($_SESSION['numero_docente'] ?? 'coord'))) ?>);
+        window.ASISTENCIA_QR_TEMA_KEY = k;
+        document.documentElement.setAttribute('data-theme', localStorage.getItem(k) === 'oscuro' ? 'oscuro' : 'claro');
+      } catch (e) {}
+    })();
+  </script>
 
   <!-- Estilos Globales del Panel y Específicos del Módulo Periodos -->
   <link rel="stylesheet" href="../../assets/css/coordinador/global/panel_coordinador.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/global/panel_coordinador.css') ?>">
+  <link rel="stylesheet" href="../../assets/css/compartido/validaciones.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/validaciones.css') ?>">
   <link rel="stylesheet" href="../../assets/css/coordinador/periodos.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/periodos.css') ?>">
+  <link rel="stylesheet" href="../../assets/css/compartido/modo_oscuro.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/modo_oscuro.css') ?>">
   <link rel="stylesheet" href="../../assets/css/coordinador/global/mobile_coordinador.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/global/mobile_coordinador.css') ?>">
 </head>
 
@@ -280,17 +291,16 @@ $queryExportBase = !empty($paramsExport) ? '&' . http_build_query($paramsExport)
                 </svg>
                 <span>CSV</span>
               </a>
+
+              <span id="contadorPeriodos" style="font-size: 0.86rem; color: var(--text-muted); font-weight: 600;">
+                Mostrando <?= count($periodos) ?> de <?= (int) $stats['total'] ?> periodos
+              </span>
             </div>
           </div>
         </div>
 
         <!-- Tarjeta de Tabla de Datos -->
         <div class="table-card">
-          <div class="table-meta-bar">
-            <span id="contadorPeriodos">Mostrando <?= count($periodos) ?> de <?= (int) $stats['total'] ?> periodos</span>
-            <span>Periodos Académicos Oficiales</span>
-          </div>
-
           <!-- Tabla de Datos -->
           <div class="table-responsive">
             <table class="data-table" id="tablaPeriodos">
@@ -428,6 +438,7 @@ $queryExportBase = !empty($paramsExport) ? '&' . http_build_query($paramsExport)
   ?>
 
   <!-- Scripts: Comportamiento Global del Panel y Módulo Periodos -->
+  <script src="../../assets/js/compartido/validaciones.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/compartido/validaciones.js') ?>"></script>
   <script src="../../assets/js/coordinador/global/panel_coordinador.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/global/panel_coordinador.js') ?>"></script>
   <script src="../../assets/js/coordinador/periodos.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/periodos.js') ?>"></script>
 </body>

@@ -1339,19 +1339,33 @@
 }
 
 .ad-modal-close-btn {
-  background: transparent;
-  border: none;
-  font-size: 1.5rem;
-  color: var(--text-muted);
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  min-height: 42px;
+  background: #fdf2f8;
+  border: 1.5px solid #fbcfe8;
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: #be185d;
   cursor: pointer;
   line-height: 1;
-  padding: 0.25rem;
-  border-radius: 6px;
+  padding: 0;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 2px 5px rgba(190, 24, 93, 0.1);
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .ad-modal-close-btn:hover {
-  background: #fdf2f8;
-  color: var(--primary);
+  background: #ffe4e6;
+  border-color: #fda4af;
+  color: #e11d48;
+  transform: scale(1.06);
+  box-shadow: 0 4px 10px rgba(225, 29, 72, 0.18);
 }
 
 .ad-modal-body {

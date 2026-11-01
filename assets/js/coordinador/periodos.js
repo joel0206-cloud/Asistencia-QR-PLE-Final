@@ -110,6 +110,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const abrirModal = (modal) => {
     if (!modal) return;
+    const formInterno = modal.querySelector('form');
+    if (formInterno && window.ValidacionQR) {
+      window.ValidacionQR.limpiarErroresFormulario(formInterno);
+    }
     modal.classList.add('active', 'open');
     modal.setAttribute('aria-hidden', 'false');
     const primerInput = modal.querySelector('input:not([type="hidden"]), select');
@@ -120,6 +124,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const cerrarModal = (modal) => {
     if (!modal) return;
+    const formInterno = modal.querySelector('form');
+    if (formInterno && window.ValidacionQR) {
+      window.ValidacionQR.limpiarErroresFormulario(formInterno);
+    }
     modal.classList.remove('active', 'open');
     modal.setAttribute('aria-hidden', 'true');
   };

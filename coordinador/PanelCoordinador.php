@@ -59,6 +59,7 @@ if (!empty($partesNombre)) {
 // Inicializar métricas reales desde la base de datos
 $totalDocentes = 0;
 $totalAlumnos = 0;
+$totalCarreras = 0;
 $totalNiveles = 0;
 $totalGrupos = 0;
 $totalPeriodos = 0;
@@ -76,7 +77,11 @@ if ($dbConectada) {
     $stmtAlumnos = $pdo->query("SELECT COUNT(*) FROM alumnos");
     $totalAlumnos = (int) $stmtAlumnos->fetchColumn();
 
-    // 2. Niveles registrados activos
+    // 3. Carreras activas registradas
+    $stmtCarreras = $pdo->query("SELECT COUNT(*) FROM carreras WHERE estado = 'Activo'");
+    $totalCarreras = (int) $stmtCarreras->fetchColumn();
+
+    // 4. Niveles registrados activos
     $stmtNiveles = $pdo->query("SELECT COUNT(*) FROM niveles WHERE estado = 'Activo'");
     $totalNiveles = (int) $stmtNiveles->fetchColumn();
 
@@ -115,9 +120,19 @@ if ($dbConectada) {
   <title>Panel del Coordinador | Control de Asistencia QR</title>
   <meta name="description"
     content="Panel de administración y supervisión del coordinador para el control de asistencia mediante código QR del programa de inglés.">
+  <script>
+    (function() {
+      try {
+        var k = 'asistencia_qr_tema_r' + <?= (int) ($usuarioSesion['id_rol'] ?? ($_SESSION['id_rol'] ?? 1)) ?> + '_u' + encodeURIComponent(<?= json_encode((string) ($usuarioSesion['numero_docente'] ?? ($_SESSION['numero_docente'] ?? 'coord'))) ?>);
+        window.ASISTENCIA_QR_TEMA_KEY = k;
+        document.documentElement.setAttribute('data-theme', localStorage.getItem(k) === 'oscuro' ? 'oscuro' : 'claro');
+      } catch (e) {}
+    })();
+  </script>
 
   <!-- Estilos del Panel con Paleta Rosa y Armonías -->
   <link rel="stylesheet" href="../assets/css/coordinador/global/panel_coordinador.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../assets/css/coordinador/global/panel_coordinador.css') ?>">
+  <link rel="stylesheet" href="../assets/css/compartido/modo_oscuro.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../assets/css/compartido/modo_oscuro.css') ?>">
   <link rel="stylesheet" href="../assets/css/coordinador/global/mobile_coordinador.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../assets/css/coordinador/global/mobile_coordinador.css') ?>">
 </head>
 
@@ -266,6 +281,40 @@ if ($dbConectada) {
               </span>
               <span class="card-action-cue">
                 Gestionar alumnos
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 12h14"></path>
+                  <path d="M12 5l7 7-7 7"></path>
+                </svg>
+              </span>
+            </div>
+          </a>
+
+          <!-- Tarjeta: Gestión de Carreras (Módulo Activo) -->
+          <a href="carreras/Index.php" class="info-card interactive-card" id="cardCarreras"
+            data-module-name="Gestión de Carreras"
+            aria-label="Gestión de Carreras: <?= number_format($totalCarreras) ?> carreras activas registradas. Clic para abrir el módulo de gestión de carreras.">
+            <div class="card-top">
+              <div class="card-meta">
+                <h3>Carreras Académicas</h3>
+              </div>
+              <div class="card-icon-box carreras">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+                  <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+                </svg>
+              </div>
+            </div>
+            <div class="card-value-box">
+              <span class="card-value"><?= number_format($totalCarreras) ?></span>
+            </div>
+            <div class="card-footer-info">
+              <span class="status-badge-active">
+                <span></span> Activo
+              </span>
+              <span class="card-action-cue">
+                Gestionar carreras
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
                   stroke-linecap="round" stroke-linejoin="round">
                   <path d="M5 12h14"></path>

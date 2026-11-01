@@ -16,10 +16,15 @@ require_once __DIR__ . '/FuncionesDocentes.php';
     <div class="ad-modal-card">
         <div class="ad-modal-header">
             <h3 id="modalEditTitle">Editar Información del Docente</h3>
-            <button type="button" class="ad-modal-close-btn" id="btnCerrarModal" aria-label="Cerrar ventana">&times;</button>
+            <button type="button" class="ad-modal-close-btn" id="btnCerrarModal" aria-label="Cerrar ventana">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
         </div>
 
-        <form method="post" action="AltaDocentes.php" id="formEditarDocente" autocomplete="off">
+        <form method="post" action="AltaDocentes.php" id="formEditarDocente" class="form-validable" data-validar-form autocomplete="off" novalidate>
             <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
             <input type="hidden" name="accion_editar_docente" value="1">
             <input type="hidden" name="numero_docente" id="editNumeroDocenteHidden" value="">
@@ -65,32 +70,33 @@ require_once __DIR__ . '/FuncionesDocentes.php';
                     <!-- Nombre(s) -->
                     <div class="ad-field">
                         <label for="editNombre">Nombre(s) <span class="ad-req">*</span></label>
-                        <input type="text" id="editNombre" name="nombre" class="ad-input" required maxlength="80">
+                        <input type="text" id="editNombre" name="nombre" class="ad-input" required minlength="2" maxlength="80" data-validar="nombre">
                     </div>
 
                     <!-- Apellido Paterno -->
                     <div class="ad-field">
                         <label for="editApellidoPaterno">Apellido paterno <span class="ad-req">*</span></label>
-                        <input type="text" id="editApellidoPaterno" name="apellido_paterno" class="ad-input" required maxlength="60">
+                        <input type="text" id="editApellidoPaterno" name="apellido_paterno" class="ad-input" required minlength="2" maxlength="60" data-validar="apellido_paterno">
                     </div>
 
                     <!-- Apellido Materno -->
                     <div class="ad-field">
                         <label for="editApellidoMaterno">Apellido materno <span class="ad-req">*</span></label>
-                        <input type="text" id="editApellidoMaterno" name="apellido_materno" class="ad-input" required minlength="2" maxlength="60">
+                        <input type="text" id="editApellidoMaterno" name="apellido_materno" class="ad-input" required minlength="2" maxlength="60" data-validar="apellido_materno">
                     </div>
 
                     <!-- Teléfono / Celular -->
                     <div class="ad-field">
                         <label for="editTelefono">Número celular <span class="ad-req">*</span></label>
-                        <input type="tel" id="editTelefono" name="telefono" class="ad-input" required maxlength="20"
-                            pattern="[0-9 +\(\)\-]{7,20}" inputmode="tel" placeholder="Ej. 9721134634">
+                        <input type="tel" id="editTelefono" name="telefono" class="ad-input" required maxlength="15"
+                            inputmode="tel" placeholder="972 109 2922" data-validar="telefono">
                     </div>
 
                     <!-- Correo Institucional -->
                     <div class="ad-field ad-field-full">
                         <label for="editCorreo">Correo institucional <span class="ad-req">*</span></label>
-                        <input type="email" id="editCorreo" name="correo_institucional" class="ad-input" required maxlength="120">
+                        <input type="email" id="editCorreo" name="correo_institucional" class="ad-input" required maxlength="120"
+                            placeholder="nombre.apellido@itsjc.edu.mx" data-validar="correo_institucional">
                     </div>
                 </div>
             </div>

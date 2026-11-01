@@ -110,22 +110,26 @@ function procesarCreacionAlumno(PDO $pdo): array
         $correoInstitucional = strtolower($matricula) . '@itsjc.edu.mx';
     } elseif (mb_strlen($correoInstitucional, 'UTF-8') > 100) {
         $errores[] = 'El correo institucional no puede superar los 100 caracteres.';
-    } elseif (!filter_var($correoInstitucional, FILTER_VALIDATE_EMAIL)) {
-        $errores[] = 'El formato del correo institucional no es válido.';
+    } elseif (!filter_var($correoInstitucional, FILTER_VALIDATE_EMAIL) || !str_ends_with($correoInstitucional, '@itsjc.edu.mx')) {
+        $errores[] = 'El correo institucional debe ser válido y terminar en @itsjc.edu.mx.';
     }
 
-    // Validación de Teléfono (Obligatorio en base de datos: NOT NULL, varchar(15))
+    // Validación de Teléfono (Exactamente 10 dígitos, formato 972 109 2922, sin código de país 52)
+    $digitosTel = preg_replace('/\D+/', '', $telefono);
     if ($telefono === '') {
         $errores[] = 'El número de teléfono del alumno es obligatorio.';
-    } elseif (mb_strlen($telefono, 'UTF-8') > 15) {
-        $errores[] = 'El número de teléfono no puede exceder los 15 caracteres.';
-    } elseif (!preg_match('/^[0-9\s\+\-\(\)]{7,15}$/', $telefono)) {
-        $errores[] = 'El formato del número de teléfono no es válido.';
+    } elseif (str_starts_with(trim($telefono), '+') || !preg_match('/^[0-9\s\-()]+$/', $telefono)) {
+        $errores[] = 'El teléfono solo debe contener dígitos y espacios (sin prefijo +52).';
+    } elseif (strlen($digitosTel) !== 10) {
+        $errores[] = 'El número de teléfono debe contener exactamente 10 dígitos (ej. 972 109 2922).';
+    } else {
+        $telefono = substr($digitosTel, 0, 3) . ' ' . substr($digitosTel, 3, 3) . ' ' . substr($digitosTel, 6, 4);
     }
 
-    // Validación de Semestre (Obligatorio)
-    if ($semestreActual < 1 || $semestreActual > 14) {
-        $errores[] = 'El semestre actual es obligatorio y debe ser un número entero entre 1 y 14.';
+    // Validación de Semestre (Obligatorio: entero entre 1 y 9)
+    $semestreRaw = trim((string) ($_POST['semestre_actual'] ?? ''));
+    if ($semestreRaw === '' || !preg_match('/^\d+$/', $semestreRaw) || $semestreActual < 1 || $semestreActual > 9) {
+        $errores[] = 'El semestre actual es obligatorio y debe ser un número entero entre 1 y 9.';
     }
 
     // Validación de Grupo Académico de Origen (Obligatorio)
@@ -135,14 +139,17 @@ function procesarCreacionAlumno(PDO $pdo): array
         $errores[] = 'El grupo académico no puede superar los 30 caracteres.';
     }
 
-    // Validación de Carrera (Llave Foránea Obligatoria)
+    // Validación de Carrera (Llave Foránea Obligatoria y en estado Activo para nuevas altas)
     if ($idCarrera <= 0) {
         $errores[] = 'Debe seleccionar una carrera válida para el alumno.';
     } else {
-        $stmtCar = $pdo->prepare('SELECT COUNT(*) FROM carreras WHERE id_carrera = :id');
+        $stmtCar = $pdo->prepare('SELECT estado FROM carreras WHERE id_carrera = :id LIMIT 1');
         $stmtCar->execute([':id' => $idCarrera]);
-        if ((int) $stmtCar->fetchColumn() === 0) {
+        $estadoCar = $stmtCar->fetchColumn();
+        if ($estadoCar === false) {
             $errores[] = 'La carrera seleccionada no existe en el catálogo del sistema.';
+        } elseif ($estadoCar !== 'Activo') {
+            $errores[] = 'No es posible asignar una carrera inactiva a un nuevo alumno.';
         }
     }
 
@@ -309,21 +316,25 @@ function procesarEdicionAlumno(PDO $pdo): array
         $correoInstitucional = strtolower($matricula) . '@itsjc.edu.mx';
     } elseif (mb_strlen($correoInstitucional, 'UTF-8') > 100) {
         $errores[] = 'El correo institucional no puede superar los 100 caracteres.';
-    } elseif (!filter_var($correoInstitucional, FILTER_VALIDATE_EMAIL)) {
-        $errores[] = 'El formato del correo institucional no es válido.';
+    } elseif (!filter_var($correoInstitucional, FILTER_VALIDATE_EMAIL) || !str_ends_with($correoInstitucional, '@itsjc.edu.mx')) {
+        $errores[] = 'El correo institucional debe ser válido y terminar en @itsjc.edu.mx.';
     }
 
-    // Validación de Teléfono (Obligatorio en base de datos: NOT NULL, varchar(15))
+    // Validación de Teléfono (Exactamente 10 dígitos, formato 972 109 2922, sin código de país 52)
+    $digitosTel = preg_replace('/\D+/', '', $telefono);
     if ($telefono === '') {
         $errores[] = 'El número de teléfono del alumno es obligatorio.';
-    } elseif (mb_strlen($telefono, 'UTF-8') > 15) {
-        $errores[] = 'El número de teléfono no puede exceder los 15 caracteres.';
-    } elseif (!preg_match('/^[0-9\s\+\-\(\)]{7,15}$/', $telefono)) {
-        $errores[] = 'El formato del número de teléfono no es válido.';
+    } elseif (str_starts_with(trim($telefono), '+') || !preg_match('/^[0-9\s\-()]+$/', $telefono)) {
+        $errores[] = 'El teléfono solo debe contener dígitos y espacios (sin prefijo +52).';
+    } elseif (strlen($digitosTel) !== 10) {
+        $errores[] = 'El número de teléfono debe contener exactamente 10 dígitos (ej. 972 109 2922).';
+    } else {
+        $telefono = substr($digitosTel, 0, 3) . ' ' . substr($digitosTel, 3, 3) . ' ' . substr($digitosTel, 6, 4);
     }
 
-    if ($semestreActual < 1 || $semestreActual > 14) {
-        $errores[] = 'El semestre actual es obligatorio y debe ser un número entero entre 1 y 14.';
+    $semestreRaw = trim((string) ($_POST['semestre_actual'] ?? ''));
+    if ($semestreRaw === '' || !preg_match('/^\d+$/', $semestreRaw) || $semestreActual < 1 || $semestreActual > 9) {
+        $errores[] = 'El semestre actual es obligatorio y debe ser un número entero entre 1 y 9.';
     }
 
     if ($grupoAcademico === '') {
@@ -335,10 +346,13 @@ function procesarEdicionAlumno(PDO $pdo): array
     if ($idCarrera <= 0) {
         $errores[] = 'Debe seleccionar una carrera válida.';
     } else {
-        $stmtCar = $pdo->prepare('SELECT COUNT(*) FROM carreras WHERE id_carrera = :id');
+        $stmtCar = $pdo->prepare('SELECT estado FROM carreras WHERE id_carrera = :id LIMIT 1');
         $stmtCar->execute([':id' => $idCarrera]);
-        if ((int) $stmtCar->fetchColumn() === 0) {
+        $estadoCar = $stmtCar->fetchColumn();
+        if ($estadoCar === false) {
             $errores[] = 'La carrera seleccionada no existe en el catálogo del sistema.';
+        } elseif ($estadoCar !== 'Activo' && (int) ($alumnoActual['id_carrera'] ?? 0) !== $idCarrera) {
+            $errores[] = 'No es posible cambiar la carrera del alumno a una carrera inactiva.';
         }
     }
 

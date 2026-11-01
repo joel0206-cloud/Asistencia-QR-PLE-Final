@@ -57,6 +57,37 @@
   --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
+/* ==========================================================================
+   Variables de Identidad del Docente en Tema Oscuro (Acento Verde)
+   ========================================================================== */
+html[data-theme="oscuro"] {
+  --primary: #10b981;
+  --primary-hover: #059669;
+  --primary-light: rgba(16, 185, 129, 0.16);
+  --primary-border: rgba(52, 211, 153, 0.34);
+  --primary-active: #10b981;
+  --primary-accent: #34d399;
+  --bg-body: #0d1512;
+  --bg-card: #14211c;
+  --bg-elevated: #1c2e27;
+  --bg-input: #101a16;
+  --border-color: #243b31;
+  --border-subtle: #314f42;
+  --text-main: #f8fafc;
+  --text-muted: #a7c0b4;
+  --row-hover-bg: rgba(16, 185, 129, 0.08);
+  --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 4px 12px -1px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 12px 24px -3px rgba(0, 0, 0, 0.55);
+}
+
+html[data-theme="oscuro"] .section-title-tag,
+html[data-theme="oscuro"] .upcoming-icon {
+  background-color: rgba(16, 185, 129, 0.16) !important;
+  color: #34d399 !important;
+  border-color: rgba(52, 211, 153, 0.34) !important;
+}
+
 /* Neutralización de transiciones durante la carga inicial de página (evita parpadeo/FOUC) */
 .preload,
 .preload *,

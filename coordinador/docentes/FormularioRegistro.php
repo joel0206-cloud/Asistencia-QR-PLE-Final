@@ -92,7 +92,7 @@ $csrfToken = $csrfToken ?? '';
             <p>Los campos marcados con <span class="ad-req" aria-hidden="true">*</span> son obligatorios. Ingrese los datos de acceso y la contraseña correspondiente.</p>
         </header>
 
-        <form method="post" action="AltaDocentes.php" id="formAltaDocente" autocomplete="off">
+        <form method="post" action="AltaDocentes.php" id="formAltaDocente" class="form-validable" data-validar-form autocomplete="off" novalidate>
             <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
 
             <fieldset class="ad-fieldset" <?= $rolDisponible ? '' : 'disabled' ?>>
@@ -105,7 +105,8 @@ $csrfToken = $csrfToken ?? '';
                         <input type="text" id="numero_docente" name="numero_docente" class="ad-input"
                             value="<?= e($valores['numero_docente']) ?>" required minlength="3"
                             maxlength="30" pattern="[A-Za-z0-9_\-]{3,30}" autocapitalize="characters"
-                            spellcheck="false" aria-describedby="hint-numero_docente error-numero_docente"
+                            spellcheck="false" data-validar="numero_docente"
+                            aria-describedby="hint-numero_docente error-numero_docente"
                             <?= estadoCampo($errores, 'numero_docente') ?>>
                         <p class="ad-hint" id="hint-numero_docente">Se guardará en mayúsculas. No podrá
                             modificarse después del alta.</p>
@@ -136,7 +137,7 @@ $csrfToken = $csrfToken ?? '';
                         <label for="nombre">Nombre(s) <span class="ad-req" aria-hidden="true">*</span></label>
                         <input type="text" id="nombre" name="nombre" class="ad-input"
                             value="<?= e($valores['nombre']) ?>" required minlength="2" maxlength="80"
-                            aria-describedby="error-nombre" <?= estadoCampo($errores, 'nombre') ?>>
+                            data-validar="nombre" aria-describedby="error-nombre" <?= estadoCampo($errores, 'nombre') ?>>
                         <p class="ad-error" id="error-nombre"><?= e($errores['nombre'] ?? '') ?></p>
                     </div>
 
@@ -145,7 +146,7 @@ $csrfToken = $csrfToken ?? '';
                                 aria-hidden="true">*</span></label>
                         <input type="text" id="apellido_paterno" name="apellido_paterno" class="ad-input"
                             value="<?= e($valores['apellido_paterno']) ?>" required minlength="2"
-                            maxlength="60" aria-describedby="error-apellido_paterno"
+                            maxlength="60" data-validar="apellido_paterno" aria-describedby="error-apellido_paterno"
                             <?= estadoCampo($errores, 'apellido_paterno') ?>>
                         <p class="ad-error" id="error-apellido_paterno">
                             <?= e($errores['apellido_paterno'] ?? '') ?>
@@ -157,7 +158,7 @@ $csrfToken = $csrfToken ?? '';
                                 aria-hidden="true">*</span></label>
                         <input type="text" id="apellido_materno" name="apellido_materno" class="ad-input"
                             value="<?= e($valores['apellido_materno']) ?>" required minlength="2"
-                            maxlength="60" aria-describedby="error-apellido_materno"
+                            maxlength="60" data-validar="apellido_materno" aria-describedby="error-apellido_materno"
                             <?= estadoCampo($errores, 'apellido_materno') ?>>
                         <p class="ad-error" id="error-apellido_materno">
                             <?= e($errores['apellido_materno'] ?? '') ?>
@@ -167,8 +168,8 @@ $csrfToken = $csrfToken ?? '';
                     <div class="ad-field">
                         <label for="telefono">Número celular <span class="ad-req" aria-hidden="true">*</span></label>
                         <input type="tel" id="telefono" name="telefono" class="ad-input"
-                            value="<?= e($valores['telefono']) ?>" required maxlength="20"
-                            pattern="[0-9 +\(\)\-]{7,20}" inputmode="tel" placeholder="Ej. 9721134634"
+                            value="<?= e($valores['telefono']) ?>" required maxlength="15"
+                            inputmode="tel" placeholder="972 109 2922" data-validar="telefono"
                             aria-describedby="error-telefono"
                             <?= estadoCampo($errores, 'telefono') ?>>
                         <p class="ad-error" id="error-telefono"><?= e($errores['telefono'] ?? '') ?></p>
@@ -180,9 +181,10 @@ $csrfToken = $csrfToken ?? '';
                         <input type="email" id="correo_institucional" name="correo_institucional"
                             class="ad-input" value="<?= e($valores['correo_institucional']) ?>" required
                             maxlength="120" spellcheck="false" placeholder="nombre.apellido@itsjc.edu.mx"
+                            data-validar="correo_institucional"
                             aria-describedby="hint-correo_institucional error-correo_institucional"
                             <?= estadoCampo($errores, 'correo_institucional') ?>>
-                        <p class="ad-hint" id="hint-correo_institucional">Será el usuario de acceso. Se guardará en minúsculas.</p>
+                        <p class="ad-hint" id="hint-correo_institucional">Será el usuario de acceso (@itsjc.edu.mx).</p>
                         <p class="ad-error" id="error-correo_institucional">
                             <?= e($errores['correo_institucional'] ?? '') ?>
                         </p>
@@ -193,7 +195,8 @@ $csrfToken = $csrfToken ?? '';
                         <div class="ad-password-wrapper">
                             <input type="password" id="contrasena" name="contrasena" class="ad-input"
                                 value="<?= e($valores['contrasena'] ?? '') ?>" required minlength="6" maxlength="72"
-                                placeholder="Mínimo 6 caracteres" aria-describedby="hint-contrasena error-contrasena"
+                                placeholder="Mínimo 6 caracteres" data-validar="contrasena"
+                                aria-describedby="hint-contrasena error-contrasena"
                                 <?= estadoCampo($errores, 'contrasena') ?>>
                             <button type="button" class="ad-toggle-password-btn" id="btnTogglePasswordDocente"
                                 aria-label="Mostrar u ocultar contraseña" title="Mostrar contraseña">

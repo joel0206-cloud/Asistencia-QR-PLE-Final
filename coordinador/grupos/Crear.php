@@ -91,7 +91,7 @@ if (!isset($nivelesActivos)) {
             </button>
         </div>
 
-        <form action="Crear.php" method="POST">
+        <form action="Crear.php" method="POST" id="formCrearGrupo" class="form-validable" data-validar-form novalidate>
             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
             <input type="hidden" name="accion_crear_grupo" value="1">
             <input type="hidden" name="busqueda_actual" value="<?= htmlspecialchars((string) ($busqueda ?? ''), ENT_QUOTES, 'UTF-8') ?>">
@@ -101,7 +101,7 @@ if (!isset($nivelesActivos)) {
             <div class="modal-body">
                 <div class="form-group">
                     <label for="crearIdNivel">Nivel Académico *</label>
-                    <select name="id_nivel" id="crearIdNivel" class="form-control" required>
+                    <select name="id_nivel" id="crearIdNivel" class="form-control" required data-validar="select" data-etiqueta="el nivel académico">
                         <option value="">-- Seleccione el nivel --</option>
                         <?php foreach ($nivelesActivos as $niv): ?>
                             <option value="<?= (int) $niv['id_nivel'] ?>" <?= ((string) $niv['id_nivel'] === ($valoresFormCrear['id_nivel'] ?? '')) ? 'selected' : '' ?>>
@@ -115,7 +115,7 @@ if (!isset($nivelesActivos)) {
                 <div class="form-group">
                     <label for="crearNombreGrupo">Nombre del Grupo *</label>
                     <input type="text" name="nombre_grupo" id="crearNombreGrupo" class="form-control"
-                        maxlength="30" required
+                        maxlength="30" required data-validar="grupo"
                         placeholder="Ej. Grupo A, Grupo B, B1-1 REPITE..."
                         value="<?= htmlspecialchars((string) ($valoresFormCrear['nombre_grupo'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
                     <span class="form-help">Puede introducir cualquier formato institucional (máximo 30 caracteres).</span>

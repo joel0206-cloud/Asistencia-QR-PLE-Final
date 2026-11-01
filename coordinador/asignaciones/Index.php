@@ -94,11 +94,22 @@ $exportPrefix = $queryStringExport !== '' ? '&' . $queryStringExport : '';
   <meta http-equiv="X-UA-Compatible" content="ie=edge">
   <title>Asignaciones Académicas | Control de Asistencia QR</title>
   <meta name="description" content="Central de asignación de periodos escolares, niveles, grupos, docentes y alumnos.">
+  <script>
+    (function() {
+      try {
+        var k = 'asistencia_qr_tema_r' + <?= (int) ($usuarioSesion['id_rol'] ?? ($_SESSION['id_rol'] ?? 1)) ?> + '_u' + encodeURIComponent(<?= json_encode((string) ($usuarioSesion['numero_docente'] ?? ($_SESSION['numero_docente'] ?? 'coord'))) ?>);
+        window.ASISTENCIA_QR_TEMA_KEY = k;
+        document.documentElement.setAttribute('data-theme', localStorage.getItem(k) === 'oscuro' ? 'oscuro' : 'claro');
+      } catch (e) {}
+    })();
+  </script>
 
   <!-- Estilos Globales del Panel y Específicos del Módulo -->
   <link rel="stylesheet" href="../../assets/css/coordinador/global/panel_coordinador.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/global/panel_coordinador.css') ?>">
+  <link rel="stylesheet" href="../../assets/css/compartido/validaciones.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/validaciones.css') ?>">
   <link rel="stylesheet" href="../../assets/css/coordinador/asignaciones.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/asignaciones.css') ?>">
   <link rel="stylesheet" href="../../assets/css/coordinador/asignaciones-modal-alumnos.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/asignaciones-modal-alumnos.css') ?>">
+  <link rel="stylesheet" href="../../assets/css/compartido/modo_oscuro.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/modo_oscuro.css') ?>">
   <link rel="stylesheet" href="../../assets/css/coordinador/global/mobile_coordinador.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/global/mobile_coordinador.css') ?>">
 </head>
 
@@ -446,9 +457,14 @@ $exportPrefix = $queryStringExport !== '' ? '&' . $queryStringExport : '';
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg>
           Asignar Docente a Grupo
         </h3>
-        <button type="button" class="modal-close-btn" data-cerrar aria-label="Cerrar modal">&times;</button>
+        <button type="button" class="modal-close-btn" data-cerrar aria-label="Cerrar modal">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
       </div>
-      <form action="Procesar.php" method="post">
+      <form action="Procesar.php" method="post" id="formCrearAsignacion" class="form-validable" data-validar-form novalidate>
         <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
         <input type="hidden" name="accion" id="accionDocente" value="crear_docente">
         <input type="hidden" name="id_asignacion_docente" id="idAsignacionDocente">
@@ -456,7 +472,7 @@ $exportPrefix = $queryStringExport !== '' ? '&' . $queryStringExport : '';
         <div class="modal-body">
           <div class="form-group">
             <label for="periodoDocente">Periodo Escolar Activo</label>
-            <select name="id_periodo" id="periodoDocente" required>
+            <select name="id_periodo" id="periodoDocente" required data-validar="select" data-etiqueta="el periodo escolar">
               <?php foreach ($periodos as $item): ?>
                 <option value="<?= $item['id_periodo'] ?>">
                   <?= htmlspecialchars($item['nombre'], ENT_QUOTES, 'UTF-8') ?> (<?= htmlspecialchars($item['fecha_inicio'] . ' al ' . $item['fecha_fin'], ENT_QUOTES, 'UTF-8') ?>)
@@ -467,7 +483,7 @@ $exportPrefix = $queryStringExport !== '' ? '&' . $queryStringExport : '';
 
           <div class="form-group">
             <label for="grupoDocente">Grupo Académico</label>
-            <select name="id_grupo" id="grupoDocente" required>
+            <select name="id_grupo" id="grupoDocente" required data-validar="select" data-etiqueta="el grupo académico">
               <?php foreach ($grupos as $item): ?>
                 <option value="<?= $item['id_grupo'] ?>">
                   <?= htmlspecialchars($item['nombre_level'] . ' — ' . $item['nombre_grupo'], ENT_QUOTES, 'UTF-8') ?>
@@ -478,7 +494,7 @@ $exportPrefix = $queryStringExport !== '' ? '&' . $queryStringExport : '';
 
           <div class="form-group">
             <label for="docenteSeleccionado">Maestro / Docente</label>
-            <select name="numero_docente" id="docenteSeleccionado" required>
+            <select name="numero_docente" id="docenteSeleccionado" required data-validar="select" data-etiqueta="el docente asignado">
               <?php foreach ($docentes as $item): ?>
                 <option value="<?= htmlspecialchars($item['numero_docente'], ENT_QUOTES, 'UTF-8') ?>">
                   <?= htmlspecialchars($item['nombre_completo'] . ' — ' . $item['correo_institucional'], ENT_QUOTES, 'UTF-8') ?>
@@ -628,6 +644,7 @@ $exportPrefix = $queryStringExport !== '' ? '&' . $queryStringExport : '';
   <script>
     window.gruposAsignables = <?= json_encode($grupos, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
   </script>
+  <script src="../../assets/js/compartido/validaciones.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/compartido/validaciones.js') ?>"></script>
   <script src="../../assets/js/coordinador/global/panel_coordinador.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/global/panel_coordinador.js') ?>"></script>
   <script src="../../assets/js/coordinador/asignaciones-modal-alumnos.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/asignaciones-modal-alumnos.js') ?>"></script>
   <script src="../../assets/js/coordinador/asignaciones-inscripcion-manual.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/asignaciones-inscripcion-manual.js') ?>"></script>

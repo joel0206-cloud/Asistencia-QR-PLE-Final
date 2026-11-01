@@ -73,15 +73,34 @@ if (!function_exists('textoPersonaValido')) {
 }
 
 /**
- * Valida número de teléfono o celular (entre 7 y 20 caracteres, mínimo 7 dígitos, caracteres numéricos y separadores válidos).
+ * Valida número de teléfono o celular: exactamente 10 dígitos, sin código de país +52.
  */
 if (!function_exists('validarTelefono')) {
     function validarTelefono(string $valor): bool
     {
-        $digitos = preg_match_all('/\d/', $valor);
-        return $digitos >= 7
-            && mb_strlen($valor, 'UTF-8') <= 20
-            && preg_match('/^[0-9 +\(\)\-]+$/', $valor) === 1;
+        $limpio = trim($valor);
+        if (str_starts_with($limpio, '+')) {
+            return false;
+        }
+        if (preg_match('/^[0-9 \(\)\-]+$/', $limpio) !== 1) {
+            return false;
+        }
+        $digitos = preg_replace('/\D+/', '', $limpio) ?? '';
+        return strlen($digitos) === 10;
+    }
+}
+
+/**
+ * Formatea un teléfono de 10 dígitos al estándar visual XXX XXX XXXX.
+ */
+if (!function_exists('formatearTelefonoDocente')) {
+    function formatearTelefonoDocente(string $valor): string
+    {
+        $digitos = preg_replace('/\D+/', '', $valor) ?? '';
+        if (strlen($digitos) === 10) {
+            return substr($digitos, 0, 3) . ' ' . substr($digitos, 3, 3) . ' ' . substr($digitos, 6, 4);
+        }
+        return trim($valor);
     }
 }
 

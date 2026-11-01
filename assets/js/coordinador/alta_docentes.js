@@ -212,6 +212,11 @@ document.addEventListener('DOMContentLoaded', () => {
     if (editCorreo) editCorreo.value = cor;
     if (editTelefono) editTelefono.value = tel;
 
+    const formEditarRef = document.getElementById('formEditarDocente');
+    if (formEditarRef && window.ValidacionQR) {
+      window.ValidacionQR.limpiarErroresFormulario(formEditarRef);
+    }
+
     modalEditar.classList.add('active');
     document.body.style.overflow = 'hidden';
     if (editNombre) editNombre.focus();
@@ -219,6 +224,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const cerrarModalEditar = () => {
     if (!modalEditar) return;
+    const formEditarRef = document.getElementById('formEditarDocente');
+    if (formEditarRef && window.ValidacionQR) {
+      window.ValidacionQR.limpiarErroresFormulario(formEditarRef);
+    }
     modalEditar.classList.remove('active');
     document.body.style.overflow = '';
   };
@@ -237,51 +246,8 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   const formEditar = document.getElementById('formEditarDocente');
-  if (formEditar) {
-    formEditar.addEventListener('submit', (e) => {
-      const nom = (editNombre ? editNombre.value : '').trim();
-      const pat = (editApellidoPaterno ? editApellidoPaterno.value : '').trim();
-      const mat = (editApellidoMaterno ? editApellidoMaterno.value : '').trim();
-      const tel = (editTelefono ? editTelefono.value : '').trim();
-      const cor = (editCorreo ? editCorreo.value : '').trim();
-
-      if (!nom) {
-        e.preventDefault();
-        alert('El nombre es obligatorio.');
-        if (editNombre) editNombre.focus();
-        return;
-      }
-      if (!pat) {
-        e.preventDefault();
-        alert('El apellido paterno es obligatorio.');
-        if (editApellidoPaterno) editApellidoPaterno.focus();
-        return;
-      }
-      if (!mat) {
-        e.preventDefault();
-        alert('El apellido materno es obligatorio.');
-        if (editApellidoMaterno) editApellidoMaterno.focus();
-        return;
-      }
-      if (!tel) {
-        e.preventDefault();
-        alert('El número celular es obligatorio.');
-        if (editTelefono) editTelefono.focus();
-        return;
-      }
-      const digitos = (tel.match(/\d/g) || []).length;
-      if (!/^[0-9 +()-]{7,20}$/.test(tel) || digitos < 7) {
-        e.preventDefault();
-        alert('El número celular debe contener entre 7 y 20 caracteres y al menos 7 dígitos válidos.');
-        if (editTelefono) editTelefono.focus();
-        return;
-      }
-      if (!cor || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cor)) {
-        e.preventDefault();
-        alert('Ingrese una dirección de correo institucional válida.');
-        if (editCorreo) editCorreo.focus();
-      }
-    });
+  if (formEditar && window.ValidacionQR) {
+    window.ValidacionQR.vincular(formEditar);
   }
 
   document.addEventListener('keydown', (e) => {
@@ -325,6 +291,13 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   const obtenerErrorArchivo = (archivo) => {
+    if (window.ValidacionQR && window.ValidacionQR.Reglas) {
+      return window.ValidacionQR.Reglas.validarArchivo(archivo, {
+        extensiones: ['csv', 'txt'],
+        maxMB: 5
+      }) || '';
+    }
+
     if (!archivo) return 'Seleccione un archivo CSV o TXT para continuar.';
 
     const partesNombre = archivo.name.toLowerCase().split('.');
@@ -457,123 +430,19 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /* ==========================================================================
-     6. Validación para Formulario de Registro Individual
+     6. Validación para Formulario de Registro Individual (Vía ValidacionQR)
      ========================================================================== */
   const form = document.getElementById('formAltaDocente');
 
-  if (form) {
-    form.noValidate = true;
-
-    const limpiar = (v) => v.trim().replace(/\s+/g, ' ');
-    const longitud = (v) => [...v].length;
-    const patronPersona = /^\p{L}[\p{L}\p{M}' .-]*$/u;
-
-    const validarPersona = (etiqueta, min, max) => (v) => {
-      if (longitud(v) < min || longitud(v) > max || !patronPersona.test(v)) {
-        return `${etiqueta} debe tener entre ${min} y ${max} caracteres y contener solo letras, espacios, apóstrofo, punto o guion.`;
-      }
-      return '';
-    };
-
-    const reglas = {
-      numero_docente: {
-        requerido: 'El número de docente es obligatorio.',
-        normalizar: (v) => v.trim().toUpperCase(),
-        validar: (v) => (/^[A-Z0-9_-]{3,30}$/.test(v)
-          ? ''
-          : 'Use de 3 a 30 caracteres: letras sin acento, números, guion (-) o guion bajo (_), sin espacios.'),
+  if (form && window.ValidacionQR) {
+    window.ValidacionQR.vincular(form, {
+      onExito: () => {
+        const boton = document.getElementById('btnRegistrarDocente');
+        if (boton) {
+          boton.disabled = true;
+          boton.textContent = 'Registrando…';
+        }
       },
-      nombre: {
-        requerido: 'El nombre es obligatorio.',
-        normalizar: limpiar,
-        validar: validarPersona('El nombre', 2, 80),
-      },
-      apellido_paterno: {
-        requerido: 'El apellido paterno es obligatorio.',
-        normalizar: limpiar,
-        validar: validarPersona('El apellido paterno', 2, 60),
-      },
-      apellido_materno: {
-        requerido: 'El apellido materno es obligatorio.',
-        normalizar: limpiar,
-        validar: validarPersona('El apellido materno', 2, 60),
-      },
-      correo_institucional: {
-        requerido: 'El correo institucional es obligatorio.',
-        normalizar: (v) => v.trim().toLowerCase(),
-        validar: (v) => (longitud(v) <= 120 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)
-          ? ''
-          : 'Ingrese un correo electrónico válido (máximo 120 caracteres).'),
-      },
-      telefono: {
-        requerido: 'El número celular es obligatorio.',
-        normalizar: limpiar,
-        validar: (v) => {
-          const digitos = (v.match(/\d/g) || []).length;
-          return /^[0-9 +()-]{7,20}$/.test(v) && digitos >= 7
-            ? ''
-            : 'El número celular debe tener entre 7 y 20 caracteres (dígitos, espacios, +, paréntesis o guion) y al menos 7 dígitos.';
-        },
-      },
-    };
-
-    const mostrarError = (input, mensaje) => {
-      const contenedor = document.getElementById(`error-${input.id}`);
-      if (contenedor) contenedor.textContent = mensaje;
-      if (mensaje) {
-        input.setAttribute('aria-invalid', 'true');
-      } else {
-        input.removeAttribute('aria-invalid');
-      }
-    };
-
-    const validarCampo = (nombre) => {
-      const regla = reglas[nombre];
-      const input = form.elements.namedItem(nombre);
-      if (!regla || !input) return true;
-
-      const valor = regla.normalizar(input.value);
-      input.value = valor;
-
-      let mensaje = '';
-      if (valor === '') {
-        mensaje = regla.requerido || '';
-      } else {
-        mensaje = regla.validar(valor);
-      }
-
-      mostrarError(input, mensaje);
-      return mensaje === '';
-    };
-
-    Object.keys(reglas).forEach((nombre) => {
-      const input = form.elements.namedItem(nombre);
-      if (!input) return;
-      input.addEventListener('blur', () => validarCampo(nombre));
-      input.addEventListener('input', () => {
-        if (input.getAttribute('aria-invalid') === 'true') mostrarError(input, '');
-      });
-    });
-
-    form.addEventListener('submit', (evento) => {
-      let primerInvalido = null;
-
-      Object.keys(reglas).forEach((nombre) => {
-        const valido = validarCampo(nombre);
-        if (!valido && !primerInvalido) primerInvalido = form.elements.namedItem(nombre);
-      });
-
-      if (primerInvalido) {
-        evento.preventDefault();
-        primerInvalido.focus();
-        return;
-      }
-
-      const boton = document.getElementById('btnRegistrarDocente');
-      if (boton) {
-        boton.disabled = true;
-        boton.textContent = 'Registrando…';
-      }
     });
   }
 

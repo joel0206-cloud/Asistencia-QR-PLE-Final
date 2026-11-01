@@ -31,14 +31,24 @@ document.addEventListener('DOMContentLoaded', function () {
     const btnAbrirCrear = document.getElementById('btnAbrirModalCrear');
 
     // Formularios
+    const formCrear = document.getElementById('formCrearAlumno');
     const formEditar = document.getElementById('formEditarAlumno');
     const formToggle = document.getElementById('formToggleEstadoAlumno');
+
+    if (window.ValidacionQR) {
+        if (formCrear) window.ValidacionQR.vincular(formCrear);
+        if (formEditar) window.ValidacionQR.vincular(formEditar);
+    }
 
     // -------------------------------------------------------------
     // 2. Control de Modales Accesibles
     // -------------------------------------------------------------
     function abrirModal(modal) {
         if (!modal) return;
+        const formInterno = modal.querySelector('form');
+        if (formInterno && window.ValidacionQR) {
+            window.ValidacionQR.limpiarErroresFormulario(formInterno);
+        }
         modal.classList.add('activo');
         modal.setAttribute('aria-hidden', 'false');
         document.body.style.overflow = 'hidden';
@@ -52,6 +62,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function cerrarModal(modal) {
         if (!modal) return;
+        const formInterno = modal.querySelector('form');
+        if (formInterno && window.ValidacionQR) {
+            window.ValidacionQR.limpiarErroresFormulario(formInterno);
+        }
         modal.classList.remove('activo');
         modal.setAttribute('aria-hidden', 'true');
         document.body.style.overflow = '';
@@ -128,7 +142,18 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (inputApMaterno) inputApMaterno.value = apMaterno;
                 if (inputCorreo) inputCorreo.value = correo;
                 if (inputTelefono) inputTelefono.value = telefono;
-                if (selectCarrera) selectCarrera.value = idCarrera;
+                if (selectCarrera) {
+                    selectCarrera.querySelectorAll('option[data-estado-carrera="Inactivo"]').forEach(opt => {
+                        if (opt.value === idCarrera) {
+                            opt.hidden = false;
+                            opt.disabled = false;
+                        } else {
+                            opt.hidden = true;
+                            opt.disabled = true;
+                        }
+                    });
+                    selectCarrera.value = idCarrera;
+                }
                 if (inputSemestre) inputSemestre.value = semestre;
                 if (inputGrupo) inputGrupo.value = grupo;
                 if (selectSede) selectSede.value = sede;

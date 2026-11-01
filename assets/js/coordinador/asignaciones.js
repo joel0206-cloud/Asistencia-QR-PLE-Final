@@ -14,6 +14,10 @@ document.addEventListener('DOMContentLoaded', () => {
   // Control de Apertura y Cierre Accesible de Modales
   const abrirModal = (modal) => {
     if (!modal) return;
+    const formInterno = modal.querySelector('form');
+    if (formInterno && window.ValidacionQR) {
+      window.ValidacionQR.limpiarErroresFormulario(formInterno);
+    }
     modal.classList.add('open');
     modal.setAttribute('aria-hidden', 'false');
     const focusable = modal.querySelector('select, input, button:not([data-cerrar])');
@@ -24,6 +28,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const cerrarModal = (modal) => {
     if (!modal) return;
+    const formInterno = modal.querySelector('form');
+    if (formInterno && window.ValidacionQR) {
+      window.ValidacionQR.limpiarErroresFormulario(formInterno);
+    }
     modal.classList.remove('open');
     modal.setAttribute('aria-hidden', 'true');
   };

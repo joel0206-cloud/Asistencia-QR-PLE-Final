@@ -264,11 +264,12 @@ function procesarImportacionDocentes(PDO $pdo, bool $rolDisponible): ?array
                 continue;
             }
             if (!validarTelefono($tel)) {
-                $erroresFilas[] = "Fila {$filaNum} ({$numDoc}): El número celular '{$tel}' no es válido (debe contener entre 7 y 20 caracteres y al menos 7 dígitos).";
+                $erroresFilas[] = "Fila {$filaNum} ({$numDoc}): El número celular '{$tel}' no es válido (debe contener exactamente 10 dígitos sin lada +52).";
                 continue;
             }
-            if (filter_var($correo, FILTER_VALIDATE_EMAIL) === false) {
-                $erroresFilas[] = "Fila {$filaNum} ({$numDoc}): El correo '{$correo}' no es válido.";
+            $tel = formatearTelefonoDocente($tel);
+            if (filter_var($correo, FILTER_VALIDATE_EMAIL) === false || !str_ends_with(strtolower($correo), '@itsjc.edu.mx')) {
+                $erroresFilas[] = "Fila {$filaNum} ({$numDoc}): El correo '{$correo}' no es válido (debe terminar en @itsjc.edu.mx).";
                 continue;
             }
 
