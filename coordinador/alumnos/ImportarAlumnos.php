@@ -463,10 +463,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['accion_import
     $stmtVerif = $pdo->prepare('SELECT COUNT(*) FROM alumnos WHERE matricula = :mat');
     $stmtInsert = $pdo->prepare('INSERT INTO alumnos (
         matricula, nombre, apellido_paterno, apellido_materno, correo_institucional, telefono,
-        semestre_actual, grupo_academico, id_carrera, sede_modalidad, estado
+        semestre_actual, grupo_academico, id_carrera, sede_modalidad, estado, contrasena
     ) VALUES (
         :matricula, :nombre, :apellido_paterno, :apellido_materno, :correo_institucional, :telefono,
-        :semestre_actual, :grupo_academico, :id_carrera, :sede_modalidad, :estado
+        :semestre_actual, :grupo_academico, :id_carrera, :sede_modalidad, :estado, :contrasena
     )');
 
     $pdo->beginTransaction();
@@ -626,6 +626,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['accion_import
                 ':id_carrera'           => $idCarreraResuelta,
                 ':sede_modalidad'       => $modalidad,
                 ':estado'               => 'Activo',
+                ':contrasena'           => '0',
             ]);
             $exitosos++;
         } catch (Throwable $e) {
@@ -693,7 +694,7 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCoordinador
   <link rel="stylesheet" href="../../assets/css/coordinador/alumnos.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/alumnos.css') ?>">
   <link rel="stylesheet" href="../../assets/css/coordinador/importar_alumnos.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/importar_alumnos.css') ?>">
   <link rel="stylesheet" href="../../assets/css/compartido/modo_oscuro.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/modo_oscuro.css') ?>">
-  <link rel="stylesheet" href="../../assets/css/coordinador/global/mobile_coordinador.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/global/mobile_coordinador.css') ?>">
+  <link rel="stylesheet" href="../../assets/css/compartido/mobile.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/mobile.css') ?>">
 </head>
 
 <body class="preload">

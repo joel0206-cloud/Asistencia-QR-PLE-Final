@@ -187,7 +187,8 @@ function procesarCreacionAlumno(PDO $pdo): array
             grupo_academico,
             id_carrera,
             sede_modalidad,
-            estado
+            estado,
+            contrasena
         ) VALUES (
             :matricula,
             :nombre,
@@ -199,7 +200,8 @@ function procesarCreacionAlumno(PDO $pdo): array
             :grupo_academico,
             :id_carrera,
             :sede_modalidad,
-            :estado
+            :estado,
+            :contrasena
         )');
 
         $stmt->execute([
@@ -214,6 +216,7 @@ function procesarCreacionAlumno(PDO $pdo): array
             ':id_carrera'           => $idCarrera,
             ':sede_modalidad'       => $sedeModalidad !== '' ? $sedeModalidad : null,
             ':estado'               => $estado,
+            ':contrasena'           => '0',
         ]);
 
         return [
@@ -374,7 +377,32 @@ function procesarEdicionAlumno(PDO $pdo): array
         ];
     }
 
+    // Verificar si el alumno ya tiene cuenta en usuarios para sincronizar
+    $tieneCuenta = false;
     try {
+        $stmtCheckUsuario = $pdo->prepare('SELECT COUNT(*) FROM usuarios WHERE numero_identificador = :matricula');
+        $stmtCheckUsuario->execute([':matricula' => $matricula]);
+        $tieneCuenta = ((int)$stmtCheckUsuario->fetchColumn() > 0);
+
+        if ($tieneCuenta) {
+            $stmtColision = $pdo->prepare('SELECT COUNT(*) FROM usuarios WHERE correo_institucional = :correo AND numero_identificador != :matricula');
+            $stmtColision->execute([':correo' => $correoInstitucional, ':matricula' => $matricula]);
+            if ((int)$stmtColision->fetchColumn() > 0) {
+                return [
+                    'exito'   => false,
+                    'mensaje' => "El correo institucional '{$correoInstitucional}' ya está en uso por otra cuenta en el sistema.",
+                    'nombre'  => $nombreCompleto,
+                    'errores' => ['El correo institucional pertenece a otra cuenta de usuario.'],
+                ];
+            }
+        }
+    } catch (PDOException $e) {
+        error_log('[BD Error] Error al verificar cuenta de usuario del alumno: ' . $e->getMessage());
+    }
+
+    try {
+        $pdo->beginTransaction();
+
         $stmt = $pdo->prepare('UPDATE alumnos SET
             nombre = :nombre,
             apellido_paterno = :apellido_paterno,
@@ -400,6 +428,26 @@ function procesarEdicionAlumno(PDO $pdo): array
             ':matricula'            => $matricula,
         ]);
 
+        if ($tieneCuenta) {
+            $stmtUpdUser = $pdo->prepare('UPDATE usuarios SET
+                nombre = :nombre,
+                apellido_paterno = :apellido_paterno,
+                apellido_materno = :apellido_materno,
+                telefono = :telefono,
+                correo_institucional = :correo_institucional
+                WHERE numero_identificador = :matricula');
+            $stmtUpdUser->execute([
+                ':nombre'               => $nombre,
+                ':apellido_paterno'     => $apellidoPaterno,
+                ':apellido_materno'     => $apellidoMaterno !== '' ? $apellidoMaterno : null,
+                ':telefono'             => $telefono,
+                ':correo_institucional' => $correoInstitucional,
+                ':matricula'            => $matricula,
+            ]);
+        }
+
+        $pdo->commit();
+
         return [
             'exito'   => true,
             'mensaje' => "Se ha actualizado correctamente el alumno {$nombreCompleto} ({$matricula}).",
@@ -407,6 +455,9 @@ function procesarEdicionAlumno(PDO $pdo): array
             'errores' => [],
         ];
     } catch (PDOException $e) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
         error_log('[BD Error] Error en procesarEdicionAlumno: ' . $e->getMessage());
 
         return [
@@ -464,11 +515,22 @@ function procesarToggleEstadoAlumno(PDO $pdo): array
     $deps = contarDependenciasAlumno($pdo, $matricula);
 
     try {
+        $pdo->beginTransaction();
+
         $stmt = $pdo->prepare('UPDATE alumnos SET estado = :nuevo WHERE matricula = :matricula');
         $stmt->execute([
             ':nuevo'     => $nuevoEstado,
             ':matricula' => $matricula,
         ]);
+
+        // Sincronizar estado en usuarios si el alumno tiene cuenta
+        $stmtUpdUser = $pdo->prepare('UPDATE usuarios SET estado = :nuevo WHERE numero_identificador = :matricula');
+        $stmtUpdUser->execute([
+            ':nuevo'     => $nuevoEstado,
+            ':matricula' => $matricula,
+        ]);
+
+        $pdo->commit();
 
         $nombreCompleto = trim($alumno['nombre'] . ' ' . $alumno['apellido_paterno'] . ' ' . ($alumno['apellido_materno'] ?? ''));
         $nombreIdentificado = "{$nombreCompleto} ({$matricula})";
@@ -489,6 +551,9 @@ function procesarToggleEstadoAlumno(PDO $pdo): array
             'mensaje' => $msg,
         ];
     } catch (PDOException $e) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
         error_log('[BD Error] Error en procesarToggleEstadoAlumno: ' . $e->getMessage());
 
         return [

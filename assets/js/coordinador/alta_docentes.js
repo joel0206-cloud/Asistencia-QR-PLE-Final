@@ -150,7 +150,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     if (contadorDocentes) {
-      contadorDocentes.textContent = `Mostrando ${visibles} de ${total} docentes`;
+      contadorDocentes.innerHTML = `Mostrando <strong id="visibleRecordsCount">${visibles}</strong> de ${total} docente${total === 1 ? '' : 's'} en catálogo`;
     }
 
     // Mantener búsqueda y estado en cada formato de exportación.
@@ -533,8 +533,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (inputConfirmarNumero) inputConfirmarNumero.value = numero;
 
-    const accion = (estadoActual === 'Activo') ? 'desactivar' : 'activar';
-    const accionCap = (estadoActual === 'Activo') ? 'Desactivar' : 'Activar';
+    const esDesactivar = (estadoActual === 'Activo');
+    const accion = esDesactivar ? 'desactivar' : 'activar';
+    const accionCap = esDesactivar ? 'Desactivar' : 'Activar';
+
+    const iconoModal = document.getElementById('iconoModalConfirmarDocente');
+    const tituloModal = document.getElementById('textoTituloModalConfirmarDocente');
+    const detalleBox = document.getElementById('confirmarDetalleBoxDocente');
+    const detalleTexto = document.getElementById('confirmarDetalleTextoDocente');
+
+    if (tituloModal) {
+      tituloModal.textContent = `Confirmar ${accionCap} Docente`;
+    }
+
+    if (iconoModal) {
+      iconoModal.style.color = esDesactivar ? '#dc2626' : '#059669';
+    }
 
     if (textoConfirmarDocente) {
       textoConfirmarDocente.replaceChildren();
@@ -548,13 +562,18 @@ document.addEventListener('DOMContentLoaded', () => {
       );
     }
 
+    if (detalleBox && detalleTexto) {
+      detalleBox.className = 'confirmar-detalle-box ' + (esDesactivar ? 'warning-info' : 'success-info');
+      if (esDesactivar) {
+        detalleTexto.textContent = 'Al desactivar a este docente, cambiará su estado a Inactivo y no podrá tener nuevas asignaciones activas ni registrar asistencias, pero todo su historial docente y registros se conservarán intactos.';
+      } else {
+        detalleTexto.textContent = 'Al reactivar a este docente, volverá al estado Activo y estará disponible inmediatamente para asignarle grupos y registrar asistencias escolares.';
+      }
+    }
+
     if (btnSubmitConfirmarDocente) {
       btnSubmitConfirmarDocente.textContent = `Sí, ${accionCap} Docente`;
-      if (estadoActual === 'Activo') {
-        btnSubmitConfirmarDocente.className = 'btn-danger';
-      } else {
-        btnSubmitConfirmarDocente.className = 'btn-success';
-      }
+      btnSubmitConfirmarDocente.className = esDesactivar ? 'btn-danger' : 'btn-success-confirm';
     }
 
     abrirModalConfirmarDocente();

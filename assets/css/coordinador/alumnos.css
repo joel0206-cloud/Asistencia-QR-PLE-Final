@@ -856,12 +856,14 @@
 .btn-table-action {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.45rem 0.8rem;
-  font-size: 0.84rem;
-  font-weight: 600;
-  border-radius: 8px;
-  border: 1.5px solid transparent;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0;
+  border-radius: 9px;
+  border: 1px solid transparent;
   cursor: pointer;
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   text-decoration: none;
@@ -870,8 +872,8 @@
 }
 
 .btn-table-action svg {
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
   flex-shrink: 0;
 }
 
@@ -1005,6 +1007,7 @@
   width: 100%;
   max-width: 600px;
   max-height: 90vh;
+  max-height: 90dvh;
   display: flex;
   flex-direction: column;
   box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.35);
@@ -1031,6 +1034,7 @@
   align-items: center;
   justify-content: space-between;
   background: #faf5f8;
+  flex-shrink: 0;
 }
 
 .modal-cabecera h3,
@@ -1081,11 +1085,22 @@
   box-shadow: 0 4px 10px rgba(225, 29, 72, 0.18);
 }
 
+.modal-contenido form,
+.modal-card form {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
 .modal-cuerpo,
 .modal-body {
   padding: 1.5rem;
   overflow-y: auto;
-  flex: 1;
+  -webkit-overflow-scrolling: touch;
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
 .grid-form {
@@ -1182,6 +1197,7 @@
   display: flex;
   justify-content: flex-end;
   gap: 0.75rem;
+  flex-shrink: 0;
 }
 
 .btn-cancelar,
@@ -1222,6 +1238,58 @@
   transform: translateY(-1px);
   box-shadow: 0 4px 12px rgba(219, 39, 119, 0.4);
   filter: brightness(1.05);
+}
+
+/* Detalles del modal de confirmación de cambio de estado (estilo Carreras) */
+.confirmar-pregunta {
+  font-size: 0.98rem;
+  line-height: 1.55;
+  color: var(--text-main, #262626);
+  margin-bottom: 0.85rem;
+}
+
+.confirmar-detalle-box {
+  padding: 0.85rem 1rem;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  margin-top: 0.5rem;
+}
+
+.confirmar-detalle-box.warning-info {
+  background: #fffbeb;
+  border-color: #fde68a;
+  color: #92400e;
+}
+
+.confirmar-detalle-box.success-info {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+  color: #065f46;
+}
+
+.confirmar-detalle-texto {
+  font-size: 0.88rem;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.btn-success-confirm {
+  padding: 0.65rem 1.25rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #ffffff;
+  background: #059669;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(5, 150, 105, 0.25);
+  transition: all 0.2s ease;
+}
+
+.btn-success-confirm:hover {
+  background: #047857;
+  transform: translateY(-1px);
 }
 
 .info-alumno-box {
@@ -1370,18 +1438,32 @@
     font-size: 1.35rem;
   }
 
+  .modal-alumnos,
+  .modal-overlay {
+    padding: 0.75rem;
+    align-items: center;
+    justify-content: center;
+  }
+
   .modal-contenido,
   .modal-card {
-    max-width: 95vw;
-    margin: 0.5rem;
+    max-width: 100%;
+    width: 100%;
+    max-height: 92vh;
+    max-height: 92dvh;
+    margin: auto 0;
+    border-radius: 18px;
   }
 
   .modal-cabecera,
   .modal-header,
-  .modal-cuerpo,
-  .modal-body,
   .modal-pie,
   .modal-footer {
-    padding: 1rem 0.85rem;
+    padding: 0.85rem 1rem;
+  }
+
+  .modal-cuerpo,
+  .modal-body {
+    padding: 1rem;
   }
 }

@@ -184,14 +184,14 @@ function procesarImportacionDocentes(PDO $pdo, bool $rolDisponible): ?array
 
         try {
             $stmtVerif = $pdo->prepare(
-                'SELECT numero_docente, correo_institucional FROM usuarios WHERE numero_docente = :num OR correo_institucional = :correo LIMIT 1'
+                'SELECT numero_identificador AS numero_docente, correo_institucional FROM usuarios WHERE numero_identificador = :num OR correo_institucional = :correo LIMIT 1'
             );
             $stmtInsert = $pdo->prepare(
                 'INSERT INTO usuarios (
-                    numero_docente, id_rol, nombre, apellido_paterno, apellido_materno,
+                    numero_identificador, id_rol, nombre, apellido_paterno, apellido_materno,
                     telefono, correo_institucional, contrasena_hash, estado
                 ) VALUES (
-                    :numero_docente, :id_rol, :nombre, :apellido_paterno, :apellido_materno,
+                    :numero_identificador, :id_rol, :nombre, :apellido_paterno, :apellido_materno,
                     :telefono, :correo_institucional, :contrasena_hash, :estado
                 )'
             );
@@ -292,7 +292,7 @@ function procesarImportacionDocentes(PDO $pdo, bool $rolDisponible): ?array
 
             try {
                 $stmtInsert->execute([
-                    ':numero_docente' => $numDoc,
+                    ':numero_identificador' => $numDoc,
                     ':id_rol' => ID_ROL_DOCENTE,
                     ':nombre' => $nom,
                     ':apellido_paterno' => $apPat,

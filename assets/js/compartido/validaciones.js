@@ -377,7 +377,7 @@
 
     // 3. Buscar o crear contenedor .vqr-mensaje-error después del input o de su wrapper
     const wrapper =
-      input.closest('.input-wrapper, .ad-password-box, .file-dropzone, .ad-dropzone') || input;
+      input.closest('.input-wrapper, .input-wrapper-clean, .ad-password-box, .file-dropzone, .ad-dropzone') || input;
     const padre = wrapper.parentNode;
     if (!padre) return null;
 
@@ -432,12 +432,14 @@
   }
 
   /**
-   * Limpia todos los errores visuales de un formulario.
+   * Limpia todos los errores visuales de un formulario y restablece estados de interacción.
    */
   function limpiarErroresFormulario(form) {
     if (!form) return;
+    form._vqrIntentado = false;
     const campos = form.querySelectorAll('input, select, textarea');
     campos.forEach((campo) => {
+      campo._vqrModificado = false;
       mostrarErrorCampo(campo, '');
     });
   }
@@ -758,9 +760,31 @@
       'blur',
       (e) => {
         const target = e.target;
-        if (target && (target.matches('input, select, textarea'))) {
-          validarCampo(target, { normalizar: true });
+        if (!target || !target.matches('input, select, textarea')) return;
+
+        // 1. Si el foco se dirige a un botón de cerrar, cancelar o reset, ignorar validación en blur
+        const destino = e.relatedTarget;
+        if (
+          destino &&
+          destino.closest &&
+          destino.closest('[data-close-modal], .modal-close-btn, .btn-secondary, [data-dismiss], [type="reset"], .modal-overlay')
+        ) {
+          return;
         }
+
+        // 2. Si el campo está completamente vacío, no ha sido modificado y nunca se ha enviado el form, no exigir en blur
+        const valorTrim = String(target.value ?? '').trim();
+        const esRequerido =
+          target.required ||
+          target.dataset.requerido === 'true' ||
+          target.getAttribute('aria-required') === 'true';
+
+        if (esRequerido && valorTrim === '' && !form._vqrIntentado && !target._vqrModificado) {
+          mostrarErrorCampo(target, '');
+          return;
+        }
+
+        validarCampo(target, { normalizar: true });
       },
       true
     );
@@ -768,6 +792,7 @@
     form.addEventListener('input', (e) => {
       const target = e.target;
       if (!target || !target.matches('input, textarea')) return;
+      target._vqrModificado = true;
       // Si el campo estaba marcado como inválido, limpiar o revalidar mientras el usuario corrige
       if (target.getAttribute('aria-invalid') === 'true') {
         mostrarErrorCampo(target, '');
@@ -777,6 +802,7 @@
     form.addEventListener('change', (e) => {
       const target = e.target;
       if (!target || !target.matches('input, select, textarea')) return;
+      target._vqrModificado = true;
       validarCampo(target, { normalizar: true });
 
       // Si cambió fecha_inicio, revalidar fecha_fin si ya tiene valor
@@ -793,6 +819,7 @@
     });
 
     form.addEventListener('submit', (e) => {
+      form._vqrIntentado = true;
       const esValido = validarFormulario(form);
       if (!esValido) {
         e.preventDefault();

@@ -39,18 +39,18 @@ $tokenCsrf = $tokenCsrf ?? obtenerCsrfTokenAlumnos();
 <!-- ============================================================== -->
 <!-- MODAL: CONFIRMAR ACTIVACIÓN / DESACTIVACIÓN                    -->
 <!-- ============================================================== -->
-<div class="modal-alumnos" id="modalToggleEstadoAlumno" role="dialog" aria-modal="true" aria-labelledby="tituloModalToggle" aria-hidden="true">
-  <div class="modal-contenido modal-sm">
-    <div class="modal-cabecera">
+<div class="modal-alumnos modal-backdrop" id="modalToggleEstadoAlumno" role="dialog" aria-modal="true" aria-labelledby="tituloModalToggle" aria-hidden="true">
+  <div class="modal-contenido modal-content modal-sm">
+    <div class="modal-cabecera modal-header">
       <h3 id="tituloModalToggle">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: #dc2626;">
+        <svg id="iconoModalToggleAlumno" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: #dc2626;">
           <circle cx="12" cy="12" r="10"></circle>
           <line x1="12" y1="8" x2="12" y2="12"></line>
           <line x1="12" y1="16" x2="12.01" y2="16"></line>
         </svg>
-        Confirmar Cambio de Estado
+        <span id="textoTituloModalToggleAlumno">Confirmar Cambio de Estado</span>
       </h3>
-      <button type="button" class="btn-cerrar-modal" data-cerrar-modal aria-label="Cerrar modal">
+      <button type="button" class="btn-cerrar-modal modal-close-btn" data-cerrar-modal aria-label="Cerrar modal">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <line x1="18" y1="6" x2="6" y2="18"></line>
           <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -64,17 +64,17 @@ $tokenCsrf = $tokenCsrf ?? obtenerCsrfTokenAlumnos();
       <input type="hidden" name="accion_toggle_estado_alumno" value="1">
       <input type="hidden" id="toggle_matricula" name="matricula" value="">
 
-      <div class="modal-cuerpo">
-        <p style="font-size: 0.95rem; line-height: 1.5; color: var(--text-main);">¿Está seguro de que desea <strong id="toggle_accion_texto">cambiar el estado</strong> del alumno?</p>
-        <div class="info-alumno-box">
-          <p><strong>Matrícula:</strong> <span id="toggle_matricula_texto">--</span></p>
-          <p><strong>Nombre:</strong> <span id="toggle_nombre_texto">--</span></p>
+      <div class="modal-cuerpo modal-body">
+        <p id="confirmarTextoEstadoAlumno" class="confirmar-pregunta">
+          ¿Está seguro de que desea cambiar el estado de este alumno?
+        </p>
+        <div class="confirmar-detalle-box warning-info" id="confirmarDetalleBoxAlumno">
+          <p id="confirmarDetalleTextoAlumno" class="confirmar-detalle-texto"></p>
         </div>
-        <div class="alerta-toggle" id="toggle_advertencia_box"></div>
       </div>
 
-      <div class="modal-pie">
-        <button type="button" class="btn-cancelar" data-cerrar-modal>Cancelar</button>
+      <div class="modal-pie modal-footer">
+        <button type="button" class="btn-cancelar btn-secondary" data-cerrar-modal>Cancelar</button>
         <button type="submit" class="btn-danger" id="btnSubmitToggle">Confirmar</button>
       </div>
     </form>

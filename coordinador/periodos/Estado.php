@@ -79,21 +79,18 @@ $filtroEstado = $filtroEstado ?? '';
       <input type="hidden" name="estado_actual" value="<?= htmlspecialchars($filtroEstado, ENT_QUOTES, 'UTF-8') ?>">
 
       <div class="modal-body">
-        <p id="togglePeriodoMensaje" style="font-size: 0.95rem; line-height: 1.5; color: var(--text-main, #262626);">
+        <p id="togglePeriodoMensaje" class="confirmar-pregunta">
           ¿Está seguro de que desea cambiar el estado del periodo escolar <strong id="togglePeriodoNombre"></strong>?
         </p>
 
-        <!-- Advertencia de Asignaciones al Desactivar / Cerrar -->
-        <div id="toggleInfoAsignaciones" style="display: none; margin-top: 0.85rem; padding: 0.75rem 1rem; border-radius: 8px; background: #eff6ff; border: 1px solid #dbeafe; font-size: 0.88rem; color: #1e40af; line-height: 1.45;">
+        <!-- Advertencia de Asignaciones al Desactivar / Cerrar (Estilo Carreras) -->
+        <div class="confirmar-detalle-box warning-info" id="toggleInfoAsignaciones" style="display: none;">
+          <p id="toggleInfoAsignacionesTexto" class="confirmar-detalle-texto"></p>
         </div>
 
-        <p id="toggleHintGeneral" class="form-hint" style="margin-top: 0.75rem;">
-          Un periodo escolar desactivado no podrá seleccionarse para nuevas sesiones de asistencia ni asignaciones activas.
-        </p>
-
         <!-- Checkbox de Confirmación Expresa Obligatorio solo al Reabrir / Activar -->
-        <div id="contenedorConfirmarReapertura" style="display: none; margin-top: 1rem; padding: 0.85rem 1rem; border-radius: 8px; background: #fff7ed; border: 1px solid #fed7aa;">
-          <label style="display: flex; align-items: flex-start; gap: 0.6rem; font-size: 0.88rem; color: #9a3412; cursor: pointer;">
+        <div class="confirmar-detalle-box success-info" id="contenedorConfirmarReapertura" style="display: none; margin-top: 0.85rem;">
+          <label style="display: flex; align-items: flex-start; gap: 0.6rem; font-size: 0.88rem; color: inherit; cursor: pointer;">
             <input type="checkbox" id="checkConfirmarReapertura" name="confirmar_reapertura" value="1" style="margin-top: 0.2rem; width: 16px; height: 16px;">
             <span><strong>Confirmación expresa:</strong> Confirmo que requiero activar este periodo escolar y entiendo que se habilitará la toma y edición de asistencias para este ciclo.</span>
           </label>

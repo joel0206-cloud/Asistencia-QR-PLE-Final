@@ -66,6 +66,7 @@ $resumenItems = [
   <link rel="stylesheet" href="../assets/css/docente/global/panel_docente.css?v=<?= htmlspecialchars($versionarRecurso($rutaCss), ENT_QUOTES, 'UTF-8') ?>">
   <link rel="stylesheet" href="../assets/css/compartido/modo_oscuro.css?v=<?= htmlspecialchars($versionarRecurso(__DIR__ . '/../assets/css/compartido/modo_oscuro.css'), ENT_QUOTES, 'UTF-8') ?>">
   <link rel="stylesheet" href="../assets/css/compartido/validaciones.css?v=<?= htmlspecialchars($versionarRecurso(__DIR__ . '/../assets/css/compartido/validaciones.css'), ENT_QUOTES, 'UTF-8') ?>">
+  <link rel="stylesheet" href="../assets/css/compartido/mobile.css?v=<?= htmlspecialchars($versionarRecurso(__DIR__ . '/../assets/css/compartido/mobile.css'), ENT_QUOTES, 'UTF-8') ?>">
 </head>
 <body class="preload portal-docente">
   <div class="dashboard-wrapper preload" id="dashboardWrapper">

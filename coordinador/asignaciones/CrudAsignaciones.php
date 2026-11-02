@@ -95,7 +95,7 @@ function crearAsignacionDocente(PDO $pdo, int $periodo, int $grupo, string $doce
     }
 
     // Verificar docente activo (rol 2)
-    $stmtDoc = $pdo->prepare("SELECT CONCAT(nombre, ' ', apellido_paterno) AS nom FROM usuarios WHERE numero_docente = :docente AND id_rol = 2 AND estado = 'Activo'");
+    $stmtDoc = $pdo->prepare("SELECT CONCAT(nombre, ' ', apellido_paterno) AS nom FROM usuarios WHERE numero_identificador = :docente AND id_rol = 2 AND estado = 'Activo'");
     $stmtDoc->execute([':docente' => $docente]);
     $docenteFila = $stmtDoc->fetch(PDO::FETCH_ASSOC);
     if (!$docenteFila) {
@@ -153,7 +153,7 @@ function reasignarDocente(PDO $pdo, int $idAsignacionDocente, string $nuevoDocen
         return resultadoAsignacion(false, $errorContexto);
     }
 
-    $stmtDoc = $pdo->prepare("SELECT 1 FROM usuarios WHERE numero_docente = :docente AND id_rol = 2 AND estado = 'Activo'");
+    $stmtDoc = $pdo->prepare("SELECT 1 FROM usuarios WHERE numero_identificador = :docente AND id_rol = 2 AND estado = 'Activo'");
     $stmtDoc->execute([':docente' => $nuevoDocente]);
     if (!$stmtDoc->fetchColumn()) {
         return resultadoAsignacion(false, 'El nuevo docente seleccionado no está disponible.');

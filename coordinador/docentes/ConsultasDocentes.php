@@ -60,7 +60,7 @@ function obtenerNombreBaseDatos(PDO $pdo): string
  */
 function obtenerDocentes(PDO $pdo, string $busqueda = '', string $filtroEstado = ''): array
 {
-    $sql = 'SELECT numero_docente, nombre, apellido_paterno, apellido_materno,
+    $sql = 'SELECT numero_identificador AS numero_docente, nombre, apellido_paterno, apellido_materno,
                    correo_institucional, telefono, estado, fecha_registro
               FROM usuarios
              WHERE id_rol = :id_rol';
@@ -68,7 +68,7 @@ function obtenerDocentes(PDO $pdo, string $busqueda = '', string $filtroEstado =
 
     $busqueda = trim($busqueda);
     if ($busqueda !== '') {
-        $sql .= ' AND (numero_docente LIKE :busqueda_numero
+        $sql .= ' AND (numero_identificador LIKE :busqueda_numero
                    OR nombre LIKE :busqueda_nombre
                    OR apellido_paterno LIKE :busqueda_paterno
                    OR apellido_materno LIKE :busqueda_materno

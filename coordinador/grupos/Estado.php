@@ -67,15 +67,15 @@ if (!isset($csrfToken)) {
     <div class="modal-content">
         <div class="modal-header">
             <h3 id="tituloModalConfirmar">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: #dc2626;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="iconoModalConfirmarGrupo" style="color: #dc2626;">
                     <circle cx="12" cy="12" r="10"></circle>
                     <line x1="12" y1="8" x2="12" y2="12"></line>
                     <line x1="12" y1="16" x2="12.01" y2="16"></line>
                 </svg>
-                Confirmar Cambio de Estado
+                <span id="textoTituloModalConfirmarGrupo">Confirmar Cambio de Estado</span>
             </h3>
             <button type="button" class="modal-close-btn" data-close-modal aria-label="Cerrar ventana">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <line x1="18" y1="6" x2="6" y2="18"></line>
                     <line x1="6" y1="6" x2="18" y2="18"></line>
                 </svg>
@@ -91,9 +91,12 @@ if (!isset($csrfToken)) {
             <input type="hidden" name="estado_actual" value="<?= htmlspecialchars((string) ($filtroEstado ?? ''), ENT_QUOTES, 'UTF-8') ?>">
 
             <div class="modal-body">
-                <p id="confirmarTextoEstado" style="font-size: 0.95rem; line-height: 1.5; color: var(--text-main);">
+                <p id="confirmarTextoEstado" class="confirmar-pregunta">
                     ¿Está seguro de que desea cambiar el estado de este grupo?
                 </p>
+                <div class="confirmar-detalle-box warning-info" id="confirmarDetalleBoxGrupo">
+                    <p id="confirmarDetalleTextoGrupo" class="confirmar-detalle-texto"></p>
+                </div>
             </div>
 
             <div class="modal-footer">

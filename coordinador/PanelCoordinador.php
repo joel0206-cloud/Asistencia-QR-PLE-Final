@@ -133,7 +133,7 @@ if ($dbConectada) {
   <!-- Estilos del Panel con Paleta Rosa y Armonías -->
   <link rel="stylesheet" href="../assets/css/coordinador/global/panel_coordinador.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../assets/css/coordinador/global/panel_coordinador.css') ?>">
   <link rel="stylesheet" href="../assets/css/compartido/modo_oscuro.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../assets/css/compartido/modo_oscuro.css') ?>">
-  <link rel="stylesheet" href="../assets/css/coordinador/global/mobile_coordinador.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../assets/css/coordinador/global/mobile_coordinador.css') ?>">
+  <link rel="stylesheet" href="../assets/css/compartido/mobile.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../assets/css/compartido/mobile.css') ?>">
 </head>
 
 <body class="preload">

@@ -2,15 +2,15 @@
   --primary: #ec4899;
   --primary-hover: #db2777;
   --primary-subtle: rgba(236, 72, 153, 0.12);
-  --bg: #0f0a15;
-  --surface: #181124;
-  --surface-border: #2c1f3d;
+  --bg: #0b0c13;
+  --surface: #10111a;
+  --surface-border: #1f2130;
   --text-main: #fdf2f8;
-  --text-muted: #a79bb5;
+  --text-muted: #9499ad;
   --error-bg: rgba(225, 29, 72, 0.15);
   --error-border: #f43f5e;
   --error-text: #fda4af;
-  --radius: 14px;
+  --radius: 22px;
 }
 
 * {
@@ -22,15 +22,14 @@
 
 body {
   background-color: var(--bg);
-  background-image: 
-    radial-gradient(at 0% 0%, rgba(236, 72, 153, 0.15) 0px, transparent 50%),
-    radial-gradient(at 100% 100%, rgba(168, 85, 247, 0.15) 0px, transparent 50%);
+  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+  background-size: 24px 24px;
   color: var(--text-main);
   min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px;
+  padding: 24px 16px;
 }
 
 .login-container {
@@ -39,40 +38,40 @@ body {
   background: var(--surface);
   border: 1px solid var(--surface-border);
   border-radius: var(--radius);
-  box-shadow: 0 20px 45px -10px rgba(0, 0, 0, 0.5), 0 0 25px -5px rgba(236, 72, 153, 0.15);
-  padding: 36px 32px;
-  backdrop-filter: blur(12px);
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+  padding: 34px 28px;
+  position: relative;
 }
 
 .brand-header {
   text-align: center;
-  margin-bottom: 28px;
+  margin-bottom: 26px;
 }
 
 .brand-icon {
   width: 52px;
   height: 52px;
-  background: linear-gradient(135deg, #ec4899, #be185d);
-  border-radius: 14px;
+  background: #db2777;
+  border-radius: 16px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   color: #fff;
   margin-bottom: 14px;
-  box-shadow: 0 8px 20px rgba(236, 72, 153, 0.35);
+  box-shadow: 0 0 35px 4px rgba(236, 72, 153, 0.45);
 }
 
 .brand-header h1 {
-  font-size: 1.5rem;
+  font-size: 1.45rem;
   font-weight: 700;
   letter-spacing: -0.02em;
-  color: #fff;
+  color: #ffffff;
 }
 
 .brand-header p {
   color: var(--text-muted);
-  font-size: 0.9rem;
-  margin-top: 6px;
+  font-size: 0.88rem;
+  margin-top: 4px;
 }
 
 .alert {
@@ -104,6 +103,7 @@ body {
   position: relative;
   display: flex;
   align-items: center;
+  width: 100%;
 }
 
 .input-wrapper svg {
@@ -113,12 +113,17 @@ body {
   pointer-events: none;
 }
 
+.input-wrapper.input-no-icon .form-input,
+.form-input-clean {
+  padding: 13px 16px !important;
+}
+
 .form-input {
   width: 100%;
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid var(--surface-border);
-  border-radius: 10px;
-  padding: 12px 14px 12px 42px;
+  border-radius: 12px;
+  padding: 13px 14px 13px 42px;
   color: #fff;
   font-size: 0.95rem;
   transition: all 0.2s ease;
@@ -131,32 +136,63 @@ body {
   box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.2);
 }
 
+.form-input:-webkit-autofill,
+.form-input:-webkit-autofill:hover,
+.form-input:-webkit-autofill:focus,
+.form-input:-webkit-autofill:active {
+  -webkit-text-fill-color: #ffffff !important;
+  -webkit-box-shadow: 0 0 0 1000px #161724 inset !important;
+  box-shadow: 0 0 0 1000px #161724 inset !important;
+  transition: background-color 5000s ease-in-out 0s;
+  caret-color: #ffffff !important;
+}
+
 .btn-submit {
   width: 100%;
-  background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+  background: #e11d48;
   color: #fff;
   border: none;
-  border-radius: 10px;
-  padding: 13px;
-  font-size: 0.95rem;
-  font-weight: 600;
+  border-radius: 12px;
+  padding: 14px 20px;
+  font-size: 0.96rem;
+  font-weight: 700;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  margin-top: 10px;
-  box-shadow: 0 8px 18px rgba(236, 72, 153, 0.28);
-  transition: all 0.2s ease;
+  gap: 10px;
+  margin-top: 14px;
+  box-shadow: 0 8px 22px rgba(225, 29, 72, 0.4);
+  transition: all 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+  letter-spacing: 0.01em;
 }
 
 .btn-submit:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 10px 22px rgba(236, 72, 153, 0.4);
+  background: #f43f5e;
+  transform: translateY(-1.5px);
+  box-shadow: 0 12px 28px rgba(225, 29, 72, 0.55);
 }
 
 .btn-submit:active {
   transform: translateY(0);
+  box-shadow: 0 6px 16px rgba(225, 29, 72, 0.35);
+}
+
+.btn-submit .btn-arrow-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.btn-submit:hover .btn-arrow-icon {
+  transform: translateX(5px);
+}
+
+.btn-submit:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.4), 0 8px 24px rgba(225, 29, 72, 0.4);
 }
 
 .roles-info {
@@ -180,4 +216,397 @@ body {
   height: 6px;
   border-radius: 50%;
   background: var(--primary);
+}
+
+/* --- Nuevos componentes: Bienvenida, Matrícula y Activación --- */
+.top-nav-bar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 6px;
+}
+
+.btn-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  min-height: 36px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  color: #e2e8f0;
+  text-decoration: none;
+  font-size: 0.84rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.btn-back-link svg {
+  flex-shrink: 0;
+  color: #cbd5e1;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.btn-back-link:hover {
+  background: rgba(236, 72, 153, 0.12);
+  border-color: rgba(236, 72, 153, 0.45);
+  color: #fdf2f8;
+  box-shadow: 0 2px 10px rgba(236, 72, 153, 0.2);
+  transform: translateX(-2px);
+}
+
+.btn-back-link:hover svg {
+  color: var(--primary);
+  transform: translateX(-1px);
+}
+
+.btn-back-link:focus-visible {
+  outline: none;
+  background: rgba(236, 72, 153, 0.15);
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.35);
+  color: #ffffff;
+}
+
+.btn-back-link:focus-visible svg {
+  color: var(--primary);
+}
+
+.section-heading {
+  margin-bottom: 22px;
+  text-align: left;
+}
+
+.section-heading h2 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: -0.01em;
+}
+
+.section-heading p {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-top: 5px;
+}
+
+.welcome-options {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.welcome-option-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  text-decoration: none;
+  color: inherit;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.welcome-option-card:hover {
+  background: rgba(236, 72, 153, 0.06);
+  border-color: rgba(236, 72, 153, 0.4);
+  transform: translateY(-2px);
+}
+
+.welcome-option-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--primary);
+}
+
+.welcome-option-text h3 {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 3px;
+}
+
+.welcome-option-text p {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+/* Ficha del Alumno */
+.student-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 20px;
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  color: #34d399;
+  font-size: 0.78rem;
+  font-weight: 600;
+  margin-bottom: 18px;
+}
+
+.status-dot {
+  font-size: 0.6rem;
+  color: #10b981;
+}
+
+.student-info-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.student-info-table tr {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.student-info-table tr:last-child {
+  border-bottom: none;
+}
+
+.student-info-table td {
+  padding: 12px 18px;
+  font-size: 0.88rem;
+}
+
+.student-info-table td.label-cell {
+  width: 36%;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.student-info-table td.value-cell {
+  color: #ffffff;
+  font-weight: 600;
+  word-break: break-word;
+}
+
+.table-scroll-hint-wrapper {
+  display: flex;
+  justify-content: center;
+  margin-top: -18px;
+  margin-bottom: 20px;
+  position: relative;
+  z-index: 5;
+}
+
+.btn-scroll-down {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #141522;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.btn-scroll-down:hover {
+  transform: translateY(2px);
+  background: #1e2033;
+}
+
+.countdown-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #fce7f3;
+  background: rgba(236, 72, 153, 0.12);
+  border: 1px solid rgba(236, 72, 153, 0.25);
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.countdown-timer-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(236, 72, 153, 0.08);
+  border: 1px solid rgba(236, 72, 153, 0.25);
+  border-radius: 10px;
+  padding: 10px 16px;
+  margin-bottom: 20px;
+}
+
+.countdown-timer-label {
+  font-size: 0.84rem;
+  color: #fce7f3;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.countdown-timer-value {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--primary);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.05em;
+}
+
+.footer-support-hint {
+  margin-top: 20px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+/* ==========================================================================
+   Bloque Secundario: Acceso y Activación Estudiantil en Login
+   ========================================================================== */
+.student-access-block {
+  margin-top: 26px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.student-access-card {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 14px;
+  padding: 16px 18px;
+  text-align: center;
+  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.student-access-card:hover {
+  background: rgba(236, 72, 153, 0.03);
+  border-color: rgba(236, 72, 153, 0.25);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+}
+
+.student-access-text {
+  font-size: 0.88rem;
+  color: #cbd5e1;
+  font-weight: 500;
+  line-height: 1.45;
+  margin-bottom: 10px;
+}
+
+.student-access-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  color: var(--primary);
+  font-weight: 700;
+  font-size: 0.92rem;
+  text-decoration: none;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: rgba(236, 72, 153, 0.08);
+  border: 1px solid rgba(236, 72, 153, 0.2);
+  min-height: 40px;
+  transition: all 0.2s ease;
+}
+
+.student-access-link svg {
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.student-access-link:hover {
+  background: rgba(236, 72, 153, 0.16);
+  border-color: rgba(236, 72, 153, 0.45);
+  color: #fdf2f8;
+  transform: translateY(-1px);
+}
+
+.student-access-link:hover svg {
+  transform: translateX(3px);
+}
+
+.student-access-link:focus-visible {
+  outline: none;
+  background: rgba(236, 72, 153, 0.2);
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.35);
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   Soporte Accesible para Mensajes de Validación en Contenedores Oscuros
+   ========================================================================== */
+.login-container input[aria-invalid="true"],
+.login-container input.form-input[aria-invalid="true"],
+.login-container input[aria-invalid="true"]:not([type="hidden"]),
+.login-container .form-input.vqr-input-error,
+.login-container .vqr-input-error {
+  border-color: #f43f5e !important;
+  background-color: rgba(225, 29, 72, 0.12) !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.25) !important;
+}
+
+.login-container .vqr-mensaje-error:empty {
+  display: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  height: 0 !important;
+}
+
+.login-container .vqr-mensaje-error:empty::before {
+  content: none !important;
+  display: none !important;
+}
+
+.login-container .vqr-mensaje-error:not(:empty) {
+  color: #fda4af !important;
+  font-size: 0.82rem !important;
+  font-weight: 500 !important;
+  margin-top: 8px !important;
+  line-height: 1.35 !important;
+  display: flex !important;
+  align-items: flex-start !important;
+  gap: 0.35rem !important;
+  width: 100% !important;
+  flex-basis: 100% !important;
+  box-sizing: border-box !important;
+}
+
+/* ==========================================================================
+   Adaptabilidad Móvil Específica
+   ========================================================================== */
+@media (max-width: 480px) {
+  body {
+    padding: 14px 10px;
+  }
+
+  .login-container {
+    padding: 24px 18px;
+    border-radius: 18px;
+  }
+
+  .btn-back-link {
+    padding: 6px 10px;
+    font-size: 0.8rem;
+  }
+
+  .student-access-card {
+    padding: 14px 12px;
+  }
+
+  .student-access-link {
+    width: 100%;
+    box-sizing: border-box;
+  }
 }

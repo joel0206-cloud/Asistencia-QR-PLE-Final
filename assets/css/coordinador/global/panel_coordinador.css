@@ -1867,6 +1867,88 @@ body {
   background: #047857;
 }
 
+.btn-success-confirm {
+  padding: 0.65rem 1.25rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #ffffff;
+  background: #059669;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(5, 150, 105, 0.25);
+  transition: var(--transition, all 0.2s ease);
+}
+
+.btn-success-confirm:hover {
+  background: #047857;
+  transform: translateY(-1px);
+}
+
+/* ==========================================================================
+   Detalles del Modal de Confirmación de Cambio de Estado (Desactivar / Activar)
+   Estandarizado según el modelo de Carreras
+   ========================================================================== */
+.confirmar-pregunta {
+  font-size: 0.98rem;
+  line-height: 1.55;
+  color: var(--text-main, #262626);
+  margin-bottom: 0.85rem;
+}
+
+.confirmar-detalle-box {
+  padding: 0.85rem 1rem;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  margin-top: 0.5rem;
+}
+
+.confirmar-detalle-box.warning-info {
+  background: #fffbeb;
+  border-color: #fde68a;
+  color: #92400e;
+}
+
+.confirmar-detalle-box.success-info {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+  color: #065f46;
+}
+
+.confirmar-detalle-texto {
+  font-size: 0.88rem;
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* ==========================================================================
+   Pie de Tabla Estandarizado con Contador de Registros (Modelo Niveles/Carreras)
+   ========================================================================== */
+.table-footer {
+  padding: 0.9rem 1.4rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--bg-body, #faf5f8);
+  border-top: 1px solid var(--border-color, #fbcfe8);
+  font-size: 0.85rem;
+  color: var(--text-muted, #737373);
+}
+
+.table-footer strong {
+  color: var(--text-main, #262626);
+  font-weight: 700;
+}
+  border-radius: 10px;
+  cursor: pointer;
+  transition: var(--transition, all 0.2s ease);
+}
+
+.btn-success:hover {
+  background: #047857;
+}
+
 /* ==========================================================================
    Mensajes Emergentes Flotantes Universales (Toasts / Popups)
    Reemplaza los banners estáticos empujadores en todos los módulos
@@ -2179,6 +2261,50 @@ body {
 .modal-header .btn-cerrar-modal:focus-visible {
   outline: 2px solid #db2777 !important;
   outline-offset: 2px !important;
+}
+
+/* ==========================================================================
+   Tooltips Flotantes para Botones de Acción
+   ========================================================================== */
+.vqr-floating-tooltip {
+  position: fixed;
+  z-index: 10000;
+  pointer-events: none;
+  background: rgba(15, 23, 42, 0.94);
+  color: #f8fafc;
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  padding: 0.38rem 0.65rem;
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(255, 255, 255, 0.1);
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(4px);
+  transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s ease;
+}
+
+.vqr-floating-tooltip.visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.vqr-floating-tooltip.placement-bottom {
+  transform: translateY(-4px);
+}
+
+.vqr-floating-tooltip.placement-bottom.visible {
+  transform: translateY(0);
+}
+
+/* Ajustes en Modo Oscuro */
+html[data-theme="oscuro"] .vqr-floating-tooltip {
+  background: rgba(30, 41, 59, 0.96);
+  color: #f1f5f9;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.12);
 }
 
 

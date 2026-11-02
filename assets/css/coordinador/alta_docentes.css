@@ -1080,8 +1080,39 @@
 }
 
 /* ==========================================================================
-   Tabla de Gestión Docente
+   Tabla de Gestión Docente (Estandarizada estilo Niveles / Carreras)
    ========================================================================== */
+.table-card {
+  background: var(--bg-card, #ffffff);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.table-card .ad-table-container {
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+
+.table-footer {
+  padding: 0.9rem 1.4rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #faf5f8;
+  border-top: 1px solid var(--border-color);
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.table-footer strong {
+  color: var(--text-main);
+  font-weight: 700;
+}
+
 .ad-table-container {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
@@ -1232,11 +1263,13 @@
 .btn-table-action {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  padding: 0.45rem 0.75rem;
-  border-radius: 8px;
-  font-size: 0.78rem;
-  font-weight: 600;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0;
+  border-radius: 9px;
   cursor: pointer;
   border: 1px solid transparent;
   transition: var(--transition);

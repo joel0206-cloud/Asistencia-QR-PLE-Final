@@ -439,4 +439,115 @@ document.addEventListener('DOMContentLoaded', () => {
     if (closeBtn) closeBtn.addEventListener('click', cerrar);
     setTimeout(cerrar, 4500);
   });
+
+  /* ==========================================================================
+     Sistema Global de Tooltips Flotantes para Botones de Acción
+     ========================================================================== */
+  const tooltipGlobal = document.createElement('div');
+  tooltipGlobal.className = 'vqr-floating-tooltip';
+  tooltipGlobal.setAttribute('role', 'tooltip');
+  tooltipGlobal.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(tooltipGlobal);
+
+  let tooltipTargetActual = null;
+
+  const posicionarTooltip = (target) => {
+    const rect = target.getBoundingClientRect();
+    const tooltipRect = tooltipGlobal.getBoundingClientRect();
+    const paddingPantalla = 8;
+
+    // Calcular posición centrada horizontalmente respecto al elemento
+    let left = rect.left + rect.width / 2 - tooltipRect.width / 2;
+    if (left < paddingPantalla) {
+      left = paddingPantalla;
+    } else if (left + tooltipRect.width > window.innerWidth - paddingPantalla) {
+      left = window.innerWidth - tooltipRect.width - paddingPantalla;
+    }
+
+    // Por defecto arriba del botón; si no cabe arriba, mostrar abajo
+    let top = rect.top - tooltipRect.height - 8;
+    tooltipGlobal.classList.remove('placement-bottom');
+
+    if (top < paddingPantalla) {
+      top = rect.bottom + 8;
+      tooltipGlobal.classList.add('placement-bottom');
+    }
+
+    tooltipGlobal.style.left = `${Math.round(left)}px`;
+    tooltipGlobal.style.top = `${Math.round(top)}px`;
+  };
+
+  const obtenerTextoTooltip = (target) => {
+    // Si es un botón de acción de tabla, mostrar texto directo y conciso
+    if (target.classList.contains('edit') || target.classList.contains('editar') || target.classList.contains('btn-edit-carrera') || target.classList.contains('btn-edit-nivel') || target.classList.contains('btn-editar-periodo') || target.classList.contains('btn-editar-grupo') || target.classList.contains('btn-editar-alumno') || target.classList.contains('btn-edit-docente')) {
+      return 'Editar';
+    }
+    if (target.classList.contains('toggle-activate') || target.classList.contains('activar')) {
+      return 'Activar';
+    }
+    if (target.classList.contains('toggle-deactivate') || target.classList.contains('desactivar')) {
+      return 'Desactivar';
+    }
+    if (target.classList.contains('reasignar') || target.classList.contains('btn-reasignar')) {
+      return 'Reasignar';
+    }
+    if (target.classList.contains('alumnos') || target.classList.contains('btn-alumnos-grupo')) {
+      return 'Inscribir alumno';
+    }
+    return target.getAttribute('data-tooltip') || target.getAttribute('title') || '';
+  };
+
+  const mostrarTooltip = (target) => {
+    const texto = obtenerTextoTooltip(target);
+    if (!texto || !texto.trim()) return;
+
+    // Si tiene title nativo, lo guardamos temporalmente en data-tooltip para que el navegador no muestre el title por defecto
+    if (target.hasAttribute('title')) {
+      target.setAttribute('data-tooltip-original', target.getAttribute('title'));
+      target.removeAttribute('title');
+    }
+
+    tooltipTargetActual = target;
+    tooltipGlobal.textContent = texto;
+    tooltipGlobal.classList.add('visible');
+    tooltipGlobal.setAttribute('aria-hidden', 'false');
+
+    posicionarTooltip(target);
+  };
+
+  const ocultarTooltip = () => {
+    if (!tooltipTargetActual) return;
+    tooltipGlobal.classList.remove('visible');
+    tooltipGlobal.setAttribute('aria-hidden', 'true');
+    tooltipTargetActual = null;
+  };
+
+  // Delegación de eventos para capturar elementos estáticos y dinámicos (.btn-table-action, .btn-action-sm, [data-tooltip])
+  document.addEventListener('pointerenter', (e) => {
+    const target = e.target.closest && e.target.closest('.btn-table-action, .btn-action-sm, [data-tooltip]');
+    if (target) {
+      mostrarTooltip(target);
+    }
+  }, true);
+
+  document.addEventListener('pointerleave', (e) => {
+    if (tooltipTargetActual && (!e.target.closest || !e.target.closest('.btn-table-action, .btn-action-sm, [data-tooltip]'))) {
+      ocultarTooltip();
+    }
+  }, true);
+
+  document.addEventListener('focusin', (e) => {
+    const target = e.target.closest && e.target.closest('.btn-table-action, .btn-action-sm, [data-tooltip]');
+    if (target) {
+      mostrarTooltip(target);
+    }
+  });
+
+  document.addEventListener('focusout', () => {
+    ocultarTooltip();
+  });
+
+  // Si se hace clic o scroll, ocultar inmediatamente el tooltip
+  window.addEventListener('scroll', ocultarTooltip, true);
+  document.addEventListener('pointerdown', ocultarTooltip);
 });

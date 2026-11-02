@@ -88,8 +88,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // Generación segura de hash mediante algoritmo nativo
             $hash = password_hash($password, PASSWORD_DEFAULT);
 
-            // Verificación para evitar duplicados en numero_docente o correo
-            $stmtVerif = $pdo->prepare("SELECT COUNT(*) FROM usuarios WHERE numero_docente = :num OR correo_institucional = :email");
+            // Verificación para evitar duplicados en numero_identificador o correo
+            $stmtVerif = $pdo->prepare("SELECT COUNT(*) FROM usuarios WHERE numero_identificador = :num OR correo_institucional = :email");
             $stmtVerif->execute([
                 ':num'   => 'DEV-COORD-001',
                 ':email' => 'coordinador.dev@itsjc.edu.mx'
@@ -100,7 +100,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             } else {
                 // Inserción preparada con datos de desarrollo autorizados
                 $sqlInsert = "INSERT INTO usuarios (
-                    numero_docente,
+                    numero_identificador,
                     id_rol,
                     nombre,
                     apellido_paterno,
@@ -110,7 +110,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     contrasena_hash,
                     estado
                 ) VALUES (
-                    :numero_docente,
+                    :numero_identificador,
                     :id_rol,
                     :nombre,
                     :apellido_paterno,
@@ -123,7 +123,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 $stmtInsert = $pdo->prepare($sqlInsert);
                 $ejecutado = $stmtInsert->execute([
-                    ':numero_docente'       => 'DEV-COORD-001',
+                    ':numero_identificador' => 'DEV-COORD-001',
                     ':id_rol'               => 1, // Rol Coordinador verificado
                     ':nombre'               => 'Coordinador',
                     ':apellido_paterno'     => 'Desarrollo',

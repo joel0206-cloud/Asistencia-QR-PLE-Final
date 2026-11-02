@@ -164,7 +164,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     // -------------------------------------------------------------
-    // 4. Apertura y llenado de Modal Toggle Estado
+    // 4. Apertura y llenado de Modal Toggle Estado (Estandarizado modelo Carreras)
     // -------------------------------------------------------------
     document.querySelectorAll('.btn-toggle-estado').forEach(btn => {
         btn.addEventListener('click', function () {
@@ -174,34 +174,56 @@ document.addEventListener('DOMContentLoaded', function () {
 
             if (formToggle) {
                 const inputMatricula = formToggle.querySelector('#toggle_matricula');
-                const textMatricula = formToggle.querySelector('#toggle_matricula_texto');
-                const textNombre = formToggle.querySelector('#toggle_nombre_texto');
-                const textAccion = formToggle.querySelector('#toggle_accion_texto');
                 const btnSubmit = formToggle.querySelector('#btnSubmitToggle');
-                const boxAdvertencia = formToggle.querySelector('#toggle_advertencia_box');
+                const textoConfirmar = formToggle.querySelector('#confirmarTextoEstadoAlumno');
+                const detalleBox = formToggle.querySelector('#confirmarDetalleBoxAlumno');
+                const detalleTexto = formToggle.querySelector('#confirmarDetalleTextoAlumno');
+                const iconoModal = document.getElementById('iconoModalToggleAlumno');
+                const tituloModal = document.getElementById('textoTituloModalToggleAlumno');
 
                 if (inputMatricula) inputMatricula.value = matricula;
-                if (textMatricula) textMatricula.textContent = matricula;
-                if (textNombre) textNombre.textContent = nombreCompleto;
 
-                if (estadoActual === 'Activo') {
-                    if (textAccion) textAccion.textContent = 'desactivar';
-                    if (btnSubmit) {
-                        btnSubmit.textContent = 'Confirmar Desactivación';
-                        btnSubmit.className = 'btn-danger';
+                const esDesactivar = estadoActual === 'Activo';
+                const accionTexto = esDesactivar ? 'desactivar' : 'activar';
+                const accionCap = esDesactivar ? 'Desactivar' : 'Activar';
+
+                if (tituloModal) {
+                    tituloModal.textContent = 'Confirmar ' + accionCap + ' Alumno';
+                }
+
+                if (iconoModal) {
+                    iconoModal.style.color = esDesactivar ? '#dc2626' : '#059669';
+                }
+
+                if (textoConfirmar) {
+                    textoConfirmar.textContent = '';
+                    textoConfirmar.appendChild(
+                        document.createTextNode('¿Está seguro de que desea ' + accionTexto + ' al alumno «')
+                    );
+                    const strongNombre = document.createElement('strong');
+                    strongNombre.textContent = nombreCompleto;
+                    textoConfirmar.appendChild(strongNombre);
+                    textoConfirmar.appendChild(document.createTextNode('»?'));
+                }
+
+                if (detalleBox && detalleTexto) {
+                    detalleBox.className = 'confirmar-detalle-box ' + (esDesactivar ? 'warning-info' : 'success-info');
+                    if (esDesactivar) {
+                        detalleTexto.textContent =
+                            'El alumno con matrícula ' +
+                            matricula +
+                            ' cambiará su estado a Inactivo y no podrá ser seleccionado en nuevas asistencias o grupos activos mientras permanezca inactivo, pero todos sus registros y asistencias históricas se conservarán intactos.';
+                    } else {
+                        detalleTexto.textContent =
+                            'El alumno con matrícula ' +
+                            matricula +
+                            ' actualizará su estado a Activo y volverá a estar disponible para participar en nuevas asignaciones y asistencias escolares.';
                     }
-                    if (boxAdvertencia) {
-                        boxAdvertencia.innerHTML = '<strong>Advertencia:</strong> El alumno quedará inactivo. No podrá ser seleccionado en nuevas asistencias o grupos activos mientras permanezca inactivo.';
-                    }
-                } else {
-                    if (textAccion) textAccion.textContent = 'activar';
-                    if (btnSubmit) {
-                        btnSubmit.textContent = 'Confirmar Activación';
-                        btnSubmit.className = 'btn-success';
-                    }
-                    if (boxAdvertencia) {
-                        boxAdvertencia.innerHTML = '<strong>Información:</strong> El alumno se habilitará nuevamente en el directorio para participar en asignaciones y asistencias.';
-                    }
+                }
+
+                if (btnSubmit) {
+                    btnSubmit.textContent = 'Sí, ' + accionCap + ' Alumno';
+                    btnSubmit.className = esDesactivar ? 'btn-danger' : 'btn-success-confirm';
                 }
             }
 

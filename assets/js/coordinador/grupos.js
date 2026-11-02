@@ -69,7 +69,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     if (contadorGrupos) {
-      contadorGrupos.textContent = `Mostrando ${visibles} de ${total} grupos`;
+      contadorGrupos.innerHTML = `Mostrando <strong id="visibleRecordsCount">${visibles}</strong> de ${total} grupo${total === 1 ? '' : 's'} en catálogo`;
     }
 
     if (sinResultados) {
@@ -200,38 +200,51 @@ document.addEventListener('DOMContentLoaded', () => {
     const inputId = document.getElementById('confirmarIdGrupo');
     const textoMensaje = document.getElementById('confirmarTextoEstado');
     const btnSubmit = document.getElementById('btnSubmitCambioEstado');
+    const iconoModal = document.getElementById('iconoModalConfirmarGrupo');
+    const tituloModal = document.getElementById('textoTituloModalConfirmarGrupo');
+    const detalleBox = document.getElementById('confirmarDetalleBoxGrupo');
+    const detalleTexto = document.getElementById('confirmarDetalleTextoGrupo');
 
     if (inputId) inputId.value = idGrupo;
 
-    const accion = (estadoActual === 'Activo') ? 'desactivar' : 'activar';
-    const accionCap = (estadoActual === 'Activo') ? 'Desactivar' : 'Activar';
+    const esDesactivar = (estadoActual === 'Activo');
+    const accion = esDesactivar ? 'desactivar' : 'activar';
+    const accionCap = esDesactivar ? 'Desactivar' : 'Activar';
+
+    if (tituloModal) {
+      tituloModal.textContent = `Confirmar ${accionCap} Grupo`;
+    }
+
+    if (iconoModal) {
+      iconoModal.style.color = esDesactivar ? '#dc2626' : '#059669';
+    }
 
     if (textoMensaje) {
       textoMensaje.replaceChildren();
       textoMensaje.append(document.createTextNode(`¿Está seguro de que desea ${accion} el grupo «`));
-
       const nombreDestacado = document.createElement('strong');
       nombreDestacado.textContent = nombreGrupo;
       textoMensaje.append(nombreDestacado, document.createTextNode('»?'));
+    }
 
-      if (estadoActual === 'Activo' && dependencias > 0) {
-        textoMensaje.append(document.createElement('br'), document.createElement('br'));
+    const textoDeps = (dependencias === 1) ? '1 asignación vinculada' : `${dependencias} asignaciones vinculadas`;
 
-        const notaDependencias = document.createElement('span');
-        notaDependencias.style.color = '#b91c1c';
-        notaDependencias.style.fontSize = '0.88rem';
-        notaDependencias.textContent = `Nota importante: Este grupo cuenta con ${dependencias} asignación(es) vinculadas. No se borrará ningún dato, pero quedará marcado como inactivo.`;
-        textoMensaje.append(notaDependencias);
+    if (detalleBox && detalleTexto) {
+      detalleBox.className = 'confirmar-detalle-box ' + (esDesactivar ? 'warning-info' : 'success-info');
+      if (esDesactivar) {
+        if (dependencias > 0) {
+          detalleTexto.textContent = `Este grupo cuenta con ${textoDeps}. Al desactivarlo no se borrará ningún dato ni historial de asistencias, pero cambiará a Inactivo y no admitirá nuevas asistencias.`;
+        } else {
+          detalleTexto.textContent = 'Este grupo no cuenta con asignaciones activas. Al desactivarlo, cambiará a Inactivo y no estará disponible para nuevas asignaciones.';
+        }
+      } else {
+        detalleTexto.textContent = `Este grupo cuenta con ${textoDeps}. Al reactivarlo, volverá al estado Activo y estará listo para asignaciones y registro de asistencias.`;
       }
     }
 
     if (btnSubmit) {
       btnSubmit.textContent = `Sí, ${accionCap} Grupo`;
-      if (estadoActual === 'Activo') {
-        btnSubmit.className = 'btn-danger';
-      } else {
-        btnSubmit.className = 'btn-success';
-      }
+      btnSubmit.className = esDesactivar ? 'btn-danger' : 'btn-success-confirm';
     }
 
     abrirModal(modalConfirmar);

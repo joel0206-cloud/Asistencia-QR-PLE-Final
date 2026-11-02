@@ -105,7 +105,7 @@ function abreviarCarreraAlumno(string $carrera): string
   <link rel="stylesheet" href="../../assets/css/compartido/validaciones.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/validaciones.css') ?>">
   <link rel="stylesheet" href="../../assets/css/coordinador/alumnos.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/alumnos.css') ?>">
   <link rel="stylesheet" href="../../assets/css/compartido/modo_oscuro.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/modo_oscuro.css') ?>">
-  <link rel="stylesheet" href="../../assets/css/coordinador/global/mobile_coordinador.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/global/mobile_coordinador.css') ?>">
+  <link rel="stylesheet" href="../../assets/css/compartido/mobile.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/mobile.css') ?>">
 </head>
 
 <body class="preload">
@@ -364,9 +364,6 @@ function abreviarCarreraAlumno(string $carrera): string
 
         <!-- Tabla de Alumnos -->
         <section class="tabla-contenedor" aria-label="Listado de alumnos">
-          <div class="tabla-cabecera-info">
-            <span>Mostrando <strong id="contadorFilasVisibles"><?= count($alumnos) ?></strong> alumnos registrados</span>
-          </div>
           <div class="tabla-scroll">
             <table class="tabla-alumnos" id="tablaAlumnos">
               <thead>
@@ -458,7 +455,8 @@ function abreviarCarreraAlumno(string $carrera): string
                         <div class="table-actions-cell" style="justify-content: center;">
                           <!-- Botón Editar -->
                           <button type="button" class="btn-table-action edit btn-editar-alumno"
-                            title="Editar datos del alumno"
+                            title="Editar alumno: <?= htmlspecialchars($nombreCompleto, ENT_QUOTES, 'UTF-8') ?>"
+                            aria-label="Editar alumno <?= htmlspecialchars($nombreCompleto, ENT_QUOTES, 'UTF-8') ?>"
                             data-matricula="<?= htmlspecialchars($al['matricula'], ENT_QUOTES, 'UTF-8') ?>"
                             data-nombre="<?= htmlspecialchars($al['nombre'], ENT_QUOTES, 'UTF-8') ?>"
                             data-ap-paterno="<?= htmlspecialchars($al['apellido_paterno'], ENT_QUOTES, 'UTF-8') ?>"
@@ -469,36 +467,36 @@ function abreviarCarreraAlumno(string $carrera): string
                             data-semestre="<?= (int) ($al['semestre_actual'] ?? 1) ?>"
                             data-grupo="<?= htmlspecialchars($al['grupo_academico'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
                             data-sede="<?= htmlspecialchars($al['sede_modalidad'] ?? 'Presencial', ENT_QUOTES, 'UTF-8') ?>">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                               <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
                               <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
                             </svg>
-                            <span>Editar</span>
                           </button>
 
                           <!-- Botón Activar / Desactivar según estado -->
                           <?php if ($al['estado'] === 'Activo'): ?>
                             <button type="button" class="btn-table-action toggle-deactivate btn-toggle-estado"
-                              title="Desactivar alumno"
+                              title="Desactivar alumno: <?= htmlspecialchars($nombreCompleto, ENT_QUOTES, 'UTF-8') ?>"
+                              aria-label="Desactivar alumno <?= htmlspecialchars($nombreCompleto, ENT_QUOTES, 'UTF-8') ?>"
                               data-matricula="<?= htmlspecialchars($al['matricula'], ENT_QUOTES, 'UTF-8') ?>"
                               data-nombre-completo="<?= htmlspecialchars($nombreCompleto, ENT_QUOTES, 'UTF-8') ?>"
                               data-estado-actual="Activo">
-                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <circle cx="12" cy="12" r="10"></circle>
-                                <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
+                                <line x1="8" y1="12" x2="16" y2="12"></line>
                               </svg>
-                              <span>Desactivar</span>
                             </button>
                           <?php else: ?>
                             <button type="button" class="btn-table-action toggle-activate btn-toggle-estado"
-                              title="Activar alumno"
+                              title="Activar alumno: <?= htmlspecialchars($nombreCompleto, ENT_QUOTES, 'UTF-8') ?>"
+                              aria-label="Activar alumno <?= htmlspecialchars($nombreCompleto, ENT_QUOTES, 'UTF-8') ?>"
                               data-matricula="<?= htmlspecialchars($al['matricula'], ENT_QUOTES, 'UTF-8') ?>"
                               data-nombre-completo="<?= htmlspecialchars($nombreCompleto, ENT_QUOTES, 'UTF-8') ?>"
                               data-estado-actual="Inactivo">
-                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <polyline points="20 6 9 17 4 12"></polyline>
+                              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                                <polyline points="22 4 12 14.01 9 11.01"></polyline>
                               </svg>
-                              <span>Activar</span>
                             </button>
                           <?php endif; ?>
                         </div>
@@ -522,6 +520,14 @@ function abreviarCarreraAlumno(string $carrera): string
                 </tr>
               </tbody>
             </table>
+          </div>
+
+          <!-- Pie de la Tabla con Contador de Registros (Estilo Niveles) -->
+          <div class="table-footer">
+            <span>
+              Mostrando <strong id="contadorFilasVisibles"><?= count($alumnos) ?></strong> de <?= count($alumnos) ?> alumnos en catálogo
+            </span>
+            <span>ASISTENCIA QR &bull; Programa de Inglés</span>
           </div>
         </section>
       </div>

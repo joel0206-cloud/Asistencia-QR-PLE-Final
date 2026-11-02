@@ -78,7 +78,7 @@ $queryExportBase = !empty($paramsExport) ? '&' . http_build_query($paramsExport)
   <link rel="stylesheet" href="../../assets/css/compartido/validaciones.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/validaciones.css') ?>">
   <link rel="stylesheet" href="../../assets/css/coordinador/niveles.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/niveles.css') ?>">
   <link rel="stylesheet" href="../../assets/css/compartido/modo_oscuro.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/modo_oscuro.css') ?>">
-  <link rel="stylesheet" href="../../assets/css/coordinador/global/mobile_coordinador.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/global/mobile_coordinador.css') ?>">
+  <link rel="stylesheet" href="../../assets/css/compartido/mobile.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/mobile.css') ?>">
 </head>
 
 <body class="preload">
@@ -278,9 +278,10 @@ $queryExportBase = !empty($paramsExport) ? '&' . http_build_query($paramsExport)
 
               <!-- Botón Primario para Registrar Nivel -->
               <button type="button" class="btn-primary-action" id="btnOpenNewModal">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                  <line x1="12" y1="5" x2="12" y2="19"></line>
-                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="12" y1="8" x2="12" y2="16"></line>
+                  <line x1="8" y1="12" x2="16" y2="12"></line>
                 </svg>
                 Nuevo Nivel
               </button>
@@ -350,13 +351,12 @@ $queryExportBase = !empty($paramsExport) ? '&' . http_build_query($paramsExport)
                           <!-- Botón Editar (Abre Modal) -->
                           <button type="button" class="btn-table-action edit btn-edit-nivel"
                             data-id="<?= $id ?>" data-codigo="<?= $codigo ?>"
-                            title="Editar código del nivel <?= $codigo ?>"
+                            title="Editar nivel: <?= $codigo ?>"
                             aria-label="Editar nivel <?= $codigo ?>">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                               <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
                               <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
                             </svg>
-                            <span>Editar</span>
                           </button>
 
                           <!-- Botón Activar / Desactivar (Abre Modal de Confirmación) -->
@@ -365,26 +365,24 @@ $queryExportBase = !empty($paramsExport) ? '&' . http_build_query($paramsExport)
                               class="btn-table-action toggle-deactivate btn-toggle-estado-nivel"
                               data-id="<?= $id ?>" data-codigo="<?= $codigo ?>"
                               data-estado="<?= $estado ?>" data-grupos="<?= $totalG ?>"
-                              title="Desactivar nivel <?= $codigo ?>"
+                              title="Desactivar nivel: <?= $codigo ?>"
                               aria-label="Desactivar nivel <?= $codigo ?>">
-                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <circle cx="12" cy="12" r="10"></circle>
-                                <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
+                                <line x1="8" y1="12" x2="16" y2="12"></line>
                               </svg>
-                              <span>Desactivar</span>
                             </button>
                           <?php else: ?>
                             <button type="button"
                               class="btn-table-action toggle-activate btn-toggle-estado-nivel"
                               data-id="<?= $id ?>" data-codigo="<?= $codigo ?>"
                               data-estado="<?= $estado ?>" data-grupos="<?= $totalG ?>"
-                              title="Activar nivel <?= $codigo ?>"
+                              title="Activar nivel: <?= $codigo ?>"
                               aria-label="Activar nivel <?= $codigo ?>">
-                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
                                 <polyline points="22 4 12 14.01 9 11.01"></polyline>
                               </svg>
-                              <span>Activar</span>
                             </button>
                           <?php endif; ?>
                         </div>

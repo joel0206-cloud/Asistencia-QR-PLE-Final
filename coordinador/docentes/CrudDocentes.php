@@ -28,13 +28,13 @@ function procesarToggleEstado(PDO $pdo): ?array
     }
 
     $numDoc = mb_strtoupper(trim(campoPost('numero_docente')), 'UTF-8');
-    $stmtBusq = $pdo->prepare('SELECT estado, nombre, apellido_paterno FROM usuarios WHERE numero_docente = :num AND id_rol = 2 LIMIT 1');
+    $stmtBusq = $pdo->prepare('SELECT estado, nombre, apellido_paterno FROM usuarios WHERE numero_identificador = :num AND id_rol = 2 LIMIT 1');
     $stmtBusq->execute([':num' => $numDoc]);
     $docenteFila = $stmtBusq->fetch(PDO::FETCH_ASSOC);
 
     if ($docenteFila) {
         $nuevoEstado = ($docenteFila['estado'] === 'Activo') ? 'Inactivo' : 'Activo';
-        $stmtUpd = $pdo->prepare('UPDATE usuarios SET estado = :nuevo WHERE numero_docente = :num AND id_rol = 2');
+        $stmtUpd = $pdo->prepare('UPDATE usuarios SET estado = :nuevo WHERE numero_identificador = :num AND id_rol = 2');
         $stmtUpd->execute([':nuevo' => $nuevoEstado, ':num' => $numDoc]);
 
         $_SESSION[CSRF_CLAVE_ALTA] = bin2hex(random_bytes(32));
@@ -137,7 +137,7 @@ function procesarEdicionDocente(PDO $pdo): ?array
     }
 
     // Verificar que no choque con correo de otro usuario
-    $stmtCor = $pdo->prepare('SELECT numero_docente FROM usuarios WHERE correo_institucional = :correo AND numero_docente != :num LIMIT 1');
+    $stmtCor = $pdo->prepare('SELECT numero_identificador FROM usuarios WHERE correo_institucional = :correo AND numero_identificador != :num LIMIT 1');
     $stmtCor->execute([':correo' => $correo, ':num' => $numDoc]);
     if ($stmtCor->fetch()) {
         return [
@@ -147,7 +147,7 @@ function procesarEdicionDocente(PDO $pdo): ?array
         ];
     }
 
-    // Actualización: numero_docente e id_rol NUNCA se alteran
+    // Actualización: identificador e id_rol NUNCA se alteran
     $stmtUpdDoc = $pdo->prepare(
         'UPDATE usuarios
             SET nombre = :nom,
@@ -155,7 +155,7 @@ function procesarEdicionDocente(PDO $pdo): ?array
                 apellido_materno = :apMat,
                 correo_institucional = :correo,
                 telefono = :tel
-          WHERE numero_docente = :num AND id_rol = 2'
+          WHERE numero_identificador = :num AND id_rol = 2'
     );
     $stmtUpdDoc->execute([
         ':nom' => $nom,
@@ -260,9 +260,9 @@ function procesarAltaIndividual(PDO $pdo, bool $rolDisponible, array &$valores):
     if (empty($errores)) {
         try {
             $stmtDup = $pdo->prepare(
-                'SELECT numero_docente, correo_institucional
+                'SELECT numero_identificador AS numero_docente, correo_institucional
                    FROM usuarios
-                  WHERE numero_docente = :numero OR correo_institucional = :correo'
+                  WHERE numero_identificador = :numero OR correo_institucional = :correo'
             );
             $stmtDup->execute([
                 ':numero' => $valores['numero_docente'],
@@ -294,15 +294,15 @@ function procesarAltaIndividual(PDO $pdo, bool $rolDisponible, array &$valores):
         try {
             $stmtInsert = $pdo->prepare(
                 'INSERT INTO usuarios (
-                    numero_docente, id_rol, nombre, apellido_paterno, apellido_materno,
+                    numero_identificador, id_rol, nombre, apellido_paterno, apellido_materno,
                     telefono, correo_institucional, contrasena_hash, estado
                 ) VALUES (
-                    :numero_docente, :id_rol, :nombre, :apellido_paterno, :apellido_materno,
+                    :numero_identificador, :id_rol, :nombre, :apellido_paterno, :apellido_materno,
                     :telefono, :correo_institucional, :contrasena_hash, :estado
                 )'
             );
             $stmtInsert->execute([
-                ':numero_docente' => $valores['numero_docente'],
+                ':numero_identificador' => $valores['numero_docente'],
                 ':id_rol' => ID_ROL_DOCENTE,
                 ':nombre' => $valores['nombre'],
                 ':apellido_paterno' => $valores['apellido_paterno'],

@@ -16,14 +16,14 @@ function iniciarSesionSegura(): void {
 }
 
 /**
- * Resuelve la URL o ruta relativa al archivo index.php (login)
+ * Resuelve la URL o ruta relativa al archivo login.php
  * calculando la distancia de directorios entre el script en ejecución y la raíz.
  * No depende de nombres estáticos de carpetas ni de nombres de Virtual Hosts.
  */
 function obtenerRutaLogin(): string {
     // Si se invoca desde CLI (por ejemplo en tests sintácticos)
     if (php_sapi_name() === 'cli' || empty($_SERVER['SCRIPT_FILENAME'])) {
-        return 'index.php';
+        return 'login.php';
     }
 
     $raizProyecto = realpath(dirname(__DIR__));
@@ -34,7 +34,7 @@ function obtenerRutaLogin(): string {
 
         // Si el script actual está exactamente en la raíz
         if ($dirScript === $raizProyecto) {
-            return 'index.php';
+            return 'login.php';
         }
 
         // Si el script está dentro de un subdirectorio del proyecto
@@ -42,12 +42,12 @@ function obtenerRutaLogin(): string {
             $subRuta = substr($dirScript, strlen($raizProyecto));
             $subRuta = trim(str_replace('\\', '/', $subRuta), '/');
             $niveles = empty($subRuta) ? 0 : count(explode('/', $subRuta));
-            return str_repeat('../', $niveles) . 'index.php';
+            return str_repeat('../', $niveles) . 'login.php';
         }
     }
 
     // Fallback relativo seguro
-    return '../index.php';
+    return '../login.php';
 }
 
 /**
@@ -60,12 +60,12 @@ function redirigirLogin(): void {
 
 /**
  * Comprueba si existe una sesión autenticada con un identificador válido.
- * Utiliza 'numero_docente' como identificador real principal del usuario.
+ * Soporta usuario_id (identificador general), numero_docente o matricula.
  */
 function estaAutenticado(): bool {
     iniciarSesionSegura();
 
-    $identificador = $_SESSION['numero_docente'] ?? $_SESSION['usuario_id'] ?? null;
+    $identificador = $_SESSION['usuario_id'] ?? $_SESSION['numero_docente'] ?? $_SESSION['matricula'] ?? null;
     return !empty($identificador) && is_string($identificador);
 }
 
@@ -86,7 +86,10 @@ function obtenerRolSesion(): ?int {
  * Obtiene los datos del usuario activo desde la sesión de forma estructurada.
  *
  * @return array{
+ *     usuario_id: string,
+ *     numero_identificador: string,
  *     numero_docente: string,
+ *     matricula: string,
  *     id_rol: int,
  *     nombre: string,
  *     apellido_paterno: string,
@@ -101,16 +104,26 @@ function obtenerUsuarioSesion(): ?array {
         return null;
     }
 
-    $numeroDocente   = (string)($_SESSION['numero_docente'] ?? $_SESSION['usuario_id'] ?? '');
+    $usuarioId       = (string)($_SESSION['usuario_id'] ?? $_SESSION['numero_docente'] ?? $_SESSION['matricula'] ?? '');
     $idRol           = (int)($_SESSION['id_rol'] ?? 0);
     $nombre          = (string)($_SESSION['nombre'] ?? '');
     $apellidoPaterno = (string)($_SESSION['apellido_paterno'] ?? '');
     $apellidoMaterno = (string)($_SESSION['apellido_materno'] ?? '');
     $correo          = (string)($_SESSION['correo'] ?? '');
+    $matricula       = ($idRol === 3) ? $usuarioId : (string)($_SESSION['matricula'] ?? '');
+    $numeroDocente   = ($idRol !== 3) ? ((string)($_SESSION['numero_docente'] ?? $usuarioId)) : '';
 
     $nombreCompleto = trim($nombre . ' ' . $apellidoPaterno);
     if ($nombreCompleto === '') {
-        $nombreCompleto = ($idRol === 1) ? 'Coordinador General' : 'Docente';
+        if ($idRol === 1) {
+            $nombreCompleto = 'Coordinador General';
+        } elseif ($idRol === 2) {
+            $nombreCompleto = 'Docente';
+        } elseif ($idRol === 3) {
+            $nombreCompleto = 'Estudiante';
+        } else {
+            $nombreCompleto = 'Usuario';
+        }
     }
 
     $inicialNombre   = $nombre !== '' ? mb_substr($nombre, 0, 1, 'UTF-8') : '';
@@ -118,18 +131,29 @@ function obtenerUsuarioSesion(): ?array {
     $iniciales       = mb_strtoupper($inicialNombre . $inicialApellido, 'UTF-8');
 
     if ($iniciales === '') {
-        $iniciales = ($idRol === 1) ? 'CO' : 'DC';
+        if ($idRol === 1) {
+            $iniciales = 'CO';
+        } elseif ($idRol === 2) {
+            $iniciales = 'DC';
+        } elseif ($idRol === 3) {
+            $iniciales = 'AL';
+        } else {
+            $iniciales = 'US';
+        }
     }
 
     return [
-        'numero_docente'   => $numeroDocente,
-        'id_rol'           => $idRol,
-        'nombre'           => $nombre,
-        'apellido_paterno' => $apellidoPaterno,
-        'apellido_materno' => $apellidoMaterno,
-        'nombre_completo'  => $nombreCompleto,
-        'correo'           => $correo,
-        'iniciales'        => $iniciales,
+        'usuario_id'           => $usuarioId,
+        'numero_identificador' => $usuarioId,
+        'numero_docente'       => $numeroDocente,
+        'matricula'            => $matricula,
+        'id_rol'               => $idRol,
+        'nombre'               => $nombre,
+        'apellido_paterno'     => $apellidoPaterno,
+        'apellido_materno'     => $apellidoMaterno,
+        'nombre_completo'      => $nombreCompleto,
+        'correo'               => $correo,
+        'iniciales'            => $iniciales,
     ];
 }
 

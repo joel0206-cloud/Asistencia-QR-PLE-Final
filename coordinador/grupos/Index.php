@@ -77,7 +77,7 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCoordinador
     <link rel="stylesheet" href="../../assets/css/compartido/validaciones.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/validaciones.css') ?>">
     <link rel="stylesheet" href="../../assets/css/coordinador/grupos.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/grupos.css') ?>">
     <link rel="stylesheet" href="../../assets/css/compartido/modo_oscuro.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/modo_oscuro.css') ?>">
-    <link rel="stylesheet" href="../../assets/css/coordinador/global/mobile_coordinador.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/global/mobile_coordinador.css') ?>">
+    <link rel="stylesheet" href="../../assets/css/compartido/mobile.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/mobile.css') ?>">
 </head>
 
 <body class="preload">
@@ -166,9 +166,10 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCoordinador
 
                     <button type="button" class="btn-primary-action" id="btnAbrirCrearGrupo">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                            stroke-linecap="round" stroke-linejoin="round">
-                            <line x1="12" y1="5" x2="12" y2="19"></line>
-                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="12" y1="8" x2="12" y2="16"></line>
+                            <line x1="8" y1="12" x2="16" y2="12"></line>
                         </svg>
                         Registrar Nuevo Grupo
                     </button>
@@ -302,10 +303,6 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCoordinador
                                     CSV
                                 </a>
                             </div>
-
-                            <span id="contadorGrupos" style="font-size: 0.86rem; color: var(--text-muted); font-weight: 600;">
-                                Mostrando <?= count($grupos) ?> de <?= $stats['total'] ?> grupos
-                            </span>
                         </div>
                     </div>
                 </div>
@@ -374,12 +371,12 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCoordinador
                                                         data-id="<?= (int) $g['id_grupo'] ?>"
                                                         data-id-nivel="<?= (int) $g['id_nivel'] ?>"
                                                         data-nombre="<?= htmlspecialchars($g['nombre_grupo'], ENT_QUOTES, 'UTF-8') ?>"
-                                                        title="Editar datos del grupo">
-                                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                        title="Editar grupo: <?= htmlspecialchars($g['nombre_grupo'], ENT_QUOTES, 'UTF-8') ?>"
+                                                        aria-label="Editar grupo <?= htmlspecialchars($g['nombre_grupo'], ENT_QUOTES, 'UTF-8') ?>">
+                                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                                             <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
                                                             <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
                                                         </svg>
-                                                        Editar
                                                     </button>
 
                                                     <!-- Botón Activar / Desactivar -->
@@ -389,12 +386,12 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCoordinador
                                                             data-nombre="<?= htmlspecialchars($g['nombre_grupo'], ENT_QUOTES, 'UTF-8') ?>"
                                                             data-estado="Activo"
                                                             data-dependencias="<?= (int) (($g['total_alumnos'] ?? 0) + ($g['total_docentes'] ?? 0)) ?>"
-                                                            title="Desactivar grupo">
-                                                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                            title="Desactivar grupo: <?= htmlspecialchars($g['nombre_grupo'], ENT_QUOTES, 'UTF-8') ?>"
+                                                            aria-label="Desactivar grupo <?= htmlspecialchars($g['nombre_grupo'], ENT_QUOTES, 'UTF-8') ?>">
+                                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                                                 <circle cx="12" cy="12" r="10"></circle>
-                                                                <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
+                                                                <line x1="8" y1="12" x2="16" y2="12"></line>
                                                             </svg>
-                                                            Desactivar
                                                         </button>
                                                     <?php else: ?>
                                                         <button type="button" class="btn-table-action toggle-activate btn-toggle-estado-grupo"
@@ -402,12 +399,12 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCoordinador
                                                             data-nombre="<?= htmlspecialchars($g['nombre_grupo'], ENT_QUOTES, 'UTF-8') ?>"
                                                             data-estado="Inactivo"
                                                             data-dependencias="<?= (int) (($g['total_alumnos'] ?? 0) + ($g['total_docentes'] ?? 0)) ?>"
-                                                            title="Activar grupo">
-                                                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                            title="Activar grupo: <?= htmlspecialchars($g['nombre_grupo'], ENT_QUOTES, 'UTF-8') ?>"
+                                                            aria-label="Activar grupo <?= htmlspecialchars($g['nombre_grupo'], ENT_QUOTES, 'UTF-8') ?>">
+                                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                                                 <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
                                                                 <polyline points="22 4 12 14.01 9 11.01"></polyline>
                                                             </svg>
-                                                            Activar
                                                         </button>
                                                     <?php endif; ?>
                                                 </div>
@@ -430,9 +427,10 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCoordinador
                                 <h3>No se encontraron grupos registrados</h3>
                                 <p>Actualmente no hay grupos en la base de datos o ningún registro coincide con los filtros aplicados. Puede dar de alta el primer grupo fácilmente.</p>
                                 <button type="button" class="btn-primary-action" id="btnAbrirCrearGrupoVacio">
-                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                        <line x1="12" y1="5" x2="12" y2="19"></line>
-                                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <circle cx="12" cy="12" r="10"></circle>
+                                        <line x1="12" y1="8" x2="12" y2="16"></line>
+                                        <line x1="8" y1="12" x2="16" y2="12"></line>
                                     </svg>
                                     Registrar Primer Grupo
                                 </button>
@@ -450,6 +448,14 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCoordinador
                             <h3>Sin resultados</h3>
                             <p>No se encontraron grupos que coincidan con la búsqueda o filtros seleccionados.</p>
                         </div>
+                    </div>
+
+                    <!-- Pie de la Tabla con Contador de Registros (Estilo Niveles) -->
+                    <div class="table-footer">
+                        <span id="contadorGrupos">
+                            Mostrando <strong id="visibleRecordsCount"><?= count($grupos) ?></strong> de <?= number_format($stats['total']) ?> grupo<?= $stats['total'] === 1 ? '' : 's' ?> en catálogo
+                        </span>
+                        <span>ASISTENCIA QR &bull; Programa de Inglés</span>
                     </div>
                 </div>
             </div>

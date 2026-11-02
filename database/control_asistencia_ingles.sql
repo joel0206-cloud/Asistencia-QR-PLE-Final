@@ -205,7 +205,7 @@ CREATE TABLE `sesiones_asistencia` (
 --
 
 CREATE TABLE `usuarios` (
-  `numero_docente` varchar(30) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `numero_identificador` varchar(30) COLLATE utf8mb4_unicode_ci NOT NULL,
   `id_rol` int UNSIGNED NOT NULL,
   `nombre` varchar(80) COLLATE utf8mb4_unicode_ci NOT NULL,
   `apellido_paterno` varchar(60) COLLATE utf8mb4_unicode_ci NOT NULL,
@@ -221,7 +221,7 @@ CREATE TABLE `usuarios` (
 -- Dumping data for table `usuarios`
 --
 
-INSERT INTO `usuarios` (`numero_docente`, `id_rol`, `nombre`, `apellido_paterno`, `apellido_materno`, `telefono`, `correo_institucional`, `contrasena_hash`, `estado`, `fecha_registro`) VALUES
+INSERT INTO `usuarios` (`numero_identificador`, `id_rol`, `nombre`, `apellido_paterno`, `apellido_materno`, `telefono`, `correo_institucional`, `contrasena_hash`, `estado`, `fecha_registro`) VALUES
 ('DEV-COORD-001', 1, 'Coordinador', 'Desarrollo', 'Local', NULL, 'coordinador.dev@itsjc.edu.mx', '$2y$10$jJgmpmfkM0mBoA.E0WYK0.ukltjHlYYlP3z/9tLUgvLs.vfR4kufC', 'Activo', '2026-10-13 19:04:21'),
 ('M04042', 2, 'MATIAS', 'ROBLES', 'JULIAN', '9721134634', 'matia@itsjc.edu.mx', '$2y$10$/Bw2N2pCaf80QRREuDd0EOLKp6DuVGfmUYlG8GkFhCAvKqkVj7aKW', 'Activo', '2026-10-13 22:08:52');
 
@@ -312,7 +312,7 @@ ALTER TABLE `sesiones_asistencia`
 -- Indexes for table `usuarios`
 --
 ALTER TABLE `usuarios`
-  ADD PRIMARY KEY (`numero_docente`),
+  ADD PRIMARY KEY (`numero_identificador`),
   ADD UNIQUE KEY `correo_institucional` (`correo_institucional`),
   ADD KEY `fk_usuarios_rol` (`id_rol`);
 
@@ -398,7 +398,7 @@ ALTER TABLE `asignaciones_alumno`
 ALTER TABLE `asignaciones_docente`
   ADD CONSTRAINT `fk_asig_docente_grupo` FOREIGN KEY (`id_grupo`) REFERENCES `grupos` (`id_grupo`) ON DELETE RESTRICT ON UPDATE CASCADE,
   ADD CONSTRAINT `fk_asig_docente_periodo` FOREIGN KEY (`id_periodo`) REFERENCES `periodos_escolares` (`id_periodo`) ON DELETE RESTRICT ON UPDATE CASCADE,
-  ADD CONSTRAINT `fk_asig_docente_usuario` FOREIGN KEY (`numero_docente`) REFERENCES `usuarios` (`numero_docente`) ON DELETE RESTRICT ON UPDATE CASCADE;
+  ADD CONSTRAINT `fk_asig_docente_usuario` FOREIGN KEY (`numero_docente`) REFERENCES `usuarios` (`numero_identificador`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 --
 -- Constraints for table `asistencias`
@@ -406,7 +406,7 @@ ALTER TABLE `asignaciones_docente`
 ALTER TABLE `asistencias`
   ADD CONSTRAINT `fk_asistencia_alumno` FOREIGN KEY (`matricula`) REFERENCES `alumnos` (`matricula`) ON DELETE RESTRICT ON UPDATE CASCADE,
   ADD CONSTRAINT `fk_asistencia_sesion` FOREIGN KEY (`id_sesion`) REFERENCES `sesiones_asistencia` (`id_sesion`) ON DELETE RESTRICT ON UPDATE CASCADE,
-  ADD CONSTRAINT `fk_asistencia_usuario` FOREIGN KEY (`numero_docente_registro`) REFERENCES `usuarios` (`numero_docente`) ON DELETE RESTRICT ON UPDATE CASCADE;
+  ADD CONSTRAINT `fk_asistencia_usuario` FOREIGN KEY (`numero_docente_registro`) REFERENCES `usuarios` (`numero_identificador`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 --
 -- Constraints for table `grupos`

@@ -33,7 +33,7 @@ function obtenerAsignaciones(
               INNER JOIN periodos_escolares p ON p.id_periodo = ad.id_periodo
               INNER JOIN grupos g ON g.id_grupo = ad.id_grupo
               INNER JOIN niveles n ON n.id_nivel = g.id_nivel
-              INNER JOIN usuarios u ON u.numero_docente = ad.numero_docente
+              INNER JOIN usuarios u ON u.numero_identificador = ad.numero_docente
              WHERE 1=1';
 
     $params = [];
@@ -97,7 +97,7 @@ function obtenerAsignacionPorId(PDO $pdo, int $id): ?array
                              INNER JOIN periodos_escolares p ON p.id_periodo = ad.id_periodo 
                              INNER JOIN grupos g ON g.id_grupo = ad.id_grupo 
                              INNER JOIN niveles n ON n.id_nivel = g.id_nivel 
-                             INNER JOIN usuarios u ON u.numero_docente = ad.numero_docente 
+                             INNER JOIN usuarios u ON u.numero_identificador = ad.numero_docente 
                             WHERE ad.id_asignacion_docente = :id 
                             LIMIT 1');
     $stmt->execute([':id' => $id]);
@@ -155,7 +155,7 @@ function obtenerGruposAsignables(PDO $pdo): array
  */
 function obtenerDocentesAsignables(PDO $pdo): array
 {
-    return $pdo->query("SELECT numero_docente, 
+    return $pdo->query("SELECT numero_identificador AS numero_docente, 
                                CONCAT(nombre, ' ', apellido_paterno, IFNULL(CONCAT(' ', apellido_materno), '')) AS nombre_completo,
                                correo_institucional, 
                                telefono 

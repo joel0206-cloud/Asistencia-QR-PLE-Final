@@ -180,6 +180,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
   // Cierre universal de los 3 modales (botones data-close-modal, clic fuera y tecla Escape)
   document.querySelectorAll('[data-close-modal]').forEach(function (btn) {
+    btn.addEventListener('mousedown', function (e) {
+      var m = e.target.closest('.modal-overlay, .modal-backdrop');
+      if (m) closeModal(m);
+    });
     btn.addEventListener('click', function (e) {
       var m = e.target.closest('.modal-overlay, .modal-backdrop');
       if (m) closeModal(m);

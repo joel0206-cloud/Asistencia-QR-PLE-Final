@@ -67,7 +67,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     if (contadorPeriodos) {
-      contadorPeriodos.textContent = `Mostrando ${visibles} de ${total} periodos`;
+      contadorPeriodos.innerHTML = `Mostrando <strong id="visibleRecordsCount">${visibles}</strong> de ${total} periodo${total === 1 ? '' : 's'} en catálogo`;
     }
 
     if (sinResultados) {
@@ -219,12 +219,18 @@ document.addEventListener('DOMContentLoaded', () => {
         const tituloModalTexto = document.getElementById('tituloModalToggleTexto');
         const iconToggle = document.getElementById('toggleEstadoIcon');
         const infoAsignaciones = document.getElementById('toggleInfoAsignaciones');
+        const infoAsignacionesTexto = document.getElementById('toggleInfoAsignacionesTexto');
         const contenedorReapertura = document.getElementById('contenedorConfirmarReapertura');
         const checkReapertura = document.getElementById('checkConfirmarReapertura');
         const btnConfirm = document.getElementById('btnConfirmarToggle');
 
         if (inputId) inputId.value = id || '';
-        if (tituloModalTexto) tituloModalTexto.textContent = 'Confirmar Cambio de Estado';
+        const esDesactivar = (estadoActual === 'Activo');
+        const accionCap = esDesactivar ? 'Desactivar' : 'Activar';
+
+        if (tituloModalTexto) {
+          tituloModalTexto.textContent = 'Confirmar ' + accionCap + ' Periodo';
+        }
 
         if (estadoActual === 'Activo') {
           // Operación: Desactivar / Cerrar periodo activo (Rojo semántico / btn-danger)
@@ -240,14 +246,15 @@ document.addEventListener('DOMContentLoaded', () => {
             checkReapertura.required = false;
           }
 
-          if (infoAsignaciones) {
+          if (infoAsignaciones && infoAsignacionesTexto) {
             infoAsignaciones.style.display = 'block';
+            infoAsignaciones.className = 'confirmar-detalle-box warning-info';
             if (alumnosActivos > 0) {
-              infoAsignaciones.innerHTML = `<strong>Cierre de periodo:</strong> Este periodo cuenta con <strong>${docentes} docente(s)</strong> y <strong>${alumnos} alumno(s)</strong> en su historial. Al cerrarlo, se finalizarán formalmente <strong>${alumnosActivos} asignación(es) activa(s) de alumno(s)</strong> estableciendo su fecha de fin, permitiéndoles inscribirse en futuros ciclos escolares sin perder su historial académico previo.`;
+              infoAsignacionesTexto.innerHTML = `Este periodo cuenta con <strong>${docentes} docente(s)</strong> y <strong>${alumnos} alumno(s)</strong> en su historial. Al cerrarlo, se finalizarán formalmente <strong>${alumnosActivos} asignación(es) activa(s) de alumno(s)</strong> estableciendo su fecha de fin, permitiéndoles inscribirse en futuros ciclos escolares sin perder su historial académico previo.`;
             } else if (docentes > 0 || alumnos > 0) {
-              infoAsignaciones.innerHTML = `<strong>Dependencias vinculadas:</strong> Este periodo cuenta con <strong>${docentes} docente(s)</strong> y <strong>${alumnos} alumno(s)</strong> registrados. No cuenta con asignaciones activas de alumnos pendientes de cierre. Se conservará íntegro todo el historial.`;
+              infoAsignacionesTexto.innerHTML = `Este periodo cuenta con <strong>${docentes} docente(s)</strong> y <strong>${alumnos} alumno(s)</strong> registrados. No cuenta con asignaciones activas de alumnos pendientes de cierre. Se conservará íntegro todo el historial.`;
             } else {
-              infoAsignaciones.innerHTML = `Este periodo escolar no cuenta actualmente con asignaciones de docentes ni alumnos registradas.`;
+              infoAsignacionesTexto.innerHTML = `Este periodo escolar no cuenta actualmente con asignaciones de docentes ni alumnos registradas.`;
             }
           }
 
@@ -256,7 +263,7 @@ document.addEventListener('DOMContentLoaded', () => {
             btnConfirm.className = 'btn-danger';
           }
         } else {
-          // Operación: Activar / Reabrir periodo cerrado (Verde semántico / btn-success)
+          // Operación: Activar / Reabrir periodo cerrado (Verde semántico / btn-success-confirm)
           if (iconToggle) {
             iconToggle.style.color = '#059669';
           }
@@ -273,7 +280,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
           if (btnConfirm) {
             btnConfirm.textContent = 'Sí, Activar Periodo';
-            btnConfirm.className = 'btn-success';
+            btnConfirm.className = 'btn-success-confirm';
           }
         }
 

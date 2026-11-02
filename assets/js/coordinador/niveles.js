@@ -140,7 +140,7 @@ document.addEventListener('DOMContentLoaded', function () {
     modal.setAttribute('aria-hidden', 'true');
   }
 
-  // Delegación de clics en botones de toggle de nivel (robusto ante filtros y clicks en svg/span)
+  // Delegación de clics en botones de toggle de nivel (Estandarizado según Carreras)
   document.addEventListener('click', function (e) {
     var btn = e.target.closest('.btn-toggle-estado-nivel');
     if (!btn) return;
@@ -149,28 +149,63 @@ document.addEventListener('DOMContentLoaded', function () {
     var codigo = btn.getAttribute('data-codigo') || 'este nivel';
     var estadoActual = btn.getAttribute('data-estado');
     var grupos = parseInt(btn.getAttribute('data-grupos') || '0', 10);
+    if (isNaN(grupos) || grupos < 0) grupos = 0;
 
     if (inputConfirmarId) inputConfirmarId.value = idNivel;
 
-    var accion = (estadoActual === 'Activo') ? 'desactivar' : 'activar';
-    var accionCap = (estadoActual === 'Activo') ? 'Desactivar' : 'Activar';
+    var esDesactivar = (estadoActual === 'Activo');
+    var accion = esDesactivar ? 'desactivar' : 'activar';
+    var accionCap = esDesactivar ? 'Desactivar' : 'Activar';
 
-    var advertencia = '¿Está seguro de que desea ' + accion + ' el nivel «<strong>' + codigo + '</strong>»?';
-    if (estadoActual === 'Activo' && grupos > 0) {
-      advertencia += '<br><br><span style="color: #b91c1c; font-size: 0.88rem;">Nota importante: Este nivel cuenta con ' + grupos + ' grupo(s) asociado(s). Si existen grupos activos, el sistema protegerá la integridad académica impidiendo su desactivación.</span>';
+    var tituloModal = document.getElementById('textoTituloModalConfirmarNivel');
+    var iconoModal = document.getElementById('iconoModalConfirmarNivel');
+    var detalleBox = document.getElementById('confirmarDetalleBoxNivel');
+    var detalleTexto = document.getElementById('confirmarDetalleTextoNivel');
+
+    if (tituloModal) {
+      tituloModal.textContent = 'Confirmar ' + accionCap + ' Nivel';
+    }
+
+    if (iconoModal) {
+      iconoModal.style.color = esDesactivar ? '#dc2626' : '#059669';
     }
 
     if (textoConfirmar) {
-      textoConfirmar.innerHTML = advertencia;
+      textoConfirmar.textContent = '';
+      textoConfirmar.appendChild(
+        document.createTextNode('¿Está seguro de que desea ' + accion + ' el nivel «')
+      );
+      var strongCodigo = document.createElement('strong');
+      strongCodigo.textContent = codigo;
+      textoConfirmar.appendChild(strongCodigo);
+      textoConfirmar.appendChild(document.createTextNode('»?'));
+    }
+
+    var textoGrupos = (grupos === 1) ? '1 grupo asociado' : grupos + ' grupos asociados';
+
+    if (detalleBox && detalleTexto) {
+      detalleBox.className = 'confirmar-detalle-box ' + (esDesactivar ? 'warning-info' : 'success-info');
+      if (esDesactivar) {
+        if (grupos > 0) {
+          detalleTexto.textContent =
+            'Este nivel cuenta actualmente con ' +
+            textoGrupos +
+            '. Si existen grupos activos, el sistema protegerá la integridad académica impidiendo su desactivación hasta que dichos grupos sean atendidos o reasignados.';
+        } else {
+          detalleTexto.textContent =
+            'Este nivel no tiene grupos asociados actualmente. Al desactivarlo, cambiará a Inactivo y no se podrán aperturar nuevos grupos en este nivel.';
+        }
+      } else {
+        detalleTexto.textContent =
+          'Este nivel cuenta con ' +
+          textoGrupos +
+          '. Al reactivarlo, volverá al estado Activo y estará disponible inmediatamente para la asignación y creación de nuevos grupos.';
+      }
     }
 
     if (btnSubmitConfirmar) {
       btnSubmitConfirmar.textContent = 'Sí, ' + accionCap + ' Nivel';
-      if (estadoActual === 'Activo') {
-        btnSubmitConfirmar.className = 'btn-danger';
-      } else {
-        btnSubmitConfirmar.className = 'btn-success';
-      }
+      btnSubmitConfirmar.className = esDesactivar ? 'btn-danger' : 'btn-success-confirm';
     }
 
     openConfirmarModal(modalConfirmarNivel);

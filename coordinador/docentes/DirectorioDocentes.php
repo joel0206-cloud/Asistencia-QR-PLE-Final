@@ -81,15 +81,10 @@ $todosDocentes = $todosDocentes ?? [];
             </div>
         </div>
 
-        <!-- Barra de Metadatos -->
-        <div class="ad-table-meta-bar">
-            <span id="contadorDocentes">Mostrando <?= count($todosDocentes) ?> de <?= count($todosDocentes) ?> docentes</span>
-            <span class="ad-role-badge">Docente</span>
-        </div>
-
         <!-- Tabla de Docentes Registrados -->
-        <div class="ad-table-container">
-            <table class="ad-data-table" id="tablaDocentes">
+        <div class="table-card">
+            <div class="ad-table-container">
+                <table class="ad-data-table" id="tablaDocentes">
                 <thead>
                     <tr>
                         <th style="width: 60px; text-align: center;">#</th>
@@ -159,12 +154,12 @@ $todosDocentes = $todosDocentes ?? [];
                                             data-materno="<?= e($doc['apellido_materno'] ?? '') ?>"
                                             data-correo="<?= e($doc['correo_institucional']) ?>"
                                             data-telefono="<?= e($doc['telefono'] ?? '') ?>"
-                                            title="Editar datos del docente">
-                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            title="Editar docente: <?= e($doc['nombre'] . ' ' . $doc['apellido_paterno']) ?>"
+                                            aria-label="Editar docente <?= e($doc['nombre'] . ' ' . $doc['apellido_paterno']) ?>">
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                                 <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
                                                 <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
                                             </svg>
-                                            <span>Editar</span>
                                         </button>
 
                                         <!-- Botón Activar / Desactivar (Abre Modal de Confirmación) -->
@@ -173,24 +168,24 @@ $todosDocentes = $todosDocentes ?? [];
                                                 data-numero="<?= e($doc['numero_docente']) ?>"
                                                 data-nombre="<?= e($doc['nombre'] . ' ' . $doc['apellido_paterno'] . ($doc['apellido_materno'] ? ' ' . $doc['apellido_materno'] : '')) ?>"
                                                 data-estado="Activo"
-                                                title="Desactivar cuenta del docente">
-                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                title="Desactivar docente: <?= e($doc['nombre'] . ' ' . $doc['apellido_paterno']) ?>"
+                                                aria-label="Desactivar docente <?= e($doc['nombre'] . ' ' . $doc['apellido_paterno']) ?>">
+                                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                                     <circle cx="12" cy="12" r="10"></circle>
-                                                    <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
+                                                    <line x1="8" y1="12" x2="16" y2="12"></line>
                                                 </svg>
-                                                <span>Desactivar</span>
                                             </button>
                                         <?php else: ?>
                                             <button type="button" class="btn-table-action toggle-activate btn-toggle-estado-docente"
                                                 data-numero="<?= e($doc['numero_docente']) ?>"
                                                 data-nombre="<?= e($doc['nombre'] . ' ' . $doc['apellido_paterno'] . ($doc['apellido_materno'] ? ' ' . $doc['apellido_materno'] : '')) ?>"
                                                 data-estado="Inactivo"
-                                                title="Activar cuenta del docente">
-                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                title="Activar docente: <?= e($doc['nombre'] . ' ' . $doc['apellido_paterno']) ?>"
+                                                aria-label="Activar docente <?= e($doc['nombre'] . ' ' . $doc['apellido_paterno']) ?>">
+                                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                                     <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
                                                     <polyline points="22 4 12 14.01 9 11.01"></polyline>
                                                 </svg>
-                                                <span>Activar</span>
                                             </button>
                                         <?php endif; ?>
                                     </div>
@@ -201,5 +196,14 @@ $todosDocentes = $todosDocentes ?? [];
                 </tbody>
             </table>
         </div>
-    </section>
+
+        <!-- Pie de la Tabla con Contador de Registros (Estilo Niveles) -->
+        <div class="table-footer">
+            <span id="contadorDocentes">
+                Mostrando <strong id="visibleRecordsCount"><?= count($todosDocentes) ?></strong> de <?= count($todosDocentes) ?> docente<?= count($todosDocentes) === 1 ? '' : 's' ?> en catálogo
+            </span>
+            <span>ASISTENCIA QR &bull; Programa de Inglés</span>
+        </div>
+    </div>
+</section>
 </div>

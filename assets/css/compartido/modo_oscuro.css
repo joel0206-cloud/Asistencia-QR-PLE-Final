@@ -129,6 +129,7 @@ html[data-theme="oscuro"] .btn-limpiar,
 html[data-theme="oscuro"] .btn-filter-reset,
 html[data-theme="oscuro"] .btn-reset,
 html[data-theme="oscuro"] .ia-btn-secundario,
+html[data-theme="oscuro"] .ad-btn-secondary,
 html[data-theme="oscuro"] .btn-secondary {
   background-color: var(--bg-elevated, #1e293b) !important;
   border-color: var(--border-subtle) !important;
@@ -139,9 +140,11 @@ html[data-theme="oscuro"] .btn-limpiar:hover,
 html[data-theme="oscuro"] .btn-filter-reset:hover,
 html[data-theme="oscuro"] .btn-reset:hover,
 html[data-theme="oscuro"] .ia-btn-secundario:hover,
+html[data-theme="oscuro"] .ad-btn-secondary:hover,
 html[data-theme="oscuro"] .btn-secondary:hover {
   border-color: var(--primary) !important;
   color: var(--primary) !important;
+  background-color: rgba(244, 114, 182, 0.12) !important;
 }
 
 /* Tablas en Todos los Módulos */
@@ -164,6 +167,7 @@ html[data-theme="oscuro"] .tabla-alumnos-disponibles thead th {
 html[data-theme="oscuro"] table tbody tr,
 html[data-theme="oscuro"] table tbody td,
 html[data-theme="oscuro"] .ad-data-table td,
+html[data-theme="oscuro"] .ad-columns-table td,
 html[data-theme="oscuro"] .tabla-alumnos-disponibles tbody td {
   background-color: transparent !important;
   border-bottom-color: var(--border-color) !important;
@@ -174,9 +178,39 @@ html[data-theme="oscuro"] table tbody tr:hover,
 html[data-theme="oscuro"] table tbody tr:hover td,
 html[data-theme="oscuro"] .custom-table tr:hover,
 html[data-theme="oscuro"] .custom-table tr:hover td,
+html[data-theme="oscuro"] .ad-columns-table tbody tr:hover,
+html[data-theme="oscuro"] .ad-columns-table tbody tr:hover td,
 html[data-theme="oscuro"] .roster-table tbody tr:hover,
 html[data-theme="oscuro"] .roster-table tbody tr:hover td {
   background-color: var(--row-hover-bg, rgba(236, 72, 153, 0.08)) !important;
+}
+
+/* Tabla de especificaciones de columnas requeridas e importación */
+html[data-theme="oscuro"] .ad-columns-table code {
+  background-color: rgba(244, 114, 182, 0.16) !important;
+  color: #f472b6 !important;
+}
+
+html[data-theme="oscuro"] .ad-columns-table .req-badge {
+  background-color: rgba(239, 68, 68, 0.2) !important;
+  color: #fca5a5 !important;
+}
+
+html[data-theme="oscuro"] .ad-columns-table .opt-badge {
+  background-color: rgba(148, 163, 184, 0.2) !important;
+  color: #cbd5e1 !important;
+}
+
+html[data-theme="oscuro"] .ad-btn-template {
+  background-color: rgba(244, 114, 182, 0.15) !important;
+  color: #f472b6 !important;
+  border-color: rgba(244, 114, 182, 0.35) !important;
+}
+
+html[data-theme="oscuro"] .ad-btn-template:hover {
+  background-color: rgba(244, 114, 182, 0.26) !important;
+  color: #fbcfe8 !important;
+  border-color: var(--primary) !important;
 }
 
 html[data-theme="oscuro"] .table-footer,
@@ -189,10 +223,16 @@ html[data-theme="oscuro"] .ad-table-meta-bar {
   color: var(--text-muted) !important;
 }
 
+html[data-theme="oscuro"] .table-footer strong,
+html[data-theme="oscuro"] .tabla-pie strong {
+  color: var(--text-main, #f1f5f9) !important;
+}
+
 /* Modales Existentes en Modo Oscuro */
 html[data-theme="oscuro"] .modal-content,
 html[data-theme="oscuro"] .modal-card,
 html[data-theme="oscuro"] .modal-dialog,
+html[data-theme="oscuro"] .modal-contenido,
 html[data-theme="oscuro"] .ad-modal-card,
 html[data-theme="oscuro"] .modal-card.modal-wide.modal-alumnos-card {
   background-color: var(--bg-card) !important;
@@ -214,12 +254,139 @@ html[data-theme="oscuro"] .ad-modal-header h3 {
   color: var(--text-main) !important;
 }
 
-html[data-theme="oscuro"] .modal-footer,
+html[data-theme="oscuro"] .modal-cuerpo,
+html[data-theme="oscuro"] .modal-body {
+  background-color: var(--bg-card) !important;
+  color: var(--text-main) !important;
+}
+
+html[data-theme="oscuro"] .form-grupo label,
+html[data-theme="oscuro"] .form-label,
+html[data-theme="oscuro"] .modal-cuerpo label {
+  color: var(--text-main) !important;
+}
+
+html[data-theme="oscuro"] .form-ayuda,
+html[data-theme="oscuro"] .form-hint {
+  color: var(--text-muted) !important;
+}
+
+html[data-theme="oscuro"] .matricula-badge-view {
+  background: var(--bg-elevated, #1e293b) !important;
+  border-color: var(--primary-border, #fbcfe8) !important;
+  color: var(--primary) !important;
+}
+
+html[data-theme="oscuro"] .modal-cabecera .btn-cerrar-modal,
+html[data-theme="oscuro"] .modal-close-btn {
+  background: var(--bg-elevated, #1e293b) !important;
+  border-color: var(--border-subtle) !important;
+  color: var(--primary) !important;
+}
+
+html[data-theme="oscuro"] .modal-cabecera .btn-cerrar-modal:hover,
+html[data-theme="oscuro"] .modal-close-btn:hover {
+  background: rgba(239, 68, 68, 0.18) !important;
+  border-color: rgba(248, 113, 113, 0.35) !important;
+  color: #f87171 !important;
+}
+
 html[data-theme="oscuro"] .modal-pie,
+html[data-theme="oscuro"] .modal-footer,
 html[data-theme="oscuro"] .ad-modal-footer,
 html[data-theme="oscuro"] .modal-alumnos-card .modal-footer {
   background-color: var(--bg-elevated, #1e293b) !important;
   border-top-color: var(--border-color) !important;
+}
+
+html[data-theme="oscuro"] .btn-cancelar {
+  background-color: var(--bg-card) !important;
+  border-color: var(--border-subtle) !important;
+  color: var(--text-muted) !important;
+}
+
+html[data-theme="oscuro"] .btn-cancelar:hover {
+  border-color: var(--primary) !important;
+  color: var(--primary) !important;
+}
+
+/* Detalle Box de Confirmación de Cambio de Estado (Estandarizado según Carreras) */
+html[data-theme="oscuro"] .confirmar-pregunta {
+  color: var(--text-main, #f1f5f9) !important;
+}
+
+html[data-theme="oscuro"] .confirmar-detalle-box.warning-info {
+  background-color: #fffbeb !important;
+  border-color: #fde68a !important;
+  color: #92400e !important;
+}
+
+html[data-theme="oscuro"] .confirmar-detalle-box.warning-info .confirmar-detalle-texto {
+  color: #92400e !important;
+}
+
+html[data-theme="oscuro"] .confirmar-detalle-box.success-info {
+  background-color: #ecfdf5 !important;
+  border-color: #a7f3d0 !important;
+  color: #065f46 !important;
+}
+
+html[data-theme="oscuro"] .confirmar-detalle-box.success-info .confirmar-detalle-texto {
+  color: #065f46 !important;
+}
+
+/* Sección de Importación Masiva (ia-card, ia-guide, ia-table) */
+html[data-theme="oscuro"] .ia-card {
+  background-color: var(--bg-card) !important;
+  border-color: var(--border-color) !important;
+}
+
+html[data-theme="oscuro"] .ia-guide {
+  background-color: var(--bg-elevated, #1e293b) !important;
+  border-color: var(--border-color) !important;
+}
+
+html[data-theme="oscuro"] .ia-guide-header h4 {
+  color: var(--text-main) !important;
+}
+
+html[data-theme="oscuro"] .ia-table-wrap {
+  background-color: var(--bg-card) !important;
+  border-color: var(--border-color) !important;
+}
+
+html[data-theme="oscuro"] .ia-table {
+  background-color: transparent !important;
+}
+
+html[data-theme="oscuro"] .ia-table th {
+  background-color: var(--bg-elevated, #1e293b) !important;
+  color: var(--primary) !important;
+  border-bottom-color: var(--border-color) !important;
+}
+
+html[data-theme="oscuro"] .ia-table td {
+  background-color: transparent !important;
+  border-bottom-color: var(--border-color) !important;
+  color: var(--text-main) !important;
+}
+
+html[data-theme="oscuro"] .ia-table code {
+  background-color: var(--bg-elevated, #1e293b) !important;
+  color: var(--primary) !important;
+  border: 1px solid var(--border-color) !important;
+}
+
+html[data-theme="oscuro"] .ia-badge-req {
+  background: rgba(239, 68, 68, 0.18) !important;
+  color: #f87171 !important;
+  border: 1px solid rgba(248, 113, 113, 0.35) !important;
+}
+
+html[data-theme="oscuro"] .ia-badge-opt {
+  background: rgba(148, 163, 184, 0.16) !important;
+  color: #cbd5e1 !important;
+  border: 1px solid rgba(148, 163, 184, 0.3) !important;
 }
 
 html[data-theme="oscuro"] .table-responsive-modal {
@@ -277,7 +444,8 @@ html[data-theme="oscuro"] .roster-btn.move {
 }
 
 html[data-theme="oscuro"] .btn-action-sm.reasignar:hover,
-html[data-theme="oscuro"] .roster-btn.move:hover {
+html[data-theme="oscuro"] .roster-btn.move:hover,
+html[data-theme="oscuro"] .btn-table-action.edit:hover {
   background: rgba(56, 189, 248, 0.28) !important;
   color: #bae6fd !important;
 }
@@ -301,7 +469,8 @@ html[data-theme="oscuro"] .btn-action-sm.activar {
   border-color: rgba(52, 211, 153, 0.32) !important;
 }
 
-html[data-theme="oscuro"] .btn-action-sm.activar:hover {
+html[data-theme="oscuro"] .btn-action-sm.activar:hover,
+html[data-theme="oscuro"] .btn-table-action.toggle-activate:hover {
   background: rgba(16, 185, 129, 0.28) !important;
   color: #a7f3d0 !important;
 }
@@ -316,7 +485,8 @@ html[data-theme="oscuro"] .roster-btn.drop {
 }
 
 html[data-theme="oscuro"] .btn-action-sm.desactivar:hover,
-html[data-theme="oscuro"] .roster-btn.drop:hover {
+html[data-theme="oscuro"] .roster-btn.drop:hover,
+html[data-theme="oscuro"] .btn-table-action.toggle-deactivate:hover {
   background: rgba(239, 68, 68, 0.28) !important;
   color: #fecaca !important;
 }
