@@ -39,15 +39,15 @@ $matriculaSesion = (string) ($_SESSION['activacion_alumno']['matricula'] ?? '');
 $inicioSesion    = (int) ($_SESSION['activacion_alumno']['iniciado_en'] ?? 0);
 $tiempoActual    = time();
 
-// 2. Control estricto del límite de 240 segundos (4 minutos) en el servidor
-// A los 240 segundos exactos ya venció: tiempo >= inicio + 240
-if ($inicioSesion <= 0 || $tiempoActual >= ($inicioSesion + 240)) {
+// 2. Control estricto del límite de 30 segundos (medio minuto para pruebas) en el servidor
+// A los 30 segundos exactos ya venció: tiempo >= inicio + 30
+if ($inicioSesion <= 0 || $tiempoActual >= ($inicioSesion + 30)) {
     unset($_SESSION['activacion_alumno']);
-    notificarError('El tiempo límite de 4 minutos para activar la cuenta ha expirado. Por favor, consulta tu matrícula nuevamente.');
+    notificarError('El tiempo límite de 30 segundos para activar la cuenta ha expirado. Por favor, consulta tu matrícula nuevamente.');
     redirigirPRG('matricula.php');
 }
 
-$segundosRestantes = max(0, ($inicioSesion + 240) - $tiempoActual);
+$segundosRestantes = max(0, ($inicioSesion + 30) - $tiempoActual);
 
 require_once __DIR__ . '/config/conexion.php';
 if (!isset($pdo) || !($pdo instanceof PDO)) {
@@ -66,10 +66,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $passNueva   = (string) ($_POST['contrasena_nueva'] ?? '');
         $passConfirm = (string) ($_POST['confirmar_contrasena'] ?? '');
 
-        // Validación de tiempo transcurrido
-        if (time() >= ($inicioSesion + 240)) {
+        // Validación de tiempo transcurrido (30 segundos para pruebas)
+        if (time() >= ($inicioSesion + 30)) {
             unset($_SESSION['activacion_alumno']);
-            notificarError('El tiempo límite de 4 minutos ha expirado al momento de enviar el formulario. La cuenta no fue creada.');
+            notificarError('El tiempo límite de 30 segundos ha expirado al momento de enviar el formulario. La cuenta no fue creada.');
             redirigirPRG('matricula.php');
         }
 
@@ -142,10 +142,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
 
                 // 4. Comprobar otra vez el plazo justo antes de la inserción
-                if (time() >= ($inicioSesion + 240)) {
+                if (time() >= ($inicioSesion + 30)) {
                     $pdo->rollBack();
                     unset($_SESSION['activacion_alumno']);
-                    notificarError('El plazo de 4 minutos expiró antes de guardar. Operación cancelada.');
+                    notificarError('El plazo de 30 segundos expiró antes de guardar. Operación cancelada.');
                     redirigirPRG('matricula.php');
                 }
 
@@ -198,7 +198,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $pdo->rollBack();
                 }
                 error_log('[BD Error Activación Alumno]: ' . $e->getMessage());
-                if ($e->getCode() === '23000') {
+                if ((string) $e->getCode() === '23000') {
                     unset($_SESSION['activacion_alumno']);
                     notificarError('La matrícula o el correo institucional ya se encuentran registrados en otra cuenta.');
                     redirigirPRG('login.php');
@@ -214,7 +214,7 @@ try {
     $stmtFicha = $pdo->prepare('SELECT a.matricula, a.nombre, a.apellido_paterno, a.apellido_materno,
                                        a.correo_institucional, a.telefono, a.semestre_actual,
                                        a.grupo_academico, a.sede_modalidad, a.estado,
-                                       c.nombre_carrera
+                                       c.nombre AS nombre_carrera
                                   FROM alumnos a
                              LEFT JOIN carreras c ON c.id_carrera = a.id_carrera
                                  WHERE a.matricula = :mat AND a.estado = "Activo"
@@ -229,7 +229,8 @@ try {
     }
 } catch (PDOException $e) {
     error_log('[BD Error Ficha Alumno]: ' . $e->getMessage());
-    die('Error al cargar la información del alumno.');
+    notificarError('Ocurrió un error al cargar la información del alumno. Inténtelo más tarde.');
+    redirigirPRG('matricula.php');
 }
 
 // Generar nuevo token CSRF
@@ -250,148 +251,146 @@ $nombreCompleto = trim($alumnoInfo['nombre'] . ' ' . $alumnoInfo['apellido_pater
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/compartido/validaciones.css">
-  <link rel="stylesheet" href="assets/css/compartido/global/login.css">
-  <link rel="stylesheet" href="assets/css/compartido/mobile.css">
+  <link rel="stylesheet" href="assets/css/compartido/validaciones.css?v=<?= obtenerVersionRecurso(__DIR__ . '/assets/css/compartido/validaciones.css') ?>">
+  <link rel="stylesheet" href="assets/css/compartido/global/login.css?v=<?= obtenerVersionRecurso(__DIR__ . '/assets/css/compartido/global/login.css') ?>">
+  <link rel="stylesheet" href="assets/css/compartido/mobile.css?v=<?= obtenerVersionRecurso(__DIR__ . '/assets/css/compartido/mobile.css') ?>">
 </head>
 
 <body>
 
-  <div class="login-container" style="max-width: 480px;">
-    <div class="top-nav-bar">
-      <a href="matricula.php" class="btn-back-link" aria-label="Volver a la consulta de matrícula">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <rect x="3" y="3" width="18" height="18" rx="5" ry="5"></rect>
-          <line x1="16" y1="12" x2="8" y2="12"></line>
-          <polyline points="12 8 8 12 12 16"></polyline>
-        </svg>
-        <span>Volver</span>
-      </a>
-    </div>
-
-    <div class="brand-header">
-      <div class="brand-icon">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
-          <rect x="4" y="4" width="16" height="6.5" rx="2" stroke="white" stroke-width="1.8"/>
-          <circle cx="8.5" cy="7.25" r="1" fill="white"/>
-          <circle cx="15.5" cy="7.25" r="1" fill="white"/>
-          <rect x="4" y="13.5" width="16" height="6.5" rx="2" stroke="white" stroke-width="1.8"/>
-          <circle cx="8.5" cy="16.75" r="1" fill="white"/>
-          <circle cx="15.5" cy="16.75" r="1" fill="white"/>
-        </svg>
-      </div>
-      <h1>Asistencia QR</h1>
-      <p>Coordinación de Inglés</p>
-    </div>
-
-    <div class="section-heading">
-      <h2>Tu información</h2>
-      <p>Verifica que los datos de tu registro sean correctos.</p>
-    </div>
-
-    <div class="student-status-badge">
-      <span class="status-dot">●</span>
-      <span>Alumno activo</span>
-    </div>
-
-    <!-- Ficha de Datos Personales y Académicos del Estudiante -->
-    <table class="student-info-table">
-      <tbody>
-        <tr>
-          <td class="label-cell">Matrícula</td>
-          <td class="value-cell"><?= htmlspecialchars((string) $alumnoInfo['matricula'], ENT_QUOTES, 'UTF-8') ?></td>
-        </tr>
-        <tr>
-          <td class="label-cell">Nombre</td>
-          <td class="value-cell"><?= htmlspecialchars($nombreCompleto, ENT_QUOTES, 'UTF-8') ?></td>
-        </tr>
-        <tr>
-          <td class="label-cell">Correo</td>
-          <td class="value-cell"><?= htmlspecialchars((string) $alumnoInfo['correo_institucional'], ENT_QUOTES, 'UTF-8') ?></td>
-        </tr>
-        <tr>
-          <td class="label-cell">Teléfono</td>
-          <td class="value-cell"><?= htmlspecialchars((string) $alumnoInfo['telefono'], ENT_QUOTES, 'UTF-8') ?></td>
-        </tr>
-        <tr>
-          <td class="label-cell">Carrera</td>
-          <td class="value-cell"><?= htmlspecialchars((string) ($alumnoInfo['nombre_carrera'] ?? 'Sin asignar'), ENT_QUOTES, 'UTF-8') ?></td>
-        </tr>
-        <tr>
-          <td class="label-cell">Semestre</td>
-          <td class="value-cell"><?= htmlspecialchars((string) $alumnoInfo['semestre_actual'], ENT_QUOTES, 'UTF-8') ?></td>
-        </tr>
-        <tr>
-          <td class="label-cell">Grupo</td>
-          <td class="value-cell"><?= htmlspecialchars((string) $alumnoInfo['grupo_academico'], ENT_QUOTES, 'UTF-8') ?></td>
-        </tr>
-        <tr>
-          <td class="label-cell">Modalidad</td>
-          <td class="value-cell"><?= htmlspecialchars((string) ($alumnoInfo['sede_modalidad'] ?? 'Escolarizado'), ENT_QUOTES, 'UTF-8') ?></td>
-        </tr>
-      </tbody>
-    </table>
-
-    <div class="table-scroll-hint-wrapper">
-      <button type="button" class="btn-scroll-down" aria-label="Desplazar a creación de contraseña" onclick="document.getElementById('seccionCrearPass').scrollIntoView({behavior: 'smooth'})">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="12" y1="5" x2="12" y2="19"></line>
-          <polyline points="19 12 12 19 5 12"></polyline>
-        </svg>
-      </button>
-    </div>
-
-    <div id="seccionCrearPass" class="section-heading">
-      <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
-        <h2>Crea tu contraseña</h2>
-        <div class="countdown-badge">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="10"></circle>
-            <polyline points="12 6 12 12 16 14"></polyline>
+  <div class="activation-layout-wrapper">
+    <!-- Tarjeta 1: Información del Estudiante -->
+    <div class="activation-card activation-card-info">
+      <div class="top-nav-bar">
+        <a href="matricula.php" class="btn-back-link" aria-label="Volver a la consulta de matrícula">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="5" ry="5"></rect>
+            <line x1="16" y1="12" x2="8" y2="12"></line>
+            <polyline points="12 8 8 12 12 16"></polyline>
           </svg>
-          <span id="countdownTimer" data-segundos-restantes="<?= (int) $segundosRestantes ?>">04:00</span>
-        </div>
+          <span>Volver</span>
+        </a>
       </div>
-      <p>Con ella podrás ingresar a tu cuenta de estudiante.</p>
+
+      <div class="brand-header">
+        <div class="brand-icon">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+            <rect x="4" y="4" width="16" height="6.5" rx="2" stroke="white" stroke-width="1.8"/>
+            <circle cx="8.5" cy="7.25" r="1" fill="white"/>
+            <circle cx="15.5" cy="7.25" r="1" fill="white"/>
+            <rect x="4" y="13.5" width="16" height="6.5" rx="2" stroke="white" stroke-width="1.8"/>
+            <circle cx="8.5" cy="16.75" r="1" fill="white"/>
+            <circle cx="15.5" cy="16.75" r="1" fill="white"/>
+          </svg>
+        </div>
+        <h1>Asistencia QR</h1>
+        <p>Coordinación de Inglés</p>
+      </div>
+
+      <div class="section-heading">
+        <h2>Tu información</h2>
+        <p>Verifica que los datos de tu registro sean correctos.</p>
+      </div>
+
+      <div class="student-status-badge">
+        <span class="status-dot">●</span>
+        <span>Alumno activo</span>
+      </div>
+
+      <!-- Ficha de Datos Personales y Académicos del Estudiante -->
+      <table class="student-info-table">
+        <tbody>
+          <tr>
+            <td class="label-cell">Matrícula</td>
+            <td class="value-cell"><?= htmlspecialchars((string) $alumnoInfo['matricula'], ENT_QUOTES, 'UTF-8') ?></td>
+          </tr>
+          <tr>
+            <td class="label-cell">Nombre</td>
+            <td class="value-cell"><?= htmlspecialchars($nombreCompleto, ENT_QUOTES, 'UTF-8') ?></td>
+          </tr>
+          <tr>
+            <td class="label-cell">Correo</td>
+            <td class="value-cell"><?= htmlspecialchars((string) $alumnoInfo['correo_institucional'], ENT_QUOTES, 'UTF-8') ?></td>
+          </tr>
+          <tr>
+            <td class="label-cell">Teléfono</td>
+            <td class="value-cell"><?= htmlspecialchars((string) $alumnoInfo['telefono'], ENT_QUOTES, 'UTF-8') ?></td>
+          </tr>
+          <tr>
+            <td class="label-cell">Carrera</td>
+            <td class="value-cell"><?= htmlspecialchars((string) ($alumnoInfo['nombre_carrera'] ?? 'Sin asignar'), ENT_QUOTES, 'UTF-8') ?></td>
+          </tr>
+          <tr>
+            <td class="label-cell">Semestre</td>
+            <td class="value-cell"><?= htmlspecialchars((string) $alumnoInfo['semestre_actual'], ENT_QUOTES, 'UTF-8') ?></td>
+          </tr>
+          <tr>
+            <td class="label-cell">Grupo</td>
+            <td class="value-cell"><?= htmlspecialchars((string) $alumnoInfo['grupo_academico'], ENT_QUOTES, 'UTF-8') ?></td>
+          </tr>
+          <tr>
+            <td class="label-cell">Modalidad</td>
+            <td class="value-cell"><?= htmlspecialchars((string) ($alumnoInfo['sede_modalidad'] ?? 'Escolarizado'), ENT_QUOTES, 'UTF-8') ?></td>
+          </tr>
+        </tbody>
+      </table>
     </div>
 
-    <?php if (!empty($errores)): ?>
-      <div class="alert" role="alert">
-        <?php foreach ($errores as $error): ?>
-          <span>• <?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></span>
-        <?php endforeach; ?>
-      </div>
-    <?php endif; ?>
-
-    <form method="POST" action="activar_cuenta.php" id="formActivacion" class="form-validable" data-validar-form autocomplete="off" novalidate>
-      <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
-
-      <div class="form-group">
-        <label for="contrasena_nueva" class="form-label">Contraseña nueva</label>
-        <div class="input-wrapper input-no-icon">
-          <input type="password" id="contrasena_nueva" name="contrasena_nueva" class="form-input form-input-clean" placeholder="Crea una contraseña" required minlength="8" maxlength="72" autocomplete="new-password">
+    <!-- Tarjeta 2: Creación de Contraseña -->
+    <div class="activation-card activation-card-form">
+      <div id="seccionCrearPass" class="section-heading">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+          <h2>Crea tu contraseña</h2>
+          <div class="countdown-badge">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+            <span id="countdownTimer" data-segundos-restantes="<?= (int) $segundosRestantes ?>">00:30</span>
+          </div>
         </div>
+        <p>Con ella podrás ingresar a tu cuenta de estudiante.</p>
       </div>
 
-      <div class="form-group">
-        <label for="confirmar_contrasena" class="form-label">Confirmar contraseña</label>
-        <div class="input-wrapper input-no-icon">
-          <input type="password" id="confirmar_contrasena" name="confirmar_contrasena" class="form-input form-input-clean" placeholder="Repite la contraseña" required minlength="8" maxlength="72" autocomplete="new-password">
+      <?php if (!empty($errores)): ?>
+        <div class="alert" role="alert">
+          <?php foreach ($errores as $error): ?>
+            <span>• <?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></span>
+          <?php endforeach; ?>
         </div>
-        <div id="feedbackPasswordMatch" style="font-size: 0.8rem; margin-top: 6px; min-height: 18px;"></div>
+      <?php endif; ?>
+
+      <form method="POST" action="activar_cuenta.php" id="formActivacion" class="form-validable" data-validar-form autocomplete="off" novalidate>
+        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
+
+        <div class="form-group">
+          <label for="contrasena_nueva" class="form-label">Contraseña nueva</label>
+          <div class="input-wrapper input-no-icon">
+            <input type="password" id="contrasena_nueva" name="contrasena_nueva" class="form-input form-input-clean" placeholder="Crea una contraseña" required minlength="8" maxlength="72" autocomplete="new-password" data-validar="contrasena" data-etiqueta="La contraseña nueva">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="confirmar_contrasena" class="form-label">Confirmar contraseña</label>
+          <div class="input-wrapper input-no-icon">
+            <input type="password" id="confirmar_contrasena" name="confirmar_contrasena" class="form-input form-input-clean" placeholder="Repite la contraseña" required minlength="8" maxlength="72" autocomplete="new-password" data-validar="contrasena" data-etiqueta="La confirmación de contraseña" data-coincide-con="#contrasena_nueva">
+          </div>
+          <div id="feedbackPasswordMatch" style="font-size: 0.8rem; margin-top: 6px; min-height: 18px;"></div>
+        </div>
+
+        <button type="submit" id="btnSubmitActivacion" class="btn-submit">
+          <span>Crear contraseña</span>
+        </button>
+      </form>
+
+      <div class="footer-support-hint" style="text-align: left;">
+        Si algún dato es incorrecto, solicita su corrección a coordinación.
       </div>
-
-      <button type="submit" id="btnSubmitActivacion" class="btn-submit">
-        <span>Crear contraseña</span>
-      </button>
-    </form>
-
-    <div class="footer-support-hint" style="text-align: left;">
-      Si algún dato es incorrecto, solicita su corrección a coordinación.
     </div>
   </div>
 
-  <script src="assets/js/compartido/activacion_cuenta.js"></script>
+  <script src="assets/js/compartido/validaciones.js?v=<?= obtenerVersionRecurso(__DIR__ . '/assets/js/compartido/validaciones.js') ?>"></script>
+  <script src="assets/js/compartido/activacion_cuenta.js?v=<?= obtenerVersionRecurso(__DIR__ . '/assets/js/compartido/activacion_cuenta.js') ?>"></script>
 </body>
 
 </html>

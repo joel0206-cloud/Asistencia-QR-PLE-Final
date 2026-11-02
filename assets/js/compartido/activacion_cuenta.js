@@ -16,9 +16,9 @@ document.addEventListener('DOMContentLoaded', function () {
     if (inputConfirm) inputConfirm.value = '';
   });
 
-  // 1. Temporizador de 4 minutos (240 segundos)
+  // 1. Temporizador de 30 segundos (medio minuto para pruebas)
   if (timerElement) {
-    let segundosRestantes = parseInt(timerElement.getAttribute('data-segundos-restantes') || '240', 10);
+    let segundosRestantes = parseInt(timerElement.getAttribute('data-segundos-restantes') || '30', 10);
     if (isNaN(segundosRestantes) || segundosRestantes < 0) {
       segundosRestantes = 0;
     }
@@ -45,8 +45,8 @@ document.addEventListener('DOMContentLoaded', function () {
         window.location.href = 'matricula.php?expirado=1';
       } else {
         timerElement.textContent = formatearTiempo(segundosRestantes);
-        if (segundosRestantes <= 30) {
-          timerElement.style.color = '#ef4444'; // Alerta roja últimos 30 segundos
+        if (segundosRestantes <= 10) {
+          timerElement.style.color = '#ef4444'; // Alerta roja últimos 10 segundos
         }
       }
     }, 1000);

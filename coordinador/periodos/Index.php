@@ -359,7 +359,7 @@ $queryExportBase = !empty($paramsExport) ? '&' . http_build_query($paramsExport)
                       </td>
                       <td class="cell-asignaciones">
                         <span class="asignaciones-texto">
-                          <?= (int) ($p['total_docentes'] ?? 0) ?> doc / <?= (int) ($p['total_alumnos'] ?? 0) ?> alu
+                          <?= (int) ($p['total_docentes'] ?? 0) ?> Docentes / <?= (int) ($p['total_alumnos'] ?? 0) ?> Alumnos
                         </span>
                       </td>
                       <td class="cell-acciones">

@@ -74,7 +74,7 @@ $origenVista = $origenVista ?? (str_contains($_SERVER['SCRIPT_NAME'] ?? '', '/do
                         <line x1="16" y1="17" x2="8" y2="17"></line>
                         <polyline points="10 9 9 9 8 9"></polyline>
                     </svg>
-                    Importación CSV
+                    Importación Masiva
                 </button>
             </div>
 
@@ -131,22 +131,22 @@ $origenVista = $origenVista ?? (str_contains($_SERVER['SCRIPT_NAME'] ?? '', '/do
                 </div>
             </div>
 
-            <!-- PANEL 2: Importación CSV -->
+            <!-- PANEL 2: Importación Masiva -->
             <div class="modal-subtab-panel" id="panelInscripcionCsv" role="tabpanel" aria-labelledby="tabBtnCsv" style="display: none;">
                 <!-- Bloque de Descarga de Plantilla -->
                 <div class="csv-info-card">
                     <div class="csv-info-text">
                         <h4>Plantilla Institucional para este Grupo</h4>
-                        <p>Descargue la plantilla oficial en formato CSV con los encabezados institucionales y los datos del grupo y docente asignado.</p>
+                        <p>Descargue la plantilla oficial en formato Excel (.xlsx) con los encabezados institucionales y los datos del grupo y docente asignado.</p>
                     </div>
                     <div>
-                        <button type="button" class="btn-descargar-csv" id="btnDescargarPlantillaCsv" title="Descargar plantilla institucional en formato CSV">
+                        <button type="button" class="btn-descargar-csv" id="btnDescargarPlantillaCsv" title="Descargar plantilla Excel oficial (.xlsx)">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                                 <polyline points="7 10 12 15 17 10"></polyline>
                                 <line x1="12" y1="15" x2="12" y2="3"></line>
                             </svg>
-                            Descargar CSV
+                            Descargar plantilla Excel
                         </button>
                     </div>
                 </div>
@@ -158,9 +158,9 @@ $origenVista = $origenVista ?? (str_contains($_SERVER['SCRIPT_NAME'] ?? '', '/do
                         <polyline points="17 8 12 3 7 8"></polyline>
                         <line x1="12" y1="3" x2="12" y2="15"></line>
                     </svg>
-                    <h4>Seleccione o arrastre el archivo completado (CSV)</h4>
-                    <p>Formato admitido: <strong>.csv</strong> (hasta 2 MB)</p>
-                    <input type="file" id="inputArchivoCsv" accept=".csv,text/csv,text/plain" style="display: none;">
+                    <h4>Seleccione o arrastre el archivo completado (Excel o CSV)</h4>
+                    <p>Formatos admitidos: <strong>.xlsx, .csv</strong> (hasta 2 MB)</p>
+                    <input type="file" id="inputArchivoCsv" accept=".xlsx,.csv,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="display: none;">
                     <button type="button" class="btn-primary-action" id="btnExaminarCsv" style="margin-top: 0.5rem;">
                         Examinar Archivo
                     </button>

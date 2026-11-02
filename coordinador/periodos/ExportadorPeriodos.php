@@ -323,7 +323,7 @@ function exportarPeriodosPdf(PDO $pdo, string $busqueda = '', string $filtroEsta
                 $estadoTxt = (string) $item['estado'];
                 $stream .= "80 0 Td (" . addcslashes($estadoTxt, "()\\") . ") Tj\n";
 
-                $asigTxt = (int) ($item['total_docentes'] ?? 0) . " doc / " . (int) ($item['total_alumnos'] ?? 0) . " alu";
+                $asigTxt = (int) ($item['total_docentes'] ?? 0) . " Docentes / " . (int) ($item['total_alumnos'] ?? 0) . " Alumnos";
                 $stream .= "70 0 Td (" . addcslashes($asigTxt, "()\\") . ") Tj\n";
                 $stream .= "ET\n";
 

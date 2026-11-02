@@ -471,6 +471,7 @@
     if (name === 'codigo' || name === 'nombre_level') return 'codigo_nivel';
     if (name === 'fecha_inicio') return 'fecha_inicio';
     if (name === 'fecha_fin') return 'fecha_fin';
+    if (type === 'password' || name.includes('contrasena') || name.includes('password')) return 'contrasena';
     if (input.tagName === 'SELECT') return 'select';
     if (type === 'file') return 'archivo';
     if (type === 'date') return 'fecha';
@@ -649,10 +650,19 @@
 
       case 'contrasena': {
         const minLen = Number(input.getAttribute('minlength') || input.dataset.min || 1);
+        const maxLen = Number(input.getAttribute('maxlength') || input.dataset.max || 72);
         if (valor === '') {
-          mensajeError = 'Ingrese su contraseña.';
+          mensajeError = `${etiqueta || 'La contraseña'} es obligatoria.`;
         } else if (longitudUnicode(valor) < minLen) {
-          mensajeError = `La contraseña debe tener al menos ${minLen} caracteres.`;
+          mensajeError = `${etiqueta || 'La contraseña'} debe tener al menos ${minLen} caracteres.`;
+        } else if (maxLen > 0 && longitudUnicode(valor) > maxLen) {
+          mensajeError = `${etiqueta || 'La contraseña'} no puede exceder los ${maxLen} caracteres.`;
+        } else if (input.dataset.coincideCon) {
+          // Si el campo tiene data-coincide-con="#idOtroCampo"
+          const otroInput = input.form ? input.form.querySelector(input.dataset.coincideCon) : document.querySelector(input.dataset.coincideCon);
+          if (otroInput && otroInput.value !== valor) {
+            mensajeError = 'Las contraseñas no coinciden.';
+          }
         }
         break;
       }

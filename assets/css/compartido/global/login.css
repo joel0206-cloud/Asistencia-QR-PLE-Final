@@ -358,39 +358,80 @@ body {
   color: #10b981;
 }
 
+/* ==========================================================================
+   Contenedor Dual (Ficha de Información + Creación de Contraseña Separados)
+   ========================================================================== */
+.activation-layout-wrapper {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 24px;
+  width: 100%;
+  max-width: 980px;
+  margin: 0 auto;
+}
+
+.activation-card {
+  background: var(--surface);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius);
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+  padding: 34px 30px;
+  position: relative;
+  box-sizing: border-box;
+}
+
+.activation-card-info {
+  flex: 1.15;
+  min-width: 0;
+  max-width: 520px;
+}
+
+.activation-card-form {
+  flex: 0.95;
+  min-width: 0;
+  max-width: 440px;
+}
+
+.login-container-wide {
+  max-width: 580px !important;
+  padding: 38px 36px !important;
+}
+
 .student-info-table {
   width: 100%;
   border-collapse: separate;
   border-spacing: 0;
   border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 14px;
+  border-radius: 16px;
   overflow: hidden;
   background: rgba(255, 255, 255, 0.02);
+  margin-bottom: 0.5rem;
 }
 
 .student-info-table tr {
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-}
-
-.student-info-table tr:last-child {
   border-bottom: none;
 }
 
 .student-info-table td {
-  padding: 12px 18px;
-  font-size: 0.88rem;
+  padding: 12px 24px;
+  font-size: 0.93rem;
+  border: none;
 }
 
 .student-info-table td.label-cell {
-  width: 36%;
-  color: var(--text-muted);
+  width: 32%;
+  color: #94a3b8;
   font-weight: 500;
+  font-size: 0.9rem;
 }
 
 .student-info-table td.value-cell {
   color: #ffffff;
   font-weight: 600;
   word-break: break-word;
+  line-height: 1.5;
 }
 
 .table-scroll-hint-wrapper {
@@ -425,14 +466,14 @@ body {
 .countdown-badge {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  font-size: 0.78rem;
+  gap: 6px;
+  font-size: 0.8rem;
   font-weight: 700;
-  color: #fce7f3;
-  background: rgba(236, 72, 153, 0.12);
-  border: 1px solid rgba(236, 72, 153, 0.25);
-  padding: 3px 10px;
-  border-radius: 12px;
+  color: #f43f5e;
+  background: rgba(225, 29, 72, 0.14);
+  border: 1px solid rgba(225, 29, 72, 0.35);
+  padding: 4px 12px;
+  border-radius: 20px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -550,26 +591,34 @@ body {
 .login-container input.form-input[aria-invalid="true"],
 .login-container input[aria-invalid="true"]:not([type="hidden"]),
 .login-container .form-input.vqr-input-error,
-.login-container .vqr-input-error {
+.login-container .vqr-input-error,
+.activation-card input[aria-invalid="true"],
+.activation-card input.form-input[aria-invalid="true"],
+.activation-card input[aria-invalid="true"]:not([type="hidden"]),
+.activation-card .form-input.vqr-input-error,
+.activation-card .vqr-input-error {
   border-color: #f43f5e !important;
   background-color: rgba(225, 29, 72, 0.12) !important;
   color: #ffffff !important;
   box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.25) !important;
 }
 
-.login-container .vqr-mensaje-error:empty {
+.login-container .vqr-mensaje-error:empty,
+.activation-card .vqr-mensaje-error:empty {
   display: none !important;
   margin: 0 !important;
   padding: 0 !important;
   height: 0 !important;
 }
 
-.login-container .vqr-mensaje-error:empty::before {
+.login-container .vqr-mensaje-error:empty::before,
+.activation-card .vqr-mensaje-error:empty::before {
   content: none !important;
   display: none !important;
 }
 
-.login-container .vqr-mensaje-error:not(:empty) {
+.login-container .vqr-mensaje-error:not(:empty),
+.activation-card .vqr-mensaje-error:not(:empty) {
   color: #fda4af !important;
   font-size: 0.82rem !important;
   font-weight: 500 !important;
@@ -584,8 +633,194 @@ body {
 }
 
 /* ==========================================================================
+   Contenedor y Notificaciones Flash Flotantes (Toast Popups)
+   ========================================================================== */
+.toast-container {
+  width: 100%;
+  margin-bottom: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.toast-popup {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+  padding: 0.95rem 1.15rem;
+  border-radius: 14px;
+  background: rgba(30, 27, 46, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4), 0 0 15px rgba(225, 29, 72, 0.08);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  animation: toastFadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  position: relative;
+  overflow: hidden;
+}
+
+@keyframes toastFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.toast-popup::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+}
+
+.toast-popup-icon {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.toast-popup-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.toast-popup-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.toast-popup-title {
+  font-size: 0.88rem;
+  font-weight: 700;
+  margin-bottom: 0.2rem;
+  letter-spacing: -0.01em;
+}
+
+.toast-popup-text {
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: #f1f5f9;
+  font-weight: 450;
+  word-break: break-word;
+}
+
+.toast-popup-close {
+  flex-shrink: 0;
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.45);
+  padding: 4px;
+  cursor: pointer;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 0.25rem;
+  transition: all 0.18s ease;
+}
+
+.toast-popup-close:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.toast-popup-close svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* Variantes Semánticas de Toast */
+.toast-popup.toast-danger {
+  background: linear-gradient(135deg, rgba(76, 5, 25, 0.45) 0%, rgba(30, 27, 46, 0.95) 100%);
+  border-color: rgba(244, 63, 94, 0.3);
+}
+
+.toast-popup.toast-danger::before {
+  background: #f43f5e;
+}
+
+.toast-popup.toast-danger .toast-popup-icon {
+  color: #fb7185;
+}
+
+.toast-popup.toast-danger .toast-popup-title {
+  color: #fda4af;
+}
+
+.toast-popup.toast-warning {
+  background: linear-gradient(135deg, rgba(69, 39, 3, 0.45) 0%, rgba(30, 27, 46, 0.95) 100%);
+  border-color: rgba(245, 158, 11, 0.3);
+}
+
+.toast-popup.toast-warning::before {
+  background: #f59e0b;
+}
+
+.toast-popup.toast-warning .toast-popup-icon {
+  color: #fbbf24;
+}
+
+.toast-popup.toast-warning .toast-popup-title {
+  color: #fde68a;
+}
+
+.toast-popup.toast-success {
+  background: linear-gradient(135deg, rgba(6, 78, 59, 0.45) 0%, rgba(30, 27, 46, 0.95) 100%);
+  border-color: rgba(16, 185, 129, 0.3);
+}
+
+.toast-popup.toast-success::before {
+  background: #10b981;
+}
+
+.toast-popup.toast-success .toast-popup-icon {
+  color: #34d399;
+}
+
+.toast-popup.toast-success .toast-popup-title {
+  color: #a7f3d0;
+}
+
+/* ==========================================================================
    Adaptabilidad Móvil Específica
    ========================================================================== */
+@media (max-width: 900px) {
+  .activation-layout-wrapper {
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    max-width: 520px;
+  }
+
+  .activation-card-info,
+  .activation-card-form {
+    width: 100%;
+    max-width: 100%;
+    flex: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .login-container-wide {
+    max-width: 100% !important;
+    padding: 28px 20px !important;
+  }
+
+  .student-info-table td {
+    padding: 10px 14px;
+  }
+}
+
 @media (max-width: 480px) {
   body {
     padding: 14px 10px;
@@ -594,6 +829,19 @@ body {
   .login-container {
     padding: 24px 18px;
     border-radius: 18px;
+  }
+
+  .login-container-wide {
+    padding: 24px 16px !important;
+  }
+
+  .student-info-table td {
+    padding: 9px 12px;
+    font-size: 0.88rem;
+  }
+
+  .student-info-table td.label-cell {
+    width: 38%;
   }
 
   .btn-back-link {

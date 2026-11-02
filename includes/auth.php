@@ -183,3 +183,18 @@ function requerirRol(int $rolEsperado): array {
 
     return $usuario;
 }
+
+if (!function_exists('obtenerVersionRecurso')) {
+    /**
+     * Retorna el timestamp de modificación de un recurso para evitar caché del navegador.
+     */
+    function obtenerVersionRecurso(string $rutaFisica): string {
+        if (is_file($rutaFisica)) {
+            $mtime = filemtime($rutaFisica);
+            if ($mtime !== false) {
+                return (string) $mtime;
+            }
+        }
+        return '1.0';
+    }
+}

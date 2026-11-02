@@ -522,22 +522,23 @@ document.addEventListener('DOMContentLoaded', () => {
     tooltipTargetActual = null;
   };
 
-  // Delegación de eventos para capturar elementos estáticos y dinámicos (.btn-table-action, .btn-action-sm, [data-tooltip])
+  // Delegación de eventos para capturar elementos de acción en tablas y formularios (.btn-table-action, .btn-action-sm, [data-tooltip])
+  // Se excluyen expresamente los enlaces y elementos de la barra lateral (.sidebar, .nav-link-item, #btnToggleSidebar) para evitar tooltips duplicados en el menú
   document.addEventListener('pointerenter', (e) => {
-    const target = e.target.closest && e.target.closest('.btn-table-action, .btn-action-sm, [data-tooltip]');
+    const target = e.target.closest && e.target.closest('.btn-table-action, .btn-action-sm, [data-tooltip]:not(.nav-link-item):not(.sidebar *):not(#btnToggleSidebar)');
     if (target) {
       mostrarTooltip(target);
     }
   }, true);
 
   document.addEventListener('pointerleave', (e) => {
-    if (tooltipTargetActual && (!e.target.closest || !e.target.closest('.btn-table-action, .btn-action-sm, [data-tooltip]'))) {
+    if (tooltipTargetActual && (!e.target.closest || !e.target.closest('.btn-table-action, .btn-action-sm, [data-tooltip]:not(.nav-link-item):not(.sidebar *):not(#btnToggleSidebar)'))) {
       ocultarTooltip();
     }
   }, true);
 
   document.addEventListener('focusin', (e) => {
-    const target = e.target.closest && e.target.closest('.btn-table-action, .btn-action-sm, [data-tooltip]');
+    const target = e.target.closest && e.target.closest('.btn-table-action, .btn-action-sm, [data-tooltip]:not(.nav-link-item):not(.sidebar *):not(#btnToggleSidebar)');
     if (target) {
       mostrarTooltip(target);
     }

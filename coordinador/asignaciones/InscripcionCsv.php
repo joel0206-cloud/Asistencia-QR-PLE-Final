@@ -264,7 +264,7 @@ function procesarYValidarCsvAlumnos(PDO $pdo, int $idAsignacion, string $rutaArc
             $docenteArchivo = $c1;
         }
 
-        if (str_starts_with($c0, 'MATRICULA') || str_starts_with($c0, 'MATRÍCULA')) {
+        if (str_starts_with($c0, 'MATRICULA') || str_starts_with($c0, 'MATRÍCULA') || str_contains($c0, 'MATRICULA') || str_contains($c0, 'MATRÍCULA')) {
             $indiceCabecera = $idx;
             break;
         }

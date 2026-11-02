@@ -57,7 +57,17 @@
     if (btnConfirmar) btnConfirmar.disabled = true;
   }
 
-  // 1. Descarga de Plantilla (XLSX o CSV)
+  // 1. Descarga de Plantilla (XLSX oficial por defecto)
+  btnDescargar.addEventListener('click', () => {
+    if (!asignacionActiva || !asignacionActiva.id_asignacion_docente) {
+      alert('Seleccione primero una asignación válida.');
+      return;
+    }
+    const esVistaDocentes = window.location.pathname.includes('/docentes/');
+    const urlDescarga = esVistaDocentes ? '../asignaciones/Index.php' : 'Index.php';
+    window.location.href = `${urlDescarga}?accion=descargar_plantilla_xlsx&id=${encodeURIComponent(asignacionActiva.id_asignacion_docente)}`;
+  });
+
   if (btnDescargarXlsx) {
     btnDescargarXlsx.addEventListener('click', () => {
       if (!asignacionActiva || !asignacionActiva.id_asignacion_docente) {
@@ -69,16 +79,6 @@
       window.location.href = `${urlDescarga}?accion=descargar_plantilla_xlsx&id=${encodeURIComponent(asignacionActiva.id_asignacion_docente)}`;
     });
   }
-
-  btnDescargar.addEventListener('click', () => {
-    if (!asignacionActiva || !asignacionActiva.id_asignacion_docente) {
-      alert('Seleccione primero una asignación válida.');
-      return;
-    }
-    const esVistaDocentes = window.location.pathname.includes('/docentes/');
-    const urlDescarga = esVistaDocentes ? '../asignaciones/Index.php' : 'Index.php';
-    window.location.href = `${urlDescarga}?accion=descargar_plantilla_csv&id=${encodeURIComponent(asignacionActiva.id_asignacion_docente)}`;
-  });
 
   // 2. Manejo de Drag and Drop y Selección de Archivo
   if (btnExaminar) {
@@ -123,27 +123,27 @@
       return;
     }
 
-      if (window.ValidacionQR && window.ValidacionQR.Reglas) {
-        const errorArchivo = window.ValidacionQR.Reglas.validarArchivo(archivo, {
-          extensiones: ['csv'],
-          maxMB: 2,
-        });
-        if (errorArchivo) {
-          if (inputFile) inputFile.value = '';
-          if (window.AsignacionesModal) {
-            window.AsignacionesModal.mostrarAlerta(errorArchivo, true);
-          } else {
-            alert(errorArchivo);
-          }
-          return;
+    if (window.ValidacionQR && window.ValidacionQR.Reglas) {
+      const errorArchivo = window.ValidacionQR.Reglas.validarArchivo(archivo, {
+        extensiones: ['xlsx', 'csv'],
+        maxMB: 2,
+      });
+      if (errorArchivo) {
+        if (inputFile) inputFile.value = '';
+        if (window.AsignacionesModal) {
+          window.AsignacionesModal.mostrarAlerta(errorArchivo, true);
+        } else {
+          alert(errorArchivo);
         }
-      } else {
-        const nombreLower = archivo.name.toLowerCase();
-        if (!nombreLower.endsWith('.csv')) {
-          alert('El archivo seleccionado debe ser un archivo en formato CSV (.csv).');
-          return;
-        }
+        return;
       }
+    } else {
+      const nombreLower = archivo.name.toLowerCase();
+      if (!nombreLower.endsWith('.xlsx') && !nombreLower.endsWith('.csv')) {
+        alert('El archivo seleccionado debe ser un archivo en formato Excel (.xlsx) o CSV (.csv).');
+        return;
+      }
+    }
 
       if (nombreArchivoLabel) {
         nombreArchivoLabel.textContent = `Archivo: ${archivo.name} (${(archivo.size / 1024).toFixed(1)} KB)`;

@@ -27,7 +27,7 @@ if (estaAutenticado()) {
 
 // Alerta de expiración proveniente de activar_cuenta.php
 if (isset($_GET['expirado']) && $_GET['expirado'] === '1') {
-    notificarError('El tiempo límite de 4 minutos ha expirado. Por favor, ingresa tu matrícula nuevamente para iniciar un nuevo proceso.');
+    notificarError('El tiempo límite de 30 segundos ha expirado. Por favor, ingresa tu matrícula nuevamente para iniciar un nuevo proceso.');
 }
 
 $errores = [];
@@ -43,8 +43,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if ($matricula === '') {
             $errores[] = 'Por favor, ingresa tu matrícula institucional.';
-        } elseif (mb_strlen($matricula, 'UTF-8') < 3 || mb_strlen($matricula, 'UTF-8') > 30) {
-            $errores[] = 'La matrícula debe tener entre 3 y 30 caracteres.';
+        } elseif (mb_strlen($matricula, 'UTF-8') !== 8) {
+            $errores[] = 'La matrícula debe tener 8 caracteres.';
         } elseif (!preg_match('/^[A-Z0-9\-_]+$/', $matricula)) {
             $errores[] = 'La matrícula contiene caracteres no válidos (solo alfanuméricos y guiones).';
         }
@@ -113,9 +113,9 @@ $csrfToken = $_SESSION['csrf_token'];
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/compartido/validaciones.css">
-  <link rel="stylesheet" href="assets/css/compartido/global/login.css">
-  <link rel="stylesheet" href="assets/css/compartido/mobile.css">
+  <link rel="stylesheet" href="assets/css/compartido/validaciones.css?v=<?= obtenerVersionRecurso(__DIR__ . '/assets/css/compartido/validaciones.css') ?>">
+  <link rel="stylesheet" href="assets/css/compartido/global/login.css?v=<?= obtenerVersionRecurso(__DIR__ . '/assets/css/compartido/global/login.css') ?>">
+  <link rel="stylesheet" href="assets/css/compartido/mobile.css?v=<?= obtenerVersionRecurso(__DIR__ . '/assets/css/compartido/mobile.css') ?>">
 </head>
 
 <body>
@@ -188,6 +188,22 @@ $csrfToken = $_SESSION['csrf_token'];
   </div>
 
   <script src="assets/js/compartido/validaciones.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      document.querySelectorAll('.toast-popup').forEach(function (toastEl) {
+        var closeBtn = toastEl.querySelector('.toast-popup-close');
+        var cerrar = function () {
+          toastEl.style.opacity = '0';
+          toastEl.style.transform = 'translateY(-6px)';
+          setTimeout(function () {
+            if (toastEl.parentElement) toastEl.remove();
+          }, 300);
+        };
+        if (closeBtn) closeBtn.addEventListener('click', cerrar);
+        setTimeout(cerrar, 6000);
+      });
+    });
+  </script>
 </body>
 
 </html>

@@ -26,10 +26,6 @@ require_once __DIR__ . '/CrudAlumnos.php';
 // Descarga de plantillas oficiales (CSV o XLSX) antes de enviar salida HTML
 if (isset($_GET['plantilla'])) {
     $tipoPlantilla = strtolower(trim((string) $_GET['plantilla']));
-    $carrerasCatalogo = obtenerCarreras($pdo);
-    $carrera1 = !empty($carrerasCatalogo[0]['nombre_carrera']) ? $carrerasCatalogo[0]['nombre_carrera'] : 'Ingeniería en Sistemas';
-    $carrera2 = !empty($carrerasCatalogo[1]['nombre_carrera']) ? $carrerasCatalogo[1]['nombre_carrera'] : $carrera1;
-    $carrera3 = !empty($carrerasCatalogo[2]['nombre_carrera']) ? $carrerasCatalogo[2]['nombre_carrera'] : $carrera1;
 
     if ($tipoPlantilla === 'csv') {
         header('Content-Type: text/csv; charset=UTF-8');
@@ -40,23 +36,19 @@ if (isset($_GET['plantilla'])) {
 
         $out = fopen('php://output', 'w');
         if ($out !== false) {
-            // Cabecera obligatoria estandarizada
+            // Cabecera obligatoria estandarizada (sin datos de ejemplo)
             fputcsv($out, [
-                'matricula',
-                'nombre',
-                'apellido_paterno',
-                'apellido_materno',
-                'correo_institucional',
-                'telefono',
-                'carrera',
-                'semestre',
-                'grupo',
-                'modalidad'
+                'MATRÍCULA',
+                'NOMBRE',
+                'APELLIDO PATERNO',
+                'APELLIDO MATERNO',
+                'CORREO INSTITUCIONAL',
+                'TELÉFONO',
+                'CARRERA',
+                'SEMESTRE',
+                'GRUPO',
+                'MODALIDAD'
             ]);
-            // Registros de ejemplo representativos y completos
-            fputcsv($out, ['22180001', 'Juan Carlos', 'Pérez', 'Gómez', '22180001@itsjc.edu.mx', '6241234567', $carrera1, '1', 'TI-1A', 'Escolarizado']);
-            fputcsv($out, ['22180002', 'María Elena', 'Hernández', 'López', '22180002@itsjc.edu.mx', '6247654321', $carrera2, '2', 'TI-2B', 'Sabatino']);
-            fputcsv($out, ['22180003', 'Carlos Eduardo', 'Ramírez', 'Torres', '22180003@itsjc.edu.mx', '6249876543', $carrera3, '1', 'TI-1A', 'Escolarizado']);
             fclose($out);
         }
         exit;
@@ -64,41 +56,35 @@ if (isset($_GET['plantilla'])) {
 
     if ($tipoPlantilla === 'xlsx') {
         $headers = [
-            'matricula',
-            'nombre',
-            'apellido_paterno',
-            'apellido_materno',
-            'correo_institucional',
-            'telefono',
-            'carrera',
-            'semestre',
-            'grupo',
-            'modalidad'
+            'MATRÍCULA',
+            'NOMBRE',
+            'APELLIDO PATERNO',
+            'APELLIDO MATERNO',
+            'CORREO INSTITUCIONAL',
+            'TELÉFONO',
+            'CARRERA',
+            'SEMESTRE',
+            'GRUPO',
+            'MODALIDAD'
         ];
 
-        $filasEjemplo = [
-            ['22180001', 'Juan Carlos', 'Pérez', 'Gómez', '22180001@itsjc.edu.mx', '6241234567', $carrera1, 1, 'TI-1A', 'Escolarizado'],
-            ['22180002', 'María Elena', 'Hernández', 'López', '22180002@itsjc.edu.mx', '6247654321', $carrera2, 2, 'TI-2B', 'Sabatino'],
-            ['22180003', 'Carlos Eduardo', 'Ramírez', 'Torres', '22180003@itsjc.edu.mx', '6249876543', $carrera3, 1, 'TI-1A', 'Escolarizado'],
-        ];
-
-        // Anchos de columna óptimos para cada campo
+        // Anchos de columna óptimos para cada campo (evitar textos cortados)
         $anchos = [
-            1 => 16, // matricula
-            2 => 24, // nombre
-            3 => 22, // apellido_paterno
-            4 => 22, // apellido_materno
-            5 => 28, // correo_institucional
-            6 => 18, // telefono
-            7 => 34, // carrera
-            8 => 14, // semestre
-            9 => 15, // grupo
-            10 => 18 // modalidad
+            1 => 18, // MATRÍCULA
+            2 => 24, // NOMBRE
+            3 => 22, // APELLIDO PATERNO
+            4 => 22, // APELLIDO MATERNO
+            5 => 30, // CORREO INSTITUCIONAL
+            6 => 18, // TELÉFONO
+            7 => 36, // CARRERA
+            8 => 14, // SEMESTRE
+            9 => 16, // GRUPO
+            10 => 18 // MODALIDAD
         ];
 
         $sheetXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' . "\n";
         $sheetXml .= '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' . "\n";
-        $sheetXml .= '<dimension ref="A1:J4"/>' . "\n";
+        $sheetXml .= '<dimension ref="A1:J26"/>' . "\n";
         // Vista con panel superior congelado en la cabecera
         $sheetXml .= '<sheetViews><sheetView tabSelected="1" workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>' . "\n";
         $sheetXml .= '<sheetFormatPr defaultRowHeight="20"/>' . "\n";
@@ -109,68 +95,61 @@ if (isset($_GET['plantilla'])) {
         $sheetXml .= '</cols>' . "\n";
         $sheetXml .= "<sheetData>\n";
 
-        // Fila 1: Encabezados estilizados (fondo frambuesa oscuro #8C234A, texto blanco y negrita, altura 30)
-        $sheetXml .= '<row r="1" ht="30" customHeight="1">' . "\n";
-        $cols = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I'];
+        // Fila 1: Encabezados en Rosa Institucional (#be185d), texto blanco y negrita (altura 28)
+        $sheetXml .= '<row r="1" ht="28" customHeight="1">' . "\n";
+        $cols = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'];
         foreach ($headers as $idx => $h) {
             $colLetter = $cols[$idx];
             $sheetXml .= '<c r="' . $colLetter . '1" s="1" t="inlineStr"><is><t xml:space="preserve">' . htmlspecialchars($h, ENT_XML1, 'UTF-8') . '</t></is></c>';
         }
         $sheetXml .= "\n</row>\n";
 
-        // Filas de ejemplo con estilo de celdas alternadas, bordes y alineaciones
-        $rIdx = 2;
-        foreach ($filasEjemplo as $fila) {
-            $esImpar = ($rIdx % 2 === 1);
-            $estiloTexto  = $esImpar ? 3 : 2; // 2=fondo blanco, 3=fondo zebra gris tenue
-            $estiloCentro = $esImpar ? 5 : 4; // centrado (matrícula, teléfono, semestre, modalidad)
-            
+        // Filas 2 a 26: 25 filas preformateadas listas como TEXTO (@) para captura limpia
+        // s="2" = Formato texto (@) alineado izquierda, s="3" = Formato texto (@) alineado centro
+        for ($rIdx = 2; $rIdx <= 26; $rIdx++) {
             $sheetXml .= '<row r="' . $rIdx . '" ht="22" customHeight="1">' . "\n";
-            foreach ($fila as $k => $val) {
-                $colLet = $cols[$k];
-                // Columnas centradas: matricula (0), telefono (4), semestre (6), grupo (7), modalidad (8)
-                $estiloCelda = in_array($k, [0, 4, 6, 7, 8], true) ? $estiloCentro : $estiloTexto;
-
-                if ($colLet === 'G') {
-                    $sheetXml .= '<c r="G' . $rIdx . '" s="' . $estiloCelda . '"><v>' . (int) $val . '</v></c>';
-                } else {
-                    $sheetXml .= '<c r="' . $colLet . $rIdx . '" s="' . $estiloCelda . '" t="inlineStr"><is><t xml:space="preserve">' . htmlspecialchars((string) $val, ENT_XML1, 'UTF-8') . '</t></is></c>';
-                }
-            }
+            $sheetXml .= '<c r="A' . $rIdx . '" s="3"/>'; // MATRÍCULA (centro)
+            $sheetXml .= '<c r="B' . $rIdx . '" s="2"/>'; // NOMBRE (izq)
+            $sheetXml .= '<c r="C' . $rIdx . '" s="2"/>'; // APELLIDO PATERNO (izq)
+            $sheetXml .= '<c r="D' . $rIdx . '" s="2"/>'; // APELLIDO MATERNO (izq)
+            $sheetXml .= '<c r="E' . $rIdx . '" s="2"/>'; // CORREO INSTITUCIONAL (izq)
+            $sheetXml .= '<c r="F' . $rIdx . '" s="3"/>'; // TELÉFONO (centro)
+            $sheetXml .= '<c r="G' . $rIdx . '" s="2"/>'; // CARRERA (izq)
+            $sheetXml .= '<c r="H' . $rIdx . '" s="3"/>'; // SEMESTRE (centro)
+            $sheetXml .= '<c r="I' . $rIdx . '" s="3"/>'; // GRUPO (centro)
+            $sheetXml .= '<c r="J' . $rIdx . '" s="3"/>'; // MODALIDAD (centro)
             $sheetXml .= "\n</row>\n";
-            $rIdx++;
         }
         $sheetXml .= "</sheetData>\n";
-        $sheetXml .= '<autoFilter ref="A1:I4"/>' . "\n";
         $sheetXml .= '<pageMargins left="0.5" right="0.5" top="0.65" bottom="0.65" header="0.3" footer="0.3"/>' . "\n";
         $sheetXml .= '</worksheet>';
 
-        // Definición de estilos profesionales OpenXML (paleta institucional: #8C234A con texto blanco y filas alternadas)
+        // Definición de estilos profesionales OpenXML (Paleta institucional rosa de ASISTENCIA QR #be185d)
         $stylesXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' . "\n"
             . '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+            . '<numFmts count="1">'
+            . '<numFmt numFmtId="49" formatCode="@"/>' // 49 = Formato de texto explícito en Excel
+            . '</numFmts>'
             . '<fonts count="2">'
-            . '<font><sz val="10"/><color rgb="FF1F2A44"/><name val="Arial"/><family val="2"/></font>'
-            . '<font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Arial"/><family val="2"/></font>'
+            . '<font><sz val="10"/><color rgb="FF1F2A44"/><name val="Arial"/><family val="2"/></font>' // 0: Normal
+            . '<font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Arial"/><family val="2"/></font>' // 1: Header blanco negrita
             . '</fonts>'
-            . '<fills count="4">'
-            . '<fill><patternFill patternType="none"/></fill>'
-            . '<fill><patternFill patternType="gray125"/></fill>'
-            . '<fill><patternFill patternType="solid"><fgColor rgb="FF8C234A"/><bgColor indexed="64"/></patternFill></fill>' // Cabecera institucional
-            . '<fill><patternFill patternType="solid"><fgColor rgb="FFF8FAFC"/><bgColor indexed="64"/></patternFill></fill>' // Zebra alternado
+            . '<fills count="3">'
+            . '<fill><patternFill patternType="none"/></fill>' // 0
+            . '<fill><patternFill patternType="gray125"/></fill>' // 1
+            . '<fill><patternFill patternType="solid"><fgColor rgb="FFBE185D"/><bgColor indexed="64"/></patternFill></fill>' // 2: Rosa primario (#be185d)
             . '</fills>'
             . '<borders count="3">'
-            . '<border><left/><right/><top/><bottom/><diagonal/></border>'
-            . '<border><left/><right/><top/><bottom style="medium"><color rgb="FF5B132F"/></bottom><diagonal/></border>' // Borde inferior cabecera
-            . '<border><left style="thin"><color rgb="FFE2E8F0"/></left><right style="thin"><color rgb="FFE2E8F0"/></right><top style="thin"><color rgb="FFE2E8F0"/></top><bottom style="thin"><color rgb="FFE2E8F0"/></bottom><diagonal/></border>' // Borde celdas datos
+            . '<border><left/><right/><top/><bottom/><diagonal/></border>' // 0: Sin borde
+            . '<border><left style="thin"><color rgb="FF9D174D"/></left><right style="thin"><color rgb="FF9D174D"/></right><top style="thin"><color rgb="FF9D174D"/></top><bottom style="medium"><color rgb="FF9D174D"/></bottom><diagonal/></border>' // 1: Borde cabecera
+            . '<border><left style="thin"><color rgb="FFE2E8F0"/></left><right style="thin"><color rgb="FFE2E8F0"/></right><top style="thin"><color rgb="FFE2E8F0"/></top><bottom style="thin"><color rgb="FFE2E8F0"/></bottom><diagonal/></border>' // 2: Borde suave celdas
             . '</borders>'
             . '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
-            . '<cellXfs count="6">'
-            . '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' // 0: Normal por defecto
+            . '<cellXfs count="4">'
+            . '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' // 0: Normal
             . '<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>' // 1: Header
-            . '<xf numFmtId="0" fontId="0" fillId="0" borderId="2" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>' // 2: Datos fila blanca alineado izquierda
-            . '<xf numFmtId="0" fontId="0" fillId="3" borderId="2" xfId="0" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>' // 3: Datos fila zebra alineado izquierda
-            . '<xf numFmtId="0" fontId="0" fillId="0" borderId="2" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' // 4: Datos fila blanca centrado
-            . '<xf numFmtId="0" fontId="0" fillId="3" borderId="2" xfId="0" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' // 5: Datos fila zebra centrado
+            . '<xf numFmtId="49" fontId="0" fillId="0" borderId="2" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>' // 2: Texto (@) izq
+            . '<xf numFmtId="49" fontId="0" fillId="0" borderId="2" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' // 3: Texto (@) centro
             . '</cellXfs>'
             . '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>'
             . '</styleSheet>';
