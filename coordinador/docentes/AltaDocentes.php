@@ -67,6 +67,7 @@ $valores = [
     'contrasena' => '',
 ];
 $claveFlashAltaDocente = 'docentes_alta_exitosa';
+$claveFlashErroresAlta = 'docentes_alta_errores';
 $claveFlashImportacion = 'docentes_resultado_importacion';
 $altaExitosa = null;
 $resultadoImportacion = null;
@@ -76,6 +77,26 @@ if (isset($_SESSION[$claveFlashAltaDocente]) && is_array($_SESSION[$claveFlashAl
     $altaExitosa = $_SESSION[$claveFlashAltaDocente];
 }
 unset($_SESSION[$claveFlashAltaDocente]);
+
+// Restaurar una sola vez los errores y valores no sensibles tras un PRG.
+if (isset($_SESSION[$claveFlashErroresAlta]) && is_array($_SESSION[$claveFlashErroresAlta])) {
+    $flashErroresAlta = $_SESSION[$claveFlashErroresAlta];
+    $erroresFlash = $flashErroresAlta['errores'] ?? [];
+    $valoresFlash = $flashErroresAlta['valores'] ?? [];
+
+    if (is_array($erroresFlash)) {
+        $errores = $erroresFlash;
+    }
+
+    if (is_array($valoresFlash)) {
+        foreach (['numero_docente', 'nombre', 'apellido_paterno', 'apellido_materno', 'correo_institucional', 'telefono'] as $campo) {
+            if (isset($valoresFlash[$campo]) && is_string($valoresFlash[$campo])) {
+                $valores[$campo] = $valoresFlash[$campo];
+            }
+        }
+    }
+}
+unset($_SESSION[$claveFlashErroresAlta]);
 
 if (isset($_SESSION[$claveFlashImportacion]) && is_array($_SESSION[$claveFlashImportacion])) {
     $resultadoImportacion = $_SESSION[$claveFlashImportacion];
@@ -137,8 +158,21 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $_SESSION[$claveFlashAltaDocente] = $altaExitosa;
             notificarCreacionExitosa('el docente', (string) ($altaExitosa['nombre_completo'] ?? $valores['nombre'] ?? ''));
             redirigirPRG('AltaDocentes.php#individual');
-        } elseif (!empty($errores['general'])) {
-            notificarError($errores['general']);
+        } else {
+            if (!empty($errores['general'])) {
+                notificarError($errores['general']);
+            }
+
+            $valoresRestaurables = [];
+            foreach (['numero_docente', 'nombre', 'apellido_paterno', 'apellido_materno', 'correo_institucional', 'telefono'] as $campo) {
+                $valoresRestaurables[$campo] = (string) ($valores[$campo] ?? '');
+            }
+
+            $_SESSION[$claveFlashErroresAlta] = [
+                'errores' => $errores,
+                'valores' => $valoresRestaurables,
+            ];
+            redirigirPRG('AltaDocentes.php#individual');
         }
     }
 }

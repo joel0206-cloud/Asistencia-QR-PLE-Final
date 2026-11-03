@@ -916,6 +916,19 @@
   transform: translateY(-1px);
 }
 
+.btn-table-action.baja {
+  color: #dc2626;
+  background: #fef2f2;
+  border-color: #fecaca;
+}
+
+.btn-table-action.baja:hover {
+  background: #fee2e2;
+  color: #b91c1c;
+  border-color: #fca5a5;
+  transform: translateY(-1px);
+}
+
 /* Compatibilidad con botones de icono */
 .btn-accion,
 .btn-icon-action {

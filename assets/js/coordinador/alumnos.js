@@ -27,6 +27,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const modalCrear = document.getElementById('modalCrearAlumno');
     const modalEditar = document.getElementById('modalEditarAlumno');
     const modalToggle = document.getElementById('modalToggleEstadoAlumno');
+    const modalBaja = document.getElementById('modalBajaAlumno');
 
     const btnAbrirCrear = document.getElementById('btnAbrirModalCrear');
 
@@ -34,6 +35,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const formCrear = document.getElementById('formCrearAlumno');
     const formEditar = document.getElementById('formEditarAlumno');
     const formToggle = document.getElementById('formToggleEstadoAlumno');
+    const formBaja = document.getElementById('formBajaAlumno');
 
     if (window.ValidacionQR) {
         if (formCrear) window.ValidacionQR.vincular(formCrear);
@@ -228,6 +230,49 @@ document.addEventListener('DOMContentLoaded', function () {
             }
 
             abrirModal(modalToggle);
+        });
+    });
+
+    // -------------------------------------------------------------
+    // 4.1. Apertura y llenado de Modal Baja de Alumno
+    // -------------------------------------------------------------
+    document.querySelectorAll('.btn-baja-alumno').forEach(btn => {
+        btn.addEventListener('click', function () {
+            const matricula = this.getAttribute('data-matricula') || '';
+            const nombreCompleto = this.getAttribute('data-nombre-completo') || '';
+            const grupoIngles = this.getAttribute('data-grupo-ingles') || '';
+            const tieneAsignacion = this.getAttribute('data-tiene-asignacion') === '1';
+
+            if (formBaja) {
+                const inputMatricula = formBaja.querySelector('#baja_matricula');
+                const textoConfirmar = formBaja.querySelector('#confirmarTextoBajaAlumno');
+                const detalleTexto = formBaja.querySelector('#confirmarDetalleTextoBaja');
+
+                if (inputMatricula) inputMatricula.value = matricula;
+
+                if (textoConfirmar) {
+                    textoConfirmar.textContent = '';
+                    textoConfirmar.appendChild(
+                        document.createTextNode('¿Está seguro de que desea dar de baja al alumno «')
+                    );
+                    const strongNombre = document.createElement('strong');
+                    strongNombre.textContent = nombreCompleto;
+                    textoConfirmar.appendChild(strongNombre);
+                    textoConfirmar.appendChild(document.createTextNode('»?'));
+                }
+
+                if (detalleTexto) {
+                    let advertencia = '';
+                    if (tieneAsignacion && grupoIngles) {
+                        advertencia = 'El alumno será desvinculado de su grupo actual de inglés (' + grupoIngles + '). Si da de baja a este alumno, tendrá que volver a reinscribirlo posteriormente en el módulo de Asignaciones para que vuelva a integrarse a un grupo escolar. Todo su historial de asistencias y registros se conservará intacto.';
+                    } else {
+                        advertencia = 'Si da de baja a este alumno, cualquier asignación activa quedará cancelada. Para que vuelva a cursar inglés, tendrá que volver a reinscribir al alumno en el módulo de Asignaciones. Todo su historial de asistencias previas se conservará intacto.';
+                    }
+                    detalleTexto.textContent = advertencia;
+                }
+            }
+
+            abrirModal(modalBaja);
         });
     });
 

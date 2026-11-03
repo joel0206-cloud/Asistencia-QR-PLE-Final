@@ -15,29 +15,23 @@ require_once __DIR__ . '/FuncionesDocentes.php';
  */
 function esEncabezadoImportacionDocentes(array $fila): bool
 {
-    $encabezadosConPass = [
-        'numero_docente',
-        'nombre',
-        'apellido_paterno',
-        'apellido_materno',
-        'correo_institucional',
-        'telefono',
-        'contrasena',
-    ];
+    $encabezadosConPass = ['numerodocente', 'nombres', 'apellidopaterno', 'apellidomaterno', 'correoinstitucional', 'telefono', 'contrasena'];
+    $encabezadosSinPass = array_slice($encabezadosConPass, 0, 6);
 
-    $encabezadosSinPass = [
-        'numero_docente',
-        'nombre',
-        'apellido_paterno',
-        'apellido_materno',
-        'correo_institucional',
-        'telefono',
-    ];
+    // Acepta los títulos legibles actuales y la cabecera técnica de
+    // plantillas descargadas previamente, sin confundir filas de datos.
+    $filaLimpia = array_map(static function ($valor): string {
+        $valor = mb_strtolower(trim((string) $valor), 'UTF-8');
+        $valor = str_replace(
+            ['á', 'é', 'í', 'ó', 'ú', 'ü', 'ñ'],
+            ['a', 'e', 'i', 'o', 'u', 'u', 'n'],
+            $valor
+        );
 
-    $filaLimpia = array_map(
-        static fn($valor): string => mb_strtolower(trim((string) $valor), 'UTF-8'),
-        $fila
-    );
+        $valor = preg_replace('/[^a-z0-9]/', '', $valor) ?? '';
+
+        return $valor === 'nombre' ? 'nombres' : $valor;
+    }, $fila);
 
     if (count($filaLimpia) >= count($encabezadosConPass) && array_slice($filaLimpia, 0, count($encabezadosConPass)) === $encabezadosConPass) {
         return true;

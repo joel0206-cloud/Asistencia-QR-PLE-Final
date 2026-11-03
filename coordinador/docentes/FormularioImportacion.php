@@ -172,7 +172,7 @@ $csrfToken = $csrfToken ?? '';
             <div class="ad-import-guidelines">
                 <div class="ad-guide-header">
                     <h4>Columnas requeridas para el archivo</h4>
-                    <a href="AltaDocentes.php?plantilla=csv" class="ad-btn-template" title="Descargar archivo modelo con ejemplos">
+                    <a href="AltaDocentes.php?plantilla=csv" class="ad-btn-template" title="Descargar plantilla CSV vacía">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                             <polyline points="7 10 12 15 17 10"></polyline>
@@ -186,7 +186,7 @@ $csrfToken = $csrfToken ?? '';
                     <table class="ad-columns-table">
                         <thead>
                             <tr>
-                                <th>Columna</th>
+                                <th>Encabezado</th>
                                 <th>Estado</th>
                                 <th>Descripción / Formato</th>
                                 <th>Ejemplo</th>
@@ -194,43 +194,43 @@ $csrfToken = $csrfToken ?? '';
                         </thead>
                         <tbody>
                             <tr>
-                                <td><code>numero_docente</code></td>
+                                <td><code>Numero Docente</code></td>
                                 <td><span class="req-badge">Obligatorio</span></td>
                                 <td>Identificador único del profesor</td>
                                 <td>DOC001</td>
                             </tr>
                             <tr>
-                                <td><code>nombre</code></td>
+                                <td><code>Nombre(s)</code></td>
                                 <td><span class="req-badge">Obligatorio</span></td>
-                                <td>Nombrs</td>
+                                <td>Nombre o nombres del docente</td>
                                 <td>Juan Carlos</td>
                             </tr>
                             <tr>
-                                <td><code>apellido_paterno</code></td>
+                                <td><code>Apellido Paterno</code></td>
                                 <td><span class="req-badge">Obligatorio</span></td>
                                 <td>Primer apellido</td>
                                 <td>Pérez</td>
                             </tr>
                             <tr>
-                                <td><code>apellido_materno</code></td>
+                                <td><code>Apellido Materno</code></td>
                                 <td><span class="req-badge">Obligatorio</span></td>
                                 <td>Segundo apellido</td>
                                 <td>Gómez</td>
                             </tr>
                             <tr>
-                                <td><code>correo_institucional</code></td>
+                                <td><code>Correo institucional</code></td>
                                 <td><span class="req-badge">Obligatorio</span></td>
                                 <td>Correo institucional del docente</td>
                                 <td>juan.perez@itsjc.edu.mx</td>
                             </tr>
                             <tr>
-                                <td><code>telefono</code></td>
+                                <td><code>Telefono</code></td>
                                 <td><span class="req-badge">Obligatorio</span></td>
-                                <td>Número celular de contacto (7 a 20 caracteres)</td>
+                                <td>Número celular de contacto de 10 dígitos</td>
                                 <td>6241234567</td>
                             </tr>
                             <tr>
-                                <td><code>contrasena</code></td>
+                                <td><code>Contraseña</code></td>
                                 <td><span class="req-badge">Obligatorio</span></td>
                                 <td>Contraseña de acceso inicial (mínimo 6 caracteres)</td>
                                 <td>Docente2026*</td>

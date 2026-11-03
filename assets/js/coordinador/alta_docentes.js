@@ -18,7 +18,23 @@ document.addEventListener('DOMContentLoaded', () => {
   const seccionAsignaciones = document.getElementById('seccionAsignacionesDocentes');
   const breadcrumbCurrent = document.getElementById('breadcrumbCurrent');
 
-  const activarOpcionDocente = (opcion) => {
+  const actualizarUrlPestana = (hash, modo = 'replace') => {
+    try {
+      const url = new URL(window.location.href);
+      // `tab=asignaciones` se usa para enlaces directos del menú, pero no debe
+      // prevalecer sobre la pestaña que el usuario acaba de seleccionar.
+      url.searchParams.delete('tab');
+      url.hash = hash;
+      const urlNormalizada = `${url.pathname}${url.search}${url.hash}`;
+      if (urlNormalizada === `${window.location.pathname}${window.location.search}${window.location.hash}`) {
+        return;
+      }
+      const metodoHistorial = modo === 'push' ? 'pushState' : 'replaceState';
+      history[metodoHistorial](null, '', urlNormalizada);
+    } catch (e) {}
+  };
+
+  const activarOpcionDocente = (opcion, actualizarUrl = false, modoHistorial = 'replace') => {
     // Resetear estados
     [navTabDirectorio, navTabIndividual, navTabMasivo, navTabAsignaciones].forEach(tab => {
       if (tab) {
@@ -39,7 +55,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       if (panelIndividual) panelIndividual.style.display = '';
       if (breadcrumbCurrent) breadcrumbCurrent.textContent = 'Registrar Docente';
-      try { history.replaceState(null, '', '#individual'); } catch (e) {}
+      if (actualizarUrl) actualizarUrlPestana('individual', modoHistorial);
     } else if (opcion === 'masivo' || opcion === 'importar') {
       if (navTabMasivo) {
         navTabMasivo.classList.add('active');
@@ -47,7 +63,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       if (panelMasivo) panelMasivo.style.display = '';
       if (breadcrumbCurrent) breadcrumbCurrent.textContent = 'Importar Docentes';
-      try { history.replaceState(null, '', '#masivo'); } catch (e) {}
+      if (actualizarUrl) actualizarUrlPestana('masivo', modoHistorial);
     } else if (opcion === 'asignaciones') {
       if (navTabAsignaciones) {
         navTabAsignaciones.classList.add('active');
@@ -55,7 +71,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       if (seccionAsignaciones) seccionAsignaciones.style.display = '';
       if (breadcrumbCurrent) breadcrumbCurrent.textContent = 'Asignaciones Académicas';
-      try { history.replaceState(null, '', '#asignaciones'); } catch (e) {}
+      if (actualizarUrl) actualizarUrlPestana('asignaciones', modoHistorial);
     } else {
       // Opción predeterminada: Directorio (Filtrar y Descargar Información)
       if (navTabDirectorio) {
@@ -64,42 +80,56 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       if (seccionDirectorio) seccionDirectorio.style.display = '';
       if (breadcrumbCurrent) breadcrumbCurrent.textContent = 'Directorio y Gestión';
-      try { history.replaceState(null, '', '#listado'); } catch (e) {}
+      if (actualizarUrl) actualizarUrlPestana('listado', modoHistorial);
     }
   };
 
   if (navTabDirectorio) {
-    navTabDirectorio.addEventListener('click', () => activarOpcionDocente('directorio'));
+    navTabDirectorio.addEventListener('click', () => activarOpcionDocente('directorio', true, 'push'));
   }
   if (navTabIndividual) {
-    navTabIndividual.addEventListener('click', () => activarOpcionDocente('individual'));
+    navTabIndividual.addEventListener('click', () => activarOpcionDocente('individual', true, 'push'));
   }
   if (navTabMasivo) {
-    navTabMasivo.addEventListener('click', () => activarOpcionDocente('masivo'));
+    navTabMasivo.addEventListener('click', () => activarOpcionDocente('masivo', true, 'push'));
   }
   if (navTabAsignaciones) {
-    navTabAsignaciones.addEventListener('click', () => activarOpcionDocente('asignaciones'));
+    navTabAsignaciones.addEventListener('click', () => activarOpcionDocente('asignaciones', true, 'push'));
   }
 
-  // Detección automática por URL hash o resultados activos de importación/mensajes
+  // El hash canónico define la pestaña. `tab=asignaciones` se conserva solo
+  // como compatibilidad para enlaces antiguos y se normaliza inmediatamente.
   const sincronizarPestanaDesdeUrl = () => {
     const currentHash = window.location.hash.toLowerCase();
     const urlParams = new URLSearchParams(window.location.search);
     const paramTab = urlParams.get('tab');
 
-    if (currentHash === '#asignaciones' || paramTab === 'asignaciones') {
+    if (currentHash === '#asignaciones') {
       activarOpcionDocente('asignaciones');
-    } else if (currentHash === '#masivo' || (panelMasivo && panelMasivo.querySelector('.ad-alert, .ad-import-stats'))) {
+    } else if (currentHash === '#masivo') {
       activarOpcionDocente('masivo');
-    } else if (currentHash === '#individual' || (panelIndividual && panelIndividual.querySelector('.ad-alert-success, .ad-alert-error'))) {
+    } else if (currentHash === '#individual') {
       activarOpcionDocente('individual');
+    } else if (currentHash === '#listado') {
+      activarOpcionDocente('directorio');
+    } else if (paramTab === 'asignaciones') {
+      activarOpcionDocente('asignaciones');
+      actualizarUrlPestana('asignaciones');
+    } else if (panelMasivo && panelMasivo.querySelector('.ad-alert, .ad-import-stats')) {
+      activarOpcionDocente('masivo');
+      actualizarUrlPestana('masivo');
+    } else if (panelIndividual && panelIndividual.querySelector('.ad-alert-success, .ad-alert-error')) {
+      activarOpcionDocente('individual');
+      actualizarUrlPestana('individual');
     } else {
       activarOpcionDocente('directorio');
+      actualizarUrlPestana('listado');
     }
   };
 
   sincronizarPestanaDesdeUrl();
   window.addEventListener('hashchange', sincronizarPestanaDesdeUrl);
+  window.addEventListener('popstate', sincronizarPestanaDesdeUrl);
 
   /* ==========================================================================
      3. Buscador y Filtros en Tiempo Real en el Directorio Docente

@@ -34,7 +34,12 @@ function obtenerAlumnos(PDO $pdo, string $busqueda = '', string $filtroCarrera =
                    c.nombre AS nombre_carrera,
                    c.estado AS estado_carrera,
                    (SELECT COUNT(*) FROM asignaciones_alumno aa WHERE aa.matricula = a.matricula AND aa.asignacion_activa = 1) AS tiene_asignacion_activa,
-                   (SELECT COUNT(*) FROM asignaciones_alumno aa WHERE aa.matricula = a.matricula) AS total_asignaciones_historicas
+                   (SELECT COUNT(*) FROM asignaciones_alumno aa WHERE aa.matricula = a.matricula) AS total_asignaciones_historicas,
+                   (SELECT g.nombre_grupo 
+                      FROM asignaciones_alumno aa 
+                      INNER JOIN grupos g ON g.id_grupo = aa.id_grupo 
+                     WHERE aa.matricula = a.matricula AND aa.fecha_fin IS NULL 
+                     LIMIT 1) AS nombre_grupo_ingles
               FROM alumnos a
          LEFT JOIN carreras c ON a.id_carrera = c.id_carrera
              WHERE 1=1';

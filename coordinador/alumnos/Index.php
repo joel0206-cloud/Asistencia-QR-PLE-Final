@@ -498,6 +498,19 @@ function abreviarCarreraAlumno(string $carrera): string
                                 <polyline points="22 4 12 14.01 9 11.01"></polyline>
                               </svg>
                             </button>
+                            <button type="button" class="btn-table-action baja btn-baja-alumno"
+                              title="Dar de baja"
+                              aria-label="Dar de baja alumno <?= htmlspecialchars($nombreCompleto, ENT_QUOTES, 'UTF-8') ?>"
+                              data-matricula="<?= htmlspecialchars($al['matricula'], ENT_QUOTES, 'UTF-8') ?>"
+                              data-nombre-completo="<?= htmlspecialchars($nombreCompleto, ENT_QUOTES, 'UTF-8') ?>"
+                              data-grupo-ingles="<?= htmlspecialchars($al['nombre_grupo_ingles'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                              data-tiene-asignacion="<?= !empty($al['tiene_asignacion_activa']) ? '1' : '0' ?>">
+                              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M3 6h18"></path>
+                                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path>
+                                <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                              </svg>
+                            </button>
                           <?php endif; ?>
                         </div>
                       </td>
@@ -534,11 +547,12 @@ function abreviarCarreraAlumno(string $carrera): string
     </main>
   </div>
 
-  <!-- Modales de Operaciones: Crear, Editar y Confirmación de Estado -->
+  <!-- Modales de Operaciones: Crear, Editar, Confirmación de Estado y Baja -->
   <?php
     include __DIR__ . '/Crear.php';
     include __DIR__ . '/Editar.php';
     include __DIR__ . '/Estado.php';
+    include __DIR__ . '/Baja.php';
   ?>
 
   <!-- Scripts Globales del Coordinador y Específicos de Alumnos -->

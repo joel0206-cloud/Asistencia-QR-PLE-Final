@@ -564,3 +564,107 @@ function procesarToggleEstadoAlumno(PDO $pdo): array
         ];
     }
 }
+
+/**
+ * Procesa la baja de un alumno inactivo desvinculándolo de su grupo actual de inglés.
+ * Conserva todo su historial de asistencias acumuladas y su registro en la base de datos.
+ *
+ * @param PDO $pdo Instancia de conexión PDO.
+ * @return array{exito: bool, accion: string, nombre: string, mensaje: string}
+ */
+function procesarBajaAlumnoCatalogo(PDO $pdo): array
+{
+    $token = (string) ($_POST['csrf_token'] ?? $_POST['token_csrf'] ?? '');
+    if (!validarCsrfAlumnos($token)) {
+        return [
+            'exito'   => false,
+            'accion'  => 'error',
+            'nombre'  => '',
+            'mensaje' => 'Token de seguridad inválido o expirado.',
+        ];
+    }
+
+    $matricula = trim((string) ($_POST['matricula'] ?? ''));
+    if ($matricula === '') {
+        return [
+            'exito'   => false,
+            'accion'  => 'error',
+            'nombre'  => '',
+            'mensaje' => 'Matrícula de alumno no válida.',
+        ];
+    }
+
+    $alumno = obtenerAlumnoPorMatricula($pdo, $matricula);
+    if (!$alumno) {
+        return [
+            'exito'   => false,
+            'accion'  => 'error',
+            'nombre'  => '',
+            'mensaje' => 'El alumno seleccionado no existe.',
+        ];
+    }
+
+    // Solo se permite dar de baja a alumnos inactivos
+    if ($alumno['estado'] !== 'Inactivo') {
+        return [
+            'exito'   => false,
+            'accion'  => 'error',
+            'nombre'  => (string) $alumno['nombre'],
+            'mensaje' => 'Solo es posible procesar la baja de alumnos que se encuentren en estado Inactivo.',
+        ];
+    }
+
+    try {
+        $pdo->beginTransaction();
+
+        // 1. Obtener asignaciones activas en grupos
+        $stmtAsig = $pdo->prepare('SELECT aa.id_asignacion_alumno, g.nombre_grupo
+                                     FROM asignaciones_alumno aa
+                               INNER JOIN grupos g ON g.id_grupo = aa.id_grupo
+                                    WHERE aa.matricula = :mat AND aa.fecha_fin IS NULL');
+        $stmtAsig->execute([':mat' => $matricula]);
+        $asignacionesActivas = $stmtAsig->fetchAll(PDO::FETCH_ASSOC);
+
+        // 2. Si tiene asignaciones activas, registrarlas como finalizadas hoy
+        if (!empty($asignacionesActivas)) {
+            $stmtBaja = $pdo->prepare('UPDATE asignaciones_alumno SET fecha_fin = CURDATE() WHERE matricula = :mat AND fecha_fin IS NULL');
+            $stmtBaja->execute([':mat' => $matricula]);
+        }
+
+        // 3. Confirmar que el estado permanezca inactivo en alumnos y usuarios
+        $stmtUpd = $pdo->prepare('UPDATE alumnos SET estado = "Inactivo" WHERE matricula = :mat');
+        $stmtUpd->execute([':mat' => $matricula]);
+
+        $stmtUsr = $pdo->prepare('UPDATE usuarios SET estado = "Inactivo" WHERE numero_identificador = :mat');
+        $stmtUsr->execute([':mat' => $matricula]);
+
+        $pdo->commit();
+
+        $nombreCompleto = trim($alumno['nombre'] . ' ' . $alumno['apellido_paterno'] . ' ' . ($alumno['apellido_materno'] ?? ''));
+        $nombreIdentificado = "{$nombreCompleto} ({$matricula})";
+
+        $cantDesvinculadas = count($asignacionesActivas);
+        $detalleMsg = $cantDesvinculadas > 0
+            ? " Se ha desvinculado de {$cantDesvinculadas} grupo(s). Tendrá que volver a ser reinscrito en Asignaciones para cursar inglés."
+            : " No contaba con grupos activos asignados.";
+
+        return [
+            'exito'   => true,
+            'accion'  => 'baja',
+            'nombre'  => $nombreIdentificado,
+            'mensaje' => "Se ha dado de baja correctamente al alumno {$nombreIdentificado}.{$detalleMsg}",
+        ];
+    } catch (PDOException $e) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        error_log('[BD Error] Error en procesarBajaAlumnoCatalogo: ' . $e->getMessage());
+
+        return [
+            'exito'   => false,
+            'accion'  => 'error',
+            'nombre'  => (string) $alumno['nombre'],
+            'mensaje' => 'Ocurrió un error en el servidor al intentar procesar la baja del alumno.',
+        ];
+    }
+}

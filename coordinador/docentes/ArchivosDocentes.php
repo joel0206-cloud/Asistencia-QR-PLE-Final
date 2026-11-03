@@ -36,10 +36,7 @@ function descargarPlantillaCsv(): void
     echo "\xEF\xBB\xBF";
     $salida = fopen('php://output', 'w');
     if ($salida !== false) {
-        fputcsv($salida, ['numero_docente', 'nombre', 'apellido_paterno', 'apellido_materno', 'correo_institucional', 'telefono', 'contrasena']);
-        fputcsv($salida, ['DOC001', 'Juan Carlos', 'Pérez', 'Gómez', 'juan.perez@itsjc.edu.mx', '6241234567', 'Docente2026*']);
-        fputcsv($salida, ['DOC002', 'María Elena', 'Hernández', 'López', 'maria.hernandez@itsjc.edu.mx', '6247654321', 'Docente2026*']);
-        fputcsv($salida, ['DOC003', 'Carlos', 'Ramírez', 'Torres', 'carlos.ramirez@itsjc.edu.mx', '6249876543', 'Docente2026*']);
+        fputcsv($salida, ['Numero Docente', 'Nombre(s)', 'Apellido Paterno', 'Apellido Materno', 'Correo institucional', 'Telefono', 'Contraseña']);
         fclose($salida);
     }
     exit;
