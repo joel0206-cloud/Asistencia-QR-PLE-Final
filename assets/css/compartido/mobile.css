@@ -22,7 +22,9 @@
   body {
     padding-bottom: 1.5rem !important;
     overflow-x: hidden !important;
-    background-color: var(--bg-body, #fdf4f8);
+    /* Las pantallas públicas (index, acceso y activación) usan --bg oscuro.
+       Los paneles conservan su --bg-body institucional claro u oscuro. */
+    background-color: var(--bg-body, var(--bg, #fdf4f8));
   }
 
   .dashboard-wrapper {
@@ -812,6 +814,123 @@
     border-radius: 12px !important;
     touch-action: manipulation !important;
     margin: 0 !important;
+  }
+
+  /* ------------------------------------------------------------------------
+     1.10.1 Altas de Grupos y Periodos: acciones táctiles consistentes
+     ------------------------------------------------------------------------ */
+  .grupos-container .btn-primary-action {
+    background: linear-gradient(135deg, #ec4899 0%, #db2777 55%, #be185d 100%) !important;
+    border: 1px solid transparent !important;
+    color: #ffffff !important;
+    font-weight: 700 !important;
+    box-shadow: 0 8px 18px rgba(219, 39, 119, 0.3) !important;
+  }
+
+  .grupos-container .btn-primary-action:hover,
+  .grupos-container .btn-primary-action:focus-visible {
+    filter: brightness(1.08) !important;
+    box-shadow: 0 10px 22px rgba(219, 39, 119, 0.42) !important;
+  }
+
+  #modalCrearGrupo .modal-footer,
+  #modalCrearPeriodo .modal-footer {
+    background: var(--bg-elevated, var(--bg-card, #ffffff)) !important;
+    border-top-color: var(--border-color, #fbcfe8) !important;
+  }
+
+  #modalCrearGrupo .modal-footer .btn-primary-action,
+  #modalCrearPeriodo .modal-footer .btn-primary {
+    background: linear-gradient(135deg, #ec4899 0%, #db2777 55%, #be185d 100%) !important;
+    border: 1px solid transparent !important;
+    color: #ffffff !important;
+    font-weight: 700 !important;
+    box-shadow: 0 8px 18px rgba(219, 39, 119, 0.3) !important;
+  }
+
+  #modalCrearGrupo .modal-footer .btn-primary-action:hover,
+  #modalCrearGrupo .modal-footer .btn-primary-action:focus-visible,
+  #modalCrearPeriodo .modal-footer .btn-primary:hover,
+  #modalCrearPeriodo .modal-footer .btn-primary:focus-visible {
+    filter: brightness(1.08) !important;
+    box-shadow: 0 10px 22px rgba(219, 39, 119, 0.42) !important;
+  }
+
+  #modalCrearGrupo .modal-footer .btn-secondary,
+  #modalCrearPeriodo .modal-footer .btn-secondary {
+    background: var(--bg-card, #ffffff) !important;
+    border: 1px solid var(--border-subtle, #fbcfe8) !important;
+    color: var(--text-main, #27102a) !important;
+    font-weight: 700 !important;
+  }
+
+  #modalCrearGrupo .modal-footer .btn-secondary:hover,
+  #modalCrearGrupo .modal-footer .btn-secondary:focus-visible,
+  #modalCrearPeriodo .modal-footer .btn-secondary:hover,
+  #modalCrearPeriodo .modal-footer .btn-secondary:focus-visible {
+    border-color: var(--primary, #db2777) !important;
+    color: var(--primary, #db2777) !important;
+  }
+
+  /* ------------------------------------------------------------------------
+     1.10.2 Directorio de Alumnos: acciones y métricas proporcionadas
+     ------------------------------------------------------------------------ */
+  .alumnos-container .module-actions {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    width: 100% !important;
+    gap: 0.65rem !important;
+  }
+
+  .alumnos-container .module-actions .btn-importar-alumnos,
+  .alumnos-container .module-actions .btn-nuevo-alumno {
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 50px !important;
+    justify-content: center !important;
+    padding: 0.65rem 0.5rem !important;
+    text-align: center !important;
+  }
+
+  .alumnos-container .metricas-directorio {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0.7rem !important;
+    margin-bottom: 1.15rem !important;
+  }
+
+  .alumnos-container .tarjeta-metrica {
+    min-height: 104px !important;
+    padding: 0.8rem !important;
+    gap: 0.65rem !important;
+    align-items: center !important;
+  }
+
+  .alumnos-container .metrica-icono {
+    width: 40px !important;
+    height: 40px !important;
+    min-width: 40px !important;
+    border-radius: 11px !important;
+  }
+
+  .alumnos-container .metrica-icono svg {
+    width: 19px !important;
+    height: 19px !important;
+  }
+
+  .alumnos-container .metrica-datos {
+    gap: 0.15rem !important;
+  }
+
+  .alumnos-container .metrica-etiqueta {
+    order: -1 !important;
+    margin: 0 !important;
+    font-size: 0.7rem !important;
+    line-height: 1.25 !important;
+  }
+
+  .alumnos-container .metrica-numero {
+    font-size: 1.35rem !important;
+    line-height: 1 !important;
   }
 }
 

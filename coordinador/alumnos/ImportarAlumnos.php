@@ -763,13 +763,14 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCoordinador
           $erroresCount = count((array) ($resultadoImportacion['errores'] ?? []));
           $claseAlerta = ($exitosos > 0 && $erroresCount === 0) ? 'ia-alert-success' : (($exitosos > 0) ? 'ia-alert-warning' : 'ia-alert-error');
           ?>
-          <section class="ia-alert <?= $claseAlerta ?>" role="status" aria-live="polite">
+          <section class="ia-alert <?= $claseAlerta ?>" id="alertaImportacionAlumnos" role="status" aria-live="polite">
             <div class="ia-alert-head">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
                 <polyline points="22 4 12 14.01 9 11.01"></polyline>
               </svg>
               <h3>Resumen de procesamiento: <?= htmlspecialchars((string) $resultadoImportacion['archivo'], ENT_QUOTES, 'UTF-8') ?></h3>
+              <button type="button" class="ia-alert-close-btn" data-dismiss-alert aria-label="Cerrar resultado de importación" title="Cerrar mensaje">&times;</button>
             </div>
             <p>El archivo fue procesado con éxito. A continuación se detalla el balance de los registros evaluados:</p>
 

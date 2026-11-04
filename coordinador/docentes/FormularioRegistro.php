@@ -32,7 +32,7 @@ $csrfToken = $csrfToken ?? '';
     style="<?= (($tabActivo ?? 'directorio') === 'individual') ? '' : 'display: none;' ?>">
 
     <?php if ($altaExitosa !== null): ?>
-        <section class="ad-alert ad-alert-success" role="status" aria-live="polite">
+        <section class="ad-alert ad-alert-success" id="alertaAltaExitosaDocente" role="status" aria-live="polite">
             <div class="ad-alert-head">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -40,6 +40,7 @@ $csrfToken = $csrfToken ?? '';
                     <polyline points="22 4 12 14.01 9 11.01"></polyline>
                 </svg>
                 <h2>Docente registrado correctamente</h2>
+                <button type="button" class="ad-alert-close-btn" data-dismiss-alert aria-label="Cerrar mensaje de credenciales" title="Cerrar mensaje">&times;</button>
             </div>
 
             <dl class="ad-credentials">

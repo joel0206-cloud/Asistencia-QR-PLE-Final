@@ -16,7 +16,53 @@ declare(strict_types=1);
  * @param string $filtroEstado Estado del alumno: 'Activo', 'Inactivo' o '' para todos.
  * @return array Lista asociativa de alumnos.
  */
-function obtenerAlumnos(PDO $pdo, string $busqueda = '', string $filtroCarrera = '', string $filtroEstado = ''): array
+function construirFiltroAlumnos(string $busqueda, string $filtroCarrera, string $filtroEstado): array
+{
+    $where = ' WHERE 1=1';
+    $params = [];
+
+    $busquedaLimpia = trim($busqueda);
+    if ($busquedaLimpia !== '') {
+        $where .= ' AND (a.matricula LIKE :busq_mat
+                    OR a.nombre LIKE :busq_nom
+                    OR a.apellido_paterno LIKE :busq_pat
+                    OR a.apellido_materno LIKE :busq_mat_ape
+                    OR a.correo_institucional LIKE :busq_cor
+                    OR a.telefono LIKE :busq_tel
+                    OR CONCAT(a.nombre, " ", a.apellido_paterno, " ", IFNULL(a.apellido_materno, "")) LIKE :busq_comp)';
+        $paramBusq = '%' . $busquedaLimpia . '%';
+        $params[':busq_mat'] = $paramBusq;
+        $params[':busq_nom'] = $paramBusq;
+        $params[':busq_pat'] = $paramBusq;
+        $params[':busq_mat_ape'] = $paramBusq;
+        $params[':busq_cor'] = $paramBusq;
+        $params[':busq_tel'] = $paramBusq;
+        $params[':busq_comp'] = $paramBusq;
+    }
+
+    $filtroCarreraLimpio = trim($filtroCarrera);
+    if ($filtroCarreraLimpio !== '' && ctype_digit($filtroCarreraLimpio) && (int) $filtroCarreraLimpio > 0) {
+        $where .= ' AND a.id_carrera = :id_carrera';
+        $params[':id_carrera'] = (int) $filtroCarreraLimpio;
+    }
+
+    if (in_array($filtroEstado, ['Activo', 'Inactivo'], true)) {
+        $where .= ' AND a.estado = :estado';
+        $params[':estado'] = $filtroEstado;
+    }
+
+    return [$where, $params];
+}
+
+function contarAlumnos(PDO $pdo, string $busqueda = '', string $filtroCarrera = '', string $filtroEstado = ''): int
+{
+    [$where, $params] = construirFiltroAlumnos($busqueda, $filtroCarrera, $filtroEstado);
+    $stmt = $pdo->prepare('SELECT COUNT(*) FROM alumnos a' . $where);
+    $stmt->execute($params);
+    return (int) $stmt->fetchColumn();
+}
+
+function obtenerAlumnos(PDO $pdo, string $busqueda = '', string $filtroCarrera = '', string $filtroEstado = '', ?int $limite = null, int $desplazamiento = 0): array
 {
     $sql = 'SELECT a.matricula,
                    a.nombre,
@@ -41,45 +87,26 @@ function obtenerAlumnos(PDO $pdo, string $busqueda = '', string $filtroCarrera =
                      WHERE aa.matricula = a.matricula AND aa.fecha_fin IS NULL 
                      LIMIT 1) AS nombre_grupo_ingles
               FROM alumnos a
-         LEFT JOIN carreras c ON a.id_carrera = c.id_carrera
-             WHERE 1=1';
+         LEFT JOIN carreras c ON a.id_carrera = c.id_carrera';
 
-    $params = [];
-
-    $busquedaLimpia = trim($busqueda);
-    if ($busquedaLimpia !== '') {
-        $sql .= ' AND (a.matricula LIKE :busq_mat 
-                    OR a.nombre LIKE :busq_nom 
-                    OR a.apellido_paterno LIKE :busq_pat 
-                    OR a.apellido_materno LIKE :busq_mat_ape 
-                    OR a.correo_institucional LIKE :busq_cor
-                    OR a.telefono LIKE :busq_tel
-                    OR CONCAT(a.nombre, " ", a.apellido_paterno, " ", IFNULL(a.apellido_materno, "")) LIKE :busq_comp)';
-        $paramBusq = '%' . $busquedaLimpia . '%';
-        $params[':busq_mat']     = $paramBusq;
-        $params[':busq_nom']     = $paramBusq;
-        $params[':busq_pat']     = $paramBusq;
-        $params[':busq_mat_ape'] = $paramBusq;
-        $params[':busq_cor']     = $paramBusq;
-        $params[':busq_tel']     = $paramBusq;
-        $params[':busq_comp']    = $paramBusq;
-    }
-
-    $filtroCarreraLimpio = trim($filtroCarrera);
-    if ($filtroCarreraLimpio !== '' && ctype_digit($filtroCarreraLimpio) && (int) $filtroCarreraLimpio > 0) {
-        $sql .= ' AND a.id_carrera = :id_carrera';
-        $params[':id_carrera'] = (int) $filtroCarreraLimpio;
-    }
-
-    if (in_array($filtroEstado, ['Activo', 'Inactivo'], true)) {
-        $sql .= ' AND a.estado = :estado';
-        $params[':estado'] = $filtroEstado;
-    }
+    [$where, $params] = construirFiltroAlumnos($busqueda, $filtroCarrera, $filtroEstado);
+    $sql .= $where;
 
     $sql .= ' ORDER BY a.apellido_paterno ASC, a.apellido_materno ASC, a.nombre ASC, a.matricula ASC';
 
+    if ($limite !== null) {
+        $sql .= ' LIMIT :limite OFFSET :desplazamiento';
+    }
+
     $stmt = $pdo->prepare($sql);
-    $stmt->execute($params);
+    foreach ($params as $nombre => $valor) {
+        $stmt->bindValue($nombre, $valor, is_int($valor) ? PDO::PARAM_INT : PDO::PARAM_STR);
+    }
+    if ($limite !== null) {
+        $stmt->bindValue(':limite', max(1, min(100, $limite)), PDO::PARAM_INT);
+        $stmt->bindValue(':desplazamiento', max(0, $desplazamiento), PDO::PARAM_INT);
+    }
+    $stmt->execute();
 
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }

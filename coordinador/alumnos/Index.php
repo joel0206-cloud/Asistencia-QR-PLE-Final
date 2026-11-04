@@ -33,8 +33,20 @@ if (!in_array($filtroEstado, ['Activo', 'Inactivo'], true)) {
     $filtroEstado = '';
 }
 
-// 7. Carga de datos
-$alumnos = obtenerAlumnos($pdo, $busqueda, $filtroCarrera, $filtroEstado);
+// 7. Paginación del servidor: 50 filas por defecto y nunca más de 100.
+$porPaginaSolicitado = filter_input(INPUT_GET, 'por_pagina', FILTER_VALIDATE_INT);
+$porPagina = ($porPaginaSolicitado !== false && $porPaginaSolicitado !== null)
+    ? min(100, max(1, $porPaginaSolicitado))
+    : 50;
+$paginaSolicitada = filter_input(INPUT_GET, 'pagina', FILTER_VALIDATE_INT);
+$paginaActual = ($paginaSolicitada !== false && $paginaSolicitada !== null) ? max(1, $paginaSolicitada) : 1;
+$totalAlumnosFiltrados = contarAlumnos($pdo, $busqueda, $filtroCarrera, $filtroEstado);
+$totalPaginas = max(1, (int) ceil($totalAlumnosFiltrados / $porPagina));
+$paginaActual = min($paginaActual, $totalPaginas);
+$desplazamiento = ($paginaActual - 1) * $porPagina;
+
+// La tabla recibe solo la página actual; las exportaciones siguen obteniendo todo el resultado filtrado.
+$alumnos = obtenerAlumnos($pdo, $busqueda, $filtroCarrera, $filtroEstado, $porPagina, $desplazamiento);
 $carreras = obtenerCarreras($pdo);
 $stats = obtenerEstadisticasAlumnos($pdo);
 
@@ -54,6 +66,14 @@ if ($filtroEstado !== '') {
     $paramsExport['estado'] = $filtroEstado;
 }
 $queryExportBase = !empty($paramsExport) ? '&' . http_build_query($paramsExport) : '';
+
+$paramsListado = $paramsExport;
+$paramsListado['por_pagina'] = $porPagina;
+function urlPaginaAlumnos(array $params, int $pagina): string
+{
+    $params['pagina'] = $pagina;
+    return 'Index.php?' . http_build_query($params);
+}
 
 // 10. Generación de Token CSRF
 $tokenCsrf = obtenerCsrfTokenAlumnos();
@@ -397,7 +417,7 @@ function abreviarCarreraAlumno(string $carrera): string
                   </tr>
                 <?php else: ?>
                   <?php 
-                  $numAlumno = 1;
+                  $numAlumno = $desplazamiento + 1;
                   foreach ($alumnos as $al): 
                   ?>
                     <?php
@@ -536,9 +556,25 @@ function abreviarCarreraAlumno(string $carrera): string
           </div>
 
           <!-- Pie de la Tabla con Contador de Registros (Estilo Niveles) -->
+          <?php if ($totalPaginas > 1): ?>
+            <nav class="paginacion-alumnos" aria-label="Paginación del directorio de alumnos">
+              <?php if ($paginaActual > 1): ?>
+                <a href="<?= htmlspecialchars(urlPaginaAlumnos($paramsListado, $paginaActual - 1), ENT_QUOTES, 'UTF-8') ?>" rel="prev">Anterior</a>
+              <?php endif; ?>
+              <span>Página <?= $paginaActual ?> de <?= $totalPaginas ?></span>
+              <?php if ($paginaActual < $totalPaginas): ?>
+                <a href="<?= htmlspecialchars(urlPaginaAlumnos($paramsListado, $paginaActual + 1), ENT_QUOTES, 'UTF-8') ?>" rel="next">Siguiente</a>
+              <?php endif; ?>
+            </nav>
+          <?php endif; ?>
+
           <div class="table-footer">
             <span>
-              Mostrando <strong id="contadorFilasVisibles"><?= count($alumnos) ?></strong> de <?= count($alumnos) ?> alumnos en catálogo
+              <?php if ($totalAlumnosFiltrados > 0): ?>
+                Mostrando <strong id="contadorFilasVisibles"><?= $desplazamiento + 1 ?>–<?= $desplazamiento + count($alumnos) ?></strong> de <?= $totalAlumnosFiltrados ?> alumnos
+              <?php else: ?>
+                Mostrando <strong id="contadorFilasVisibles">0</strong> de 0 alumnos
+              <?php endif; ?>
             </span>
             <span>ASISTENCIA QR &bull; Programa de Inglés</span>
           </div>
