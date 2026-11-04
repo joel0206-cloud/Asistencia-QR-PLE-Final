@@ -29,20 +29,33 @@ $todosDocentes = $todosDocentes ?? [];
         <!-- Barra de Herramientas: Búsqueda, Filtro y Descarga -->
         <div class="ad-toolbar">
             <div class="ad-search-filters">
-                <div class="ad-search-box">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <circle cx="11" cy="11" r="8"></circle>
-                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                    </svg>
-                    <input type="text" id="buscarDocenteInput" class="ad-search-input"
-                        placeholder="Buscar por nombre, clave o correo…" aria-label="Buscar docentes">
-                </div>
+                <form method="get" action="AltaDocentes.php" id="formDirectorioDocentes" style="display: flex; gap: 0.75rem; flex-wrap: wrap; flex: 1;">
+                    <div class="ad-search-box">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                        <input type="text" name="busqueda_doc" id="buscarDocenteInput" class="ad-search-input"
+                            placeholder="Buscar por nombre, clave o correo…" aria-label="Buscar docentes"
+                            value="<?= e($busquedaDocentes ?? '') ?>" autocomplete="off">
+                    </div>
 
-                <select id="filtroEstadoSelect" class="ad-filter-select" aria-label="Filtrar por estado">
-                    <option value="todos">Todos los estados</option>
-                    <option value="activo">Solo Activos</option>
-                    <option value="inactivo">Solo Inactivos</option>
-                </select>
+                    <select name="estado_doc" id="filtroEstadoSelect" class="ad-filter-select" aria-label="Filtrar por estado">
+                        <option value="" <?= ($filtroEstadoDocentes ?? '') === '' ? 'selected' : '' ?>>Todos los estados</option>
+                        <option value="Activo" <?= ($filtroEstadoDocentes ?? '') === 'Activo' ? 'selected' : '' ?>>Solo Activos</option>
+                        <option value="Inactivo" <?= ($filtroEstadoDocentes ?? '') === 'Inactivo' ? 'selected' : '' ?>>Solo Inactivos</option>
+                    </select>
+
+                    <?php if (($busquedaDocentes ?? '') !== '' || ($filtroEstadoDocentes ?? '') !== ''): ?>
+                        <a href="AltaDocentes.php#listado" class="btn-filter-reset" id="btnLimpiarDocentes" title="Restablecer filtros" style="display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.45rem 0.85rem; border-radius: 8px; font-size: 0.85rem; font-weight: 600; text-decoration: none; color: #db2777; background: rgba(219,39,119,0.08); border: 1px solid rgba(219,39,119,0.2);">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="18" y1="6" x2="6" y2="18"></line>
+                                <line x1="6" y1="6" x2="18" y2="18"></line>
+                            </svg>
+                            Limpiar filtros
+                        </a>
+                    <?php endif; ?>
+                </form>
             </div>
 
             <div class="export-actions" aria-label="Opciones de exportación">
@@ -101,12 +114,16 @@ $todosDocentes = $todosDocentes ?? [];
                     <?php if (empty($todosDocentes)): ?>
                         <tr id="rowSinDocentes">
                             <td colspan="8" style="text-align: center; padding: 2.5rem; color: var(--text-muted);">
-                                No hay docentes registrados en el sistema. Utilice la pestaña "Registrar Docente" para dar de alta profesores.
+                                <?php if (($busquedaDocentes ?? '') !== '' || ($filtroEstadoDocentes ?? '') !== ''): ?>
+                                    No se encontraron resultados con los filtros seleccionados.
+                                <?php else: ?>
+                                    No hay docentes registrados en el sistema. Utilice la pestaña "Registrar Docente" para dar de alta profesores.
+                                <?php endif; ?>
                             </td>
                         </tr>
                     <?php else: ?>
                         <?php 
-                        $numDocente = 1;
+                        $numDocente = isset($pagDocentes) ? ($pagDocentes['desplazamiento'] + 1) : 1;
                         foreach ($todosDocentes as $doc): 
                         ?>
                             <?php
@@ -210,11 +227,18 @@ $todosDocentes = $todosDocentes ?? [];
             </table>
         </div>
 
-        <!-- Pie de la Tabla con Contador de Registros (Estilo Niveles) -->
-        <div class="table-footer">
+        <!-- Pie de la Tabla con Contador de Registros y Paginación Condicional -->
+        <div class="table-footer" style="flex-wrap: wrap; gap: 1rem;">
             <span id="contadorDocentes">
-                Mostrando <strong id="visibleRecordsCount"><?= count($todosDocentes) ?></strong> de <?= count($todosDocentes) ?> docente<?= count($todosDocentes) === 1 ? '' : 's' ?> en catálogo
+                <?php if (($busquedaDocentes ?? '') !== '' || ($filtroEstadoDocentes ?? '') !== ''): ?>
+                    Mostrando <strong><?= count($todosDocentes) ?></strong> de <?= $totalDocentes ?? count($todosDocentes) ?> docentes filtrados (Catálogo total: <?= contarDocentes($pdo) ?>)
+                <?php else: ?>
+                    Mostrando <strong><?= count($todosDocentes) ?></strong> de <?= $totalDocentes ?? count($todosDocentes) ?> docentes en catálogo
+                <?php endif; ?>
             </span>
+            <?php if (isset($pagDocentes)): ?>
+                <?= renderizarPaginacion($pagDocentes['pagina_actual'], $pagDocentes['total_paginas'], $paramsDocentes ?? [], 'pagina_doc') ?>
+            <?php endif; ?>
             <span>ASISTENCIA QR &bull; Programa de Inglés</span>
         </div>
     </div>

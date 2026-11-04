@@ -125,6 +125,99 @@ $csrfToken = $csrfToken ?? '';
         </section>
     <?php endif; ?>
 
+        <?php if (($vistaPreviaDocentes ?? null) !== null): ?>
+        <?php
+        $filasValidasPrev = (array) ($vistaPreviaDocentes['filas_validas'] ?? []);
+        $totalValidas = count($filasValidasPrev);
+        $totalOmitidas = (int) ($vistaPreviaDocentes['duplicados_count'] ?? 0);
+        $totalErrores = (int) ($vistaPreviaDocentes['errores_count'] ?? 0);
+        $nombreArch = (string) ($vistaPreviaDocentes['archivo'] ?? 'archivo');
+        $tokenConfirm = (string) ($vistaPreviaDocentes['token_confirmacion'] ?? '');
+        ?>
+        <section class="ad-alert ad-alert-warning" id="alertaPreviaDocentes" role="region" aria-label="Vista previa de importación de docentes" style="border: 2px solid #f59e0b; background: #fffbeb; margin-bottom: 2rem;">
+            <div class="ad-alert-head">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                    <line x1="12" y1="9" x2="12" y2="13"></line>
+                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                </svg>
+                <h2>Etapa de Vista Previa: <?= e($nombreArch) ?></h2>
+            </div>
+            <p>Revise el balance de docentes antes de guardar en la base de datos. <strong>Ningún dato ha sido insertado aún.</strong></p>
+
+            <div class="ad-import-stats">
+                <div class="ad-stat-box success">
+                    <span class="ad-stat-num"><?= $totalValidas ?></span>
+                    <span class="ad-stat-lbl">Docentes listos para registrar</span>
+                </div>
+                <div class="ad-stat-box warning">
+                    <span class="ad-stat-num"><?= $totalOmitidas ?></span>
+                    <span class="ad-stat-lbl">Omitidos (Ya existían)</span>
+                </div>
+                <div class="ad-stat-box error">
+                    <span class="ad-stat-num"><?= $totalErrores ?></span>
+                    <span class="ad-stat-lbl">Filas con errores</span>
+                </div>
+            </div>
+
+            <?php if ($totalValidas > 0): ?>
+                <h4 style="margin: 1rem 0 0.5rem; font-size: 0.95rem; color: #1F2A44;">Docentes validados para importar (primeros <?= min(20, $totalValidas) ?> de <?= $totalValidas ?>):</h4>
+                <div class="ad-columns-table-wrap" style="max-height: 260px; overflow-y: auto;">
+                    <table class="ad-columns-table">
+                        <thead>
+                            <tr>
+                                <th>Fila</th>
+                                <th>Clave</th>
+                                <th>Nombre Completo</th>
+                                <th>Correo Institucional</th>
+                                <th>Teléfono</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach (array_slice($filasValidasPrev, 0, 20) as $fVal): ?>
+                                <tr>
+                                    <td><strong>#<?= (int) $fVal['fila_numero'] ?></strong></td>
+                                    <td><code><?= e($fVal['numero_identificador']) ?></code></td>
+                                    <td><?= e($fVal['nombre_completo']) ?></td>
+                                    <td><?= e($fVal['correo_institucional']) ?></td>
+                                    <td><?= e($fVal['telefono']) ?></td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+            <?php endif; ?>
+
+            <?php if (!empty($vistaPreviaDocentes['errores'])): ?>
+                <details class="ad-import-errors-details" style="margin-top: 1rem;">
+                    <summary style="cursor: pointer; font-weight: 600; color: #991b1b;">
+                        Ver detalle de filas con error rechazadas (<?= $totalErrores ?>)
+                    </summary>
+                    <ul class="ad-import-errors-list" style="margin-top: 0.5rem;">
+                        <?php foreach ($vistaPreviaDocentes['errores'] as $errFila): ?>
+                            <li><?= e($errFila) ?></li>
+                        <?php endforeach; ?>
+                    </ul>
+                </details>
+            <?php endif; ?>
+
+            <div style="margin-top: 1.5rem; display: flex; justify-content: flex-end; gap: 1rem;">
+                <form method="post" action="AltaDocentes.php" style="display: inline-flex; gap: 1rem; width: 100%; justify-content: flex-end;">
+                    <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+                    <button type="submit" name="accion_cancelar_importacion_docentes" class="ad-btn ad-btn-secondary">
+                        Descartar y subir otro archivo
+                    </button>
+                    <?php if ($totalValidas > 0): ?>
+                        <input type="hidden" name="token_confirmacion" value="<?= e($tokenConfirm) ?>">
+                        <button type="submit" name="accion_confirmar_importacion_docentes" class="ad-btn ad-btn-primary">
+                            Confirmar e Importar <?= $totalValidas ?> Docentes
+                        </button>
+                    <?php endif; ?>
+                </form>
+            </div>
+        </section>
+    <?php endif; ?>
+
     <section class="ad-form-card" aria-labelledby="tituloImportacion">
         <header class="ad-form-header">
             <span class="ad-form-header-badge">Modalidad por Archivo</span>
@@ -138,7 +231,7 @@ $csrfToken = $csrfToken ?? '';
 
             <div class="ad-dropzone" id="dropzoneDocentes" tabindex="0" role="button" aria-label="Zona de carga de archivo">
                 <input type="file" id="inputArchivoDocentes" name="archivo_docentes" class="ad-file-input"
-                    accept=".csv,.txt,text/csv,text/plain" aria-describedby="archivoDocentesError" required>
+                    accept=".csv,.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" aria-describedby="archivoDocentesError" required>
 
                 <div class="ad-dropzone-empty" id="dropzoneEmpty">
                     <div class="ad-dropzone-icon">
@@ -149,7 +242,7 @@ $csrfToken = $csrfToken ?? '';
                         </svg>
                     </div>
                     <h3>Arrastre su archivo aquí o haga clic para examinar</h3>
-                    <p>Formatos permitidos: <strong>CSV</strong> o <strong>TXT delimitado</strong> &bull; Máx. 5 MB</p>
+                    <p>Formatos permitidos: <strong>Excel (.xlsx)</strong> o <strong>CSV</strong> &bull; Máx. 8 MB</p>
                 </div>
 
                 <div class="ad-dropzone-preview" id="dropzonePreview" style="display: none;">
@@ -173,14 +266,25 @@ $csrfToken = $csrfToken ?? '';
             <div class="ad-import-guidelines">
                 <div class="ad-guide-header">
                     <h4>Columnas requeridas para el archivo</h4>
-                    <a href="AltaDocentes.php?plantilla=csv" class="ad-btn-template" title="Descargar plantilla CSV vacía">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                            <polyline points="7 10 12 15 17 10"></polyline>
-                            <line x1="12" y1="15" x2="12" y2="3"></line>
-                        </svg>
-                        <span>Descargar plantilla oficial CSV</span>
-                    </a>
+                    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                        <a href="AltaDocentes.php?plantilla=xlsx" class="ad-btn-template" title="Descargar plantilla oficial en Microsoft Excel (.xlsx)">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                <polyline points="14 2 14 8 20 8"></polyline>
+                                <line x1="8" y1="13" x2="16" y2="17"></line>
+                                <line x1="16" y1="13" x2="8" y2="17"></line>
+                            </svg>
+                            <span>Plantilla Excel (.xlsx)</span>
+                        </a>
+                        <a href="AltaDocentes.php?plantilla=csv" class="ad-btn-template" title="Descargar plantilla oficial en CSV">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="7 10 12 15 17 10"></polyline>
+                                <line x1="12" y1="15" x2="12" y2="3"></line>
+                            </svg>
+                            <span>Plantilla CSV (.csv)</span>
+                        </a>
+                    </div>
                 </div>
 
                 <div class="ad-columns-table-wrap">

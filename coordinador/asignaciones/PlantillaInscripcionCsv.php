@@ -32,6 +32,7 @@ function generarContenidoPlantillaCsv(array $asig): string
     $nombreGrupo = trim((string) ($asig['nombre_grupo'] ?? 'GRUPO'));
     $nombreDocente = trim((string) ($asig['docente_nombre'] ?? 'DOCENTE'));
     $telefonoDocente = trim((string) ($asig['telefono'] ?? ''));
+    $nombrePeriodo = trim((string) ($asig['nombre_periodo'] ?? 'PERIODO'));
 
     $stream = fopen('php://temp', 'r+');
     if ($stream === false) {
@@ -47,19 +48,16 @@ function generarContenidoPlantillaCsv(array $asig): string
     // Fila 2: Subtítulo
     fputcsv($stream, ['ASISTENCIA QR - Coordinación del Programa de Inglés']);
 
-    // Fila 3: DOCENTE
+    // Contexto: DOCENTE, TELÉFONO DEL DOCENTE, GRUPO, PERIODO (sin Nivel)
     fputcsv($stream, ['DOCENTE:', sanitizarCeldaCsv($nombreDocente)]);
-
-    // Fila 4: GRUPO
+    fputcsv($stream, ['TELÉFONO DEL DOCENTE:', sanitizarCeldaCsv($telefonoDocente)]);
     fputcsv($stream, ['GRUPO:', sanitizarCeldaCsv($nombreGrupo)]);
+    fputcsv($stream, ['PERIODO:', sanitizarCeldaCsv($nombrePeriodo)]);
 
-    // Fila 5: CONTACTO DOCENTE
-    fputcsv($stream, ['CONTACTO DOCENTE:', sanitizarCeldaCsv($telefonoDocente)]);
-
-    // Fila 6: Línea en blanco separadora
+    // Línea en blanco separadora
     fputcsv($stream, []);
 
-    // Fila 7: Cabecera obligatoria de exactamente 4 columnas para alumnos
+    // Cabecera de columnas para alumnos (sin filas de ejemplo)
     fputcsv($stream, [
         'MATRÍCULA',
         'NOMBRE COMPLETO',
@@ -127,32 +125,41 @@ function generarContenidoPlantillaXlsx(array $asig): string
     $sheetXml .= '<c r="B2" s="2"/><c r="C2" s="2"/><c r="D2" s="2"/>' . "\n";
     $sheetXml .= '</row>' . "\n";
 
-    // Fila 3: Información de Docente
+    $nombrePeriodo = trim((string) ($asig['nombre_periodo'] ?? 'PERIODO'));
+
+    // Fila 3: DOCENTE
     $sheetXml .= '<row r="3" ht="22" customHeight="1">' . "\n";
     $sheetXml .= '<c r="A3" s="3" t="inlineStr"><is><t>DOCENTE:</t></is></c>';
     $sheetXml .= '<c r="B3" s="4" t="inlineStr"><is><t>' . htmlspecialchars($nombreDocente, ENT_XML1, 'UTF-8') . '</t></is></c>';
     $sheetXml .= '<c r="C3" s="4"/><c r="D3" s="4"/>' . "\n";
     $sheetXml .= '</row>' . "\n";
 
-    // Fila 4: Información de Grupo
+    // Fila 4: TELÉFONO DEL DOCENTE
     $sheetXml .= '<row r="4" ht="22" customHeight="1">' . "\n";
-    $sheetXml .= '<c r="A4" s="3" t="inlineStr"><is><t>GRUPO:</t></is></c>';
-    $sheetXml .= '<c r="B4" s="4" t="inlineStr"><is><t>' . htmlspecialchars($nombreGrupo, ENT_XML1, 'UTF-8') . '</t></is></c>';
+    $sheetXml .= '<c r="A4" s="3" t="inlineStr"><is><t>TELÉFONO DEL DOCENTE:</t></is></c>';
+    $sheetXml .= '<c r="B4" s="4" t="inlineStr"><is><t>' . htmlspecialchars($telefonoDocente, ENT_XML1, 'UTF-8') . '</t></is></c>';
     $sheetXml .= '<c r="C4" s="4"/><c r="D4" s="4"/>' . "\n";
     $sheetXml .= '</row>' . "\n";
 
-    // Fila 5: Información de Contacto Docente
+    // Fila 5: GRUPO
     $sheetXml .= '<row r="5" ht="22" customHeight="1">' . "\n";
-    $sheetXml .= '<c r="A5" s="3" t="inlineStr"><is><t>CONTACTO DOCENTE:</t></is></c>';
-    $sheetXml .= '<c r="B5" s="4" t="inlineStr"><is><t>' . htmlspecialchars($telefonoDocente, ENT_XML1, 'UTF-8') . '</t></is></c>';
+    $sheetXml .= '<c r="A5" s="3" t="inlineStr"><is><t>GRUPO:</t></is></c>';
+    $sheetXml .= '<c r="B5" s="4" t="inlineStr"><is><t>' . htmlspecialchars($nombreGrupo, ENT_XML1, 'UTF-8') . '</t></is></c>';
     $sheetXml .= '<c r="C5" s="4"/><c r="D5" s="4"/>' . "\n";
     $sheetXml .= '</row>' . "\n";
 
-    // Fila 6: Separador suave
-    $sheetXml .= '<row r="6" ht="10" customHeight="1"><c r="A6"/><c r="B6"/><c r="C6"/><c r="D6"/></row>' . "\n";
+    // Fila 6: PERIODO
+    $sheetXml .= '<row r="6" ht="22" customHeight="1">' . "\n";
+    $sheetXml .= '<c r="A6" s="3" t="inlineStr"><is><t>PERIODO:</t></is></c>';
+    $sheetXml .= '<c r="B6" s="4" t="inlineStr"><is><t>' . htmlspecialchars($nombrePeriodo, ENT_XML1, 'UTF-8') . '</t></is></c>';
+    $sheetXml .= '<c r="C6" s="4"/><c r="D6" s="4"/>' . "\n";
+    $sheetXml .= '</row>' . "\n";
 
-    // Fila 7: Encabezados de columnas de alumnos (MATRÍCULA, NOMBRE COMPLETO, GRUPO, TELÉFONO DEL ALUMNO)
-    $sheetXml .= '<row r="7" ht="28" customHeight="1">' . "\n";
+    // Fila 7: Separador suave
+    $sheetXml .= '<row r="7" ht="10" customHeight="1"><c r="A7"/><c r="B7"/><c r="C7"/><c r="D7"/></row>' . "\n";
+
+    // Fila 8: Encabezados de columnas de alumnos (MATRÍCULA, NOMBRE COMPLETO, GRUPO, TELÉFONO DEL ALUMNO)
+    $sheetXml .= '<row r="8" ht="28" customHeight="1">' . "\n";
     $cols = ['A', 'B', 'C', 'D'];
     foreach ($headers as $idx => $h) {
         $colLetter = $cols[$idx];
@@ -173,12 +180,13 @@ function generarContenidoPlantillaXlsx(array $asig): string
 
     $sheetXml .= "</sheetData>\n";
     // Fusiones para los banners superiores y celdas de metadatos (B:D)
-    $sheetXml .= '<mergeCells count="5">' . "\n";
+    $sheetXml .= '<mergeCells count="6">' . "\n";
     $sheetXml .= '<mergeCell ref="A1:D1"/>' . "\n";
     $sheetXml .= '<mergeCell ref="A2:D2"/>' . "\n";
     $sheetXml .= '<mergeCell ref="B3:D3"/>' . "\n";
     $sheetXml .= '<mergeCell ref="B4:D4"/>' . "\n";
-    $sheetXml .= '<mergeCell ref="B5:D5"/>' . "\n";
+    $sheetXml .= '<mergeCell ref="B5:D5"/>
+    <mergeCell ref="B6:D6"/>' . "\n";
     $sheetXml .= '</mergeCells>' . "\n";
     $sheetXml .= '<pageMargins left="0.5" right="0.5" top="0.65" bottom="0.65" header="0.3" footer="0.3"/>' . "\n";
     $sheetXml .= '</worksheet>';

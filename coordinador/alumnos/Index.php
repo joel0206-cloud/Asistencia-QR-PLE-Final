@@ -15,6 +15,7 @@ require_once __DIR__ . '/../../includes/auth_coordinador.php';
 // 2. Dependencias de Base de Datos y Notificaciones Flash
 require_once __DIR__ . '/../../config/conexion.php';
 require_once __DIR__ . '/../../includes/notificaciones.php';
+require_once __DIR__ . '/../../includes/paginacion.php';
 
 // 3. Módulos Internos de Alumnos
 require_once __DIR__ . '/ConsultasAlumnos.php';
@@ -35,15 +36,13 @@ if (!in_array($filtroEstado, ['Activo', 'Inactivo'], true)) {
 
 // 7. Paginación del servidor: 50 filas por defecto y nunca más de 100.
 $porPaginaSolicitado = filter_input(INPUT_GET, 'por_pagina', FILTER_VALIDATE_INT);
-$porPagina = ($porPaginaSolicitado !== false && $porPaginaSolicitado !== null)
-    ? min(100, max(1, $porPaginaSolicitado))
-    : 50;
-$paginaSolicitada = filter_input(INPUT_GET, 'pagina', FILTER_VALIDATE_INT);
-$paginaActual = ($paginaSolicitada !== false && $paginaSolicitada !== null) ? max(1, $paginaSolicitada) : 1;
+$porPagina = ($porPaginaSolicitado !== false && $porPaginaSolicitado !== null) ? min(100, max(1, $porPaginaSolicitado)) : 15;
+$paginaSolicitada = filter_input(INPUT_GET, 'pagina', FILTER_VALIDATE_INT) ?: 1;
 $totalAlumnosFiltrados = contarAlumnos($pdo, $busqueda, $filtroCarrera, $filtroEstado);
-$totalPaginas = max(1, (int) ceil($totalAlumnosFiltrados / $porPagina));
-$paginaActual = min($paginaActual, $totalPaginas);
-$desplazamiento = ($paginaActual - 1) * $porPagina;
+$pagParams = calcularParametrosPaginacion($totalAlumnosFiltrados, $paginaSolicitada, $porPagina);
+$paginaActual = $pagParams['pagina_actual'];
+$totalPaginas = $pagParams['total_paginas'];
+$desplazamiento = $pagParams['desplazamiento'];
 
 // La tabla recibe solo la página actual; las exportaciones siguen obteniendo todo el resultado filtrado.
 $alumnos = obtenerAlumnos($pdo, $busqueda, $filtroCarrera, $filtroEstado, $porPagina, $desplazamiento);
@@ -407,11 +406,16 @@ function abreviarCarreraAlumno(string $carrera): string
                     <td colspan="11">
                       <div class="estado-vacio">
                         <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                          <circle cx="12" cy="7" r="4"></circle>
+                          <circle cx="11" cy="11" r="8"></circle>
+                          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                         </svg>
-                        <p>No se encontraron alumnos en el directorio.</p>
-                        <span>Utilice el botón "Nuevo Alumno" para registrar estudiantes en el sistema.</span>
+                        <?php if ($busqueda !== '' || $filtroCarrera !== '' || $filtroEstado !== ''): ?>
+                          <p>No se encontraron resultados con los filtros seleccionados.</p>
+                          <span>Intente modificar el término de búsqueda o limpie los filtros activos.</span>
+                        <?php else: ?>
+                          <p>No hay alumnos registrados en el catálogo.</p>
+                          <span>Utilice el botón "Nuevo Alumno" o "Carga Masiva" para dar de alta estudiantes.</span>
+                        <?php endif; ?>
                       </div>
                     </td>
                   </tr>
@@ -555,18 +559,8 @@ function abreviarCarreraAlumno(string $carrera): string
             </table>
           </div>
 
-          <!-- Pie de la Tabla con Contador de Registros (Estilo Niveles) -->
-          <?php if ($totalPaginas > 1): ?>
-            <nav class="paginacion-alumnos" aria-label="Paginación del directorio de alumnos">
-              <?php if ($paginaActual > 1): ?>
-                <a href="<?= htmlspecialchars(urlPaginaAlumnos($paramsListado, $paginaActual - 1), ENT_QUOTES, 'UTF-8') ?>" rel="prev">Anterior</a>
-              <?php endif; ?>
-              <span>Página <?= $paginaActual ?> de <?= $totalPaginas ?></span>
-              <?php if ($paginaActual < $totalPaginas): ?>
-                <a href="<?= htmlspecialchars(urlPaginaAlumnos($paramsListado, $paginaActual + 1), ENT_QUOTES, 'UTF-8') ?>" rel="next">Siguiente</a>
-              <?php endif; ?>
-            </nav>
-          <?php endif; ?>
+          <!-- Paginación Condicional Centralizada (← PREV / NEXT →) -->
+          <?= renderizarPaginacion($paginaActual, $totalPaginas, $paramsExport) ?>
 
           <div class="table-footer">
             <span>
@@ -594,6 +588,7 @@ function abreviarCarreraAlumno(string $carrera): string
   <!-- Scripts Globales del Coordinador y Específicos de Alumnos -->
   <script src="../../assets/js/compartido/validaciones.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/compartido/validaciones.js') ?>"></script>
   <script src="../../assets/js/coordinador/global/panel_coordinador.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/global/panel_coordinador.js') ?>"></script>
+  <script src="../../assets/js/compartido/busqueda_automatica.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/compartido/busqueda_automatica.js') ?>"></script>
   <script src="../../assets/js/coordinador/alumnos.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/alumnos.js') ?>"></script>
 
   <!-- Script para la fecha dinámica del encabezado -->

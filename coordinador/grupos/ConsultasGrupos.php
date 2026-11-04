@@ -16,7 +16,42 @@ declare(strict_types=1);
  * @param string $filtroEstado Estado a filtrar: 'Activo', 'Inactivo' o '' para todos.
  * @return array Lista asociativa de grupos.
  */
-function obtenerGrupos(PDO $pdo, string $busqueda = '', string $filtroNivel = '', string $filtroEstado = ''): array
+/**
+ * Cuenta la cantidad total de grupos que cumplen con los filtros seleccionados.
+ */
+function contarGrupos(PDO $pdo, string $busqueda = '', string $filtroNivel = '', string $filtroEstado = ''): int
+{
+    $sql = 'SELECT COUNT(DISTINCT g.id_grupo)
+              FROM grupos g
+         LEFT JOIN niveles n ON g.id_nivel = n.id_nivel
+             WHERE 1=1';
+
+    $params = [];
+
+    $busquedaLimpia = trim($busqueda);
+    if ($busquedaLimpia !== '') {
+        $sql .= ' AND (g.nombre_grupo LIKE :busqueda OR n.nombre_level LIKE :busqueda_nivel)';
+        $params[':busqueda'] = '%' . $busquedaLimpia . '%';
+        $params[':busqueda_nivel'] = '%' . $busquedaLimpia . '%';
+    }
+
+    $filtroNivelLimpio = trim($filtroNivel);
+    if ($filtroNivelLimpio !== '' && ctype_digit($filtroNivelLimpio) && (int) $filtroNivelLimpio > 0) {
+        $sql .= ' AND g.id_nivel = :id_nivel';
+        $params[':id_nivel'] = (int) $filtroNivelLimpio;
+    }
+
+    if (in_array($filtroEstado, ['Activo', 'Inactivo'], true)) {
+        $sql .= ' AND g.estado = :estado';
+        $params[':estado'] = $filtroEstado;
+    }
+
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute($params);
+
+    return (int) $stmt->fetchColumn();
+}
+function obtenerGrupos(PDO $pdo, string $busqueda = '', string $filtroNivel = '', string $filtroEstado = '', ?int $limite = null, int $desplazamiento = 0): array
 {
     $sql = 'SELECT g.id_grupo,
                    g.id_nivel,
@@ -52,8 +87,19 @@ function obtenerGrupos(PDO $pdo, string $busqueda = '', string $filtroNivel = ''
 
     $sql .= ' ORDER BY n.id_nivel ASC, g.nombre_grupo ASC, g.id_grupo ASC';
 
+    if ($limite !== null) {
+        $sql .= ' LIMIT :limite OFFSET :desplazamiento';
+    }
+
     $stmt = $pdo->prepare($sql);
-    $stmt->execute($params);
+    foreach ($params as $k => $v) {
+        $stmt->bindValue($k, $v);
+    }
+    if ($limite !== null) {
+        $stmt->bindValue(':limite', $limite, PDO::PARAM_INT);
+        $stmt->bindValue(':desplazamiento', $desplazamiento, PDO::PARAM_INT);
+    }
+    $stmt->execute();
 
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }

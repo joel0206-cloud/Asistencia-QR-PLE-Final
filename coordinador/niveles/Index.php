@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../includes/auth_coordinador.php';
 require_once __DIR__ . '/../../includes/notificaciones.php';
+require_once __DIR__ . '/../../includes/paginacion.php';
 require_once __DIR__ . '/../../config/conexion.php';
 
 // Módulos especializados de niveles
@@ -35,9 +36,20 @@ if (!in_array($filtroEstado, ['Activo', 'Inactivo'], true)) {
     $filtroEstado = '';
 }
 
-// 4. Consulta de registros reales y estadísticas desde MySQL
-$niveles = obtenerNiveles($pdo, $busqueda, $filtroEstado);
+// 4. Consulta de registros reales y estadísticas desde MySQL con paginación
+$pagina = max(1, (int) ($_GET['pagina'] ?? 1));
+$totalNivelesFiltrados = contarNiveles($pdo, $busqueda, $filtroEstado);
+$paginacionNiv = calcularParametrosPaginacion($totalNivelesFiltrados, $pagina, 15);
+$niveles = obtenerNiveles($pdo, $busqueda, $filtroEstado, $paginacionNiv['por_pagina'], $paginacionNiv['desplazamiento']);
 $stats = obtenerEstadisticasNiveles($pdo);
+
+$paramsFiltroNiv = [];
+if ($busqueda !== '') {
+    $paramsFiltroNiv['busqueda'] = $busqueda;
+}
+if ($filtroEstado !== '') {
+    $paramsFiltroNiv['estado'] = $filtroEstado;
+}
 
 // Datos del coordinador en sesión
 $nombreCompleto = $usuarioSesion['nombre_completo'] ?? ($_SESSION['usuario_nombre'] ?? 'Coordinador');
@@ -227,14 +239,14 @@ $queryExportBase = !empty($paramsExport) ? '&' . http_build_query($paramsExport)
               </div>
 
               <!-- Filtro por Estado -->
-              <select name="estado" id="filterEstadoSelect" class="filter-select" onchange="this.form.submit()">
+              <select name="estado" id="filterEstadoSelect" class="filter-select" >
                 <option value="" <?= $filtroEstado === '' ? 'selected' : '' ?>>Todos los estados</option>
                 <option value="Activo" <?= $filtroEstado === 'Activo' ? 'selected' : '' ?>>Solo Activos</option>
                 <option value="Inactivo" <?= $filtroEstado === 'Inactivo' ? 'selected' : '' ?>>Solo Inactivos</option>
               </select>
 
               <?php if ($busqueda !== '' || $filtroEstado !== ''): ?>
-                <a href="Index.php" class="btn-filter-reset" title="Restablecer filtros">
+                <a href="Index.php" class="btn-filter-reset" id="btnLimpiarNiveles" title="Restablecer filtros">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <line x1="18" y1="6" x2="6" y2="18"></line>
                     <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -394,11 +406,16 @@ $queryExportBase = !empty($paramsExport) ? '&' . http_build_query($paramsExport)
             </table>
           </div>
 
-          <!-- Pie de la Tabla con Contador de Registros -->
-          <div class="table-footer">
+          <!-- Pie de la Tabla con Contador de Registros y Paginación Condicional -->
+          <div class="table-footer" style="flex-wrap: wrap; gap: 1rem;">
             <span>
-              Mostrando <strong id="visibleRecordsCount"><?= count($niveles) ?></strong> de <?= number_format($stats['total']) ?> nivel<?= $stats['total'] === 1 ? '' : 'es' ?> en catálogo
+              <?php if ($busqueda !== '' || $filtroEstado !== ''): ?>
+                Mostrando <strong><?= count($niveles) ?></strong> de <?= $totalNivelesFiltrados ?> nivel<?= $totalNivelesFiltrados === 1 ? '' : 'es' ?> filtrado<?= $totalNivelesFiltrados === 1 ? '' : 'es' ?> (Catálogo total: <?= number_format($stats['total']) ?>)
+              <?php else: ?>
+                Mostrando <strong><?= count($niveles) ?></strong> de <?= number_format($stats['total']) ?> nivel<?= $stats['total'] === 1 ? '' : 'es' ?> en catálogo
+              <?php endif; ?>
             </span>
+            <?= renderizarPaginacion($paginacionNiv['pagina_actual'], $paginacionNiv['total_paginas'], $paramsFiltroNiv) ?>
             <span>ASISTENCIA QR &bull; Programa de Inglés</span>
           </div>
         </div>
@@ -419,6 +436,7 @@ $queryExportBase = !empty($paramsExport) ? '&' . http_build_query($paramsExport)
   <!-- Scripts del Módulo y Control Global del Panel -->
   <script src="../../assets/js/compartido/validaciones.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/compartido/validaciones.js') ?>"></script>
   <script src="../../assets/js/coordinador/global/panel_coordinador.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/global/panel_coordinador.js') ?>"></script>
+  <script src="../../assets/js/compartido/busqueda_automatica.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/compartido/busqueda_automatica.js') ?>"></script>
   <script src="../../assets/js/coordinador/niveles.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/niveles.js') ?>"></script>
 </body>
 

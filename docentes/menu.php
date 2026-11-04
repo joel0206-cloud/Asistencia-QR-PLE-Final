@@ -24,6 +24,8 @@ $urlBaseDocente = $estaEnRaizDocentes ? '' : '../';
 $urlBaseRaiz    = $estaEnRaizDocentes ? '../' : '../../';
 
 $rutaPanel  = $urlBaseDocente . 'panel_docente.php';
+$rutaGrupos = $urlBaseDocente . 'MisGrupos.php';
+$rutaPerfil = $urlBaseDocente . 'Perfil.php';
 $rutaLogout = $urlBaseRaiz . 'config/logout.php';
 
 // 3. Auto-detección de la sección activa si no fue provista explícitamente
@@ -122,9 +124,8 @@ $rutaModoOscuroJs = $urlBaseRaiz . 'assets/js/compartido/modo_oscuro.js?v=' . $v
 
       <!-- 2. Mis grupos -->
       <li class="nav-item <?= ($seccionActiva === 'grupos') ? 'active' : '' ?>">
-        <button type="button" class="nav-link-item nav-link-pending" data-section="grupos"
-          data-module-name="Mis grupos" data-tooltip="Mis grupos: Próximamente"
-          aria-label="Mis grupos. Próximamente disponible.">
+        <a href="<?= htmlspecialchars($rutaGrupos, ENT_QUOTES, 'UTF-8') ?>" class="nav-link-item" data-section="grupos"
+          data-tooltip="Mis grupos" <?= ($seccionActiva === 'grupos') ? 'aria-current="page"' : '' ?>>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
             stroke-linejoin="round" aria-hidden="true">
             <path d="M17 21v-2a4 4 0 0 0-3-3.87"></path>
@@ -133,8 +134,7 @@ $rutaModoOscuroJs = $urlBaseRaiz . 'assets/js/compartido/modo_oscuro.js?v=' . $v
             <line x1="8" y1="10" x2="16" y2="10"></line>
           </svg>
           <span>Mis grupos</span>
-          <span class="nav-tag pending">Próximamente</span>
-        </button>
+        </a>
       </li>
 
       <!-- 3. Pasar asistencia -->
@@ -185,17 +185,15 @@ $rutaModoOscuroJs = $urlBaseRaiz . 'assets/js/compartido/modo_oscuro.js?v=' . $v
 
       <!-- 6. Perfil -->
       <li class="nav-item <?= ($seccionActiva === 'perfil') ? 'active' : '' ?>">
-        <button type="button" class="nav-link-item nav-link-pending" data-section="perfil"
-          data-module-name="Perfil docente" data-tooltip="Perfil: Próximamente"
-          aria-label="Perfil docente. Próximamente disponible.">
+        <a href="<?= htmlspecialchars($rutaPerfil, ENT_QUOTES, 'UTF-8') ?>" class="nav-link-item" data-section="perfil"
+          data-tooltip="Mi perfil" <?= ($seccionActiva === 'perfil') ? 'aria-current="page"' : '' ?>>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
             stroke-linejoin="round" aria-hidden="true">
             <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
             <circle cx="12" cy="7" r="4"></circle>
           </svg>
           <span>Perfil</span>
-          <span class="nav-tag pending">Próximamente</span>
-        </button>
+        </a>
       </li>
     </ul>
 

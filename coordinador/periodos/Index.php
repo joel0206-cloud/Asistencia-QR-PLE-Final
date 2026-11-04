@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../includes/auth_coordinador.php';
 require_once __DIR__ . '/../../includes/notificaciones.php';
+require_once __DIR__ . '/../../includes/paginacion.php';
 require_once __DIR__ . '/../../config/conexion.php';
 
 require_once __DIR__ . '/ConsultasPeriodos.php';
@@ -42,9 +43,20 @@ if (!in_array($filtroEstado, ['Activo', 'Cerrado'], true)) {
     $filtroEstado = '';
 }
 
-// 6. Carga de datos para la vista
-$periodos = obtenerPeriodos($pdo, $busqueda, $filtroEstado);
+// 6. Carga de datos para la vista con paginación SQL
+$pagina = max(1, (int) ($_GET['pagina'] ?? 1));
+$totalPeriodosFiltrados = contarPeriodos($pdo, $busqueda, $filtroEstado);
+$paginacionPer = calcularParametrosPaginacion($totalPeriodosFiltrados, $pagina, 15);
+$periodos = obtenerPeriodos($pdo, $busqueda, $filtroEstado, $paginacionPer['por_pagina'], $paginacionPer['desplazamiento']);
 $stats = obtenerEstadisticasPeriodos($pdo);
+
+$paramsFiltroPer = [];
+if ($busqueda !== '') {
+    $paramsFiltroPer['busqueda'] = $busqueda;
+}
+if ($filtroEstado !== '') {
+    $paramsFiltroPer['estado'] = $filtroEstado;
+}
 
 // 7. Datos del usuario en sesión
 $nombreCoordinador = $usuarioSesion['nombre_completo'] ?? ($_SESSION['usuario_nombre'] ?? 'Coordinador');
@@ -242,23 +254,33 @@ $queryExportBase = !empty($paramsExport) ? '&' . http_build_query($paramsExport)
 
         <!-- Barra de Herramientas (Búsqueda, Filtros y Exportaciones) -->
         <div class="toolbar-card">
-          <div class="toolbar-form">
+          <form method="get" action="Index.php" class="toolbar-form" id="formFiltrosPeriodos">
             <div class="toolbar-search-group">
               <div class="search-input-wrapper">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <circle cx="11" cy="11" r="8"></circle>
                   <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                 </svg>
-                <input type="text" id="buscarPeriodoInput" class="search-input"
+                <input type="text" name="busqueda" id="buscarPeriodoInput" class="search-input"
                   placeholder="Buscar por nombre de periodo..." value="<?= htmlspecialchars($busqueda, ENT_QUOTES, 'UTF-8') ?>"
-                  aria-label="Buscar periodos escolares">
+                  aria-label="Buscar periodos escolares" autocomplete="off">
               </div>
 
-              <select id="filtroEstadoSelect" class="filter-select" aria-label="Filtrar por estado">
-                <option value="todos" <?= $filtroEstado === '' ? 'selected' : '' ?>>Todos los estados</option>
+              <select name="estado" id="filtroEstadoSelect" class="filter-select" aria-label="Filtrar por estado">
+                <option value="" <?= $filtroEstado === '' ? 'selected' : '' ?>>Todos los estados</option>
                 <option value="Activo" <?= $filtroEstado === 'Activo' ? 'selected' : '' ?>>Solo Activos</option>
                 <option value="Cerrado" <?= $filtroEstado === 'Cerrado' ? 'selected' : '' ?>>Solo Cerrados</option>
               </select>
+
+              <?php if ($busqueda !== '' || $filtroEstado !== ''): ?>
+                <a href="Index.php" class="btn-filter-reset" id="btnLimpiarPeriodos" title="Restablecer filtros" style="display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.45rem 0.85rem; border-radius: 8px; font-size: 0.85rem; font-weight: 600; text-decoration: none; color: #db2777; background: rgba(219,39,119,0.08); border: 1px solid rgba(219,39,119,0.2);">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                  </svg>
+                  Limpiar filtros
+                </a>
+              <?php endif; ?>
             </div>
 
             <!-- Botones de Exportación Oficial -->
@@ -442,6 +464,7 @@ $queryExportBase = !empty($paramsExport) ? '&' . http_build_query($paramsExport)
   <!-- Scripts: Comportamiento Global del Panel y Módulo Periodos -->
   <script src="../../assets/js/compartido/validaciones.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/compartido/validaciones.js') ?>"></script>
   <script src="../../assets/js/coordinador/global/panel_coordinador.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/global/panel_coordinador.js') ?>"></script>
+  <script src="../../assets/js/compartido/busqueda_automatica.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/compartido/busqueda_automatica.js') ?>"></script>
   <script src="../../assets/js/coordinador/periodos.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/periodos.js') ?>"></script>
 </body>
 

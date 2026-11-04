@@ -6,6 +6,21 @@
  */
 
 document.addEventListener('DOMContentLoaded', () => {
+    // Búsqueda automática estandarizada en Asignaciones
+    if (typeof iniciarBusquedaAutomatica === 'function') {
+        iniciarBusquedaAutomatica({
+            input: '#buscarAsignacion',
+            form: '#formFiltrosAsignaciones',
+            btnLimpiar: '#btnLimpiarAsignaciones',
+            filtros: ['#filtroPeriodo', '#filtroNivel', '#filtroEstado'],
+            debounceMs: 300,
+            paramBusqueda: 'busqueda',
+            paramPagina: 'pagina',
+            selectorTbody: '.custom-table tbody',
+            selectorPaginacion: '.paginacion-tabla',
+            selectorFooter: '.table-footer'
+        });
+    }
   const modalDocente = document.getElementById('modalDocente');
   const modalAlumnos = document.getElementById('modalAlumnos');
   const formAccion = document.getElementById('formAccion');
@@ -100,30 +115,31 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 2. Abrir Modal para Reasignar Docente a un Grupo
-  document.querySelectorAll('.btn-reasignar').forEach((boton) => {
-    boton.addEventListener('click', () => {
-      const id = boton.dataset.id;
-      const docenteActual = boton.dataset.docente || '';
-      const grupoNombre = boton.dataset.grupo || '';
+  // 2. Abrir Modal para Reasignar Docente a un Grupo (Delegación Global de Eventos)
+  document.addEventListener('click', (e) => {
+    const boton = e.target.closest('.btn-reasignar');
+    if (!boton) return;
 
-      const titulo = document.getElementById('tituloDocente');
-      const accion = document.getElementById('accionDocente');
-      const idAsig = document.getElementById('idAsignacionDocente');
-      const fgPeriodo = document.getElementById('periodoDocente')?.closest('.form-group');
-      const fgGrupo = document.getElementById('grupoDocente')?.closest('.form-group');
+    const id = boton.dataset.id;
+    const docenteActual = boton.dataset.docente || '';
+    const grupoNombre = boton.dataset.grupo || '';
 
-      if (titulo) titulo.textContent = `Reasignar Docente — ${grupoNombre}`;
-      if (accion) accion.value = 'reasignar_docente';
-      if (idAsig) idAsig.value = id;
-      if (fgPeriodo) fgPeriodo.style.display = 'none';
-      if (fgGrupo) fgGrupo.style.display = 'none';
+    const titulo = document.getElementById('tituloDocente');
+    const accion = document.getElementById('accionDocente');
+    const idAsig = document.getElementById('idAsignacionDocente');
+    const fgPeriodo = document.getElementById('periodoDocente')?.closest('.form-group');
+    const fgGrupo = document.getElementById('grupoDocente')?.closest('.form-group');
 
-      abrirModal(modalDocente);
-    });
+    if (titulo) titulo.textContent = `Reasignar Docente — ${grupoNombre}`;
+    if (accion) accion.value = 'reasignar_docente';
+    if (idAsig) idAsig.value = id;
+    if (fgPeriodo) fgPeriodo.style.display = 'none';
+    if (fgGrupo) fgGrupo.style.display = 'none';
+
+    abrirModal(modalDocente);
   });
 
-  // 3. Activar / Desactivar Asignación Docente con Modal Accesible
+  // 3. Activar / Desactivar Asignación Docente con Modal Accesible (Delegación Global de Eventos)
   const modalConfirmarAsignacion = document.getElementById('modalConfirmarEstadoAsignacion');
   const toggleAsignacionIcon = document.getElementById('toggleAsignacionIcon');
   const toggleAsignacionMensaje = document.getElementById('toggleAsignacionMensaje');
@@ -133,53 +149,54 @@ document.addEventListener('DOMContentLoaded', () => {
   const confirmarDetalleTextoAsignacion = document.getElementById('confirmarDetalleTextoAsignacion');
   let idAsignacionPendiente = null;
 
-  document.querySelectorAll('.btn-toggle-docente').forEach((boton) => {
-    boton.addEventListener('click', () => {
-      const id = boton.dataset.id;
-      const estadoActual = boton.dataset.estado;
-      const docente = boton.dataset.docente || 'este docente';
-      const grupo = boton.dataset.grupo || 'este grupo';
-      idAsignacionPendiente = id;
+  document.addEventListener('click', (e) => {
+    const boton = e.target.closest('.btn-toggle-docente');
+    if (!boton) return;
 
-      const esDesactivar = (estadoActual === 'Activa');
-      const accionCap = esDesactivar ? 'Desactivar' : 'Activar';
+    const id = boton.dataset.id;
+    const estadoActual = boton.dataset.estado;
+    const docente = boton.dataset.docente || 'este docente';
+    const grupo = boton.dataset.grupo || 'este grupo';
+    idAsignacionPendiente = id;
 
-      if (tituloModalConfirmarAsignacionTexto) {
-        tituloModalConfirmarAsignacionTexto.textContent = 'Confirmar ' + accionCap + ' Asignación';
+    const esDesactivar = (estadoActual === 'Activa');
+    const accionCap = esDesactivar ? 'Desactivar' : 'Activar';
+
+    if (tituloModalConfirmarAsignacionTexto) {
+      tituloModalConfirmarAsignacionTexto.textContent = 'Confirmar ' + accionCap + ' Asignación';
+    }
+
+    if (esDesactivar) {
+      // Desactivar: Rojo semántico
+      if (toggleAsignacionIcon) toggleAsignacionIcon.style.color = '#dc2626';
+      if (toggleAsignacionMensaje) {
+        toggleAsignacionMensaje.innerHTML = '¿Está seguro de que desea desactivar la asignación del docente «<strong>' + escaparHtml(docente) + '</strong>» para «<strong>' + escaparHtml(grupo) + '</strong>»?';
       }
-
-      if (esDesactivar) {
-        // Desactivar: Rojo semántico
-        if (toggleAsignacionIcon) toggleAsignacionIcon.style.color = '#dc2626';
-        if (toggleAsignacionMensaje) {
-          toggleAsignacionMensaje.innerHTML = '¿Está seguro de que desea desactivar la asignación del docente «<strong>' + escaparHtml(docente) + '</strong>» para «<strong>' + escaparHtml(grupo) + '</strong>»?';
-        }
-        if (confirmarDetalleBoxAsignacion && confirmarDetalleTextoAsignacion) {
-          confirmarDetalleBoxAsignacion.className = 'confirmar-detalle-box warning-info';
-          confirmarDetalleTextoAsignacion.textContent = 'Al desactivar esta asignación, el docente ya no tendrá acceso a este grupo ni podrá tomar asistencias activas, conservando todo el historial previo intacto.';
-        }
-        if (btnSubmitConfirmarAsignacion) {
-          btnSubmitConfirmarAsignacion.textContent = 'Sí, Desactivar Asignación';
-          btnSubmitConfirmarAsignacion.className = 'btn-danger';
-        }
-      } else {
-        // Activar: Verde semántico
-        if (toggleAsignacionIcon) toggleAsignacionIcon.style.color = '#059669';
-        if (toggleAsignacionMensaje) {
-          toggleAsignacionMensaje.innerHTML = '¿Está seguro de que desea activar la asignación del docente «<strong>' + escaparHtml(docente) + '</strong>» para «<strong>' + escaparHtml(grupo) + '</strong>»?';
-        }
-        if (confirmarDetalleBoxAsignacion && confirmarDetalleTextoAsignacion) {
-          confirmarDetalleBoxAsignacion.className = 'confirmar-detalle-box success-info';
-          confirmarDetalleTextoAsignacion.textContent = 'Al reactivar esta asignación, el docente volverá a tener acceso a este grupo para consultar alumnos y pasar asistencias.';
-        }
-        if (btnSubmitConfirmarAsignacion) {
-          btnSubmitConfirmarAsignacion.textContent = 'Sí, Activar Asignación';
-          btnSubmitConfirmarAsignacion.className = 'btn-success-confirm';
-        }
+      if (confirmarDetalleBoxAsignacion && confirmarDetalleTextoAsignacion) {
+        confirmarDetalleBoxAsignacion.className = 'confirmar-detalle-box warning-info';
+        confirmarDetalleTextoAsignacion.textContent = 'Al desactivar esta asignación, el docente ya no tendrá acceso a este grupo ni podrá tomar asistencias activas, conservando todo el historial previo intacto.';
       }
+      if (btnSubmitConfirmarAsignacion) {
+        btnSubmitConfirmarAsignacion.textContent = 'Sí, Desactivar Asignación';
+        btnSubmitConfirmarAsignacion.className = 'btn-danger';
+      }
+    } else {
+      // Activar: Verde semántico
+      if (toggleAsignacionIcon) toggleAsignacionIcon.style.color = '#059669';
+      if (toggleAsignacionMensaje) {
+        toggleAsignacionMensaje.innerHTML = '¿Está seguro de que desea activar la asignación del docente «<strong>' + escaparHtml(docente) + '</strong>» para «<strong>' + escaparHtml(grupo) + '</strong>»?';
+      }
+      if (confirmarDetalleBoxAsignacion && confirmarDetalleTextoAsignacion) {
+        confirmarDetalleBoxAsignacion.className = 'confirmar-detalle-box success-info';
+        confirmarDetalleTextoAsignacion.textContent = 'Al reactivar esta asignación, el docente volverá a tener acceso a este grupo para consultar alumnos y pasar asistencias.';
+      }
+      if (btnSubmitConfirmarAsignacion) {
+        btnSubmitConfirmarAsignacion.textContent = 'Sí, Activar Asignación';
+        btnSubmitConfirmarAsignacion.className = 'btn-success-confirm';
+      }
+    }
 
-      abrirModal(modalConfirmarAsignacion);
-    });
+    abrirModal(modalConfirmarAsignacion);
   });
 
   if (btnSubmitConfirmarAsignacion) {

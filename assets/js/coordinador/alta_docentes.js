@@ -156,74 +156,19 @@ document.addEventListener('DOMContentLoaded', () => {
   const contadorDocentes = document.getElementById('contadorDocentes');
   const botonesExportar = document.querySelectorAll('.js-exportar-docentes');
 
-  const normalizar = (texto) => (texto || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
-
-  const filtrarTabla = () => {
-    if (!tablaDocentes) return;
-    const filas = tablaDocentes.querySelectorAll('tbody tr.fila-docente');
-    const termino = normalizar(buscarInput ? buscarInput.value : '');
-    const estadoSeleccionado = filtroEstado ? filtroEstado.value.toLowerCase() : 'todos';
-
-    let visibles = 0;
-    const total = filas.length;
-
-    filas.forEach((fila) => {
-      const num = normalizar(fila.getAttribute('data-numero') || '');
-      const nom = normalizar(fila.getAttribute('data-nombre') || '');
-      const pat = normalizar(fila.getAttribute('data-paterno') || '');
-      const mat = normalizar(fila.getAttribute('data-materno') || '');
-      const cor = normalizar(fila.getAttribute('data-correo') || '');
-      const tel = normalizar(fila.getAttribute('data-telefono') || '');
-      const est = (fila.getAttribute('data-estado') || '').toLowerCase();
-
-      const coincideTexto = termino === ''
-        || num.includes(termino)
-        || nom.includes(termino)
-        || pat.includes(termino)
-        || mat.includes(termino)
-        || `${nom} ${pat} ${mat}`.includes(termino)
-        || cor.includes(termino)
-        || tel.includes(termino);
-
-      const coincideEstado = estadoSeleccionado === 'todos' || est === estadoSeleccionado;
-
-      if (coincideTexto && coincideEstado) {
-        fila.style.display = '';
-        visibles++;
-      } else {
-        fila.style.display = 'none';
-      }
+  if (typeof iniciarBusquedaAutomatica === 'function') {
+    iniciarBusquedaAutomatica({
+      input: '#buscarDocenteInput',
+      form: '#formDirectorioDocentes',
+      btnLimpiar: '#btnLimpiarDocentes',
+      filtros: ['#filtroEstadoSelect'],
+      debounceMs: 300,
+      paramBusqueda: 'busqueda_doc',
+      paramPagina: 'pagina_doc',
+      selectorTbody: '#tablaDocentes tbody',
+      selectorPaginacion: '.paginacion-tabla',
+      selectorFooter: '.table-footer'
     });
-
-    if (contadorDocentes) {
-      contadorDocentes.innerHTML = `Mostrando <strong id="visibleRecordsCount">${visibles}</strong> de ${total} docente${total === 1 ? '' : 's'} en catálogo`;
-    }
-
-    // Mantener búsqueda y estado en cada formato de exportación.
-    botonesExportar.forEach((boton) => {
-      const parametros = new URLSearchParams({
-        accion: 'exportar_docentes',
-        formato: boton.dataset.formato || 'csv'
-      });
-      const busquedaActual = buscarInput ? buscarInput.value.trim() : '';
-      if (busquedaActual !== '') {
-        parametros.set('busqueda', busquedaActual);
-      }
-      if (estadoSeleccionado === 'activo') {
-        parametros.set('estado', 'Activo');
-      } else if (estadoSeleccionado === 'inactivo') {
-        parametros.set('estado', 'Inactivo');
-      }
-      boton.href = `AltaDocentes.php?${parametros.toString()}`;
-    });
-  };
-
-  if (buscarInput) {
-    buscarInput.addEventListener('input', filtrarTabla);
-  }
-
-  if (filtroEstado) {
-    filtroEstado.addEventListener('change', filtrarTabla);
   }
 
   /* ==========================================================================
@@ -278,8 +223,9 @@ document.addEventListener('DOMContentLoaded', () => {
     document.body.style.overflow = '';
   };
 
-  document.querySelectorAll('.btn-edit-docente').forEach((btn) => {
-    btn.addEventListener('click', () => abrirModalEditar(btn));
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('.btn-edit-docente');
+    if (btn) abrirModalEditar(btn);
   });
 
   if (btnCerrarModal) btnCerrarModal.addEventListener('click', cerrarModalEditar);

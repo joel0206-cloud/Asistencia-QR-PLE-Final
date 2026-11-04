@@ -2303,3 +2303,74 @@ html[data-theme="oscuro"] .vqr-floating-tooltip {
 
 
 
+
+
+/* ==========================================================================
+   Paginación Condicional Centralizada (Diseño Cápsula Oficial "← PREV" / "NEXT →")
+   ========================================================================== */
+.paginacion-tabla {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  padding: 1.1rem 1.4rem;
+  background: var(--bg-body, #faf5f8);
+  border-top: 1px solid var(--border-color, #fbcfe8);
+}
+
+.paginacion-tabla .pag-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.45rem 1.25rem;
+  border-radius: 9999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 1.5px solid #0f172a;
+  background-color: #ffffff;
+  color: #0f172a;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+  user-select: none;
+}
+
+.paginacion-tabla .pag-btn svg {
+  stroke: currentColor;
+  flex-shrink: 0;
+}
+
+.paginacion-tabla .pag-btn:hover:not(.disabled) {
+  border-color: #be185d;
+  color: #be185d;
+  background-color: #fdf2f8;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(190, 24, 93, 0.18);
+}
+
+.paginacion-tabla .pag-btn.disabled,
+.paginacion-tabla .pag-btn[aria-disabled="true"] {
+  opacity: 0.35;
+  cursor: not-allowed;
+  pointer-events: none;
+  border-color: #cbd5e1;
+  background-color: transparent;
+  color: #94a3b8;
+  box-shadow: none;
+  transform: none;
+}
+
+.paginacion-tabla .pag-indicador {
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--text-muted, #64748b);
+  white-space: nowrap;
+}
+
+.paginacion-tabla .pag-indicador strong {
+  color: var(--text-main, #0f172a);
+  font-weight: 700;
+}

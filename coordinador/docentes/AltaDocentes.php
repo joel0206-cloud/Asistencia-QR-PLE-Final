@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../includes/auth_coordinador.php';
 require_once __DIR__ . '/../../includes/notificaciones.php';
+require_once __DIR__ . '/../../includes/paginacion.php';
 require_once __DIR__ . '/../../config/conexion.php';
 
 // Módulos especializados de docentes
@@ -139,26 +140,24 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             }
         }
         redirigirPRG('AltaDocentes.php#listado');
-    } elseif (isset($_POST['accion_importar'])) {
+    } elseif (isset($_POST['accion_importar']) || isset($_POST['accion_confirmar_importacion_docentes']) || isset($_POST['accion_cancelar_importacion_docentes'])) {
         $resultadoImportacion = procesarImportacionDocentes($pdo, $rolDisponible);
-        if ($resultadoImportacion === null) {
-            $resultadoImportacion = [
-                'tipo' => 'error',
-                'mensaje' => 'No fue posible procesar la solicitud de importación.',
-            ];
+        if ($resultadoImportacion !== null) {
+            $tipoImportacion = (string) ($resultadoImportacion['tipo'] ?? 'error');
+            $mensajeImportacion = (string) ($resultadoImportacion['mensaje'] ?? 'No fue posible procesar la importación.');
+            if ($tipoImportacion === 'exito') {
+                notificarCreacionExitosa('los registros de', (string) ($resultadoImportacion['exitosos'] ?? '') . ' docentes importados');
+                $_SESSION[$claveFlashImportacion] = $resultadoImportacion;
+            } elseif ($tipoImportacion === 'vista_previa') {
+                // La vista previa se guardó en $_SESSION['docentes_importacion_previa']
+            } elseif (in_array($tipoImportacion, ['parcial', 'vacio', 'sin_cambios', 'aviso'], true)) {
+                agregarMensajeFlash('warning', $mensajeImportacion);
+                $_SESSION[$claveFlashImportacion] = $resultadoImportacion;
+            } else {
+                notificarError($mensajeImportacion);
+                $_SESSION[$claveFlashImportacion] = $resultadoImportacion;
+            }
         }
-
-        $tipoImportacion = (string) ($resultadoImportacion['tipo'] ?? 'error');
-        $mensajeImportacion = (string) ($resultadoImportacion['mensaje'] ?? 'No fue posible procesar la importación.');
-        if ($tipoImportacion === 'exito') {
-            agregarMensajeFlash('success', $mensajeImportacion);
-        } elseif (in_array($tipoImportacion, ['parcial', 'vacio', 'sin_cambios', 'aviso'], true)) {
-            agregarMensajeFlash('warning', $mensajeImportacion);
-        } else {
-            notificarError($mensajeImportacion);
-        }
-
-        $_SESSION[$claveFlashImportacion] = $resultadoImportacion;
         redirigirPRG('AltaDocentes.php#masivo');
     } else {
         $resAlta = procesarAltaIndividual($pdo, $rolDisponible, $valores);
@@ -187,12 +186,15 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     }
 }
 
+// Recuperación de vista previa de importación (Etapa 1)
+$vistaPreviaDocentes = $_SESSION['docentes_importacion_previa'] ?? null;
+
 // Determinación de la pestaña activa inicial (Filtrar y Descargar Información va primero por defecto)
 $tabParam = trim((string) ($_GET['tab'] ?? ''));
 $tabActivo = 'directorio';
 if ($tabParam === 'asignaciones') {
     $tabActivo = 'asignaciones';
-} elseif ($resultadoImportacion !== null) {
+} elseif ($vistaPreviaDocentes !== null || $resultadoImportacion !== null) {
     $tabActivo = 'masivo';
 } elseif ($altaExitosa !== null || !empty($errores)) {
     $tabActivo = 'individual';
@@ -202,7 +204,24 @@ $csrfToken = (string) $_SESSION[CSRF_CLAVE_ALTA];
 $csrfTokenAsignaciones = obtenerCsrfTokenAsignaciones();
 
 // Carga del directorio actualizado de docentes
-$todosDocentes = obtenerTodosDocentes($pdo);
+// Búsqueda y paginación para el directorio de docentes
+$busquedaDocentes = trim((string) ($_GET['busqueda_doc'] ?? ''));
+$filtroEstadoDocentes = trim((string) ($_GET['estado_doc'] ?? ''));
+if (!in_array($filtroEstadoDocentes, ['Activo', 'Inactivo'], true)) {
+    $filtroEstadoDocentes = '';
+}
+$paginaDocentes = max(1, (int) ($_GET['pagina_doc'] ?? 1));
+$totalDocentes = contarDocentes($pdo, $busquedaDocentes, $filtroEstadoDocentes);
+$pagDocentes = calcularParametrosPaginacion($totalDocentes, $paginaDocentes, 15);
+$todosDocentes = obtenerDocentes($pdo, $busquedaDocentes, $filtroEstadoDocentes, $pagDocentes['por_pagina'], $pagDocentes['desplazamiento']);
+
+$paramsDocentes = [];
+if ($busquedaDocentes !== '') {
+    $paramsDocentes['busqueda_doc'] = $busquedaDocentes;
+}
+if ($filtroEstadoDocentes !== '') {
+    $paramsDocentes['estado_doc'] = $filtroEstadoDocentes;
+}
 
 // Consultas y datos para la pestaña de asignaciones integradas
 $filtroBusquedaAsig = trim((string) ($_GET['busqueda_asig'] ?? ''));
@@ -458,6 +477,7 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCompleto, 0
     </script>
     <script src="../../assets/js/compartido/validaciones.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/compartido/validaciones.js') ?>"></script>
     <script src="../../assets/js/coordinador/global/panel_coordinador.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/global/panel_coordinador.js') ?>"></script>
+    <script src="../../assets/js/compartido/busqueda_automatica.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/compartido/busqueda_automatica.js') ?>"></script>
     <script src="../../assets/js/coordinador/alta_docentes.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/alta_docentes.js') ?>"></script>
     <script src="../../assets/js/coordinador/asignaciones-modal-alumnos.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/asignaciones-modal-alumnos.js') ?>"></script>
     <script src="../../assets/js/coordinador/asignaciones-inscripcion-manual.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/asignaciones-inscripcion-manual.js') ?>"></script>

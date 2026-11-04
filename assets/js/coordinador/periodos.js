@@ -5,92 +5,21 @@
  */
 
 document.addEventListener('DOMContentLoaded', () => {
-  /* ==========================================================================
-     1. Buscador y Filtros en Tiempo Real en la Tabla de Periodos
-     ========================================================================== */
-  const buscarInput = document.getElementById('buscarPeriodoInput');
-  const filtroEstado = document.getElementById('filtroEstadoSelect');
-  const tablaPeriodos = document.getElementById('tablaPeriodos');
-  const contadorPeriodos = document.getElementById('contadorPeriodos');
-  const sinResultados = document.getElementById('sinResultadosFiltro');
-
-  const btnExportExcel = document.getElementById('btnExportExcel');
-  const btnExportPdf = document.getElementById('btnExportPdf');
-  const btnExportCsv = document.getElementById('btnExportCsv');
-
-  const normalizar = (texto) => (texto || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
-
-  const actualizarExportaciones = (termino, estado) => {
-    const params = new URLSearchParams();
-    if (termino) params.set('busqueda', termino);
-    if (estado && estado !== 'todos') params.set('estado', estado);
-
-    const baseParams = params.toString();
-
-    if (btnExportExcel) {
-      btnExportExcel.href = 'Index.php?exportar=xlsx' + (baseParams ? '&' + baseParams : '');
+    // Búsqueda automática estandarizada en Periodos
+    if (typeof iniciarBusquedaAutomatica === 'function') {
+        iniciarBusquedaAutomatica({
+            input: '#buscarPeriodoInput',
+            form: '#formFiltrosPeriodos',
+            btnLimpiar: '#btnLimpiarPeriodos',
+            filtros: ['#filtroEstadoSelect'],
+            debounceMs: 300,
+            paramBusqueda: 'busqueda',
+            paramPagina: 'pagina',
+            selectorTbody: '#tablaPeriodos tbody',
+            selectorPaginacion: '.paginacion-tabla',
+            selectorFooter: '.table-footer'
+        });
     }
-    if (btnExportPdf) {
-      btnExportPdf.href = 'Index.php?exportar=pdf' + (baseParams ? '&' + baseParams : '');
-    }
-    if (btnExportCsv) {
-      btnExportCsv.href = 'Index.php?exportar=csv' + (baseParams ? '&' + baseParams : '');
-    }
-  };
-
-  const filtrarTabla = () => {
-    if (!tablaPeriodos) return;
-    const filas = tablaPeriodos.querySelectorAll('tbody tr.fila-periodo');
-    const termino = normalizar(buscarInput ? buscarInput.value : '');
-    const estadoSeleccionado = filtroEstado ? filtroEstado.value.toLowerCase() : 'todos';
-
-    let visibles = 0;
-    const total = filas.length;
-
-    filas.forEach((fila) => {
-      const nom = normalizar(fila.getAttribute('data-nombre') || '');
-      const est = (fila.getAttribute('data-estado') || '').toLowerCase();
-
-      const coincideTexto = termino === '' || nom.includes(termino);
-      const coincideEstado = estadoSeleccionado === 'todos' || est === estadoSeleccionado;
-
-      if (coincideTexto && coincideEstado) {
-        fila.style.display = '';
-        visibles++;
-        const celdaNum = fila.querySelector('.col-num-consecutivo strong') || fila.querySelector('.col-num-consecutivo');
-        if (celdaNum) {
-          celdaNum.textContent = `#${visibles}`;
-        }
-      } else {
-        fila.style.display = 'none';
-      }
-    });
-
-    if (contadorPeriodos) {
-      contadorPeriodos.innerHTML = `Mostrando <strong id="visibleRecordsCount">${visibles}</strong> de ${total} periodo${total === 1 ? '' : 's'} en catálogo`;
-    }
-
-    if (sinResultados) {
-      if (visibles === 0 && total > 0) {
-        sinResultados.style.display = '';
-      } else {
-        sinResultados.style.display = 'none';
-      }
-    }
-
-    // Actualizar dinámicamente las rutas de descarga
-    actualizarExportaciones(
-      buscarInput ? buscarInput.value.trim() : '',
-      filtroEstado ? filtroEstado.value : ''
-    );
-  };
-
-  if (buscarInput) {
-    buscarInput.addEventListener('input', filtrarTabla);
-  }
-  if (filtroEstado) {
-    filtroEstado.addEventListener('change', filtrarTabla);
-  }
 
   /* ==========================================================================
      2. Control de Modales (Crear, Editar y Confirmar Cambio de Estado)
@@ -156,11 +85,10 @@ document.addEventListener('DOMContentLoaded', () => {
     btnCancelarToggle.addEventListener('click', () => cerrarModal(modalToggle));
   }
 
-  // Delegación de clics en la tabla para botones de Edición y Cambio de Estado
-  if (tablaPeriodos) {
-    tablaPeriodos.addEventListener('click', (e) => {
-      const btnEdit = e.target.closest('.btn-editar-periodo');
-      if (btnEdit) {
+  // Delegación de clics global para botones de Edición y Cambio de Estado
+  document.addEventListener('click', (e) => {
+    const btnEdit = e.target.closest('.btn-editar-periodo');
+    if (btnEdit) {
         const id = btnEdit.getAttribute('data-id');
         const nombre = btnEdit.getAttribute('data-nombre');
         const inicio = btnEdit.getAttribute('data-inicio');
@@ -286,8 +214,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         abrirModal(modalToggle);
       }
-    });
-  }
+  });
 
   // Cerrar modales con Escape o clic fuera
   document.addEventListener('keydown', (e) => {

@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../includes/auth_coordinador.php';
 require_once __DIR__ . '/../../includes/notificaciones.php';
+require_once __DIR__ . '/../../includes/paginacion.php';
 require_once __DIR__ . '/../../config/conexion.php';
 
 // Módulos especializados de carreras
@@ -31,9 +32,20 @@ if (!in_array($filtroEstado, ['Activo', 'Inactivo'], true)) {
     $filtroEstado = '';
 }
 
-// Consulta de registros reales y estadísticas desde MySQL
-$carreras = obtenerCarrerasGestion($pdo, $busqueda, $filtroEstado);
+// Consulta de registros reales y estadísticas desde MySQL con paginación
+$pagina = max(1, (int) ($_GET['pagina'] ?? 1));
+$totalCarrerasFiltradas = contarCarrerasGestion($pdo, $busqueda, $filtroEstado);
+$paginacionCar = calcularParametrosPaginacion($totalCarrerasFiltradas, $pagina, 15);
+$carreras = obtenerCarrerasGestion($pdo, $busqueda, $filtroEstado, $paginacionCar['por_pagina'], $paginacionCar['desplazamiento']);
 $stats = obtenerEstadisticasCarreras($pdo);
+
+$paramsFiltroCar = [];
+if ($busqueda !== '') {
+    $paramsFiltroCar['busqueda'] = $busqueda;
+}
+if ($filtroEstado !== '') {
+    $paramsFiltroCar['estado'] = $filtroEstado;
+}
 
 // Datos del coordinador en sesión
 $nombreCompleto = $usuarioSesion['nombre_completo'] ?? ($_SESSION['usuario_nombre'] ?? 'Coordinador');
@@ -211,14 +223,14 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCompleto, 0
               </div>
 
               <!-- Filtro por Estado -->
-              <select name="estado" id="filterEstadoCarreraSelect" class="filter-select" onchange="this.form.submit()">
+              <select name="estado" id="filterEstadoCarreraSelect" class="filter-select" >
                 <option value="" <?= $filtroEstado === '' ? 'selected' : '' ?>>Todos los estados</option>
                 <option value="Activo" <?= $filtroEstado === 'Activo' ? 'selected' : '' ?>>Solo Activas</option>
                 <option value="Inactivo" <?= $filtroEstado === 'Inactivo' ? 'selected' : '' ?>>Solo Inactivas</option>
               </select>
 
               <?php if ($busqueda !== '' || $filtroEstado !== ''): ?>
-                <a href="Index.php" class="btn-filter-reset" title="Restablecer filtros">
+                <a href="Index.php" class="btn-filter-reset" id="btnLimpiarCarreras" title="Restablecer filtros">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <line x1="18" y1="6" x2="6" y2="18"></line>
                     <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -265,8 +277,13 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCompleto, 0
                           <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
                         </svg>
                       </div>
-                      <h3>No se encontraron carreras registradas</h3>
-                      <p>Intente modificar el criterio de búsqueda, limpiar los filtros seleccionados o registrar una nueva carrera.</p>
+                      <?php if ($busqueda !== '' || $filtroEstado !== ''): ?>
+                        <h3>Sin resultados</h3>
+                        <p>No se encontraron carreras que coincidan con los filtros seleccionados.</p>
+                      <?php else: ?>
+                        <h3>No se encontraron carreras registradas</h3>
+                        <p>Aún no hay carreras en el catálogo. Puede dar de alta una nueva carrera con el botón superior.</p>
+                      <?php endif; ?>
                     </td>
                   </tr>
                 <?php else: ?>
@@ -356,11 +373,16 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCompleto, 0
             </table>
           </div>
 
-          <!-- Pie de la Tabla con Contador de Registros -->
-          <div class="table-footer">
+          <!-- Pie de la Tabla con Contador de Registros y Paginación Condicional -->
+          <div class="table-footer" style="flex-wrap: wrap; gap: 1rem;">
             <span>
-              Mostrando <strong id="visibleRecordsCount"><?= count($carreras) ?></strong> de <?= number_format($stats['total']) ?> carrera<?= $stats['total'] === 1 ? '' : 's' ?> en catálogo
+              <?php if ($busqueda !== '' || $filtroEstado !== ''): ?>
+                Mostrando <strong><?= count($carreras) ?></strong> de <?= $totalCarrerasFiltradas ?> carrera<?= $totalCarrerasFiltradas === 1 ? '' : 's' ?> filtrada<?= $totalCarrerasFiltradas === 1 ? '' : 's' ?> (Catálogo total: <?= number_format($stats['total']) ?>)
+              <?php else: ?>
+                Mostrando <strong><?= count($carreras) ?></strong> de <?= number_format($stats['total']) ?> carrera<?= $stats['total'] === 1 ? '' : 's' ?> en catálogo
+              <?php endif; ?>
             </span>
+            <?= renderizarPaginacion($paginacionCar['pagina_actual'], $paginacionCar['total_paginas'], $paramsFiltroCar) ?>
             <span>ASISTENCIA QR &bull; Programa de Inglés</span>
           </div>
         </div>
@@ -381,6 +403,7 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCompleto, 0
   <!-- Scripts del Módulo y Control Global del Panel -->
   <script src="../../assets/js/compartido/validaciones.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/compartido/validaciones.js') ?>"></script>
   <script src="../../assets/js/coordinador/global/panel_coordinador.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/global/panel_coordinador.js') ?>"></script>
+  <script src="../../assets/js/compartido/busqueda_automatica.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/compartido/busqueda_automatica.js') ?>"></script>
   <script src="../../assets/js/coordinador/carreras.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/carreras.js') ?>"></script>
 </body>
 

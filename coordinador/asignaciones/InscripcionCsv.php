@@ -9,9 +9,10 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/ValidacionesInscripcion.php';
+require_once __DIR__ . '/../../includes/importador_archivos.php';
 require_once __DIR__ . '/ConsultasAsignaciones.php';
 
-const TAMANO_MAX_CSV_BYTES = 2097152; // 2 MB
+const TAMANO_MAX_CSV_BYTES = 8388608; // 8 MB
 
 /**
  * Normaliza cadenas de texto eliminando acentos, mayúsculas y espacios duplicados para comparaciones seguras.
@@ -174,7 +175,7 @@ function procesarYValidarCsvAlumnos(PDO $pdo, int $idAsignacion, string $rutaArc
     if (filesize($rutaArchivo) > TAMANO_MAX_CSV_BYTES) {
         return [
             'exito'                  => false,
-            'mensaje'                => 'El archivo excede el tamaño máximo permitido de 2 MB.',
+            'mensaje'                => 'El archivo excede el tamaño máximo permitido de 8 MB.',
             'advertencia_encabezado' => null,
             'resumen'                => [],
             'alumnos'                => [],
@@ -182,56 +183,24 @@ function procesarYValidarCsvAlumnos(PDO $pdo, int $idAsignacion, string $rutaArc
     }
 
     $filasTotales = [];
+    $ext = strtolower(pathinfo($rutaArchivo, PATHINFO_EXTENSION));
     $magic = (string) file_get_contents($rutaArchivo, false, null, 0, 4);
-
-    if ($magic === "PK\x03\x04") {
-        // Es un libro Microsoft Excel (.xlsx)
-        try {
-            $filasTotales = extraerFilasDesdeXlsx($rutaArchivo);
-        } catch (Throwable $e) {
-            return [
-                'exito'                  => false,
-                'mensaje'                => 'Error al leer el archivo Excel (.xlsx): ' . $e->getMessage(),
-                'advertencia_encabezado' => null,
-                'resumen'                => [],
-                'alumnos'                => [],
-            ];
-        }
+    if ($magic === "PK\x03\x04" || $ext === 'xlsx') {
+        $ext = 'xlsx';
     } else {
-        // Es un archivo de texto / CSV
-        $handle = fopen($rutaArchivo, 'r');
-        if ($handle === false) {
-            return [
-                'exito'                  => false,
-                'mensaje'                => 'No fue posible abrir el archivo CSV.',
-                'advertencia_encabezado' => null,
-                'resumen'                => [],
-                'alumnos'                => [],
-            ];
-        }
+        $ext = 'csv';
+    }
 
-        // Remover BOM UTF-8 si existe
-        $primera = fgets($handle);
-        if ($primera === false) {
-            fclose($handle);
-            return [
-                'exito'                  => false,
-                'mensaje'                => 'El archivo cargado se encuentra completamente vacío.',
-                'advertencia_encabezado' => null,
-                'resumen'                => [],
-                'alumnos'                => [],
-            ];
-        }
-
-        if (str_starts_with($primera, "\xEF\xBB\xBF")) {
-            $primera = substr($primera, 3);
-        }
-        $filasTotales[] = str_getcsv($primera);
-
-        while (($f = fgetcsv($handle)) !== false) {
-            $filasTotales[] = $f;
-        }
-        fclose($handle);
+    try {
+        $filasTotales = extraerFilasDesdeArchivo($rutaArchivo, $ext);
+    } catch (Throwable $e) {
+        return [
+            'exito'                  => false,
+            'mensaje'                => 'Error al leer el archivo cargado: ' . $e->getMessage(),
+            'advertencia_encabezado' => null,
+            'resumen'                => [],
+            'alumnos'                => [],
+        ];
     }
 
     if (empty($filasTotales)) {

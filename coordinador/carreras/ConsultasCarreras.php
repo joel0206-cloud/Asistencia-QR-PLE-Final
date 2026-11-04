@@ -29,7 +29,34 @@ function normalizarNombreCarrera(string $nombre): string
  * @param string $filtroEstado Estado: 'Activo', 'Inactivo' o '' para todas.
  * @return array Lista asociativa de carreras.
  */
-function obtenerCarrerasGestion(PDO $pdo, string $busqueda = '', string $filtroEstado = ''): array
+/**
+ * Cuenta el total de carreras que cumplen con los filtros.
+ */
+function contarCarrerasGestion(PDO $pdo, string $busqueda = '', string $filtroEstado = ''): int
+{
+    $sql = 'SELECT COUNT(DISTINCT c.id_carrera)
+              FROM carreras c
+             WHERE 1=1';
+
+    $params = [];
+
+    $busquedaLimpia = normalizarNombreCarrera($busqueda);
+    if ($busquedaLimpia !== '') {
+        $sql .= ' AND c.nombre LIKE :busq';
+        $params[':busq'] = '%' . $busquedaLimpia . '%';
+    }
+
+    if (in_array($filtroEstado, ['Activo', 'Inactivo'], true)) {
+        $sql .= ' AND c.estado = :estado';
+        $params[':estado'] = $filtroEstado;
+    }
+
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute($params);
+
+    return (int) $stmt->fetchColumn();
+}
+function obtenerCarrerasGestion(PDO $pdo, string $busqueda = '', string $filtroEstado = '', ?int $limite = null, int $desplazamiento = 0): array
 {
     $sql = 'SELECT c.id_carrera,
                    c.nombre,
@@ -55,8 +82,19 @@ function obtenerCarrerasGestion(PDO $pdo, string $busqueda = '', string $filtroE
     $sql .= ' GROUP BY c.id_carrera, c.nombre, c.estado
               ORDER BY c.id_carrera ASC';
 
+    if ($limite !== null) {
+        $sql .= ' LIMIT :limite OFFSET :desplazamiento';
+    }
+
     $stmt = $pdo->prepare($sql);
-    $stmt->execute($params);
+    foreach ($params as $k => $v) {
+        $stmt->bindValue($k, $v);
+    }
+    if ($limite !== null) {
+        $stmt->bindValue(':limite', $limite, PDO::PARAM_INT);
+        $stmt->bindValue(':desplazamiento', $desplazamiento, PDO::PARAM_INT);
+    }
+    $stmt->execute();
 
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }

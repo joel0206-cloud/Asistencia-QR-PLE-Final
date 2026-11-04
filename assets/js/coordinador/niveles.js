@@ -7,6 +7,22 @@
 document.addEventListener('DOMContentLoaded', function () {
   'use strict';
 
+  // Búsqueda automática estandarizada en Niveles
+  if (typeof iniciarBusquedaAutomatica === 'function') {
+    iniciarBusquedaAutomatica({
+      input: '#searchNivelInput',
+      form: '#filterForm',
+      btnLimpiar: '#btnLimpiarNiveles',
+      filtros: ['#filterEstadoSelect'],
+      debounceMs: 300,
+      paramBusqueda: 'busqueda',
+      paramPagina: 'pagina',
+      selectorTbody: '#nivelesTableBody',
+      selectorPaginacion: '.paginacion-tabla',
+      selectorFooter: '.table-footer'
+    });
+  }
+
   // 1. Elementos de los Modales de Crear y Editar Nivel
   var modalCrear = document.getElementById('modalCrearNivel');
   var modalEditar = document.getElementById('modalEditarNivel');
@@ -67,19 +83,18 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-  // Apertura modal editar desde botones de la tabla
-  var editButtons = document.querySelectorAll('.btn-edit-nivel');
-  editButtons.forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      var id = this.getAttribute('data-id');
-      var codigo = this.getAttribute('data-codigo');
-      if (inputEditarId) inputEditarId.value = id || '';
-      if (inputEditarCodigo) {
-        inputEditarCodigo.value = codigo || '';
-        updateCharCount(inputEditarCodigo, charCounterEditar);
-      }
-      openModal(modalEditar, inputEditarCodigo);
-    });
+  // Apertura modal editar desde botones de la tabla (Delegación Global de Eventos)
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('.btn-edit-nivel');
+    if (!btn) return;
+    var id = btn.getAttribute('data-id');
+    var codigo = btn.getAttribute('data-codigo');
+    if (inputEditarId) inputEditarId.value = id || '';
+    if (inputEditarCodigo) {
+      inputEditarCodigo.value = codigo || '';
+      updateCharCount(inputEditarCodigo, charCounterEditar);
+    }
+    openModal(modalEditar, inputEditarCodigo);
   });
 
   // Cierre mediante botones data-close-modal o backdrop
@@ -230,62 +245,6 @@ document.addEventListener('DOMContentLoaded', function () {
         closeConfirmarModal(modalConfirmarNivel);
       }
     });
-  }
-
-  // 3. Filtrado dinámico en tiempo real en la tabla
-  var searchInput = document.getElementById('searchNivelInput');
-  var selectFilter = document.getElementById('filterEstadoSelect');
-  var tableBody = document.getElementById('nivelesTableBody');
-  var visibleCounter = document.getElementById('visibleRecordsCount');
-
-  function applyClientFilter() {
-    if (!tableBody) return;
-
-    var query = searchInput ? searchInput.value.trim().toUpperCase() : '';
-    var filterEstado = selectFilter ? selectFilter.value : '';
-    var rows = tableBody.querySelectorAll('tr[data-codigo]');
-    var visibleCount = 0;
-
-    rows.forEach(function (row) {
-      var rowCodigo = (row.getAttribute('data-codigo') || '').toUpperCase();
-      var rowEstado = row.getAttribute('data-estado') || '';
-
-      var matchQuery = query === '' || rowCodigo.indexOf(query) !== -1;
-      var matchEstado = filterEstado === '' || rowEstado === filterEstado;
-
-      if (matchQuery && matchEstado) {
-        row.style.display = '';
-        visibleCount++;
-      } else {
-        row.style.display = 'none';
-      }
-    });
-
-    if (visibleCounter) {
-      visibleCounter.textContent = visibleCount;
-    }
-
-    var noResultsRow = document.getElementById('clientNoResultsRow');
-    if (visibleCount === 0 && rows.length > 0) {
-      if (!noResultsRow) {
-        noResultsRow = document.createElement('tr');
-        noResultsRow.id = 'clientNoResultsRow';
-        noResultsRow.innerHTML = '<td colspan="5" class="empty-state" style="padding: 2rem;">' +
-          '<p style="color: var(--text-muted); font-size: 0.95rem;">No se encontraron niveles que coincidan con los criterios de búsqueda.</p>' +
-          '</td>';
-        tableBody.appendChild(noResultsRow);
-      }
-      noResultsRow.style.display = '';
-    } else if (noResultsRow) {
-      noResultsRow.style.display = 'none';
-    }
-  }
-
-  if (searchInput) {
-    searchInput.addEventListener('input', applyClientFilter);
-  }
-  if (selectFilter) {
-    selectFilter.addEventListener('change', applyClientFilter);
   }
 
   // 4. Descarte suave de alertas

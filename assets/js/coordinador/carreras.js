@@ -7,6 +7,22 @@
 document.addEventListener('DOMContentLoaded', function () {
   'use strict';
 
+  // Búsqueda automática estandarizada en Carreras
+  if (typeof iniciarBusquedaAutomatica === 'function') {
+    iniciarBusquedaAutomatica({
+      input: '#searchCarreraInput',
+      form: '#filterFormCarreras',
+      btnLimpiar: '#btnLimpiarCarreras',
+      filtros: ['#filterEstadoCarreraSelect'],
+      debounceMs: 300,
+      paramBusqueda: 'busqueda',
+      paramPagina: 'pagina',
+      selectorTbody: '#carrerasTableBody',
+      selectorPaginacion: '.paginacion-tabla',
+      selectorFooter: '.table-footer'
+    });
+  }
+
   // 1. Elementos de los Modales de Crear y Editar Carrera
   var modalCrear = document.getElementById('modalCrearCarrera');
   var modalEditar = document.getElementById('modalEditarCarrera');
@@ -203,79 +219,5 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   });
 
-  // 3. Filtrado dinámico en tiempo real en la tabla por nombre real y estado
-  var searchInput = document.getElementById('searchCarreraInput');
-  var selectFilter = document.getElementById('filterEstadoCarreraSelect');
-  var tableBody = document.getElementById('carrerasTableBody');
-  var visibleCounter = document.getElementById('visibleRecordsCount');
-
-  function normalizarBusqueda(str) {
-    return String(str || '')
-      .trim()
-      .toLowerCase()
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '');
-  }
-
-  function applyClientFilter() {
-    if (!tableBody) return;
-
-    var query = normalizarBusqueda(searchInput ? searchInput.value : '');
-    var filterEstado = selectFilter ? selectFilter.value : '';
-    var rows = tableBody.querySelectorAll('tr[data-nombre]');
-    var visibleCount = 0;
-
-    rows.forEach(function (row) {
-      var rowNombre = normalizarBusqueda(row.getAttribute('data-nombre') || '');
-      var rowEstado = row.getAttribute('data-estado') || '';
-
-      var matchQuery = query === '' || rowNombre.indexOf(query) !== -1;
-      var matchEstado = filterEstado === '' || rowEstado === filterEstado;
-
-      if (matchQuery && matchEstado) {
-        row.style.display = '';
-        visibleCount++;
-      } else {
-        row.style.display = 'none';
-      }
-    });
-
-    if (visibleCounter && rows.length > 0) {
-      visibleCounter.textContent = String(visibleCount);
-    }
-
-    var noResultsRow = document.getElementById('clientNoResultsRowCarreras');
-    if (visibleCount === 0 && rows.length > 0) {
-      if (!noResultsRow) {
-        noResultsRow = document.createElement('tr');
-        noResultsRow.id = 'clientNoResultsRowCarreras';
-        var td = document.createElement('td');
-        td.colSpan = 5;
-        td.className = 'empty-state';
-        td.style.padding = '2rem';
-        var p = document.createElement('p');
-        p.style.color = 'var(--text-muted)';
-        p.style.fontSize = '0.95rem';
-        p.textContent = 'No se encontraron carreras que coincidan con el nombre buscado.';
-        td.appendChild(p);
-        noResultsRow.appendChild(td);
-        tableBody.appendChild(noResultsRow);
-      }
-      noResultsRow.style.display = '';
-    } else if (noResultsRow) {
-      noResultsRow.style.display = 'none';
-    }
-  }
-
-  if (searchInput) {
-    searchInput.addEventListener('input', applyClientFilter);
-    searchInput.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        var form = document.getElementById('filterFormCarreras');
-        if (form) form.submit();
-      }
-    });
-  }
 });
 

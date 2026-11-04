@@ -462,16 +462,41 @@ html[data-theme="oscuro"] .table-responsive-modal {
 
 /* Dropzones de Importación CSV/Excel */
 html[data-theme="oscuro"] .ad-dropzone,
-html[data-theme="oscuro"] .ia-dropzone {
+html[data-theme="oscuro"] .ia-dropzone,
+html[data-theme="oscuro"] .csv-dropzone {
   background-color: var(--bg-elevated, #1e293b) !important;
   border-color: var(--primary-border) !important;
 }
 
 html[data-theme="oscuro"] .ad-dropzone-icon,
 html[data-theme="oscuro"] .ad-file-selected-box,
+html[data-theme="oscuro"] .ia-file-selected,
 html[data-theme="oscuro"] .ia-stat-card {
-  background-color: var(--bg-card) !important;
-  border-color: var(--border-subtle) !important;
+  background-color: var(--bg-card, #130a17) !important;
+  border-color: var(--border-subtle, rgba(251, 207, 232, 0.2)) !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4) !important;
+}
+
+html[data-theme="oscuro"] .ia-file-name,
+html[data-theme="oscuro"] .ad-file-name {
+  color: var(--text-main, #fdf2f8) !important;
+}
+
+html[data-theme="oscuro"] .ia-file-size,
+html[data-theme="oscuro"] .ad-file-size {
+  color: var(--text-muted, #f472b6) !important;
+}
+
+html[data-theme="oscuro"] .ia-remove-btn,
+html[data-theme="oscuro"] .ad-remove-file-btn {
+  background-color: rgba(244, 63, 94, 0.15) !important;
+  color: #fb7185 !important;
+}
+
+html[data-theme="oscuro"] .ia-remove-btn:hover,
+html[data-theme="oscuro"] .ad-remove-file-btn:hover {
+  background-color: #f43f5e !important;
+  color: #ffffff !important;
 }
 
 /* Botones de Exportación en Modo Oscuro (Legibilidad garantizada) */
@@ -941,4 +966,70 @@ html[data-theme="oscuro"] .alumnos-group-summary {
   max-width: none !important;
   overflow: visible !important;
   text-overflow: clip !important;
+}
+
+/* Botones de Paginación Estilo Pill en Modo Oscuro */
+html[data-theme="oscuro"] .paginacion-alumnos .pag-btn {
+  background-color: #1e293b !important;
+  border-color: rgba(251, 207, 232, 0.35) !important;
+  color: #f8fafc !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4) !important;
+}
+
+html[data-theme="oscuro"] .paginacion-alumnos a.pag-btn:hover {
+  background-color: var(--primary, #db2777) !important;
+  border-color: var(--primary, #db2777) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(219, 39, 119, 0.45) !important;
+}
+
+html[data-theme="oscuro"] .paginacion-alumnos .pag-btn.disabled {
+  background-color: transparent !important;
+  border-color: rgba(148, 163, 184, 0.2) !important;
+  color: rgba(148, 163, 184, 0.4) !important;
+}
+
+html[data-theme="oscuro"] .paginacion-alumnos .pag-indicador {
+  color: #94a3b8 !important;
+}
+
+html[data-theme="oscuro"] .paginacion-alumnos .pag-indicador strong {
+  color: #fdf2f8 !important;
+}
+
+
+/* ==========================================================================
+   Paginación Condicional Centralizada Modo Oscuro
+   ========================================================================== */
+html[data-theme="oscuro"] .paginacion-tabla {
+  background: var(--bg-card, #131926) !important;
+  border-top-color: var(--border-color, #1e293b) !important;
+}
+
+html[data-theme="oscuro"] .paginacion-tabla .pag-btn {
+  background-color: #1e293b !important;
+  border-color: rgba(255, 255, 255, 0.4) !important;
+  color: #f8fafc !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4) !important;
+}
+
+html[data-theme="oscuro"] .paginacion-tabla a.pag-btn:hover {
+  background-color: var(--primary, #db2777) !important;
+  border-color: var(--primary, #db2777) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(219, 39, 119, 0.45) !important;
+}
+
+html[data-theme="oscuro"] .paginacion-tabla .pag-btn.disabled {
+  background-color: transparent !important;
+  border-color: rgba(148, 163, 184, 0.2) !important;
+  color: rgba(148, 163, 184, 0.4) !important;
+}
+
+html[data-theme="oscuro"] .paginacion-tabla .pag-indicador {
+  color: #94a3b8 !important;
+}
+
+html[data-theme="oscuro"] .paginacion-tabla .pag-indicador strong {
+  color: #fdf2f8 !important;
 }

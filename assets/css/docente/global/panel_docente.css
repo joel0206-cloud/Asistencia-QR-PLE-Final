@@ -1247,3 +1247,71 @@ body {
     animation-iteration-count: 1 !important;
   }
 }
+
+/* ===========================================================================
+   Vistas funcionales del docente: grupos, alumnos y perfil
+   ========================================================================== */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+.teacher-overview, .teacher-list-card, .teacher-profile-card, .teacher-filter-card, .teacher-quick-card, .teacher-detail-hero, .teacher-page-heading {
+  background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 16px; box-shadow: var(--shadow-sm);
+}
+.teacher-overview, .teacher-list-card, .teacher-profile-card, .teacher-detail-hero, .teacher-page-heading { padding: 1.5rem; }
+.teacher-page-heading h2, .teacher-detail-hero h2 { font-size: 1.5rem; margin: 0.2rem 0; color: var(--text-main); }
+.teacher-page-heading p, .teacher-detail-hero p, .teacher-list-header p { color: var(--text-muted); }
+.teacher-metrics-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.teacher-metric-card { display: flex; align-items: center; gap: 0.85rem; padding: 1.1rem; border: 1px solid var(--border-color); border-radius: 12px; color: var(--text-main); text-decoration: none; background: var(--bg-card); transition: var(--transition); }
+.teacher-metric-card:hover { border-color: var(--primary-border); box-shadow: var(--shadow-md); transform: translateY(-2px); }
+.teacher-metric-card strong { display: block; font-size: 1.65rem; line-height: 1; color: var(--primary); }
+.teacher-metric-card small { display: block; margin-top: 0.28rem; color: var(--text-muted); font-weight: 600; }
+.teacher-metric-icon { display: grid; place-items: center; width: 42px; height: 42px; flex: 0 0 42px; border-radius: 10px; background: var(--primary-light); color: var(--primary); font-size: 1.35rem; }
+.teacher-quick-card { display: flex; align-items: center; justify-content: space-between; gap: 1.25rem; padding: 1.5rem; }
+.teacher-quick-card h3 { margin: 0.15rem 0; color: var(--text-main); }
+.teacher-quick-card p { color: var(--text-muted); }
+.teacher-primary-link, .teacher-primary-button { display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; border: 0; border-radius: 9px; background: var(--primary); color: #fff; font-family: inherit; font-weight: 700; text-decoration: none; cursor: pointer; padding: 0.72rem 1rem; white-space: nowrap; transition: var(--transition); }
+.teacher-primary-link:hover, .teacher-primary-button:hover { background: var(--primary-hover); box-shadow: var(--shadow-md); }
+.teacher-filter-card { padding: 1rem; }
+.teacher-filter-form, .teacher-detail-search { display: flex; align-items: end; gap: 0.8rem; flex-wrap: wrap; }
+.teacher-filter-form label:not(.teacher-search-field) { display: grid; gap: 0.35rem; font-size: 0.78rem; font-weight: 700; color: var(--text-muted); }
+.teacher-search-field { flex: 1 1 250px; }
+.teacher-search-field input, .teacher-filter-form select { width: 100%; min-height: 42px; border: 1px solid var(--border-subtle); border-radius: 8px; padding: 0.65rem 0.75rem; font: inherit; color: var(--text-main); background: var(--bg-input, var(--bg-card)); }
+.teacher-search-field input:focus, .teacher-filter-form select:focus { outline: 2px solid var(--primary-border); border-color: var(--primary); }
+.teacher-secondary-link, .teacher-back-link { color: var(--primary); font-weight: 700; text-decoration: none; }
+.teacher-secondary-link:hover, .teacher-back-link:hover { text-decoration: underline; }
+.teacher-list-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+.teacher-list-header h3 { color: var(--text-main); }
+.teacher-table-scroll { overflow-x: auto; border: 1px solid var(--border-color); border-radius: 10px; }
+.teacher-data-table { width: 100%; min-width: 680px; border-collapse: collapse; }
+.teacher-data-table th, .teacher-data-table td { padding: 0.85rem 0.9rem; border-bottom: 1px solid var(--border-color); text-align: left; font-size: 0.88rem; }
+.teacher-data-table th { color: var(--text-muted); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.04em; background: var(--primary-light); }
+.teacher-data-table tbody tr:last-child td { border-bottom: 0; }
+.teacher-data-table tbody tr:hover { background: var(--row-hover-bg, var(--primary-light)); }
+.teacher-status-active { display: inline-flex; padding: 0.2rem 0.55rem; border-radius: 99px; color: var(--status-active-color); border: 1px solid var(--status-active-border); background: var(--status-active-bg); font-size: 0.75rem; font-weight: 700; }
+.teacher-table-action { color: var(--primary); font-weight: 700; text-decoration: none; white-space: nowrap; }
+.teacher-table-action:hover { text-decoration: underline; }
+.teacher-empty-state { padding: 2.2rem 1.2rem; border: 1px dashed var(--border-subtle); border-radius: 12px; text-align: center; color: var(--text-muted); }
+.teacher-empty-state strong { display: block; color: var(--text-main); margin-bottom: 0.35rem; }
+.teacher-error-state { border-color: var(--status-danger-border); background: var(--status-danger-bg); }
+.teacher-detail-hero { background: linear-gradient(135deg, var(--primary-light), var(--bg-card)); }
+.teacher-detail-hero .teacher-back-link { display: inline-block; margin-bottom: 0.9rem; }
+.teacher-profile-card { max-width: 760px; }
+.teacher-profile-summary { display: flex; align-items: center; gap: 1rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--border-color); }
+.teacher-profile-summary h3 { color: var(--text-main); margin-bottom: 0.35rem; }
+.teacher-profile-large-avatar { width: 62px; height: 62px; display: grid; place-items: center; border-radius: 50%; color: #fff; background: var(--primary-gradient); font-weight: 800; font-size: 1.1rem; }
+.teacher-profile-data { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1.25rem; }
+.teacher-profile-data div { padding: 0.85rem; border: 1px solid var(--border-color); border-radius: 10px; }
+.teacher-profile-data dt { color: var(--text-muted); font-size: 0.78rem; font-weight: 700; }
+.teacher-profile-data dd { margin: 0.35rem 0 0; color: var(--text-main); font-weight: 600; overflow-wrap: anywhere; }
+.paginacion-tabla { display: flex; justify-content: center; align-items: center; gap: 0.75rem; padding-top: 1rem; color: var(--text-muted); font-size: 0.85rem; }
+.pag-btn { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.45rem 0.7rem; border: 1px solid var(--border-color); border-radius: 8px; color: var(--primary); background: var(--bg-card); text-decoration: none; font-weight: 700; }
+.pag-btn.disabled { opacity: 0.5; }
+
+@media (max-width: 767px) {
+  .teacher-metrics-grid { grid-template-columns: 1fr; }
+  .teacher-quick-card { align-items: flex-start; flex-direction: column; }
+  .teacher-quick-card .teacher-primary-link { width: 100%; }
+  .teacher-filter-form, .teacher-detail-search { align-items: stretch; }
+  .teacher-filter-form > *, .teacher-detail-search > * { width: 100%; }
+  .teacher-profile-data { grid-template-columns: 1fr; }
+  .paginacion-tabla { flex-wrap: wrap; }
+}
