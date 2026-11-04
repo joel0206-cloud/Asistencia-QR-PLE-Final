@@ -1,0 +1,304 @@
+<?php
+/**
+ * PLATAFORMA DE LENGUAS EXTRANJERAS (PLE)
+ * Archivo: ple_backend/modelos/Tema.php
+ *
+ * Patrón de Diseño: Active Record
+ * Responsabilidad: Representar una fila de la tabla `temas` en memoria y
+ * encapsular sus operaciones de persistencia (INSERT, UPDATE, Soft-Delete)
+ * y consulta mediante PDO.
+ *
+ * Regla de Negocio: Prohibido usar DELETE FROM. La baja lógica se aplica
+ * exclusivamente actualizando la columna `activo = 0`.
+ */
+
+declare(strict_types=1);
+
+class Tema
+{
+    // =========================================================================
+    // 1. Propiedades del Modelo (Mutables para Active Record)
+    // =========================================================================
+
+    public ?int $tema_id = null;
+    public int $id_asignacion_docente = 0;
+    public string $titulo = '';
+    public ?string $descripcion = null;
+    public int $orden = 1;
+    public string $fecha_creacion = '';
+    public bool $activo = true;
+
+    /**
+     * Constructor con hidratación opcional.
+     * Permite tanto instanciar un tema vacío (`new Tema()`) para poblarlo
+     * manualmente, como hidratarlo desde una fila de PDO (`new Tema($fila)`).
+     *
+     * @param array<string, mixed> $datos Arreglo asociativo opcional
+     */
+    public function __construct(array $datos = [])
+    {
+        if (empty($datos)) {
+            return;
+        }
+
+        $this->tema_id = isset($datos['tema_id']) && (int) $datos['tema_id'] > 0
+            ? (int) $datos['tema_id']
+            : null;
+
+        $this->id_asignacion_docente = (int) ($datos['id_asignacion_docente'] ?? 0);
+        $this->titulo                = trim((string) ($datos['titulo'] ?? ''));
+        $this->descripcion           = isset($datos['descripcion'])
+            ? trim((string) $datos['descripcion'])
+            : null;
+        $this->orden                 = (int) ($datos['orden'] ?? 1);
+        $this->fecha_creacion        = (string) ($datos['fecha_creacion'] ?? '');
+        $this->activo                = isset($datos['activo'])
+            ? (bool) (int) $datos['activo']
+            : true;
+    }
+
+    // =========================================================================
+    // 2. Métodos Operativos Active Record (Persistencia y Baja Lógica)
+    // =========================================================================
+
+    /**
+     * Persiste el estado actual del objeto en la tabla `temas`.
+     * - Si `$this->tema_id` es null, ejecuta un INSERT y asigna el ID autogenerado.
+     * - Si `$this->tema_id` ya existe, ejecuta un UPDATE sobre esa fila.
+     *
+     * @param PDO $pdo Conexión activa a la base de datos
+     * @return bool True si la operación tuvo éxito
+     */
+    public function guardar(PDO $pdo): bool
+    {
+        if ($this->tema_id === null) {
+            $sql = "
+                INSERT INTO temas (
+                    id_asignacion_docente,
+                    titulo,
+                    descripcion,
+                    orden,
+                    activo
+                ) VALUES (
+                    :id_asignacion_docente,
+                    :titulo,
+                    :descripcion,
+                    :orden,
+                    :activo
+                )
+            ";
+
+            $stmt = $pdo->prepare($sql);
+            $exito = $stmt->execute([
+                ':id_asignacion_docente' => $this->id_asignacion_docente,
+                ':titulo'                => trim($this->titulo),
+                ':descripcion'           => $this->descripcion !== null ? trim($this->descripcion) : null,
+                ':orden'                 => $this->orden,
+                ':activo'                => $this->activo ? 1 : 0,
+            ]);
+
+            if ($exito) {
+                $this->tema_id = (int) $pdo->lastInsertId();
+            }
+
+            return $exito;
+        }
+
+        $sql = "
+            UPDATE temas
+               SET id_asignacion_docente = :id_asignacion_docente,
+                   titulo                = :titulo,
+                   descripcion           = :descripcion,
+                   orden                 = :orden,
+                   activo                = :activo
+             WHERE tema_id = :tema_id
+        ";
+
+        $stmt = $pdo->prepare($sql);
+        return $stmt->execute([
+            ':id_asignacion_docente' => $this->id_asignacion_docente,
+            ':titulo'                => trim($this->titulo),
+            ':descripcion'           => $this->descripcion !== null ? trim($this->descripcion) : null,
+            ':orden'                 => $this->orden,
+            ':activo'                => $this->activo ? 1 : 0,
+            ':tema_id'               => $this->tema_id,
+        ]);
+    }
+
+    /**
+     * Aplica la baja lógica (Soft-Delete) sobre el tema actual.
+     * Actualiza `activo = 0` sin destruir el registro físico en la base de datos.
+     *
+     * @param PDO $pdo Conexión activa a la base de datos
+     * @return bool True si se desactivó correctamente
+     */
+    public function eliminar(PDO $pdo): bool
+    {
+        if ($this->tema_id === null || $this->tema_id <= 0) {
+            return false;
+        }
+
+        $sql = "
+            UPDATE temas
+               SET activo = 0
+             WHERE tema_id = :id
+        ";
+
+        $stmt = $pdo->prepare($sql);
+        $exito = $stmt->execute([':id' => $this->tema_id]);
+
+        if ($exito) {
+            $this->activo = false;
+        }
+
+        return $exito;
+    }
+
+    // =========================================================================
+    // 3. Métodos del Diagrama de Clases UML (Dominio Operativo)
+    // =========================================================================
+
+    /**
+     * Método definido en el Diagrama de Clases UML (`+ crearTema() : void`).
+     * Delega la inserción al método Active Record `guardar()`.
+     */
+    public function crearTema(PDO $pdo): void
+    {
+        $this->guardar($pdo);
+    }
+
+    /**
+     * Clona todos los temas activos de un curso origen hacia un curso destino,
+     * respetando su título, descripción y orden (`+ clonarTemario() : boolean`).
+     * Utiliza una transacción PDO para garantizar atomicidad.
+     *
+     * @param PDO $pdo Conexión activa
+     * @param int $idCursoOrigen ID de asignación docente del curso fuente
+     * @param int $idCursoDestino ID de asignación docente del curso receptor
+     * @return bool True si la clonación se completó exitosamente
+     */
+    public static function clonarTemario(
+        PDO $pdo,
+        int $idCursoOrigen,
+        int $idCursoDestino
+    ): bool {
+        if ($idCursoOrigen <= 0 || $idCursoDestino <= 0 || $idCursoOrigen === $idCursoDestino) {
+            return false;
+        }
+
+        $temasOrigen = self::obtenerPorCurso($pdo, $idCursoOrigen);
+        if (empty($temasOrigen)) {
+            return false;
+        }
+
+        $iniciarTransaccionPropia = !$pdo->inTransaction();
+        if ($iniciarTransaccionPropia) {
+            $pdo->beginTransaction();
+        }
+
+        try {
+            foreach ($temasOrigen as $temaBase) {
+                $nuevoTema = new self([
+                    'id_asignacion_docente' => $idCursoDestino,
+                    'titulo'                => $temaBase->titulo,
+                    'descripcion'           => $temaBase->descripcion,
+                    'orden'                 => $temaBase->orden,
+                    'activo'                => 1,
+                ]);
+                $nuevoTema->guardar($pdo);
+            }
+
+            if ($iniciarTransaccionPropia) {
+                $pdo->commit();
+            }
+
+            return true;
+        } catch (Throwable $e) {
+            if ($iniciarTransaccionPropia && $pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            error_log('[PLE Tema::clonarTemario] Error: ' . $e->getMessage());
+            return false;
+        }
+    }
+
+    // =========================================================================
+    // 4. Métodos Estáticos de Consulta (Lectura Hidratada)
+    // =========================================================================
+
+    /**
+     * Obtiene todos los temas activos pertenecientes a un curso específico,
+     * ordenados ascendentemente por la columna `orden`.
+     *
+     * @param PDO $pdo Conexión activa
+     * @param int $idAsignacionDocente Identificador del curso (`id_asignacion_docente`)
+     * @return array<int, self> Arreglo de objetos Tema
+     */
+    public static function obtenerPorCurso(PDO $pdo, int $idAsignacionDocente): array
+    {
+        $sql = "
+            SELECT 
+                tema_id,
+                id_asignacion_docente,
+                titulo,
+                descripcion,
+                orden,
+                fecha_creacion,
+                activo
+            FROM temas
+            WHERE id_asignacion_docente = :id_asignacion_docente
+              AND activo = 1
+            ORDER BY orden ASC, tema_id ASC
+        ";
+
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute([':id_asignacion_docente' => $idAsignacionDocente]);
+        $filas = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        return array_map(
+            static fn(array $fila): self => new self($fila),
+            $filas
+        );
+    }
+
+    /**
+     * Busca un tema específico por su llave primaria (`tema_id`).
+     *
+     * @param PDO $pdo Conexión activa
+     * @param int $temaId Identificador del tema
+     * @param bool $soloActivo Si es true, solo devuelve el tema si `activo = 1`
+     * @return self|null Objeto Tema hidratado o null si no existe
+     */
+    public static function obtenerPorId(PDO $pdo, int $temaId, bool $soloActivo = true): ?self
+    {
+        $sql = "
+            SELECT 
+                tema_id,
+                id_asignacion_docente,
+                titulo,
+                descripcion,
+                orden,
+                fecha_creacion,
+                activo
+            FROM temas
+            WHERE tema_id = :tema_id
+        ";
+
+        if ($soloActivo) {
+            $sql .= " AND activo = 1";
+        }
+
+        $sql .= " LIMIT 1";
+
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute([':tema_id' => $temaId]);
+        $fila = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!$fila) {
+            return null;
+        }
+
+        return new self($fila);
+    }
+}
+

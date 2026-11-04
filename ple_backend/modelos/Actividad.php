@@ -1,0 +1,327 @@
+<?php
+/**
+ * PLATAFORMA DE LENGUAS EXTRANJERAS (PLE)
+ * Archivo: ple_backend/modelos/Actividad.php
+ *
+ * Patrón de Diseño: Active Record
+ * Responsabilidad: Representar una fila de la tabla `actividades` en memoria y
+ * encapsular sus operaciones de persistencia (INSERT, UPDATE, prórrogas, Soft-Delete)
+ * y consulta mediante PDO.
+ *
+ * Regla de Negocio: Prohibido usar DELETE FROM. La baja lógica se aplica
+ * exclusivamente actualizando la columna `activo = 0`.
+ */
+
+declare(strict_types=1);
+
+class Actividad
+{
+    // =========================================================================
+    // 1. Propiedades del Modelo (Mutables para Active Record)
+    // =========================================================================
+
+    public ?int $actividad_id = null;
+    public int $tema_id = 0;
+    public string $titulo = '';
+    public ?string $descripcion = null;
+    public string $tipo = '';
+    public float $ponderacion = 0.0;
+    public string $fecha_publicacion = '';
+    public string $fecha_limite = '';
+    public bool $activo = true;
+
+    /**
+     * Constructor con hidratación opcional.
+     * Permite instanciar una actividad vacía (`new Actividad()`) o hidratarla
+     * desde un arreglo asociativo proveniente de PDO (`new Actividad($fila)`).
+     *
+     * @param array<string, mixed> $datos Arreglo asociativo opcional
+     */
+    public function __construct(array $datos = [])
+    {
+        if (empty($datos)) {
+            return;
+        }
+
+        $this->actividad_id = isset($datos['actividad_id']) && (int) $datos['actividad_id'] > 0
+            ? (int) $datos['actividad_id']
+            : null;
+
+        $this->tema_id           = (int) ($datos['tema_id'] ?? 0);
+        $this->titulo            = trim((string) ($datos['titulo'] ?? ''));
+        $this->descripcion       = isset($datos['descripcion'])
+            ? trim((string) $datos['descripcion'])
+            : null;
+        $this->tipo              = trim((string) ($datos['tipo'] ?? ''));
+        $this->ponderacion       = (float) ($datos['ponderacion'] ?? 0.0);
+        $this->fecha_publicacion = (string) ($datos['fecha_publicacion'] ?? '');
+        $this->fecha_limite      = (string) ($datos['fecha_limite'] ?? '');
+        $this->activo            = isset($datos['activo'])
+            ? (bool) (int) $datos['activo']
+            : true;
+    }
+
+    // =========================================================================
+    // 2. Métodos Operativos Active Record (Persistencia y Baja Lógica)
+    // =========================================================================
+
+    /**
+     * Persiste el estado actual del objeto en la tabla `actividades`.
+     * - Si `$this->actividad_id` es null, ejecuta un INSERT y asigna el ID autogenerado.
+     * - Si `$this->actividad_id` ya existe, ejecuta un UPDATE sobre esa fila.
+     *
+     * @param PDO $pdo Conexión activa a la base de datos
+     * @return bool True si la operación tuvo éxito
+     */
+    public function guardar(PDO $pdo): bool
+    {
+        if ($this->actividad_id === null) {
+            $fechaPublicacion = trim($this->fecha_publicacion) !== ''
+                ? trim($this->fecha_publicacion)
+                : (new DateTimeImmutable('now', new DateTimeZone('America/Mexico_City')))->format('Y-m-d H:i:s');
+
+            $sql = "
+                INSERT INTO actividades (
+                    tema_id,
+                    titulo,
+                    descripcion,
+                    tipo,
+                    ponderacion,
+                    fecha_publicacion,
+                    fecha_limite,
+                    activo
+                ) VALUES (
+                    :tema_id,
+                    :titulo,
+                    :descripcion,
+                    :tipo,
+                    :ponderacion,
+                    :fecha_publicacion,
+                    :fecha_limite,
+                    :activo
+                )
+            ";
+
+            $stmt = $pdo->prepare($sql);
+            $exito = $stmt->execute([
+                ':tema_id'           => $this->tema_id,
+                ':titulo'            => trim($this->titulo),
+                ':descripcion'       => $this->descripcion !== null ? trim($this->descripcion) : null,
+                ':tipo'              => trim($this->tipo),
+                ':ponderacion'       => $this->ponderacion,
+                ':fecha_publicacion' => $fechaPublicacion,
+                ':fecha_limite'      => trim($this->fecha_limite),
+                ':activo'            => $this->activo ? 1 : 0,
+            ]);
+
+            if ($exito) {
+                $this->actividad_id      = (int) $pdo->lastInsertId();
+                $this->fecha_publicacion = $fechaPublicacion;
+            }
+
+            return $exito;
+        }
+
+        $sql = "
+            UPDATE actividades
+               SET tema_id      = :tema_id,
+                   titulo       = :titulo,
+                   descripcion  = :descripcion,
+                   tipo         = :tipo,
+                   ponderacion  = :ponderacion,
+                   fecha_limite = :fecha_limite,
+                   activo       = :activo
+             WHERE actividad_id = :actividad_id
+        ";
+
+        $stmt = $pdo->prepare($sql);
+        return $stmt->execute([
+            ':tema_id'      => $this->tema_id,
+            ':titulo'       => trim($this->titulo),
+            ':descripcion'  => $this->descripcion !== null ? trim($this->descripcion) : null,
+            ':tipo'         => trim($this->tipo),
+            ':ponderacion'  => $this->ponderacion,
+            ':fecha_limite' => trim($this->fecha_limite),
+            ':activo'       => $this->activo ? 1 : 0,
+            ':actividad_id' => $this->actividad_id,
+        ]);
+    }
+
+    /**
+     * Aplica la baja lógica (Soft-Delete) sobre la actividad actual.
+     * Actualiza `activo = 0` sin eliminar el registro físico en la base de datos.
+     *
+     * @param PDO $pdo Conexión activa a la base de datos
+     * @return bool True si se desactivó correctamente
+     */
+    public function eliminar(PDO $pdo): bool
+    {
+        if ($this->actividad_id === null || $this->actividad_id <= 0) {
+            return false;
+        }
+
+        $sql = "
+            UPDATE actividades
+               SET activo = 0
+             WHERE actividad_id = :id
+        ";
+
+        $stmt = $pdo->prepare($sql);
+        $exito = $stmt->execute([':id' => $this->actividad_id]);
+
+        if ($exito) {
+            $this->activo = false;
+        }
+
+        return $exito;
+    }
+
+    // =========================================================================
+    // 3. Métodos del Diagrama de Clases UML (Dominio Operativo)
+    // =========================================================================
+
+    /**
+     * Publica una actividad en el tema (`+ publicarActividad() : void`).
+     * Delega la inserción al método Active Record `guardar()`.
+     */
+    public function publicarActividad(PDO $pdo): void
+    {
+        $this->guardar($pdo);
+    }
+
+    /**
+     * Edita los datos de una actividad existente (`+ editarActividad() : boolean`).
+     * Delega la actualización al método Active Record `guardar()`.
+     */
+    public function editarActividad(PDO $pdo): bool
+    {
+        return $this->guardar($pdo);
+    }
+
+    /**
+     * Desactiva lógicamente la actividad (`+ desactivarActividad() : boolean`).
+     * Delega el Soft-Delete al método `eliminar()`.
+     */
+    public function desactivarActividad(PDO $pdo): bool
+    {
+        return $this->eliminar($pdo);
+    }
+
+    /**
+     * Actualiza exclusivamente la `fecha_limite` de una actividad existente en la
+     * base de datos y sincroniza la propiedad en memoria (`+ habilitarProrroga() : boolean`).
+     *
+     * @param PDO $pdo Conexión activa a la base de datos
+     * @param string $nuevaFechaLimite Nueva fecha y hora límite en formato 'Y-m-d H:i:s'
+     * @return bool True si se actualizó la prórroga correctamente
+     */
+    public function habilitarProrroga(PDO $pdo, string $nuevaFechaLimite): bool
+    {
+        $fechaLimpia = trim($nuevaFechaLimite);
+        if ($this->actividad_id === null || $this->actividad_id <= 0 || $fechaLimpia === '') {
+            return false;
+        }
+
+        $sql = "
+            UPDATE actividades
+               SET fecha_limite = :fecha_limite
+             WHERE actividad_id = :id
+        ";
+
+        $stmt = $pdo->prepare($sql);
+        $exito = $stmt->execute([
+            ':fecha_limite' => $fechaLimpia,
+            ':id'           => $this->actividad_id,
+        ]);
+
+        if ($exito) {
+            $this->fecha_limite = $fechaLimpia;
+        }
+
+        return $exito;
+    }
+
+    // =========================================================================
+    // 4. Métodos Estáticos de Consulta (Lectura Hidratada)
+    // =========================================================================
+
+    /**
+     * Obtiene todas las actividades activas asociadas a un tema específico,
+     * ordenadas por `fecha_publicacion` de forma ascendente.
+     *
+     * @param PDO $pdo Conexión activa
+     * @param int $temaId Identificador del tema (`tema_id`)
+     * @return array<int, self> Arreglo de objetos Actividad
+     */
+    public static function obtenerPorTema(PDO $pdo, int $temaId): array
+    {
+        $sql = "
+            SELECT 
+                actividad_id,
+                tema_id,
+                titulo,
+                descripcion,
+                tipo,
+                ponderacion,
+                fecha_publicacion,
+                fecha_limite,
+                activo
+            FROM actividades
+            WHERE tema_id = :tema_id
+              AND activo = 1
+            ORDER BY fecha_publicacion ASC, actividad_id ASC
+        ";
+
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute([':tema_id' => $temaId]);
+        $filas = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        return array_map(
+            static fn(array $fila): self => new self($fila),
+            $filas
+        );
+    }
+
+    /**
+     * Busca una actividad específica por su llave primaria (`actividad_id`).
+     *
+     * @param PDO $pdo Conexión activa
+     * @param int $actividadId Identificador de la actividad
+     * @param bool $soloActiva Si es true, solo devuelve la actividad si `activo = 1`
+     * @return self|null Objeto Actividad hidratado o null si no existe
+     */
+    public static function obtenerPorId(PDO $pdo, int $actividadId, bool $soloActiva = true): ?self
+    {
+        $sql = "
+            SELECT 
+                actividad_id,
+                tema_id,
+                titulo,
+                descripcion,
+                tipo,
+                ponderacion,
+                fecha_publicacion,
+                fecha_limite,
+                activo
+            FROM actividades
+            WHERE actividad_id = :actividad_id
+        ";
+
+        if ($soloActiva) {
+            $sql .= " AND activo = 1";
+        }
+
+        $sql .= " LIMIT 1";
+
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute([':actividad_id' => $actividadId]);
+        $fila = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!$fila) {
+            return null;
+        }
+
+        return new self($fila);
+    }
+}
+
