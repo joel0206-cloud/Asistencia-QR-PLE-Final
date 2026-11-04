@@ -35,6 +35,22 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   const activarOpcionDocente = (opcion, actualizarUrl = false, modoHistorial = 'replace') => {
+    // Si el usuario sale de la pestaña de registro individual, remover la tarjeta de credenciales para que no persista
+    if (opcion !== 'individual' && opcion !== 'registro') {
+      const alertaAlta = document.getElementById('alertaAltaExitosaDocente');
+      if (alertaAlta) {
+        alertaAlta.remove();
+      }
+    }
+
+    // Si el usuario sale de la pestaña de importación masiva, remover el resultado previo
+    if (opcion !== 'masivo' && opcion !== 'importar') {
+      const alertaImport = document.getElementById('alertaImportacionDocentes');
+      if (alertaImport) {
+        alertaImport.remove();
+      }
+    }
+
     // Resetear estados
     [navTabDirectorio, navTabIndividual, navTabMasivo, navTabAsignaciones].forEach(tab => {
       if (tab) {
@@ -624,4 +640,87 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
   }
+
+  /* ==========================================================================
+     9. Modal Accesible: Confirmar Baja de Docente
+     ========================================================================== */
+  const modalBajaDocente = document.getElementById('modalBajaDocente');
+  const inputBajaNumero = document.getElementById('baja_numero_docente');
+  const textoBajaDocente = document.getElementById('confirmarTextoBajaDocente');
+  const btnSubmitBajaDocente = document.getElementById('btnSubmitBajaDocente');
+
+  const abrirModalBajaDocente = () => {
+    if (!modalBajaDocente) return;
+    modalBajaDocente.classList.add('open');
+    modalBajaDocente.setAttribute('aria-hidden', 'false');
+    if (btnSubmitBajaDocente) btnSubmitBajaDocente.focus();
+  };
+
+  const cerrarModalBajaDocente = () => {
+    if (!modalBajaDocente) return;
+    modalBajaDocente.classList.remove('open');
+    modalBajaDocente.setAttribute('aria-hidden', 'true');
+  };
+
+  document.addEventListener('click', (e) => {
+    const btnBaja = e.target.closest('.btn-baja-docente');
+    if (!btnBaja) return;
+
+    const numero = btnBaja.getAttribute('data-numero') || '';
+    const nombre = btnBaja.getAttribute('data-nombre') || 'este docente';
+
+    if (inputBajaNumero) inputBajaNumero.value = numero;
+
+    if (textoBajaDocente) {
+      textoBajaDocente.replaceChildren();
+      textoBajaDocente.append(document.createTextNode('¿Está seguro de que desea dar de baja al docente «'));
+
+      const nombreDestacado = document.createElement('strong');
+      nombreDestacado.textContent = nombre;
+      textoBajaDocente.append(
+        nombreDestacado,
+        document.createTextNode(`» (${numero})?`)
+      );
+    }
+
+    abrirModalBajaDocente();
+  });
+
+  if (modalBajaDocente) {
+    modalBajaDocente.querySelectorAll('[data-close-modal]').forEach((btn) => {
+      btn.addEventListener('click', cerrarModalBajaDocente);
+    });
+
+    modalBajaDocente.addEventListener('click', (e) => {
+      if (e.target === modalBajaDocente) cerrarModalBajaDocente();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && modalBajaDocente.classList.contains('open')) {
+        cerrarModalBajaDocente();
+      }
+    });
+  }
+
+  /* ==========================================================================
+     10. Limpieza y Descarte Manual de Alertas Efímeras / Credenciales
+     ========================================================================== */
+  document.addEventListener('click', (e) => {
+    const btnDismiss = e.target.closest('[data-dismiss-alert]');
+    if (!btnDismiss) return;
+    const alertBox = btnDismiss.closest('.ad-alert');
+    if (alertBox) {
+      alertBox.remove();
+    }
+  });
+
+  // Limpieza preventiva ante navegación en el historial (bfcache / back-forward cache)
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) {
+      const alertaAlta = document.getElementById('alertaAltaExitosaDocente');
+      if (alertaAlta) alertaAlta.remove();
+      const alertaImport = document.getElementById('alertaImportacionDocentes');
+      if (alertaImport) alertaImport.remove();
+    }
+  });
 });

@@ -13,11 +13,6 @@ document.addEventListener('DOMContentLoaded', function () {
     const selectFiltroCarrera = document.getElementById('selectFiltroCarrera');
     const selectFiltroEstado = document.getElementById('selectFiltroEstado');
     const btnLimpiarFiltros = document.getElementById('btnLimpiarFiltros');
-    const tablaAlumnos = document.getElementById('tablaAlumnos');
-    const filasAlumnos = tablaAlumnos ? tablaAlumnos.querySelectorAll('tbody tr:not(.fila-vacia)') : [];
-    const filaVacia = document.getElementById('filaSinResultados');
-    const badgeContadorVisible = document.getElementById('contadorFilasVisibles');
-
     // Botones de exportación
     const btnExportarCsv = document.getElementById('btnExportarCsv');
     const btnExportarXlsx = document.getElementById('btnExportarXlsx');
@@ -277,46 +272,25 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     // -------------------------------------------------------------
-    // 5. Filtrado Dinámico y Sincronización de Enlaces de Exportación
+    // 5. Filtros del servidor y sincronización de exportaciones.
     // -------------------------------------------------------------
     function actualizarFiltros() {
-        const query = (inputBusqueda ? inputBusqueda.value : '').trim().toLowerCase();
+        const query = (inputBusqueda ? inputBusqueda.value : '').trim();
         const carreraId = selectFiltroCarrera ? selectFiltroCarrera.value : '';
         const estadoFiltro = selectFiltroEstado ? selectFiltroEstado.value : '';
-
-        let visibles = 0;
-
-        filasAlumnos.forEach(fila => {
-            const fMatricula = (fila.getAttribute('data-matricula') || '').toLowerCase();
-            const fNombre = (fila.getAttribute('data-nombre-completo') || '').toLowerCase();
-            const fTelefono = (fila.getAttribute('data-telefono') || '').toLowerCase();
-            const fCarrera = fila.getAttribute('data-id-carrera') || '';
-            const fEstado = fila.getAttribute('data-estado') || '';
-
-            const coincideBusqueda = query === '' || fMatricula.includes(query) || fNombre.includes(query) || fTelefono.includes(query);
-            const coincideCarrera = carreraId === '' || fCarrera === carreraId;
-            const coincideEstado = estadoFiltro === '' || fEstado.toLowerCase() === estadoFiltro.toLowerCase();
-
-            if (coincideBusqueda && coincideCarrera && coincideEstado) {
-                fila.style.display = '';
-                visibles++;
-            } else {
-                fila.style.display = 'none';
-            }
-        });
-
-        // Fila vacía cuando no hay coincidencias
-        if (filaVacia) {
-            filaVacia.style.display = (visibles === 0 && filasAlumnos.length > 0) ? '' : 'none';
-        }
-
-        // Contador visible
-        if (badgeContadorVisible) {
-            badgeContadorVisible.textContent = visibles;
-        }
-
-        // Actualizar parámetros en URLs de exportación
         actualizarUrlsExportacion(query, carreraId, estadoFiltro);
+    }
+
+    function aplicarFiltrosServidor() {
+        const params = new URLSearchParams();
+        const busqueda = (inputBusqueda ? inputBusqueda.value : '').trim();
+        const carrera = selectFiltroCarrera ? selectFiltroCarrera.value : '';
+        const estado = selectFiltroEstado ? selectFiltroEstado.value : '';
+
+        if (busqueda) params.set('busqueda', busqueda);
+        if (carrera) params.set('carrera', carrera);
+        if (estado) params.set('estado', estado);
+        window.location.assign('Index.php' + (params.toString() ? '?' + params.toString() : ''));
     }
 
     function actualizarUrlsExportacion(busqueda, carrera, estado) {
@@ -339,13 +313,18 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     if (inputBusqueda) {
-        inputBusqueda.addEventListener('input', actualizarFiltros);
+        inputBusqueda.addEventListener('keydown', function (event) {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                aplicarFiltrosServidor();
+            }
+        });
     }
     if (selectFiltroCarrera) {
-        selectFiltroCarrera.addEventListener('change', actualizarFiltros);
+        selectFiltroCarrera.addEventListener('change', aplicarFiltrosServidor);
     }
     if (selectFiltroEstado) {
-        selectFiltroEstado.addEventListener('change', actualizarFiltros);
+        selectFiltroEstado.addEventListener('change', aplicarFiltrosServidor);
     }
 
     if (btnLimpiarFiltros) {
@@ -354,7 +333,7 @@ document.addEventListener('DOMContentLoaded', function () {
             if (inputBusqueda) inputBusqueda.value = '';
             if (selectFiltroCarrera) selectFiltroCarrera.value = '';
             if (selectFiltroEstado) selectFiltroEstado.value = '';
-            actualizarFiltros();
+            aplicarFiltrosServidor();
         });
     }
 

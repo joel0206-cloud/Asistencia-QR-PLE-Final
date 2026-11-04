@@ -119,6 +119,16 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             }
         }
         redirigirPRG('AltaDocentes.php#listado');
+    } elseif (isset($_POST['accion_baja_docente'])) {
+        $resBaja = procesarBajaDocente($pdo);
+        if ($resBaja !== null) {
+            if ($resBaja['tipo'] === 'exito') {
+                notificarDesactivacionExitosa('la baja del docente', $resBaja['nombre'] ?? '');
+            } else {
+                notificarError($resBaja['texto']);
+            }
+        }
+        redirigirPRG('AltaDocentes.php#listado');
     } elseif (isset($_POST['accion_editar_docente'])) {
         $resEdicion = procesarEdicionDocente($pdo);
         if ($resEdicion !== null) {
@@ -393,6 +403,9 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCompleto, 0
 
     <!-- Componente Modal de Edición -->
     <?php include __DIR__ . '/ModalEditarDocente.php'; ?>
+
+    <!-- Modal Accesible: Confirmar Baja de Docente -->
+    <?php include __DIR__ . '/ModalBajaDocente.php'; ?>
 
     <!-- Modal Accesible: Confirmar Activación / Desactivación de Docente -->
     <div class="modal-backdrop" id="modalConfirmarEstadoDocente" role="dialog" aria-modal="true" aria-labelledby="tituloModalConfirmarDocente">

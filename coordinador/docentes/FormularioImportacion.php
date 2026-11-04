@@ -36,7 +36,7 @@ $csrfToken = $csrfToken ?? '';
         $presentacionResultado = $configuracionResultado[$tipoResultado] ?? $configuracionResultado['error'];
         $tieneEstadisticas = array_key_exists('exitosos', $resultadoImportacion);
         ?>
-        <section class="ad-alert ad-alert-<?= e($presentacionResultado['clase']) ?>"
+        <section class="ad-alert ad-alert-<?= e($presentacionResultado['clase']) ?>" id="alertaImportacionDocentes"
             role="<?= $presentacionResultado['clase'] === 'success' ? 'status' : 'alert' ?>" aria-live="polite">
             <div class="ad-alert-head">
                 <?php if ($presentacionResultado['clase'] === 'success'): ?>
@@ -59,6 +59,7 @@ $csrfToken = $csrfToken ?? '';
                     </svg>
                 <?php endif; ?>
                 <h2><?= e($presentacionResultado['titulo']) ?></h2>
+                <button type="button" class="ad-alert-close-btn" data-dismiss-alert aria-label="Cerrar resultado de importación" title="Cerrar mensaje">&times;</button>
             </div>
 
             <p><?= e((string) ($resultadoImportacion['mensaje'] ?? 'No fue posible determinar el resultado de la importación.')) ?></p>

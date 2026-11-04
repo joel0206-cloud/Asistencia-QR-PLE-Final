@@ -182,4 +182,22 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
   }
+
+  // Descarte manual de alertas con botón de cerrar
+  document.addEventListener('click', (e) => {
+    const btnDismiss = e.target.closest('[data-dismiss-alert]');
+    if (!btnDismiss) return;
+    const alertBox = btnDismiss.closest('.ia-alert');
+    if (alertBox) {
+      alertBox.remove();
+    }
+  });
+
+  // Limpieza preventiva ante navegación en el historial (bfcache / back-forward cache)
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) {
+      const alertaImport = document.getElementById('alertaImportacionAlumnos');
+      if (alertaImport) alertaImport.remove();
+    }
+  });
 });

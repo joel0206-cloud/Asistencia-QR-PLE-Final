@@ -337,3 +337,102 @@ function procesarAltaIndividual(PDO $pdo, bool $rolDisponible, array &$valores):
         'altaExitosa' => $altaExitosa,
     ];
 }
+
+/**
+ * Procesa la acción de dar de baja a un docente en estado Inactivo.
+ * Desvincula al docente de sus asignaciones académicas activas, manteniendo su historial íntegro.
+ */
+function procesarBajaDocente(PDO $pdo): ?array
+{
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !isset($_POST['accion_baja_docente'])) {
+        return null;
+    }
+
+    $tokenEnviado = campoPost('csrf_token');
+    if ($tokenEnviado === '' || !hash_equals((string) ($_SESSION[CSRF_CLAVE_ALTA] ?? ''), $tokenEnviado)) {
+        return [
+            'tipo'    => 'error',
+            'texto'   => 'La sesión del formulario expiró. Recargue la página e intente de nuevo.',
+            'seccion' => 'listado',
+        ];
+    }
+
+    $numDoc = mb_strtoupper(trim(campoPost('numero_docente')), 'UTF-8');
+    if ($numDoc === '') {
+        return [
+            'tipo'    => 'error',
+            'texto'   => 'El identificador del docente es requerido para procesar la baja.',
+            'seccion' => 'listado',
+        ];
+    }
+
+    $stmtBusq = $pdo->prepare('SELECT estado, nombre, apellido_paterno, apellido_materno FROM usuarios WHERE numero_identificador = :num AND id_rol = 2 LIMIT 1');
+    $stmtBusq->execute([':num' => $numDoc]);
+    $docenteFila = $stmtBusq->fetch(PDO::FETCH_ASSOC);
+
+    if (!$docenteFila) {
+        return [
+            'tipo'    => 'error',
+            'texto'   => 'No fue posible localizar el registro del docente.',
+            'seccion' => 'listado',
+        ];
+    }
+
+    if ($docenteFila['estado'] !== 'Inactivo') {
+        return [
+            'tipo'    => 'error',
+            'texto'   => 'Solo es posible procesar la baja de docentes que se encuentren en estado Inactivo.',
+            'seccion' => 'listado',
+        ];
+    }
+
+    $nombreCompleto = trim($docenteFila['nombre'] . ' ' . $docenteFila['apellido_paterno'] . ($docenteFila['apellido_materno'] ? ' ' . $docenteFila['apellido_materno'] : ''));
+    $nombreIdentificado = "{$nombreCompleto} ({$numDoc})";
+
+    try {
+        $pdo->beginTransaction();
+
+        // 1. Obtener asignaciones activas en grupos
+        $stmtAsig = $pdo->prepare("SELECT id_asignacion_docente FROM asignaciones_docente WHERE numero_docente = :num AND estado = 'Activa'");
+        $stmtAsig->execute([':num' => $numDoc]);
+        $asignacionesActivas = $stmtAsig->fetchAll(PDO::FETCH_ASSOC);
+
+        // 2. Si cuenta con asignaciones activas, desactivarlas
+        if (!empty($asignacionesActivas)) {
+            $stmtBajaAsig = $pdo->prepare("UPDATE asignaciones_docente SET estado = 'Inactiva' WHERE numero_docente = :num AND estado = 'Activa'");
+            $stmtBajaAsig->execute([':num' => $numDoc]);
+        }
+
+        // 3. Confirmar que permanezca en Inactivo
+        $stmtUpd = $pdo->prepare("UPDATE usuarios SET estado = 'Inactivo' WHERE numero_identificador = :num AND id_rol = 2");
+        $stmtUpd->execute([':num' => $numDoc]);
+
+        $pdo->commit();
+
+        $_SESSION[CSRF_CLAVE_ALTA] = bin2hex(random_bytes(32));
+
+        $cantDesvinculadas = count($asignacionesActivas);
+        $detalleMsg = $cantDesvinculadas > 0
+            ? " Se ha desvinculado de {$cantDesvinculadas} grupo(s) asignado(s). Tendrá que volver a ser asignado en Asignaciones si se reincorpora."
+            : " No contaba con asignaciones grupales activas.";
+
+        return [
+            'tipo'    => 'exito',
+            'accion'  => 'baja',
+            'nombre'  => $nombreIdentificado,
+            'texto'   => "Se ha dado de baja correctamente al docente {$nombreIdentificado}.{$detalleMsg}",
+            'seccion' => 'listado',
+        ];
+    } catch (Throwable $e) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        error_log('[BD Error] Error en procesarBajaDocente: ' . $e->getMessage());
+
+        return [
+            'tipo'    => 'error',
+            'texto'   => 'Ocurrió un error en el servidor al intentar procesar la baja del docente.',
+            'seccion' => 'listado',
+        ];
+    }
+}

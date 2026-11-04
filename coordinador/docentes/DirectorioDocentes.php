@@ -187,6 +187,19 @@ $todosDocentes = $todosDocentes ?? [];
                                                     <polyline points="22 4 12 14.01 9 11.01"></polyline>
                                                 </svg>
                                             </button>
+
+                                            <!-- Botón Dar de Baja (Solo docentes inactivos) -->
+                                            <button type="button" class="btn-table-action baja btn-baja-docente"
+                                                data-numero="<?= e($doc['numero_docente']) ?>"
+                                                data-nombre="<?= e($doc['nombre'] . ' ' . $doc['apellido_paterno'] . ($doc['apellido_materno'] ? ' ' . $doc['apellido_materno'] : '')) ?>"
+                                                title="Dar de baja"
+                                                aria-label="Dar de baja docente <?= e($doc['nombre'] . ' ' . $doc['apellido_paterno']) ?>">
+                                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                    <path d="M3 6h18"></path>
+                                                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path>
+                                                    <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                                </svg>
+                                            </button>
                                         <?php endif; ?>
                                     </div>
                                 </td>

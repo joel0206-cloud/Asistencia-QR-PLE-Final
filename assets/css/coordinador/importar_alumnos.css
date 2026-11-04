@@ -150,6 +150,33 @@
   margin: 0;
 }
 
+.ia-alert-close-btn {
+  margin-left: auto;
+  background: transparent;
+  border: none;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: inherit;
+  opacity: 0.65;
+  cursor: pointer;
+  padding: 0.2rem 0.5rem;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.2s, background 0.2s, transform 0.15s;
+}
+
+.ia-alert-close-btn:hover {
+  opacity: 1;
+  background: rgba(0, 0, 0, 0.06);
+  transform: scale(1.08);
+}
+
+html[data-theme="oscuro"] .ia-alert-close-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
 .ia-alert p {
   font-size: 0.92rem;
   margin: 0.25rem 0;
