@@ -171,6 +171,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const toggleSidebarCollapse = () => {
     if (!sidebar) return;
+    if (window.innerWidth <= 860) {
+      if (sidebar.classList.contains('open')) {
+        closeSidebar();
+      } else {
+        openSidebar();
+      }
+      return;
+    }
     const isCurrentlyCollapsed = sidebar.classList.contains('collapsed');
     const newState = !isCurrentlyCollapsed;
     applySidebarState(newState);

@@ -41,6 +41,76 @@
     padding-bottom: 1.5rem;
   }
 
+  /* ------------------------------------------------------------------------
+     1.1 Drawer Lateral en Teléfonos (Exclusión del Colapso de Escritorio)
+     ------------------------------------------------------------------------ */
+  /* Mostrar el boton de marca rosado en celular y habilitarlo para cerrar el drawer */
+  #collapseSidebarBtn,
+  .brand-icon-btn {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+  }
+
+  .brand-icon-mobile {
+    display: none !important;
+  }
+
+  /* Ocultar la X en el menu lateral; la accion de cierre se delega al boton rosado de marca */
+  .close-sidebar-btn {
+    display: none !important;
+  }
+
+  .sidebar,
+  .sidebar.collapsed {
+    width: min(86vw, 300px) !important;
+    max-width: 320px !important;
+    transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  }
+
+  .sidebar.collapsed .brand-text,
+  .sidebar.collapsed .profile-info,
+  .sidebar.collapsed .nav-section-title,
+  .sidebar.collapsed .nav-link-item span,
+  .sidebar.collapsed .sidebar-footer span,
+  .sidebar.collapsed .nav-tag {
+    display: inline-block !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+  }
+
+  .sidebar.collapsed .sidebar-header {
+    justify-content: space-between !important;
+    padding: 1.25rem 1rem !important;
+  }
+
+  .sidebar.collapsed .brand {
+    justify-content: flex-start !important;
+    gap: 0.75rem !important;
+  }
+
+  .sidebar.collapsed .coordinator-profile {
+    display: flex !important;
+    justify-content: flex-start !important;
+    padding: 0.9rem !important;
+  }
+
+  .sidebar.collapsed .profile-avatar {
+    margin: 0 !important;
+  }
+
+  .sidebar.collapsed .nav-link-item {
+    justify-content: flex-start !important;
+    padding: 0.85rem 1rem !important;
+  }
+
+  .sidebar.collapsed .sidebar-footer .logout-link {
+    justify-content: flex-start !important;
+    padding: 0.85rem 1rem !important;
+  }
+
   /* Contenedores de módulos (Coordinador y Docente) */
   .dashboard-body,
   .carreras-container,
@@ -798,6 +868,7 @@
   .modal-footer button,
   .modal-footer a,
   .modal-footer .btn-secondary,
+  .modal-footer .btn-primary,
   .modal-footer .btn-primary-action,
   .modal-footer .btn-danger,
   .modal-footer .btn-success,
@@ -807,6 +878,9 @@
   .modal-pie .btn-confirmar-toggle {
     width: 100% !important;
     min-height: 46px !important;
+    height: 46px !important;
+    max-height: 48px !important;
+    flex: 0 0 auto !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -814,6 +888,7 @@
     border-radius: 12px !important;
     touch-action: manipulation !important;
     margin: 0 !important;
+    padding: 0 1.25rem !important;
   }
 
   /* ------------------------------------------------------------------------
