@@ -113,7 +113,7 @@ function obtenerUsuarioSesion(): ?array {
     $matricula       = ($idRol === 3) ? $usuarioId : (string)($_SESSION['matricula'] ?? '');
     $numeroDocente   = ($idRol !== 3) ? ((string)($_SESSION['numero_docente'] ?? $usuarioId)) : '';
 
-    $nombreCompleto = trim($nombre . ' ' . $apellidoPaterno);
+    $nombreCompleto = trim(preg_replace('/\s+/', ' ', $nombre . ' ' . $apellidoPaterno . ' ' . $apellidoMaterno));
     if ($nombreCompleto === '') {
         if ($idRol === 1) {
             $nombreCompleto = 'Coordinador General';
