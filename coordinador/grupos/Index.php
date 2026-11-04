@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../includes/auth_coordinador.php';
 require_once __DIR__ . '/../../includes/notificaciones.php';
+require_once __DIR__ . '/../../includes/paginacion.php';
 require_once __DIR__ . '/../../config/conexion.php';
 
 require_once __DIR__ . '/ConsultasGrupos.php';
@@ -41,11 +42,25 @@ if (!in_array($filtroEstado, ['Activo', 'Inactivo'], true)) {
     $filtroEstado = '';
 }
 
-// 7. Carga de datos para la vista
-$grupos = obtenerGrupos($pdo, $busqueda, $filtroNivel, $filtroEstado);
+// 7. Carga de datos para la vista con paginación SQL
+$pagina = max(1, (int) ($_GET['pagina'] ?? 1));
+$totalGruposFiltrados = contarGrupos($pdo, $busqueda, $filtroNivel, $filtroEstado);
+$paginacionGrupos = calcularParametrosPaginacion($totalGruposFiltrados, $pagina, 15);
+$grupos = obtenerGrupos($pdo, $busqueda, $filtroNivel, $filtroEstado, $paginacionGrupos['por_pagina'], $paginacionGrupos['desplazamiento']);
 $stats = obtenerEstadisticasGrupos($pdo);
 $nivelesActivos = obtenerNivelesParaSelector($pdo, true);
 $todosNiveles = obtenerNivelesParaSelector($pdo, false);
+
+$paramsFiltroGrupos = [];
+if ($busqueda !== '') {
+    $paramsFiltroGrupos['busqueda'] = $busqueda;
+}
+if ($filtroNivel !== '') {
+    $paramsFiltroGrupos['nivel'] = $filtroNivel;
+}
+if ($filtroEstado !== '') {
+    $paramsFiltroGrupos['estado'] = $filtroEstado;
+}
 
 // 8. Datos del usuario en sesión
 $nombreCoordinador = $usuarioSesion['nombre_completo'] ?? ($_SESSION['usuario_nombre'] ?? 'Coordinador');
@@ -235,21 +250,21 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCoordinador
 
                 <!-- Barra de Herramientas: Búsqueda, Filtros y Exportaciones -->
                 <div class="toolbar-card">
-                    <div class="toolbar-form">
+                    <form method="get" action="Index.php" class="toolbar-form" id="formFiltrosGrupos">
                         <div class="toolbar-filters">
                             <div class="search-box">
                                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                     <circle cx="11" cy="11" r="8"></circle>
                                     <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                                 </svg>
-                                <input type="text" id="buscarGrupoInput" class="search-input"
+                                <input type="text" name="busqueda" id="buscarGrupoInput" class="search-input"
                                     placeholder="Buscar por nombre de grupo o nivel…"
                                     value="<?= htmlspecialchars($busqueda, ENT_QUOTES, 'UTF-8') ?>"
-                                    aria-label="Buscar grupos">
+                                    aria-label="Buscar grupos" autocomplete="off">
                             </div>
 
-                            <select id="filtroNivelSelect" class="filter-select" aria-label="Filtrar por nivel">
-                                <option value="todos">Todos los niveles</option>
+                            <select name="nivel" id="filtroNivelSelect" class="filter-select" aria-label="Filtrar por nivel">
+                                <option value="">Todos los niveles</option>
                                 <?php foreach ($todosNiveles as $nl): ?>
                                     <option value="<?= (int) $nl['id_nivel'] ?>" <?= ((string) $nl['id_nivel'] === $filtroNivel) ? 'selected' : '' ?>>
                                         <?= htmlspecialchars($nl['nombre_level'], ENT_QUOTES, 'UTF-8') ?>
@@ -257,13 +272,13 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCoordinador
                                 <?php endforeach; ?>
                             </select>
 
-                            <select id="filtroEstadoSelect" class="filter-select" aria-label="Filtrar por estado">
-                                <option value="todos" <?= $filtroEstado === '' ? 'selected' : '' ?>>Todos los estados</option>
+                            <select name="estado" id="filtroEstadoSelect" class="filter-select" aria-label="Filtrar por estado">
+                                <option value="" <?= $filtroEstado === '' ? 'selected' : '' ?>>Todos los estados</option>
                                 <option value="Activo" <?= $filtroEstado === 'Activo' ? 'selected' : '' ?>>Solo Activos</option>
                                 <option value="Inactivo" <?= $filtroEstado === 'Inactivo' ? 'selected' : '' ?>>Solo Inactivos</option>
                             </select>
 
-                            <a href="Index.php" class="btn-filter-reset" title="Restablecer filtros">
+                            <a href="Index.php" class="btn-filter-reset" id="btnLimpiarGrupos" title="Restablecer filtros">
                                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                     <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
                                     <path d="M3 3v5h5"></path>
@@ -304,7 +319,7 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCoordinador
                                 </a>
                             </div>
                         </div>
-                    </div>
+                    </form>
                 </div>
 
                 <!-- Tabla de Grupos -->
@@ -322,8 +337,18 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCoordinador
                                 </tr>
                             </thead>
                             <tbody>
-                                <?php if (!empty($grupos)): ?>
-                                    <?php $numFilaGrupo = 1; foreach ($grupos as $g): ?>
+                                <?php if (empty($grupos)): ?>
+                                    <tr class="fila-sin-datos" id="estadoVacioGrupos">
+                                        <td colspan="5" style="text-align: center; padding: 2.5rem; color: var(--text-muted);">
+                                            <?php if ($busqueda !== '' || $filtroNivel !== '' || $filtroEstado !== ''): ?>
+                                                <p style="margin: 0; font-size: 0.95rem; font-weight: 500;">No se encontraron resultados con los filtros seleccionados.</p>
+                                            <?php else: ?>
+                                                <p style="margin: 0; font-size: 0.95rem; font-weight: 500;">No hay grupos registrados en el catálogo.</p>
+                                            <?php endif; ?>
+                                        </td>
+                                    </tr>
+                                <?php else: ?>
+                                    <?php $numFilaGrupo = $paginacionGrupos['desplazamiento'] + 1; foreach ($grupos as $g): ?>
                                         <tr class="fila-grupo"
                                             data-id="<?= (int) $g['id_grupo'] ?>"
                                             data-id-nivel="<?= (int) $g['id_nivel'] ?>"
@@ -415,46 +440,18 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCoordinador
                             </tbody>
                         </table>
 
-                        <!-- Estado Vacío Inicial cuando no hay grupos registrados -->
-                        <?php if (empty($grupos)): ?>
-                            <div class="empty-state-card" id="estadoVacioGrupos">
-                                <div class="empty-state-icon">
-                                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                        <rect x="3" y="4" width="18" height="12" rx="2"></rect>
-                                        <line x1="8" y1="10" x2="16" y2="10"></line>
-                                    </svg>
-                                </div>
-                                <h3>No se encontraron grupos registrados</h3>
-                                <p>Actualmente no hay grupos en la base de datos o ningún registro coincide con los filtros aplicados. Puede dar de alta el primer grupo fácilmente.</p>
-                                <button type="button" class="btn-primary-action" id="btnAbrirCrearGrupoVacio">
-                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                        <circle cx="12" cy="12" r="10"></circle>
-                                        <line x1="12" y1="8" x2="12" y2="16"></line>
-                                        <line x1="8" y1="12" x2="16" y2="12"></line>
-                                    </svg>
-                                    Registrar Primer Grupo
-                                </button>
-                            </div>
-                        <?php endif; ?>
-
-                        <!-- Mensaje de sin resultados en filtros dinámicos JS -->
-                        <div class="empty-state-card" id="sinResultadosFiltro" style="display: none;">
-                            <div class="empty-state-icon" style="background: #f1f5f9; color: #64748b;">
-                                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <circle cx="11" cy="11" r="8"></circle>
-                                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                                </svg>
-                            </div>
-                            <h3>Sin resultados</h3>
-                            <p>No se encontraron grupos que coincidan con la búsqueda o filtros seleccionados.</p>
-                        </div>
                     </div>
 
-                    <!-- Pie de la Tabla con Contador de Registros (Estilo Niveles) -->
-                    <div class="table-footer">
+                    <!-- Pie de la Tabla con Contador de Registros y Paginación Condicional -->
+                    <div class="table-footer" style="flex-wrap: wrap; gap: 1rem;">
                         <span id="contadorGrupos">
-                            Mostrando <strong id="visibleRecordsCount"><?= count($grupos) ?></strong> de <?= number_format($stats['total']) ?> grupo<?= $stats['total'] === 1 ? '' : 's' ?> en catálogo
+                            <?php if ($busqueda !== '' || $filtroNivel !== '' || $filtroEstado !== ''): ?>
+                                Mostrando <strong><?= count($grupos) ?></strong> de <?= $totalGruposFiltrados ?> grupo<?= $totalGruposFiltrados === 1 ? '' : 's' ?> filtrado<?= $totalGruposFiltrados === 1 ? '' : 's' ?> (Catálogo total: <?= number_format($stats['total']) ?>)
+                            <?php else: ?>
+                                Mostrando <strong><?= count($grupos) ?></strong> de <?= number_format($stats['total']) ?> grupo<?= $stats['total'] === 1 ? '' : 's' ?> en catálogo
+                            <?php endif; ?>
                         </span>
+                        <?= renderizarPaginacion($paginacionGrupos['pagina_actual'], $paginacionGrupos['total_paginas'], $paramsFiltroGrupos) ?>
                         <span>ASISTENCIA QR &bull; Programa de Inglés</span>
                     </div>
                 </div>
@@ -475,6 +472,7 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCoordinador
     <!-- Scripts de Interacción -->
     <script src="../../assets/js/compartido/validaciones.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/compartido/validaciones.js') ?>"></script>
     <script src="../../assets/js/coordinador/global/panel_coordinador.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/global/panel_coordinador.js') ?>"></script>
+    <script src="../../assets/js/compartido/busqueda_automatica.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/compartido/busqueda_automatica.js') ?>"></script>
     <script src="../../assets/js/coordinador/grupos.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/grupos.js') ?>"></script>
 </body>
 

@@ -15,7 +15,34 @@ declare(strict_types=1);
  * @param string $filtroEstado Filtro por estado: 'Activo', 'Cerrado' o '' (todos).
  * @return array Lista asociativa de registros.
  */
-function obtenerPeriodos(PDO $pdo, string $busqueda = '', string $filtroEstado = ''): array
+/**
+ * Cuenta la cantidad total de periodos que cumplen los filtros seleccionados.
+ */
+function contarPeriodos(PDO $pdo, string $busqueda = '', string $filtroEstado = ''): int
+{
+    $sql = 'SELECT COUNT(DISTINCT p.id_periodo)
+              FROM periodos_escolares p
+             WHERE 1=1';
+
+    $params = [];
+
+    $busquedaLimpia = trim($busqueda);
+    if ($busquedaLimpia !== '') {
+        $sql .= ' AND p.nombre LIKE :busqueda';
+        $params[':busqueda'] = '%' . $busquedaLimpia . '%';
+    }
+
+    if (in_array($filtroEstado, ['Activo', 'Cerrado'], true)) {
+        $sql .= ' AND p.estado = :estado';
+        $params[':estado'] = $filtroEstado;
+    }
+
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute($params);
+
+    return (int) $stmt->fetchColumn();
+}
+function obtenerPeriodos(PDO $pdo, string $busqueda = '', string $filtroEstado = '', ?int $limite = null, int $desplazamiento = 0): array
 {
     $sql = 'SELECT p.id_periodo,
                    p.nombre,
@@ -43,8 +70,19 @@ function obtenerPeriodos(PDO $pdo, string $busqueda = '', string $filtroEstado =
 
     $sql .= ' ORDER BY p.fecha_inicio DESC, p.id_periodo DESC';
 
+    if ($limite !== null) {
+        $sql .= ' LIMIT :limite OFFSET :desplazamiento';
+    }
+
     $stmt = $pdo->prepare($sql);
-    $stmt->execute($params);
+    foreach ($params as $k => $v) {
+        $stmt->bindValue($k, $v);
+    }
+    if ($limite !== null) {
+        $stmt->bindValue(':limite', $limite, PDO::PARAM_INT);
+        $stmt->bindValue(':desplazamiento', $desplazamiento, PDO::PARAM_INT);
+    }
+    $stmt->execute();
 
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }

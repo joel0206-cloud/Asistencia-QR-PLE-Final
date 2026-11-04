@@ -10,7 +10,10 @@ declare(strict_types=1);
 /**
  * Obtiene las asignaciones de docentes a grupos y periodos escolares aplicando filtros opcionales.
  */
-function obtenerAsignaciones(
+/**
+ * Cuenta la cantidad total de asignaciones que cumplen los criterios de búsqueda y filtros.
+ */
+function contarAsignaciones(
     PDO $pdo,
     string $busqueda = '',
     string $periodo = '',
@@ -18,6 +21,68 @@ function obtenerAsignaciones(
     string $grupo = '',
     string $docente = '',
     string $estado = ''
+): int {
+    $sql = 'SELECT COUNT(*)
+              FROM asignaciones_docente ad
+              INNER JOIN periodos_escolares p ON p.id_periodo = ad.id_periodo
+              INNER JOIN grupos g ON g.id_grupo = ad.id_grupo
+              INNER JOIN niveles n ON n.id_nivel = g.id_nivel
+              INNER JOIN usuarios u ON u.numero_identificador = ad.numero_docente
+             WHERE 1=1';
+
+    $params = [];
+
+    if ($busqueda !== '') {
+        $sql .= ' AND (p.nombre LIKE :busqueda 
+                   OR n.nombre_level LIKE :busqueda 
+                   OR g.nombre_grupo LIKE :busqueda 
+                   OR u.nombre LIKE :busqueda 
+                   OR u.apellido_paterno LIKE :busqueda 
+                   OR u.apellido_materno LIKE :busqueda 
+                   OR u.correo_institucional LIKE :busqueda 
+                   OR ad.numero_docente LIKE :busqueda)';
+        $params[':busqueda'] = '%' . $busqueda . '%';
+    }
+
+    if (ctype_digit($periodo) && (int) $periodo > 0) {
+        $sql .= ' AND ad.id_periodo = :periodo';
+        $params[':periodo'] = (int) $periodo;
+    }
+
+    if (ctype_digit($nivel) && (int) $nivel > 0) {
+        $sql .= ' AND n.id_nivel = :nivel';
+        $params[':nivel'] = (int) $nivel;
+    }
+
+    if (ctype_digit($grupo) && (int) $grupo > 0) {
+        $sql .= ' AND ad.id_grupo = :grupo';
+        $params[':grupo'] = (int) $grupo;
+    }
+
+    if ($docente !== '') {
+        $sql .= ' AND ad.numero_docente = :docente';
+        $params[':docente'] = $docente;
+    }
+
+    if (in_array($estado, ['Activa', 'Inactiva'], true)) {
+        $sql .= ' AND ad.estado = :estado';
+        $params[':estado'] = $estado;
+    }
+
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute($params);
+    return (int) $stmt->fetchColumn();
+}
+function obtenerAsignaciones(
+    PDO $pdo,
+    string $busqueda = '',
+    string $periodo = '',
+    string $nivel = '',
+    string $grupo = '',
+    string $docente = '',
+    string $estado = '',
+    ?int $limite = null,
+    int $desplazamiento = 0
 ): array {
     $sql = 'SELECT ad.id_asignacion_docente, ad.numero_docente, ad.id_grupo, ad.id_periodo, ad.estado, ad.fecha_asignacion,
                    p.nombre AS nombre_periodo, p.fecha_inicio, p.fecha_fin, p.estado AS estado_periodo,
@@ -77,8 +142,19 @@ function obtenerAsignaciones(
 
     $sql .= ' ORDER BY p.fecha_inicio DESC, n.nombre_level ASC, g.nombre_grupo ASC, ad.fecha_asignacion DESC';
 
+    if ($limite !== null) {
+        $sql .= ' LIMIT :limite OFFSET :desplazamiento';
+    }
+
     $stmt = $pdo->prepare($sql);
-    $stmt->execute($params);
+    foreach ($params as $k => $v) {
+        $stmt->bindValue($k, $v);
+    }
+    if ($limite !== null) {
+        $stmt->bindValue(':limite', $limite, PDO::PARAM_INT);
+        $stmt->bindValue(':desplazamiento', $desplazamiento, PDO::PARAM_INT);
+    }
+    $stmt->execute();
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
 

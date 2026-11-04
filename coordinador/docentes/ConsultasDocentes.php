@@ -58,7 +58,49 @@ function obtenerNombreBaseDatos(PDO $pdo): string
  * @param string $busqueda Texto para clave, nombre, apellidos, correo o teléfono.
  * @param string $filtroEstado Estado permitido: Activo, Inactivo o vacío.
  */
-function obtenerDocentes(PDO $pdo, string $busqueda = '', string $filtroEstado = ''): array
+/**
+ * Cuenta los docentes existentes según filtros de búsqueda y estado.
+ */
+function contarDocentes(PDO $pdo, string $busqueda = '', string $filtroEstado = ''): int
+{
+    $sql = 'SELECT COUNT(*) FROM usuarios WHERE id_rol = :id_rol';
+    $parametros = [':id_rol' => ID_ROL_DOCENTE];
+
+    $busqueda = trim($busqueda);
+    if ($busqueda !== '') {
+        $sql .= ' AND (numero_identificador LIKE :busqueda_numero
+                   OR nombre LIKE :busqueda_nombre
+                   OR apellido_paterno LIKE :busqueda_paterno
+                   OR apellido_materno LIKE :busqueda_materno
+                   OR correo_institucional LIKE :busqueda_correo
+                   OR telefono LIKE :busqueda_telefono
+                   OR CONCAT_WS(" ", nombre, apellido_paterno, apellido_materno) LIKE :busqueda_completa)';
+        $patron = '%' . $busqueda . '%';
+        $parametros[':busqueda_numero'] = $patron;
+        $parametros[':busqueda_nombre'] = $patron;
+        $parametros[':busqueda_paterno'] = $patron;
+        $parametros[':busqueda_materno'] = $patron;
+        $parametros[':busqueda_correo'] = $patron;
+        $parametros[':busqueda_telefono'] = $patron;
+        $parametros[':busqueda_completa'] = $patron;
+    }
+
+    if (in_array($filtroEstado, ['Activo', 'Inactivo'], true)) {
+        $sql .= ' AND estado = :estado';
+        $parametros[':estado'] = $filtroEstado;
+    }
+
+    try {
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute($parametros);
+        return (int) $stmt->fetchColumn();
+    } catch (PDOException $e) {
+        error_log('[ConsultasDocentes] Error al contar docentes: ' . $e->getMessage());
+        return 0;
+    }
+}
+
+function obtenerDocentes(PDO $pdo, string $busqueda = '', string $filtroEstado = '', ?int $limite = null, int $desplazamiento = 0): array
 {
     $sql = 'SELECT numero_identificador AS numero_docente, nombre, apellido_paterno, apellido_materno,
                    correo_institucional, telefono, estado, fecha_registro
@@ -91,6 +133,10 @@ function obtenerDocentes(PDO $pdo, string $busqueda = '', string $filtroEstado =
     }
 
     $sql .= ' ORDER BY fecha_registro DESC, nombre ASC, apellido_paterno ASC';
+
+    if ($limite !== null && $limite > 0) {
+        $sql .= ' LIMIT ' . (int) $limite . ' OFFSET ' . (int) $desplazamiento;
+    }
 
     try {
         $stmt = $pdo->prepare($sql);

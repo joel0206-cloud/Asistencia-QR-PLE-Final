@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../includes/auth_coordinador.php';
 require_once __DIR__ . '/../../includes/notificaciones.php';
+require_once __DIR__ . '/../../includes/paginacion.php';
 require_once __DIR__ . '/../../config/conexion.php';
 require_once __DIR__ . '/ConsultasAsignaciones.php';
 require_once __DIR__ . '/CrudAsignaciones.php';
@@ -57,8 +58,11 @@ if (!in_array($estado, ['Activa', 'Inactiva'], true)) {
     $estado = '';
 }
 
-// Consultas para la vista
-$asignaciones  = obtenerAsignaciones($pdo, $busqueda, $periodo, $nivel, $grupo, $docente, $estado);
+// Consultas para la vista con paginación SQL
+$pagina = max(1, (int) ($_GET['pagina'] ?? 1));
+$totalAsignacionesFiltradas = contarAsignaciones($pdo, $busqueda, $periodo, $nivel, $grupo, $docente, $estado);
+$paginacionAsig = calcularParametrosPaginacion($totalAsignacionesFiltradas, $pagina, 15);
+$asignaciones  = obtenerAsignaciones($pdo, $busqueda, $periodo, $nivel, $grupo, $docente, $estado, $paginacionAsig['por_pagina'], $paginacionAsig['desplazamiento']);
 $stats         = obtenerEstadisticasAsignaciones($pdo);
 $periodos      = obtenerPeriodosAsignables($pdo);
 $todosPeriodos = obtenerTodosPeriodos($pdo);
@@ -266,20 +270,20 @@ $exportPrefix = $queryStringExport !== '' ? '&' . $queryStringExport : '';
 
         <!-- Barra de Búsqueda, Filtrado y Exportación -->
         <section class="toolbar-card">
-          <form class="toolbar-form" method="get" action="Index.php">
+          <form class="toolbar-form" id="formFiltrosAsignaciones" method="get" action="Index.php">
               <!-- Búsqueda en Vivo -->
               <div class="search-wrapper">
                 <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <circle cx="11" cy="11" r="8"></circle>
                   <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                 </svg>
-                <input type="text" class="search-input" name="busqueda" value="<?= htmlspecialchars($busqueda, ENT_QUOTES, 'UTF-8') ?>" placeholder="Buscar por nivel, grupo o docente...">
+                <input type="text" class="search-input" id="buscarAsignacion" name="busqueda" value="<?= htmlspecialchars($busqueda, ENT_QUOTES, 'UTF-8') ?>" placeholder="Buscar por nivel, grupo o docente..." autocomplete="off">
               </div>
 
               <!-- Filtros Desplegables -->
               <div class="filters-group">
                 <!-- Filtro Periodo -->
-                <select name="periodo" class="filter-select" aria-label="Filtrar por Periodo Escolar">
+                <select name="periodo" id="filtroPeriodo" class="filter-select" aria-label="Filtrar por Periodo Escolar">
                   <option value="">Todos los periodos</option>
                   <?php foreach ($todosPeriodos as $item): ?>
                     <option value="<?= $item['id_periodo'] ?>" <?= $periodo === (string) $item['id_periodo'] ? 'selected' : '' ?>>
@@ -289,7 +293,7 @@ $exportPrefix = $queryStringExport !== '' ? '&' . $queryStringExport : '';
                 </select>
 
                 <!-- Filtro Nivel -->
-                <select name="nivel" class="filter-select" aria-label="Filtrar por Nivel">
+                <select name="nivel" id="filtroNivel" class="filter-select" aria-label="Filtrar por Nivel">
                   <option value="">Todos los niveles</option>
                   <?php foreach ($niveles as $item): ?>
                     <option value="<?= $item['id_nivel'] ?>" <?= $nivel === (string) $item['id_nivel'] ? 'selected' : '' ?>>
@@ -299,14 +303,14 @@ $exportPrefix = $queryStringExport !== '' ? '&' . $queryStringExport : '';
                 </select>
 
                 <!-- Filtro Estado -->
-                <select name="estado" class="filter-select" aria-label="Filtrar por Estado de Asignación">
+                <select name="estado" id="filtroEstado" class="filter-select" aria-label="Filtrar por Estado de Asignación">
                   <option value="">Todos los estados</option>
                   <option value="Activa" <?= $estado === 'Activa' ? 'selected' : '' ?>>Activas</option>
                   <option value="Inactiva" <?= $estado === 'Inactiva' ? 'selected' : '' ?>>Inactivas</option>
                 </select>
 
                 <button class="btn-filter" type="submit">Filtrar</button>
-                <a class="btn-reset" href="Index.php" title="Limpiar todos los filtros">
+                <a class="btn-reset" id="btnLimpiarAsignaciones" href="Index.php" title="Limpiar todos los filtros">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <line x1="18" y1="6" x2="6" y2="18"></line>
                     <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -316,7 +320,7 @@ $exportPrefix = $queryStringExport !== '' ? '&' . $queryStringExport : '';
 
                 <!-- Botones de Exportación Oficiales -->
                 <div class="export-actions">
-                  <a href="Index.php?exportar=excel<?= $exportPrefix ?>" class="btn-export excel" title="Exportar asignaciones a Microsoft Excel (.xlsx)">
+                  <a href="Index.php?exportar=excel<?= $exportPrefix ?>" id="btnExportExcel" class="btn-export excel" title="Exportar asignaciones a Microsoft Excel (.xlsx)">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                       <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
                       <polyline points="14 2 14 8 20 8"></polyline>
@@ -325,7 +329,7 @@ $exportPrefix = $queryStringExport !== '' ? '&' . $queryStringExport : '';
                     </svg>
                     Excel
                   </a>
-                  <a href="Index.php?exportar=pdf<?= $exportPrefix ?>" class="btn-export pdf" title="Exportar reporte de asignaciones a PDF">
+                  <a href="Index.php?exportar=pdf<?= $exportPrefix ?>" id="btnExportPdf" class="btn-export pdf" title="Exportar reporte de asignaciones a PDF">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                       <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
                       <polyline points="14 2 14 8 20 8"></polyline>
@@ -334,7 +338,7 @@ $exportPrefix = $queryStringExport !== '' ? '&' . $queryStringExport : '';
                     </svg>
                     PDF
                   </a>
-                  <a href="Index.php?exportar=csv<?= $exportPrefix ?>" class="btn-export csv" title="Exportar datos a CSV UTF-8">
+                  <a href="Index.php?exportar=csv<?= $exportPrefix ?>" id="btnExportCsv" class="btn-export csv" title="Exportar datos a CSV UTF-8">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                       <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                       <polyline points="7 10 12 15 17 10"></polyline>
@@ -377,7 +381,7 @@ $exportPrefix = $queryStringExport !== '' ? '&' . $queryStringExport : '';
                     </td>
                   </tr>
                 <?php else: ?>
-                  <?php $numAsig = 1; foreach ($asignaciones as $a): ?>
+                  <?php $numAsig = $paginacionAsig['desplazamiento'] + 1; foreach ($asignaciones as $a): ?>
                     <tr>
                       <td style="font-weight: 700; color: var(--text-muted);">
                         <?= $numAsig++ ?>
@@ -481,11 +485,16 @@ $exportPrefix = $queryStringExport !== '' ? '&' . $queryStringExport : '';
             </table>
           </div>
 
-          <!-- Pie de la Tabla con Contador de Registros (Estilo Niveles) -->
-          <div class="table-footer">
+          <!-- Pie de la Tabla con Contador de Registros y Paginación Condicional -->
+          <div class="table-footer" style="flex-wrap: wrap; gap: 1rem;">
             <span>
-              Mostrando <strong id="visibleRecordsCount"><?= count($asignaciones) ?></strong> de <?= count($asignaciones) ?> asignación<?= count($asignaciones) === 1 ? '' : 'es' ?> en catálogo
+              <?php if ($busqueda !== '' || $periodo !== '' || $nivel !== '' || $grupo !== '' || $docente !== '' || $estado !== ''): ?>
+                Mostrando <strong><?= count($asignaciones) ?></strong> de <?= $totalAsignacionesFiltradas ?> asignación<?= $totalAsignacionesFiltradas === 1 ? '' : 'es' ?> filtrada<?= $totalAsignacionesFiltradas === 1 ? '' : 's' ?> (Catálogo total: <?= (int) ($stats['total'] ?? $totalAsignacionesFiltradas) ?>)
+              <?php else: ?>
+                Mostrando <strong><?= count($asignaciones) ?></strong> de <?= $totalAsignacionesFiltradas ?> asignación<?= $totalAsignacionesFiltradas === 1 ? '' : 'es' ?> en catálogo
+              <?php endif; ?>
             </span>
+            <?= renderizarPaginacion($paginacionAsig['pagina_actual'], $paginacionAsig['total_paginas'], $paramsExport) ?>
             <span>ASISTENCIA QR &bull; Programa de Inglés</span>
           </div>
         </section>
@@ -696,7 +705,8 @@ $exportPrefix = $queryStringExport !== '' ? '&' . $queryStringExport : '';
   <script src="../../assets/js/coordinador/asignaciones-modal-alumnos.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/asignaciones-modal-alumnos.js') ?>"></script>
   <script src="../../assets/js/coordinador/asignaciones-inscripcion-manual.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/asignaciones-inscripcion-manual.js') ?>"></script>
   <script src="../../assets/js/coordinador/asignaciones-inscripcion-csv.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/asignaciones-inscripcion-csv.js') ?>"></script>
-  <script src="../../assets/js/coordinador/asignaciones.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/asignaciones.js') ?>"></script>
+  <script src="../../assets/js/compartido/busqueda_automatica.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/compartido/busqueda_automatica.js') ?>"></script>
+    <script src="../../assets/js/coordinador/asignaciones.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/asignaciones.js') ?>"></script>
 </body>
 
 </html>

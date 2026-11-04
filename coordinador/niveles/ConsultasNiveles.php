@@ -15,7 +15,34 @@ declare(strict_types=1);
  * @param string $filtroEstado Filtro por estado: 'Activo', 'Inactivo' o '' (todos).
  * @return array Lista de registros asociativos.
  */
-function obtenerNiveles(PDO $pdo, string $busqueda = '', string $filtroEstado = ''): array
+/**
+ * Cuenta el total de niveles que coinciden con los filtros aplicados.
+ */
+function contarNiveles(PDO $pdo, string $busqueda = '', string $filtroEstado = ''): int
+{
+    $sql = 'SELECT COUNT(DISTINCT n.id_nivel)
+              FROM niveles n
+             WHERE 1=1';
+
+    $params = [];
+
+    $busquedaLimpia = trim($busqueda);
+    if ($busquedaLimpia !== '') {
+        $sql .= ' AND n.nombre_level LIKE :busqueda';
+        $params[':busqueda'] = '%' . $busquedaLimpia . '%';
+    }
+
+    if (in_array($filtroEstado, ['Activo', 'Inactivo'], true)) {
+        $sql .= ' AND n.estado = :estado';
+        $params[':estado'] = $filtroEstado;
+    }
+
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute($params);
+
+    return (int) $stmt->fetchColumn();
+}
+function obtenerNiveles(PDO $pdo, string $busqueda = '', string $filtroEstado = '', ?int $limite = null, int $desplazamiento = 0): array
 {
     $sql = 'SELECT n.id_nivel,
                    n.nombre_level,
@@ -42,8 +69,19 @@ function obtenerNiveles(PDO $pdo, string $busqueda = '', string $filtroEstado = 
     $sql .= ' GROUP BY n.id_nivel, n.nombre_level, n.estado';
     $sql .= ' ORDER BY n.id_nivel ASC';
 
+    if ($limite !== null) {
+        $sql .= ' LIMIT :limite OFFSET :desplazamiento';
+    }
+
     $stmt = $pdo->prepare($sql);
-    $stmt->execute($params);
+    foreach ($params as $k => $v) {
+        $stmt->bindValue($k, $v);
+    }
+    if ($limite !== null) {
+        $stmt->bindValue(':limite', $limite, PDO::PARAM_INT);
+        $stmt->bindValue(':desplazamiento', $desplazamiento, PDO::PARAM_INT);
+    }
+    $stmt->execute();
 
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }

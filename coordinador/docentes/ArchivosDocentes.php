@@ -26,6 +26,100 @@ function sanitizarValorExportacionDocentes(string $valor): string
 /**
  * Descarga la plantilla CSV oficial para importación masiva de docentes.
  */
+/**
+ * Descarga la plantilla oficial en formato Microsoft Excel (.xlsx) para docentes (solo encabezados).
+ */
+function descargarPlantillaXlsx(): void
+{
+    $encabezados = ['Numero Docente', 'Nombre(s)', 'Apellido Paterno', 'Apellido Materno', 'Correo institucional', 'Telefono', 'Contraseña'];
+    $anchos = [18, 24, 22, 22, 34, 18, 20];
+
+    $sheetXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+    $sheetXml .= '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">';
+    $sheetXml .= '<dimension ref="A1:G1"/>';
+    $sheetXml .= '<sheetViews><sheetView showGridLines="1" workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>';
+    $sheetXml .= '<sheetFormatPr defaultRowHeight="20"/><cols>';
+    foreach ($anchos as $idx => $ancho) {
+        $col = $idx + 1;
+        $sheetXml .= '<col min="' . $col . '" max="' . $col . '" width="' . $ancho . '" customWidth="1"/>';
+    }
+    $sheetXml .= '</cols><sheetData><row r="1" ht="28" customHeight="1">';
+    foreach ($encabezados as $idx => $enc) {
+        $sheetXml .= '<c r="' . chr(65 + $idx) . '1" s="1" t="inlineStr"><is><t xml:space="preserve">' . htmlspecialchars($enc, ENT_XML1, 'UTF-8') . '</t></is></c>';
+    }
+    $sheetXml .= '</row></sheetData>';
+    $sheetXml .= '<pageMargins left="0.5" right="0.5" top="0.65" bottom="0.65" header="0.3" footer="0.3"/>';
+    $sheetXml .= '</worksheet>';
+
+    $stylesXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        . '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+        . '<numFmts count="1"><numFmt numFmtId="49" formatCode="@"/></numFmts>'
+        . '<fonts count="2">'
+        . '<font><sz val="10"/><color rgb="FF1F2A44"/><name val="Arial"/></font>'
+        . '<font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Arial"/></font>'
+        . '</fonts>'
+        . '<fills count="3">'
+        . '<fill><patternFill patternType="none"/></fill>'
+        . '<fill><patternFill patternType="gray125"/></fill>'
+        . '<fill><patternFill patternType="solid"><fgColor rgb="FF059669"/><bgColor indexed="64"/></patternFill></fill>'
+        . '</fills>'
+        . '<borders count="2">'
+        . '<border><left/><right/><top/><bottom/><diagonal/></border>'
+        . '<border><left style="thin"><color rgb="FF047857"/></left><right style="thin"><color rgb="FF047857"/></right><top style="thin"><color rgb="FF047857"/></top><bottom style="medium"><color rgb="FF047857"/></bottom><diagonal/></border>'
+        . '</borders>'
+        . '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
+        . '<cellXfs count="2">'
+        . '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
+        . '<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
+        . '</cellXfs>'
+        . '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>'
+        . '</styleSheet>';
+
+    $contentTypesXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        . '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+        . '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+        . '<Default Extension="xml" ContentType="application/xml"/>'
+        . '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
+        . '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
+        . '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'
+        . '</Types>';
+
+    $relsXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        . '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+        . '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>'
+        . '</Relationships>';
+
+    $wbRelsXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        . '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+        . '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>'
+        . '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'
+        . '</Relationships>';
+
+    $workbookXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        . '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+        . '<sheets><sheet name="Docentes" sheetId="1" r:id="rId1"/></sheets>'
+        . '</workbook>';
+
+    $archivos = [
+        '[Content_Types].xml'        => $contentTypesXml,
+        '_rels/.rels'                => $relsXml,
+        'xl/_rels/workbook.xml.rels' => $wbRelsXml,
+        'xl/workbook.xml'            => $workbookXml,
+        'xl/styles.xml'              => $stylesXml,
+        'xl/worksheets/sheet1.xml'   => $sheetXml,
+    ];
+
+    $contenido = empaquetarXlsxDocentes($archivos);
+    header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    header('Content-Disposition: attachment; filename="plantilla_alta_docentes.xlsx"');
+    header('Content-Length: ' . strlen($contenido));
+    header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+    header('Pragma: no-cache');
+    header('Expires: 0');
+    echo $contenido;
+    exit;
+}
+
 function descargarPlantillaCsv(): void
 {
     header('Content-Type: text/csv; charset=UTF-8');
@@ -475,8 +569,12 @@ function exportarDocentesPdf(PDO $pdo, string $busqueda = '', string $filtroEsta
  */
 function manejarAccionesArchivos(PDO $pdo): void
 {
-    if (isset($_GET['plantilla']) && $_GET['plantilla'] === 'csv') {
-        descargarPlantillaCsv();
+    if (isset($_GET['plantilla'])) {
+        if ($_GET['plantilla'] === 'xlsx') {
+            descargarPlantillaXlsx();
+        } elseif ($_GET['plantilla'] === 'csv') {
+            descargarPlantillaCsv();
+        }
     }
 
     if (!isset($_GET['accion']) || $_GET['accion'] !== 'exportar_docentes') {

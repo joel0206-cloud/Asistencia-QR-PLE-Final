@@ -3,14 +3,18 @@
  * ASISTENCIA QR - Módulo de Alumnos
  * Archivo: ImportarAlumnos.php
  * Responsabilidad: Vista y controlador de carga masiva de alumnos mediante archivo CSV o Excel (XLSX).
- * Valida los mismos datos que el formulario de registro:
+ * Flujo en 2 etapas:
+ * 1. Subida, análisis y vista previa con balance de registros válidos e inválidos.
+ * 2. Confirmación de importación con transacción y validación contra duplicados.
+ *
+ * Reglas de negocio:
  * - matricula (obligatorio, 3-30 chars, alfanumérico)
- * - nombre (obligatorio, máx 80)
- * - apellido_paterno (obligatorio, máx 60)
+ * - nombre y apellido_paterno (obligatorio, máx 80 / 60)
  * - apellido_materno (opcional, máx 60)
- * - telefono (obligatorio, 7-15 chars, patrón telefónico)
- * - carrera (obligatorio, nombre o ID de carrera registrado en el catálogo)
- * - semestre_actual (entero 1 a 14)
+ * - correo_institucional (obligatorio, debe terminar en @itsjc.edu.mx)
+ * - telefono (obligatorio, exactamente 10 dígitos)
+ * - carrera (obligatorio, resuelve contra catálogo de carreras por ID, nombre o abreviatura)
+ * - semestre_actual (entero de 1 a 9)
  * - grupo_academico (obligatorio, máx 30)
  * - sede_modalidad (Escolarizado o Sabatino)
  */
@@ -20,6 +24,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/../../includes/auth_coordinador.php';
 require_once __DIR__ . '/../../config/conexion.php';
 require_once __DIR__ . '/../../includes/notificaciones.php';
+require_once __DIR__ . '/../../includes/importador_archivos.php';
 require_once __DIR__ . '/ConsultasAlumnos.php';
 require_once __DIR__ . '/CrudAlumnos.php';
 
@@ -36,7 +41,7 @@ if (isset($_GET['plantilla'])) {
 
         $out = fopen('php://output', 'w');
         if ($out !== false) {
-            // Cabecera obligatoria estandarizada (sin datos de ejemplo)
+            // Cabecera obligatoria estandarizada (únicamente encabezados, sin filas de ejemplo)
             fputcsv($out, [
                 'MATRÍCULA',
                 'NOMBRE',
@@ -68,13 +73,13 @@ if (isset($_GET['plantilla'])) {
             'MODALIDAD'
         ];
 
-        // Anchos de columna óptimos para cada campo (evitar textos cortados)
+        // Anchos de columna óptimos para cada campo
         $anchos = [
             1 => 18, // MATRÍCULA
             2 => 24, // NOMBRE
             3 => 22, // APELLIDO PATERNO
             4 => 22, // APELLIDO MATERNO
-            5 => 30, // CORREO INSTITUCIONAL
+            5 => 32, // CORREO INSTITUCIONAL
             6 => 18, // TELÉFONO
             7 => 36, // CARRERA
             8 => 14, // SEMESTRE
@@ -84,8 +89,7 @@ if (isset($_GET['plantilla'])) {
 
         $sheetXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' . "\n";
         $sheetXml .= '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' . "\n";
-        $sheetXml .= '<dimension ref="A1:J26"/>' . "\n";
-        // Vista con panel superior congelado en la cabecera
+        $sheetXml .= '<dimension ref="A1:J1"/>' . "\n";
         $sheetXml .= '<sheetViews><sheetView tabSelected="1" workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>' . "\n";
         $sheetXml .= '<sheetFormatPr defaultRowHeight="20"/>' . "\n";
         $sheetXml .= '<cols>' . "\n";
@@ -103,53 +107,32 @@ if (isset($_GET['plantilla'])) {
             $sheetXml .= '<c r="' . $colLetter . '1" s="1" t="inlineStr"><is><t xml:space="preserve">' . htmlspecialchars($h, ENT_XML1, 'UTF-8') . '</t></is></c>';
         }
         $sheetXml .= "\n</row>\n";
-
-        // Filas 2 a 26: 25 filas preformateadas listas como TEXTO (@) para captura limpia
-        // s="2" = Formato texto (@) alineado izquierda, s="3" = Formato texto (@) alineado centro
-        for ($rIdx = 2; $rIdx <= 26; $rIdx++) {
-            $sheetXml .= '<row r="' . $rIdx . '" ht="22" customHeight="1">' . "\n";
-            $sheetXml .= '<c r="A' . $rIdx . '" s="3"/>'; // MATRÍCULA (centro)
-            $sheetXml .= '<c r="B' . $rIdx . '" s="2"/>'; // NOMBRE (izq)
-            $sheetXml .= '<c r="C' . $rIdx . '" s="2"/>'; // APELLIDO PATERNO (izq)
-            $sheetXml .= '<c r="D' . $rIdx . '" s="2"/>'; // APELLIDO MATERNO (izq)
-            $sheetXml .= '<c r="E' . $rIdx . '" s="2"/>'; // CORREO INSTITUCIONAL (izq)
-            $sheetXml .= '<c r="F' . $rIdx . '" s="3"/>'; // TELÉFONO (centro)
-            $sheetXml .= '<c r="G' . $rIdx . '" s="2"/>'; // CARRERA (izq)
-            $sheetXml .= '<c r="H' . $rIdx . '" s="3"/>'; // SEMESTRE (centro)
-            $sheetXml .= '<c r="I' . $rIdx . '" s="3"/>'; // GRUPO (centro)
-            $sheetXml .= '<c r="J' . $rIdx . '" s="3"/>'; // MODALIDAD (centro)
-            $sheetXml .= "\n</row>\n";
-        }
         $sheetXml .= "</sheetData>\n";
         $sheetXml .= '<pageMargins left="0.5" right="0.5" top="0.65" bottom="0.65" header="0.3" footer="0.3"/>' . "\n";
         $sheetXml .= '</worksheet>';
 
-        // Definición de estilos profesionales OpenXML (Paleta institucional rosa de ASISTENCIA QR #be185d)
         $stylesXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' . "\n"
             . '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
             . '<numFmts count="1">'
-            . '<numFmt numFmtId="49" formatCode="@"/>' // 49 = Formato de texto explícito en Excel
+            . '<numFmt numFmtId="49" formatCode="@"/>'
             . '</numFmts>'
             . '<fonts count="2">'
-            . '<font><sz val="10"/><color rgb="FF1F2A44"/><name val="Arial"/><family val="2"/></font>' // 0: Normal
-            . '<font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Arial"/><family val="2"/></font>' // 1: Header blanco negrita
+            . '<font><sz val="10"/><color rgb="FF1F2A44"/><name val="Arial"/><family val="2"/></font>'
+            . '<font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Arial"/><family val="2"/></font>'
             . '</fonts>'
             . '<fills count="3">'
-            . '<fill><patternFill patternType="none"/></fill>' // 0
-            . '<fill><patternFill patternType="gray125"/></fill>' // 1
-            . '<fill><patternFill patternType="solid"><fgColor rgb="FFBE185D"/><bgColor indexed="64"/></patternFill></fill>' // 2: Rosa primario (#be185d)
+            . '<fill><patternFill patternType="none"/></fill>'
+            . '<fill><patternFill patternType="gray125"/></fill>'
+            . '<fill><patternFill patternType="solid"><fgColor rgb="FFBE185D"/><bgColor indexed="64"/></patternFill></fill>'
             . '</fills>'
-            . '<borders count="3">'
-            . '<border><left/><right/><top/><bottom/><diagonal/></border>' // 0: Sin borde
-            . '<border><left style="thin"><color rgb="FF9D174D"/></left><right style="thin"><color rgb="FF9D174D"/></right><top style="thin"><color rgb="FF9D174D"/></top><bottom style="medium"><color rgb="FF9D174D"/></bottom><diagonal/></border>' // 1: Borde cabecera
-            . '<border><left style="thin"><color rgb="FFE2E8F0"/></left><right style="thin"><color rgb="FFE2E8F0"/></right><top style="thin"><color rgb="FFE2E8F0"/></top><bottom style="thin"><color rgb="FFE2E8F0"/></bottom><diagonal/></border>' // 2: Borde suave celdas
+            . '<borders count="2">'
+            . '<border><left/><right/><top/><bottom/><diagonal/></border>'
+            . '<border><left style="thin"><color rgb="FF9D174D"/></left><right style="thin"><color rgb="FF9D174D"/></right><top style="thin"><color rgb="FF9D174D"/></top><bottom style="medium"><color rgb="FF9D174D"/></bottom><diagonal/></border>'
             . '</borders>'
             . '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
-            . '<cellXfs count="4">'
-            . '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' // 0: Normal
-            . '<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>' // 1: Header
-            . '<xf numFmtId="49" fontId="0" fillId="0" borderId="2" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>' // 2: Texto (@) izq
-            . '<xf numFmtId="49" fontId="0" fillId="0" borderId="2" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' // 3: Texto (@) centro
+            . '<cellXfs count="2">'
+            . '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
+            . '<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>'
             . '</cellXfs>'
             . '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>'
             . '</styleSheet>';
@@ -217,108 +200,6 @@ if (isset($_GET['plantilla'])) {
     }
 }
 
-/**
- * Función auxiliar para leer filas desde un archivo XLSX sin librerías externas mediante ZipArchive y SimpleXML.
- *
- * @param string $rutaArchivo Ruta temporal del archivo XLSX.
- * @return array Lista de filas (cada fila como array indexado de strings).
- */
-function extraerFilasDesdeXlsx(string $rutaArchivo): array
-{
-    $filas = [];
-    if (!class_exists('ZipArchive')) {
-        throw new RuntimeException('La extensión ZipArchive de PHP no está habilitada en el servidor para leer archivos XLSX.');
-    }
-
-    $zip = new ZipArchive();
-    if ($zip->open($rutaArchivo) !== true) {
-        throw new RuntimeException('No fue posible abrir el archivo XLSX proporcionado.');
-    }
-
-    // 1. Cargar strings compartidos si existen
-    $sharedStrings = [];
-    $xmlShared = $zip->getFromName('xl/sharedStrings.xml');
-    if ($xmlShared !== false) {
-        $xmlS = @simplexml_load_string($xmlShared);
-        if ($xmlS && isset($xmlS->si)) {
-            foreach ($xmlS->si as $si) {
-                if (isset($si->t)) {
-                    $sharedStrings[] = (string) $si->t;
-                } elseif (isset($si->r)) {
-                    $tParts = '';
-                    foreach ($si->r as $r) {
-                        $tParts .= (string) $r->t;
-                    }
-                    $sharedStrings[] = $tParts;
-                } else {
-                    $sharedStrings[] = '';
-                }
-            }
-        }
-    }
-
-    // 2. Cargar hoja de cálculo 1
-    $xmlSheet = $zip->getFromName('xl/worksheets/sheet1.xml');
-    if ($xmlSheet === false) {
-        $zip->close();
-        throw new RuntimeException('El libro Excel no contiene una hoja principal válida (sheet1.xml).');
-    }
-
-    $xmlW = @simplexml_load_string($xmlSheet);
-    $zip->close();
-
-    if (!$xmlW || !isset($xmlW->sheetData->row)) {
-        return [];
-    }
-
-    foreach ($xmlW->sheetData->row as $row) {
-        $filaData = [];
-        $colIndexEsperado = 0;
-
-        foreach ($row->c as $cell) {
-            $ref = (string) $cell['r'];
-            preg_match('/^([A-Z]+)(\d+)$/', $ref, $m);
-            $colLetters = $m[1] ?? 'A';
-            
-            // Convertir letras de columna (A, B, C...) a índice numérico 0-based
-            $colIndexActual = 0;
-            $len = strlen($colLetters);
-            for ($i = 0; $i < $len; $i++) {
-                $colIndexActual = $colIndexActual * 26 + (ord($colLetters[$i]) - 64);
-            }
-            $colIndexActual--;
-
-            // Rellenar celdas intermedias vacías
-            while ($colIndexEsperado < $colIndexActual) {
-                $filaData[$colIndexEsperado] = '';
-                $colIndexEsperado++;
-            }
-
-            $tipo = (string) ($cell['t'] ?? '');
-            $valorRaw = (string) ($cell->v ?? '');
-
-            if ($tipo === 's') {
-                $sIndex = (int) $valorRaw;
-                $valorFinal = $sharedStrings[$sIndex] ?? '';
-            } elseif ($tipo === 'inlineStr' && isset($cell->is->t)) {
-                $valorFinal = (string) $cell->is->t;
-            } else {
-                $valorFinal = $valorRaw;
-            }
-
-            $filaData[$colIndexActual] = trim($valorFinal);
-            $colIndexEsperado = $colIndexActual + 1;
-        }
-
-        $filas[] = $filaData;
-    }
-
-    return $filas;
-}
-
-/**
- * Normaliza y compara cabeceras del archivo importado.
- */
 function esEncabezadoImportacionAlumnos(array $fila): bool
 {
     $esperados = ['matricula', 'nombre', 'apellido_paterno', 'apellido_materno', 'telefono', 'carrera', 'semestre', 'grupo', 'modalidad'];
@@ -330,11 +211,109 @@ function esEncabezadoImportacionAlumnos(array $fila): bool
 }
 
 // -----------------------------------------------------------------------------
-// Procesamiento POST de la Importación Masiva (patrón PRG)
+// Cancelación de vista previa
 // -----------------------------------------------------------------------------
-$claveFlashImportacion = 'alumnos_resultado_importacion';
-$resultadoImportacion = null;
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['accion_cancelar_previa'])) {
+    unset($_SESSION['alumnos_importacion_previa']);
+    redirigirPRG('ImportarAlumnos.php');
+}
 
+// -----------------------------------------------------------------------------
+// ETAPA 2: Confirmación de Importación (Escritura en Base de Datos con Transacción)
+// -----------------------------------------------------------------------------
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['accion_confirmar_importacion'])) {
+    $token = (string) ($_POST['csrf_token'] ?? '');
+    if (!validarCsrfAlumnos($token)) {
+        notificarError('El token de seguridad ha expirado. Por favor recargue e intente nuevamente.');
+        redirigirPRG('ImportarAlumnos.php');
+    }
+
+    $previa = $_SESSION['alumnos_importacion_previa'] ?? null;
+    $tokenConfirmacionEnviado = (string) ($_POST['token_confirmacion'] ?? '');
+
+    if (!$previa || !is_array($previa) || !hash_equals((string) ($previa['token_confirmacion'] ?? ''), $tokenConfirmacionEnviado)) {
+        notificarError('La sesión de vista previa expiró o no es válida. Por favor suba el archivo nuevamente.');
+        unset($_SESSION['alumnos_importacion_previa']);
+        redirigirPRG('ImportarAlumnos.php');
+    }
+
+    $filasValidas = (array) ($previa['filas_validas'] ?? []);
+    if (empty($filasValidas)) {
+        notificarError('No hay registros válidos para importar.');
+        unset($_SESSION['alumnos_importacion_previa']);
+        redirigirPRG('ImportarAlumnos.php');
+    }
+
+    $exitosos = 0;
+    $omitidosDuplicados = 0;
+    $erroresInsercion = [];
+
+    $stmtVerif = $pdo->prepare('SELECT COUNT(*) FROM alumnos WHERE matricula = :mat');
+    $stmtInsert = $pdo->prepare('INSERT INTO alumnos (
+        matricula, nombre, apellido_paterno, apellido_materno, correo_institucional, telefono,
+        semestre_actual, grupo_academico, id_carrera, sede_modalidad, estado, contrasena
+    ) VALUES (
+        :matricula, :nombre, :apellido_paterno, :apellido_materno, :correo_institucional, :telefono,
+        :semestre_actual, :grupo_academico, :id_carrera, :sede_modalidad, :estado, :contrasena
+    )');
+
+    $pdo->beginTransaction();
+    try {
+        foreach ($filasValidas as $item) {
+            $stmtVerif->execute([':mat' => $item['matricula']]);
+            if ((int) $stmtVerif->fetchColumn() > 0) {
+                $omitidosDuplicados++;
+                continue;
+            }
+
+            $stmtInsert->execute([
+                ':matricula'            => $item['matricula'],
+                ':nombre'               => $item['nombre'],
+                ':apellido_paterno'     => $item['apellido_paterno'],
+                ':apellido_materno'     => $item['apellido_materno'] !== '' ? $item['apellido_materno'] : null,
+                ':correo_institucional' => $item['correo_institucional'],
+                ':telefono'             => $item['telefono'],
+                ':semestre_actual'      => $item['semestre_actual'],
+                ':grupo_academico'      => $item['grupo_academico'],
+                ':id_carrera'           => $item['id_carrera'],
+                ':sede_modalidad'       => $item['sede_modalidad'],
+                ':estado'               => 'Activo',
+                ':contrasena'           => '0',
+            ]);
+            $exitosos++;
+        }
+        $pdo->commit();
+    } catch (Throwable $e) {
+        $pdo->rollBack();
+        error_log('[ImportarAlumnos] Error crítico en confirmación: ' . $e->getMessage());
+        notificarError('Ocurrió un error inesperado al registrar los alumnos en la base de datos.');
+        unset($_SESSION['alumnos_importacion_previa']);
+        redirigirPRG('ImportarAlumnos.php');
+    }
+
+    $nombreArchivo = (string) ($previa['archivo'] ?? 'archivo');
+    unset($_SESSION['alumnos_importacion_previa']);
+
+    if ($exitosos > 0) {
+        notificarCreacionExitosa('los registros de', "{$exitosos} alumnos importados");
+    } else {
+        notificarError('No se insertó ningún registro nuevo porque ya existían en la base de datos.');
+    }
+
+    $_SESSION['alumnos_resultado_importacion'] = [
+        'archivo'          => $nombreArchivo,
+        'filas_procesadas' => count($filasValidas),
+        'exitosos'         => $exitosos,
+        'duplicados'       => $omitidosDuplicados + (int) ($previa['duplicados_count'] ?? 0),
+        'errores'          => (array) ($previa['errores'] ?? []),
+    ];
+
+    redirigirPRG('ImportarAlumnos.php');
+}
+
+// -----------------------------------------------------------------------------
+// ETAPA 1: Carga y análisis del archivo (Generación de Vista Previa sin guardar)
+// -----------------------------------------------------------------------------
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['accion_importar_alumnos'])) {
     $token = (string) ($_POST['csrf_token'] ?? '');
     if (!validarCsrfAlumnos($token)) {
@@ -342,23 +321,22 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['accion_import
         redirigirPRG('ImportarAlumnos.php');
     }
 
-    if (!isset($_FILES['archivo_alumnos']) || $_FILES['archivo_alumnos']['error'] !== UPLOAD_ERR_OK) {
-        notificarError('No se seleccionó ningún archivo o ocurrió un error al subirlo.');
+    if (!isset($_FILES['archivo_alumnos'])) {
+        notificarError('No se seleccionó ningún archivo para subir.');
         redirigirPRG('ImportarAlumnos.php');
     }
 
-    $file = $_FILES['archivo_alumnos'];
-    $nombreOriginal = (string) $file['name'];
-    $tmpPath = (string) $file['tmp_name'];
-    $tamano = (int) $file['size'];
-    $extension = strtolower(pathinfo($nombreOriginal, PATHINFO_EXTENSION));
-
-    if ($tamano > 8 * 1024 * 1024) {
-        notificarError('El archivo seleccionado supera el límite máximo de 8 MB.');
+    $valArchivo = validarArchivoSubido($_FILES['archivo_alumnos'], 8388608);
+    if (!$valArchivo['valido']) {
+        notificarError($valArchivo['error'] ?? 'El archivo subido no es válido.');
         redirigirPRG('ImportarAlumnos.php');
     }
 
-    // Mapa de carreras existentes para resolución rápida por ID o nombre
+    $nombreOriginal = $valArchivo['nombre'];
+    $tmpPath = $valArchivo['ruta'];
+    $extension = $valArchivo['extension'];
+
+    // Mapa de carreras existentes para resolución rápida por ID, nombre o abreviatura
     $carrerasBD = obtenerCarreras($pdo, false);
     if (empty($carrerasBD)) {
         notificarError('No existen carreras registradas en el catálogo. Primero registre carreras para poder dar de alta alumnos.');
@@ -366,10 +344,12 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['accion_import
     }
 
     $carreraMap = [];
+    $carreraNombresMap = [];
     foreach ($carrerasBD as $c) {
         $carreraMap[(string) $c['id_carrera']] = (int) $c['id_carrera'];
         $carreraMap[mb_strtolower(trim($c['nombre_carrera']), 'UTF-8')] = (int) $c['id_carrera'];
-        // Mapeo automático de abreviaturas solicitadas
+        $carreraNombresMap[(int) $c['id_carrera']] = trim($c['nombre_carrera']);
+
         $nomUpper = mb_strtoupper(trim($c['nombre_carrera']), 'UTF-8');
         if (str_contains($nomUpper, 'SISTEMAS')) {
             $carreraMap['isc'] = (int) $c['id_carrera'];
@@ -390,65 +370,26 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['accion_import
 
     $filasRaw = [];
     try {
-        if ($extension === 'csv' || $extension === 'txt') {
-            $handle = fopen($tmpPath, 'r');
-            if (!$handle) {
-                throw new RuntimeException('No fue posible abrir el archivo CSV.');
-            }
-
-            // Detección automática de delimitador (, ; o \t)
-            $primera = fgets($handle);
-            rewind($handle);
-            $delim = ',';
-            if ($primera !== false) {
-                if (substr_count($primera, ';') > substr_count($primera, ',')) {
-                    $delim = ';';
-                } elseif (substr_count($primera, "\t") > substr_count($primera, ',')) {
-                    $delim = "\t";
-                }
-            }
-
-            // Omitir BOM si existe
-            $bom = fread($handle, 3);
-            if ($bom !== "\xEF\xBB\xBF") {
-                rewind($handle);
-            }
-
-            while (($data = fgetcsv($handle, 2000, $delim)) !== false) {
-                $filasRaw[] = $data;
-            }
-            fclose($handle);
-        } elseif ($extension === 'xlsx') {
-            $filasRaw = extraerFilasDesdeXlsx($tmpPath);
-        } else {
-            notificarError("El formato '.{$extension}' no es admitido. Debe ser un archivo CSV o Excel (XLSX).");
-            redirigirPRG('ImportarAlumnos.php');
-        }
+        $filasRaw = extraerFilasDesdeArchivo($tmpPath, $extension);
     } catch (Throwable $e) {
         error_log('[ImportarAlumnos] Error al procesar archivo: ' . $e->getMessage());
         notificarError('Ocurrió un error al leer el archivo: ' . $e->getMessage());
         redirigirPRG('ImportarAlumnos.php');
+        exit;
     }
 
-    // Procesar filas extraídas
-    $filasProcesadas = 0;
-    $exitosos = 0;
-    $duplicados = 0;
-    $fallosInsercion = 0;
+    if (empty($filasRaw)) {
+        notificarError("El archivo '{$nombreOriginal}' está vacío o no contiene filas con datos.");
+        redirigirPRG('ImportarAlumnos.php');
+    }
+
+    $filasValidas = [];
+    $duplicadosBD = [];
     $erroresFilas = [];
+    $matriculasVistasEnArchivo = [];
     $primerFilaEvaluada = false;
 
-    // Sentencias preparadas para inserción de alumnos
     $stmtVerif = $pdo->prepare('SELECT COUNT(*) FROM alumnos WHERE matricula = :mat');
-    $stmtInsert = $pdo->prepare('INSERT INTO alumnos (
-        matricula, nombre, apellido_paterno, apellido_materno, correo_institucional, telefono,
-        semestre_actual, grupo_academico, id_carrera, sede_modalidad, estado, contrasena
-    ) VALUES (
-        :matricula, :nombre, :apellido_paterno, :apellido_materno, :correo_institucional, :telefono,
-        :semestre_actual, :grupo_academico, :id_carrera, :sede_modalidad, :estado, :contrasena
-    )');
-
-    $pdo->beginTransaction();
 
     foreach ($filasRaw as $numFila => $fila) {
         // Ignorar filas totalmente vacías
@@ -456,7 +397,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['accion_import
             continue;
         }
 
-        // Detectar si la primera fila es encabezado
         if (!$primerFilaEvaluada) {
             $primerFilaEvaluada = true;
             if (esEncabezadoImportacionAlumnos($fila)) {
@@ -465,14 +405,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['accion_import
         }
 
         $numLineaReal = $numFila + 1;
-        $filasProcesadas++;
-
         $mat = strtoupper(trim((string) ($fila[0] ?? '')));
         $nom = trim((string) ($fila[1] ?? ''));
         $apPat = trim((string) ($fila[2] ?? ''));
         $apMat = trim((string) ($fila[3] ?? ''));
 
-        // Detección flexible: 10 columnas (con correo_institucional) o 9 columnas (sin correo)
         $tieneColumnaCorreo = count($fila) >= 10 || (isset($fila[4]) && strpos((string) $fila[4], '@') !== false);
         if ($tieneColumnaCorreo) {
             $correo = trim((string) ($fila[4] ?? ''));
@@ -490,14 +427,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['accion_import
             $modalidad = trim((string) ($fila[8] ?? 'Escolarizado'));
         }
 
-        // Si correo está vacío, generar por defecto <matricula>@itsjc.edu.mx
         if ($correo === '' && $mat !== '') {
             $correo = strtolower($mat) . '@itsjc.edu.mx';
         }
 
-        // 1. Validaciones
         $filaErrores = [];
 
+        // Validación de Matrícula
         if ($mat === '') {
             $filaErrores[] = 'Matrícula ausente';
         } elseif (mb_strlen($mat, 'UTF-8') < 3 || mb_strlen($mat, 'UTF-8') > 30) {
@@ -506,6 +442,16 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['accion_import
             $filaErrores[] = 'Matrícula solo debe contener caracteres alfanuméricos y guiones';
         }
 
+        // Duplicados dentro del mismo archivo
+        if ($mat !== '') {
+            if (isset($matriculasVistasEnArchivo[$mat])) {
+                $filaErrores[] = "Matrícula repetida dentro del archivo (ya listada en fila {$matriculasVistasEnArchivo[$mat]})";
+            } else {
+                $matriculasVistasEnArchivo[$mat] = $numLineaReal;
+            }
+        }
+
+        // Nombre y Apellidos
         if ($nom === '') {
             $filaErrores[] = 'Nombre obligatorio';
         } elseif (mb_strlen($nom, 'UTF-8') > 80) {
@@ -518,12 +464,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['accion_import
             $filaErrores[] = 'Apellido paterno excede 60 caracteres';
         }
 
-        if ($apMat === '') {
-            $filaErrores[] = 'Apellido materno obligatorio';
-        } elseif (mb_strlen($apMat, 'UTF-8') > 60) {
+        if ($apMat !== '' && mb_strlen($apMat, 'UTF-8') > 60) {
             $filaErrores[] = 'Apellido materno excede 60 caracteres';
         }
 
+        // Correo Institucional
         if ($correo === '') {
             $filaErrores[] = 'Correo institucional obligatorio';
         } elseif (mb_strlen($correo, 'UTF-8') > 100) {
@@ -534,6 +479,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['accion_import
             $filaErrores[] = 'Correo institucional debe terminar en @itsjc.edu.mx';
         }
 
+        // Teléfono (10 dígitos)
         if ($tel === '') {
             $filaErrores[] = 'Teléfono obligatorio';
         } else {
@@ -549,100 +495,84 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['accion_import
         $carreraKey = mb_strtolower($carreraRaw, 'UTF-8');
         $idCarreraResuelta = $carreraMap[$carreraRaw] ?? $carreraMap[$carreraKey] ?? null;
         if ($idCarreraResuelta === null) {
-            $filaErrores[] = "Carrera '{$carreraRaw}' no encontrada en el catálogo institucional";
+            $filaErrores[] = "Carrera '{$carreraRaw}' no encontrada en el catálogo";
         }
 
-        // Semestre (Obligatorio: entero de 1 a 9)
+        // Semestre (entero de 1 a 9)
         $semestre = 1;
         if ($semRaw === '') {
             $filaErrores[] = 'Semestre obligatorio';
         } elseif (!preg_match('/^\d+$/', (string) $semRaw)) {
-            $filaErrores[] = 'Semestre debe ser un número entero entre 1 y 9';
+            $filaErrores[] = 'Semestre debe ser un número entero de 1 a 9';
         } else {
             $semestre = (int) $semRaw;
             if ($semestre < 1 || $semestre > 9) {
-                $filaErrores[] = 'Semestre debe ser un número entero entre 1 y 9';
+                $filaErrores[] = 'Semestre debe ser entre 1 y 9';
             }
         }
 
-        // Grupo (Obligatorio)
+        // Grupo
         if ($gpo === '') {
-            $filaErrores[] = 'Grupo académico de origen obligatorio';
+            $filaErrores[] = 'Grupo académico obligatorio';
         } elseif (mb_strlen($gpo, 'UTF-8') > 30) {
             $filaErrores[] = 'Grupo excede 30 caracteres';
         }
 
-        // Modalidad (Obligatoria: Escolarizado o Sabatino)
+        // Modalidad
         if ($modalidad === '') {
-            $filaErrores[] = 'Modalidad obligatoria';
+            $modalidad = 'Escolarizado';
         } elseif (!in_array($modalidad, ['Escolarizado', 'Sabatino'], true)) {
             $filaErrores[] = "Modalidad '{$modalidad}' no válida (debe ser Escolarizado o Sabatino)";
         }
 
         if (!empty($filaErrores)) {
-            $erroresFilas[] = "Fila {$numLineaReal} ({$mat}): " . implode(', ', $filaErrores);
+            $erroresFilas[] = "Fila {$numLineaReal} (" . ($mat ?: 'S/M') . '): ' . implode(', ', $filaErrores);
             continue;
         }
 
-        // 2. Verificar existencia de matrícula
+        // Verificar duplicados en base de datos
         $stmtVerif->execute([':mat' => $mat]);
         if ((int) $stmtVerif->fetchColumn() > 0) {
-            $duplicados++;
+            $duplicadosBD[] = "Fila {$numLineaReal} ({$mat} - {$nom} {$apPat}): Ya existe en el catálogo";
             continue;
         }
 
-        // 3. Inserción
-        try {
-            $stmtInsert->execute([
-                ':matricula'            => $mat,
-                ':nombre'               => $nom,
-                ':apellido_paterno'     => $apPat,
-                ':apellido_materno'     => $apMat !== '' ? $apMat : null,
-                ':correo_institucional' => $correo,
-                ':telefono'             => $tel,
-                ':semestre_actual'      => $semestre,
-                ':grupo_academico'      => $gpo,
-                ':id_carrera'           => $idCarreraResuelta,
-                ':sede_modalidad'       => $modalidad,
-                ':estado'               => 'Activo',
-                ':contrasena'           => '0',
-            ]);
-            $exitosos++;
-        } catch (Throwable $e) {
-            $fallosInsercion++;
-            error_log('[ImportarAlumnos] Fallo inserción fila ' . $numLineaReal . ': ' . $e->getMessage());
-            $erroresFilas[] = "Fila {$numLineaReal} ({$mat}): Error al guardar en base de datos";
-        }
+        $filasValidas[] = [
+            'fila_numero'          => $numLineaReal,
+            'matricula'            => $mat,
+            'nombre'               => $nom,
+            'apellido_paterno'     => $apPat,
+            'apellido_materno'     => $apMat,
+            'nombre_completo'      => trim("{$nom} {$apPat} {$apMat}"),
+            'correo_institucional' => $correo,
+            'telefono'             => $tel,
+            'id_carrera'           => $idCarreraResuelta,
+            'nombre_carrera'       => $carreraNombresMap[$idCarreraResuelta] ?? 'Carrera #' . $idCarreraResuelta,
+            'semestre_actual'      => $semestre,
+            'grupo_academico'      => $gpo,
+            'sede_modalidad'       => $modalidad,
+        ];
     }
 
-    $pdo->commit();
-
-    // Notificaciones y resumen Flash
-    if ($exitosos > 0) {
-        notificarCreacionExitosa('los registros de', "{$exitosos} alumnos importados");
-    } elseif ($duplicados > 0 && empty($erroresFilas)) {
-        notificarError('No se importaron alumnos porque todas las matrículas ya existían en el sistema.');
-    } else {
-        notificarError('No se pudo registrar ningún alumno del archivo.');
-    }
-
-    $_SESSION[$claveFlashImportacion] = [
-        'archivo'           => $nombreOriginal,
-        'filas_procesadas'  => $filasProcesadas,
-        'exitosos'          => $exitosos,
-        'duplicados'        => $duplicados,
-        'fallos_insercion'  => $fallosInsercion,
-        'errores'           => $erroresFilas,
+    $_SESSION['alumnos_importacion_previa'] = [
+        'token_confirmacion' => bin2hex(random_bytes(16)),
+        'archivo'            => $nombreOriginal,
+        'filas_validas'      => $filasValidas,
+        'duplicados_count'   => count($duplicadosBD),
+        'duplicados'         => $duplicadosBD,
+        'errores_count'      => count($erroresFilas),
+        'errores'            => $erroresFilas,
     ];
 
     redirigirPRG('ImportarAlumnos.php');
 }
 
-// Recuperar resultado previo si existe en sesión
-if (isset($_SESSION[$claveFlashImportacion]) && is_array($_SESSION[$claveFlashImportacion])) {
-    $resultadoImportacion = $_SESSION[$claveFlashImportacion];
-}
-unset($_SESSION[$claveFlashImportacion]);
+// Recuperar vista previa si existe en sesión
+$vistaPrevia = $_SESSION['alumnos_importacion_previa'] ?? null;
+
+// Recuperar resultado posterior si existe en sesión
+$resultadoImportacion = $_SESSION['alumnos_resultado_importacion'] ?? null;
+unset($_SESSION['alumnos_resultado_importacion']);
 
 $carreras = obtenerCarreras($pdo);
 $tokenCsrf = obtenerCsrfTokenAlumnos();
@@ -755,8 +685,109 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCoordinador
 
         <?php renderizarContenedorNotificaciones(); ?>
 
-        <!-- Resumen de Importación Previa -->
-        <?php if ($resultadoImportacion !== null): ?>
+        <!-- ==============================================================
+             VISTA PREVIA DE IMPORTACIÓN (ETAPA 1 RESULTADO)
+             ============================================================== -->
+        <?php if ($vistaPrevia !== null): ?>
+          <?php
+          $filasValidasPrev = (array) ($vistaPrevia['filas_validas'] ?? []);
+          $totalValidas = count($filasValidasPrev);
+          $totalOmitidas = (int) ($vistaPrevia['duplicados_count'] ?? 0);
+          $totalErrores = (int) ($vistaPrevia['errores_count'] ?? 0);
+          $nombreArch = (string) ($vistaPrevia['archivo'] ?? 'archivo');
+          ?>
+          <section class="ia-card" style="margin-bottom: 2rem; border-color: #fbcfe8;">
+            <header class="ia-card-header" style="border-bottom: 1px solid #fbcfe8; padding-bottom: 1rem;">
+              <span class="ia-card-badge" style="background: #fdf2f8; color: #be185d;">Etapa de Vista Previa</span>
+              <h3>Vista Previa de Importación: <?= htmlspecialchars($nombreArch, ENT_QUOTES, 'UTF-8') ?></h3>
+              <p>Revise el balance de registros antes de guardar en la base de datos. Ningún dato ha sido insertado aún.</p>
+            </header>
+
+            <div class="ia-stats-grid" style="margin: 1.5rem 0;">
+              <div class="ia-stat-card success">
+                <span class="ia-stat-num"><?= $totalValidas ?></span>
+                <span class="ia-stat-lbl">Válidos para Importar</span>
+              </div>
+              <div class="ia-stat-card warning">
+                <span class="ia-stat-num"><?= $totalOmitidas ?></span>
+                <span class="ia-stat-lbl">Omitidos (Ya existían)</span>
+              </div>
+              <div class="ia-stat-card error">
+                <span class="ia-stat-num"><?= $totalErrores ?></span>
+                <span class="ia-stat-lbl">Filas con Errores</span>
+              </div>
+            </div>
+
+            <?php if ($totalValidas > 0): ?>
+              <div style="margin: 1rem 0;">
+                <h4 style="margin: 0 0 0.5rem; color: #0f172a; font-size: 0.95rem;">Registros listos para registrarse (Primeros <?= min(20, $totalValidas) ?> de <?= $totalValidas ?>):</h4>
+                <div class="ia-table-wrap" style="max-height: 320px; overflow-y: auto;">
+                  <table class="ia-table">
+                    <thead>
+                      <tr>
+                        <th>#</th>
+                        <th>Matrícula</th>
+                        <th>Nombre Completo</th>
+                        <th>Correo Institucional</th>
+                        <th>Teléfono</th>
+                        <th>Carrera</th>
+                        <th>Semestre</th>
+                        <th>Grupo</th>
+                        <th>Modalidad</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <?php foreach (array_slice($filasValidasPrev, 0, 20) as $fVal): ?>
+                        <tr>
+                          <td><strong>#<?= (int) $fVal['fila_numero'] ?></strong></td>
+                          <td><code><?= htmlspecialchars($fVal['matricula'], ENT_QUOTES, 'UTF-8') ?></code></td>
+                          <td><?= htmlspecialchars($fVal['nombre_completo'], ENT_QUOTES, 'UTF-8') ?></td>
+                          <td><?= htmlspecialchars($fVal['correo_institucional'], ENT_QUOTES, 'UTF-8') ?></td>
+                          <td><?= htmlspecialchars($fVal['telefono'], ENT_QUOTES, 'UTF-8') ?></td>
+                          <td><?= htmlspecialchars($fVal['nombre_carrera'], ENT_QUOTES, 'UTF-8') ?></td>
+                          <td><?= (int) $fVal['semestre_actual'] ?>°</td>
+                          <td><?= htmlspecialchars($fVal['grupo_academico'], ENT_QUOTES, 'UTF-8') ?></td>
+                          <td><?= htmlspecialchars($fVal['sede_modalidad'], ENT_QUOTES, 'UTF-8') ?></td>
+                        </tr>
+                      <?php endforeach; ?>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            <?php endif; ?>
+
+            <?php if (!empty($vistaPrevia['errores'])): ?>
+              <details class="ia-error-details" style="margin: 1rem 0;">
+                <summary style="cursor: pointer; font-weight: 600; color: #991b1b;">
+                  Ver detalle de filas con error rechazadas (<?= $totalErrores ?>)
+                </summary>
+                <ul class="ia-error-list" style="margin-top: 0.5rem;">
+                  <?php foreach ($vistaPrevia['errores'] as $err): ?>
+                    <li><?= htmlspecialchars($err, ENT_QUOTES, 'UTF-8') ?></li>
+                  <?php endforeach; ?>
+                </ul>
+              </details>
+            <?php endif; ?>
+
+            <div class="ia-actions" style="margin-top: 1.5rem; justify-content: flex-end; gap: 1rem;">
+              <form action="ImportarAlumnos.php" method="POST" style="display: inline-flex; gap: 1rem;">
+                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($tokenCsrf, ENT_QUOTES, 'UTF-8') ?>">
+                <button type="submit" name="accion_cancelar_previa" class="ia-btn-secundario">
+                  Descartar y subir otro archivo
+                </button>
+                <?php if ($totalValidas > 0): ?>
+                  <input type="hidden" name="token_confirmacion" value="<?= htmlspecialchars((string) ($vistaPrevia['token_confirmacion'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
+                  <button type="submit" name="accion_confirmar_importacion" class="ia-btn-submit">
+                    Confirmar e Importar <?= $totalValidas ?> Alumnos
+                  </button>
+                <?php endif; ?>
+              </form>
+            </div>
+          </section>
+        <?php endif; ?>
+
+        <!-- Resumen de Importación Previa Exitosa -->
+        <?php if ($resultadoImportacion !== null && $vistaPrevia === null): ?>
           <?php
           $exitosos = (int) ($resultadoImportacion['exitosos'] ?? 0);
           $duplicados = (int) ($resultadoImportacion['duplicados'] ?? 0);
@@ -765,14 +796,28 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCoordinador
           ?>
           <section class="ia-alert <?= $claseAlerta ?>" id="alertaImportacionAlumnos" role="status" aria-live="polite">
             <div class="ia-alert-head">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-                <polyline points="22 4 12 14.01 9 11.01"></polyline>
-              </svg>
+              <?php if ($exitosos > 0): ?>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                  <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                </svg>
+              <?php else: ?>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="12" y1="8" x2="12" y2="12"></line>
+                  <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                </svg>
+              <?php endif; ?>
               <h3>Resumen de procesamiento: <?= htmlspecialchars((string) $resultadoImportacion['archivo'], ENT_QUOTES, 'UTF-8') ?></h3>
               <button type="button" class="ia-alert-close-btn" data-dismiss-alert aria-label="Cerrar resultado de importación" title="Cerrar mensaje">&times;</button>
             </div>
-            <p>El archivo fue procesado con éxito. A continuación se detalla el balance de los registros evaluados:</p>
+            <?php if ($exitosos > 0): ?>
+              <p>El archivo fue procesado con éxito. A continuación se detalla el balance de los registros evaluados:</p>
+            <?php elseif (($resultadoImportacion['filas_procesadas'] ?? 0) === 0): ?>
+              <p>El archivo no contiene filas de alumnos para procesar (únicamente encabezados o celdas vacías). Asegúrese de llenar la plantilla con los datos correspondientes antes de subirla:</p>
+            <?php else: ?>
+              <p>No se pudo dar de alta a ningún alumno del archivo evaluado. Revise el balance y el detalle de observaciones a continuación:</p>
+            <?php endif; ?>
 
             <div class="ia-stats-grid">
               <div class="ia-stat-card success">
@@ -816,7 +861,7 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCoordinador
 
             <div class="ia-dropzone" id="dropzoneAlumnos" tabindex="0" role="button" aria-label="Zona de arrastre de archivo">
               <input type="file" id="inputArchivoAlumnos" name="archivo_alumnos" class="ia-file-input"
-                accept=".csv,.xlsx,.xls,.txt,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required>
+                accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required>
 
               <div id="dropzoneEmpty">
                 <div class="ia-dropzone-icon">
@@ -870,8 +915,8 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCoordinador
             <div class="ia-guide">
               <div class="ia-guide-header">
                 <h4>Estructura requerida de columnas en el archivo</h4>
-                <div class="ia-template-actions">
-                  <a href="ImportarAlumnos.php?plantilla=xlsx" class="ia-btn-template xlsx" title="Descargar plantilla de Excel con ejemplos">
+                <div class="ia-template-btns">
+                  <a href="ImportarAlumnos.php?plantilla=xlsx" class="ia-btn-template xlsx" title="Descargar plantilla Excel (.xlsx)">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                       <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                       <polyline points="7 10 12 15 17 10"></polyline>
@@ -879,7 +924,7 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCoordinador
                     </svg>
                     Plantilla Excel (.xlsx)
                   </a>
-                  <a href="ImportarAlumnos.php?plantilla=csv" class="ia-btn-template csv" title="Descargar plantilla CSV con ejemplos">
+                  <a href="ImportarAlumnos.php?plantilla=csv" class="ia-btn-template csv" title="Descargar plantilla CSV (.csv)">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                       <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                       <polyline points="7 10 12 15 17 10"></polyline>
@@ -896,86 +941,74 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCoordinador
                     <tr>
                       <th>Columna</th>
                       <th>Estado</th>
-                      <th>Descripción y Requisitos</th>
-                      <th>Ejemplo</th>
+                      <th>Tipo de Dato / Restricción</th>
                     </tr>
                   </thead>
                   <tbody>
                     <tr>
-                      <td><code>Matricula</code></td>
+                      <td><code>MATRÍCULA</code></td>
                       <td><span class="ia-badge-req">Obligatorio</span></td>
-                      <td>Clave única institucional</td>
-                      <td>22180024</td>
+                      <td>Alfanumérico único institucional (3 a 30 caracteres).</td>
                     </tr>
                     <tr>
-                      <td><code>Nombre</code></td>
+                      <td><code>NOMBRE</code></td>
                       <td><span class="ia-badge-req">Obligatorio</span></td>
-                      <td>Nombre(s)</td>
-                      <td>Juan Carlos</td>
+                      <td>Nombre(s) del estudiante (máximo 80 caracteres).</td>
                     </tr>
                     <tr>
-                      <td><code>Apellido Paterno</code></td>
+                      <td><code>APELLIDO PATERNO</code></td>
                       <td><span class="ia-badge-req">Obligatorio</span></td>
-                      <td>Primer apellido del Alumno</td>
-                      <td>Pérez</td>
+                      <td>Primer apellido del estudiante (máximo 60 caracteres).</td>
                     </tr>
                     <tr>
-                      <td><code>Apellido Materno</code></td>
-                      <td><span class="ia-badge-req">Obligatorio</span></td>
-                      <td>Segundo apellido del Alumno</td>
-                      <td>Gómez</td>
+                      <td><code>APELLIDO MATERNO</code></td>
+                      <td><span class="ia-badge-opt">Opcional</span></td>
+                      <td>Segundo apellido del estudiante (máximo 60 caracteres).</td>
                     </tr>
                     <tr>
-                      <td><code>Correo Institucional</code></td>
+                      <td><code>CORREO INSTITUCIONAL</code></td>
                       <td><span class="ia-badge-req">Obligatorio</span></td>
-                      <td>Correo institucional del alumno (@itsjc.edu.mx)</td>
-                      <td>juanperez@itsjc.edu.mx</td>
+                      <td>Correo institucional oficial terminado en <code>@itsjc.edu.mx</code>.</td>
                     </tr>
                     <tr>
-                      <td><code>Telefono</code></td>
+                      <td><code>TELÉFONO</code></td>
                       <td><span class="ia-badge-req">Obligatorio</span></td>
-                      <td>Número telefónico de contacto</td>
-                      <td>972-109-2920</td>
+                      <td>Teléfono a 10 dígitos sin código de país +52.</td>
                     </tr>
                     <tr>
-                      <td><code>Carrera</code></td>
+                      <td><code>CARRERA</code></td>
                       <td><span class="ia-badge-req">Obligatorio</span></td>
-                      <td>Nombre de la Carrera</td>
-                      <td>Ingeniería en Sistemas</td>
+                      <td>Nombre o sigla institucional (ISC, IGEM, IAGR, LMVZ, IGF).</td>
                     </tr>
                     <tr>
-                      <td><code>Semestre</code></td>
+                      <td><code>SEMESTRE</code></td>
                       <td><span class="ia-badge-req">Obligatorio</span></td>
-                      <td>Semestre actual del Alumno</td>
-                      <td>3</td>
+                      <td>Número entero entre 1 y 9.</td>
                     </tr>
                     <tr>
-                      <td><code>Grupo</code></td>
+                      <td><code>GRUPO</code></td>
                       <td><span class="ia-badge-req">Obligatorio</span></td>
-                      <td>Grupo académico del Alumno</td>
-                      <td>702 - E</td>
+                      <td>Grupo académico de origen (máximo 30 caracteres).</td>
                     </tr>
                     <tr>
-                      <td><code>Modalidad</code></td>
+                      <td><code>MODALIDAD</code></td>
                       <td><span class="ia-badge-req">Obligatorio</span></td>
-                      <td>Modalidad de cursado</td>
-                      <td>Escolarizado</td>
+                      <td>Modalidad académica: <code>Escolarizado</code> o <code>Sabatino</code>.</td>
                     </tr>
                   </tbody>
                 </table>
               </div>
             </div>
 
-            <!-- Botones de Acción -->
+            <!-- Botón de Envío -->
             <div class="ia-actions">
-              <a href="Index.php" class="ia-btn-secundario">Cancelar</a>
-              <button type="submit" class="ia-btn-submit" id="btnProcesarImportacion" disabled>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <button type="submit" class="ia-btn-submit" id="btnSubmitImportacion">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                   <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                   <polyline points="17 8 12 3 7 8"></polyline>
                   <line x1="12" y1="3" x2="12" y2="15"></line>
                 </svg>
-                <span>Procesar Importación de Alumnos</span>
+                Analizar y Ver Vista Previa
               </button>
             </div>
           </form>
@@ -989,4 +1022,5 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCoordinador
   <script src="../../assets/js/coordinador/global/panel_coordinador.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/global/panel_coordinador.js') ?>"></script>
   <script src="../../assets/js/coordinador/importar_alumnos.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/importar_alumnos.js') ?>"></script>
 </body>
+
 </html>

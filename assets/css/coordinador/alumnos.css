@@ -1400,21 +1400,79 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.85rem;
-  padding: 1rem 1.25rem 0;
-  color: var(--text-muted);
+  gap: 1.25rem;
+  padding: 1.1rem 1.25rem 0.5rem;
+  font-size: 0.88rem;
+}
+
+.paginacion-alumnos .pag-indicador {
+  color: var(--text-muted, #94a3b8);
   font-size: 0.86rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
 }
 
-.paginacion-alumnos a {
-  color: var(--primary, #db2777);
+.paginacion-alumnos .pag-indicador strong {
+  color: var(--text-main, #f8fafc);
   font-weight: 700;
-  text-decoration: none;
 }
 
-.paginacion-alumnos a:hover,
-.paginacion-alumnos a:focus-visible {
-  text-decoration: underline;
+/* Botón estilo Pill / Cápsula ovalada con borde negro/acento */
+.paginacion-alumnos .pag-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.35rem 1rem;
+  height: 32px;
+  border-radius: 9999px;
+  border: 1.5px solid #1e293b;
+  background-color: #ffffff;
+  color: #0f172a;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+  user-select: none;
+}
+
+.paginacion-alumnos a.pag-btn:hover {
+  background-color: var(--primary, #db2777);
+  border-color: var(--primary, #db2777);
+  color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(219, 39, 119, 0.28);
+}
+
+.paginacion-alumnos a.pag-btn:active {
+  transform: translateY(0);
+}
+
+.paginacion-alumnos .pag-btn svg {
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.paginacion-alumnos a.pag-btn-prev:hover svg {
+  transform: translateX(-2px);
+}
+
+.paginacion-alumnos a.pag-btn-next:hover svg {
+  transform: translateX(2px);
+}
+
+.paginacion-alumnos .pag-btn.disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+  pointer-events: none;
+  background-color: transparent;
+  border-color: rgba(148, 163, 184, 0.3);
+  color: var(--text-muted, #94a3b8);
+  box-shadow: none;
 }
 
 /* --------------------------------------------------------------------------
