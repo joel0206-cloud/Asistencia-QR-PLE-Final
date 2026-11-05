@@ -62,8 +62,10 @@ $cursosActivos = \Ple\Fachadas\Curso::obtenerPorDocente($pdo, $numeroDocente);
 
     <div class="ple-content-area">
         <main class="ple-main-content">
-            <h2>Mis grupos activos</h2>
-            <p class="ple-subtitle">Selecciona un grupo para gestionar sus actividades.</p>
+            <div class="banner-header-azul">
+                <h2>Mis grupos activos</h2>
+                <p>Selecciona un grupo para gestionar sus actividades.</p>
+            </div>
 
             <div class="ple-main-layout">
                 <!-- Columna Izquierda (1fr): Grid Dinámico de Tarjetas de Curso -->

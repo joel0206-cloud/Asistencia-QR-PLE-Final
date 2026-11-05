@@ -517,6 +517,32 @@ body.sidebar-collapsed .ple-logout-link span {
   opacity: 0.9;
 }
 
+/* Banner azul reutilizable para los encabezados de las páginas principales
+   (Inicio, Calificaciones generales, etc.). Mismo estilo que .ple-aula-banner. */
+.banner-header-azul {
+  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+  color: #ffffff;
+  border-radius: 12px;
+  padding: 2rem;
+  margin-bottom: 2rem;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+}
+
+.ple-main-content .banner-header-azul h1,
+.ple-main-content .banner-header-azul h2 {
+  margin: 0 0 0.4rem 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.ple-main-content .banner-header-azul p {
+  margin: 0;
+  font-size: 0.95rem;
+  color: #ffffff;
+  opacity: 0.9;
+}
+
 /* =========================================================================
    Complementos del Modal "Crear Tema" (Textarea, Number y Acciones)
    ========================================================================= */
@@ -1156,7 +1182,8 @@ body.sidebar-collapsed .ple-logout-link span {
   gap: 1.5rem;
 }
 
-.ple-tab-btn {
+.ple-tab-btn,
+.ple-tab-link {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
@@ -1173,7 +1200,8 @@ body.sidebar-collapsed .ple-logout-link span {
   transition: color 0.2s ease, border-color 0.2s ease;
 }
 
-.ple-tab-btn:hover {
+.ple-tab-btn:hover,
+.ple-tab-link:hover {
   color: #0f172a;
 }
 
@@ -1601,4 +1629,225 @@ body.sidebar-collapsed .ple-logout-link span {
 .ple-btn-outline-danger:hover {
   background-color: #fef2f2;
   color: #b91c1c;
+}
+
+
+/* =========================================================================
+   Acta de Calificaciones Generales (RF7-5) - Tabla corporativa / educativa
+   ========================================================================= */
+.ple-solo-print {
+  display: none;
+}
+
+.ple-acta-acciones {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.ple-acta-acciones-botones {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.ple-acta-leyenda {
+  margin: 0;
+  font-size: 0.82rem;
+  color: #64748b;
+}
+
+/* Contenedor con scroll horizontal */
+.ple-acta-wrapper {
+  overflow-x: auto;
+  background-color: #ffffff;
+  border: 1px solid #e0e0e0;
+  border-radius: 12px;
+}
+
+/* Tabla: ancho completo y bordes colapsados */
+.ple-acta-tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  color: #1e293b;
+}
+
+/* Celdas: padding de 12px, borde inferior sutil y texto a la izquierda */
+.ple-acta-tabla th,
+.ple-acta-tabla td {
+  padding: 12px;
+  border-bottom: 1px solid #e0e0e0;
+  text-align: left;
+  white-space: nowrap;
+}
+
+/* Cabeceras: fondo tenue y peso 600 */
+.ple-acta-tabla thead th {
+  background-color: #f8f9fa;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+/* Fila 1: unidades (agrupan tareas con colspan) */
+.ple-acta-tabla thead th.ple-acta-th-unidad {
+  text-align: center;
+  background-color: #eef6fc;
+  color: #0369a1;
+  border-left: 1px solid #e0e0e0;
+}
+
+/* Fila 2: nombres de tareas compactados (Tarea N) */
+.ple-acta-tabla thead th.ple-acta-th-tarea {
+  text-align: center;
+  min-width: 80px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #475569;
+  cursor: help;
+  padding: 10px 8px;
+}
+
+.ple-acta-tabla thead th.ple-acta-th-tarea .ple-acta-tarea-pond,
+.ple-acta-tabla thead th.ple-acta-th-tarea small {
+  display: block;
+  font-weight: 500;
+  color: #0284c7;
+  font-size: 0.75rem;
+  margin-top: 2px;
+}
+
+/* Celdas de calificaciones centradas y uniformes (libro de calificaciones) */
+.ple-acta-tabla td.ple-acta-celda-nota {
+  text-align: center;
+  min-width: 80px;
+  font-variant-numeric: tabular-nums;
+  padding: 10px 8px;
+}
+
+/* Cabecera y celda de Promedio Final */
+.ple-acta-tabla thead th.ple-acta-th-promedio,
+.ple-acta-tabla td.ple-acta-col-promedio {
+  text-align: center;
+  min-width: 90px;
+}
+
+/* Primera columna congelada (nombre del alumno) */
+.ple-acta-tabla .ple-acta-col-alumno {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background-color: white;
+  min-width: 220px;
+  border-right: 1px solid #e0e0e0;
+  /* Con border-collapse el borde se pierde al hacer scroll; la sombra lo mantiene visible */
+  box-shadow: inset -1px 0 0 #e0e0e0;
+}
+
+.ple-acta-tabla thead .ple-acta-col-alumno {
+  z-index: 2;
+  background-color: #f8f9fa;
+}
+
+.ple-acta-alumno-matricula {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: #94a3b8;
+}
+
+.ple-acta-sin-nota {
+  color: #cbd5e1;
+}
+
+/* Hover de fila (sin pisar los colores de aprobado / reprobado) */
+.ple-acta-tabla tbody tr:hover td:not(.aprobado):not(.reprobado) {
+  background-color: #f8f9fa;
+}
+
+/* Promedio final resaltado */
+.ple-acta-tabla td.aprobado,
+.aprobado {
+  background-color: #e8f5e9;
+  color: #1b5e20;
+  font-weight: 700;
+}
+
+.ple-acta-tabla td.reprobado,
+.reprobado {
+  background-color: #fdecea;
+  color: #b71c1c;
+  font-weight: 700;
+}
+
+/* =========================================================================
+   Impresión / PDF nativo (window.print): solo queda la tabla al 100%
+   ========================================================================= */
+@media print {
+  @page {
+    size: landscape;
+    margin: 12mm;
+  }
+
+  .ple-topbar,
+  .ple-sidebar,
+  .ple-sidebar-overlay,
+  .ple-no-print {
+    display: none !important;
+  }
+
+  body {
+    display: block !important;
+    background: #ffffff !important;
+  }
+
+  .ple-content-area {
+    display: block !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .ple-main-content {
+    padding: 0 !important;
+  }
+
+  .ple-solo-print {
+    display: block;
+    margin-bottom: 0.75rem;
+  }
+
+  .ple-acta-wrapper {
+    overflow: visible !important;
+    border: none;
+    border-radius: 0;
+  }
+
+  .ple-acta-tabla {
+    width: 100% !important;
+    min-width: 0 !important;
+    font-size: 0.72rem;
+  }
+
+  .ple-acta-tabla th,
+  .ple-acta-tabla td {
+    padding: 0.35rem 0.45rem;
+    white-space: normal;
+  }
+
+  .ple-acta-tabla .ple-acta-col-alumno {
+    position: static;
+    min-width: 0;
+  }
+
+  .ple-acta-tabla .ple-acta-th-unidad,
+  .ple-acta-tabla thead th,
+  .aprobado,
+  .reprobado {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
 }

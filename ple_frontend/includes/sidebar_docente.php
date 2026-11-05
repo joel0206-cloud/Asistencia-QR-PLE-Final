@@ -10,13 +10,17 @@
  */
 
 declare(strict_types=1);
+
+// Resaltado del enlace activo según la página en ejecución
+$paginaActualPle        = basename((string) ($_SERVER['SCRIPT_NAME'] ?? ''));
+$esModuloCalificaciones = in_array($paginaActualPle, ['lista_calificaciones.php', 'calificaciones.php'], true);
 ?>
 <aside class="ple-sidebar" aria-label="Navegación principal del Portal Docente PLE">
   <nav class="ple-sidebar-nav">
     <ul class="ple-nav-list">
       <!-- 1. Inicio (Casa) -->
       <li class="ple-nav-item">
-        <a href="index.php" class="ple-nav-link active" title="Inicio">
+        <a href="index.php" class="ple-nav-link <?= $esModuloCalificaciones ? '' : 'active' ?>" title="Inicio">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
@@ -38,9 +42,10 @@ declare(strict_types=1);
         </a>
       </li>
 
-      <!-- 3. Tareas pendientes (Lista con Check) -->
+      <!-- 3. Calificaciones (módulo independiente: lista de cursos -> Acta) -->
       <li class="ple-nav-item">
-        <a href="index.php#tareas-pendientes" class="ple-nav-link" title="Tareas pendientes">
+        <a href="lista_calificaciones.php" class="ple-nav-link <?= $esModuloCalificaciones ? 'active' : '' ?>"
+          title="Calificaciones">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M9 11l3 3L22 4"></path>
