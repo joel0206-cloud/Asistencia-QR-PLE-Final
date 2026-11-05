@@ -1512,6 +1512,75 @@ body.sidebar-collapsed .ple-logout-link span {
   border: 1px solid #bbf7d0;
 }
 
+.ple-badge-estado-alumno.calificado {
+  background-color: #e0f2fe;
+  color: #0284c7;
+  border: 1px solid #bae6fd;
+}
+
+/* Tarjeta de Calificación y Retroalimentación en la Vista del Alumno */
+.ple-calificacion-alumno-card {
+  background-color: #f0f9ff;
+  border: 1px solid #bae6fd;
+  border-radius: 10px;
+  padding: 1rem 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.ple-calificacion-alumno-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.ple-calificacion-alumno-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #0369a1;
+}
+
+.ple-calificacion-alumno-nota {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #0284c7;
+}
+
+.ple-calificacion-alumno-nota small {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.ple-calificacion-alumno-feedback {
+  background-color: #ffffff;
+  border: 1px solid #e0f2fe;
+  border-radius: 8px;
+  padding: 0.65rem 0.85rem;
+  font-size: 0.85rem;
+  color: #334155;
+}
+
+.ple-calificacion-alumno-feedback strong {
+  display: block;
+  font-size: 0.78rem;
+  color: #0284c7;
+  margin-bottom: 0.25rem;
+}
+
+.ple-calificacion-alumno-feedback p {
+  margin: 0;
+  line-height: 1.45;
+  white-space: pre-line;
+}
+
+.ple-calificacion-alumno-lock {
+  font-size: 0.75rem;
+  color: #64748b;
+  font-style: italic;
+}
+
 .ple-btn-outline-danger {
   width: 100%;
   display: inline-flex;

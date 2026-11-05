@@ -377,10 +377,12 @@ class Actividad implements ArrayAccess
         string|int $alumnoId
     ): array {
         $resultado = [
-            'actividad'  => null,
-            'materiales' => [],
-            'entrega'    => null,
-            'entregado'  => false,
+            'actividad'    => null,
+            'materiales'   => [],
+            'entrega'      => null,
+            'entregado'    => false,
+            'calificacion' => null,
+            'calificado'   => false,
         ];
 
         $alumnoIdentificador = trim((string) $alumnoId);
@@ -452,7 +454,7 @@ class Actividad implements ArrayAccess
             }
         }
 
-        // 2. Consulta a `entregas` filtrando por actividad_id, alumnoId y activo = 1 (RF6-3)
+        // 2. Consulta a `entregas` con LEFT JOIN a `calificaciones` (RF6-3 y bloqueo post-calificación)
         $sqlEntrega = "
             SELECT 
                 e.entrega_id,
@@ -461,8 +463,15 @@ class Actividad implements ArrayAccess
                 e.archivos_ruta,
                 e.fecha_entrega,
                 e.tardio,
-                e.activo
+                e.activo,
+                c.calificacion_id,
+                c.nota,
+                c.comentario AS comentario_docente,
+                c.fecha_calificacion
             FROM entregas e
+            LEFT JOIN calificaciones c
+                ON c.entrega_id = e.entrega_id
+               AND c.activo = 1
             WHERE e.actividad_id = :actividad_id
               AND e.matricula = :alumno_id
               AND e.activo = 1
@@ -488,6 +497,16 @@ class Actividad implements ArrayAccess
                 'tardio'         => ((int) $filaEntrega['tardio']) === 1,
             ];
             $resultado['entregado'] = true;
+
+            if (!empty($filaEntrega['calificacion_id'])) {
+                $resultado['calificacion'] = [
+                    'calificacion_id'    => (int) $filaEntrega['calificacion_id'],
+                    'nota'               => (float) $filaEntrega['nota'],
+                    'comentario'         => (string) ($filaEntrega['comentario_docente'] ?? ''),
+                    'fecha_calificacion' => (string) ($filaEntrega['fecha_calificacion'] ?? ''),
+                ];
+                $resultado['calificado'] = true;
+            }
         }
 
         return $resultado;

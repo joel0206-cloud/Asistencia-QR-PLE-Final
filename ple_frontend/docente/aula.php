@@ -488,7 +488,8 @@ foreach ($entregasPorCalificar as $entregaPendiente) {
                                     $nombreAlumno   = (string) ($itemEntrega['nombre_alumno'] ?? 'Alumno');
                                     $matriculaItem  = (string) ($itemEntrega['matricula'] ?? '');
                                     $fechaEnvio     = (string) ($itemEntrega['fecha_entrega'] ?? '');
-                                    $archivoRuta    = (string) ($itemEntrega['archivos_ruta'] ?? '');
+                                    $archivoRutaRaw = ltrim((string) ($itemEntrega['archivos_ruta'] ?? ''), '/');
+                                    $archivoRuta    = $archivoRutaRaw !== '' ? ('../../' . $archivoRutaRaw) : '';
                                     $esTardio       = ((int) ($itemEntrega['tardio'] ?? 0)) === 1;
                                     ?>
                         <div class="ple-entrega-fila">
@@ -540,6 +541,12 @@ foreach ($entregasPorCalificar as $entregaPendiente) {
             <h3 class="ple-modal-title">Crear nuevo tema</h3>
             <form action="../../ple_backend/controladores/TemaControlador.php" method="POST">
                 <div class="ple-form-group">
+                    <label for="orden">Orden de la unidad <span class="ple-required">*</span></label>
+                    <input type="number" id="orden" name="orden" min="1" step="1" value="<?= count($temasAula) + 1 ?>"
+                        required class="ple-input ple-input-number">
+                </div>
+
+                <div class="ple-form-group">
                     <label for="titulo">Título del tema <span class="ple-required">*</span></label>
                     <input type="text" id="titulo" name="titulo" maxlength="150" required class="ple-input"
                         placeholder="Ej. Unidad 1: Simple Present &amp; Routines">
@@ -549,12 +556,6 @@ foreach ($entregasPorCalificar as $entregaPendiente) {
                     <label for="descripcion">Descripción del tema</label>
                     <textarea id="descripcion" name="descripcion" rows="3" class="ple-input ple-textarea"
                         placeholder="Describe brevemente los objetivos o el alcance de esta unidad..."></textarea>
-                </div>
-
-                <div class="ple-form-group">
-                    <label for="orden">Orden de la unidad <span class="ple-required">*</span></label>
-                    <input type="number" id="orden" name="orden" min="1" step="1" value="<?= count($temasAula) + 1 ?>"
-                        required class="ple-input ple-input-number">
                 </div>
 
                 <div class="ple-modal-actions">
@@ -650,6 +651,12 @@ foreach ($entregasPorCalificar as $entregaPendiente) {
             <h3 class="ple-modal-title">Editar tema</h3>
             <form id="formEditarTema" action="../../ple_backend/controladores/TemaControlador.php" method="POST">
                 <div class="ple-form-group">
+                    <label for="edit_orden_tema">Orden de la unidad <span class="ple-required">*</span></label>
+                    <input type="number" id="edit_orden_tema" name="orden" min="1" step="1" value="1" required
+                        class="ple-input ple-input-number">
+                </div>
+
+                <div class="ple-form-group">
                     <label for="edit_titulo_tema">Título del tema <span class="ple-required">*</span></label>
                     <input type="text" id="edit_titulo_tema" name="titulo" maxlength="150" required class="ple-input"
                         placeholder="Ej. Unidad 1: Simple Present &amp; Routines">
@@ -659,12 +666,6 @@ foreach ($entregasPorCalificar as $entregaPendiente) {
                     <label for="edit_descripcion_tema">Descripción del tema</label>
                     <textarea id="edit_descripcion_tema" name="descripcion" rows="3" class="ple-input ple-textarea"
                         placeholder="Describe brevemente los objetivos o el alcance de esta unidad..."></textarea>
-                </div>
-
-                <div class="ple-form-group">
-                    <label for="edit_orden_tema">Orden de la unidad <span class="ple-required">*</span></label>
-                    <input type="number" id="edit_orden_tema" name="orden" min="1" step="1" value="1" required
-                        class="ple-input ple-input-number">
                 </div>
 
                 <div class="ple-modal-actions">
@@ -1163,21 +1164,22 @@ foreach ($entregasPorCalificar as $entregaPendiente) {
                         'ple-badge-entrega ' + (esTardio ? 'con-retraso' : 'en-tiempo');
                 }
 
-                // Determinar si es un archivo ZIP (descarga directa) o previsualizable en iframe
-                const esZip = /\.zip$/i.test(archivoRuta.trim());
-                if (esZip) {
+                // Previsualizar en iframe si el navegador lo soporta en localhost (PDF / Imágenes);
+                // para ZIP o documentos de Office (Word, Excel, PowerPoint), mostrar tarjeta de descarga directa
+                const esPrevisualizable = /\.(pdf|png|jpe?g|gif|webp|txt)$/i.test(archivoRuta.trim());
+                if (esPrevisualizable && archivoRuta !== '') {
+                    if (boxDescargaEntrega) boxDescargaEntrega.style.display = 'none';
+                    if (iframePreviewEntrega) {
+                        iframePreviewEntrega.style.display = 'block';
+                        iframePreviewEntrega.src = archivoRuta;
+                    }
+                } else {
                     if (iframePreviewEntrega) {
                         iframePreviewEntrega.style.display = 'none';
                         iframePreviewEntrega.src = 'about:blank';
                     }
                     if (boxDescargaEntrega) boxDescargaEntrega.style.display = 'flex';
-                    if (btnDescargarArchivoEntrega) btnDescargarArchivoEntrega.href = archivoRuta;
-                } else {
-                    if (boxDescargaEntrega) boxDescargaEntrega.style.display = 'none';
-                    if (iframePreviewEntrega) {
-                        iframePreviewEntrega.style.display = 'block';
-                        iframePreviewEntrega.src = archivoRuta !== '' ? archivoRuta : 'about:blank';
-                    }
+                    if (btnDescargarArchivoEntrega) btnDescargarArchivoEntrega.href = archivoRuta !== '' ? archivoRuta : '#';
                 }
 
                 if (inputNotaCalificacion) inputNotaCalificacion.value = '';

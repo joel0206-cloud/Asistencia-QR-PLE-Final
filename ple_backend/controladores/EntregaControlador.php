@@ -16,6 +16,7 @@ require_once __DIR__ . '/../fachadas/AlumnoPLE.php';
 require_once __DIR__ . '/../modelos/Actividad.php';
 require_once __DIR__ . '/../modelos/Tema.php';
 require_once __DIR__ . '/../modelos/Entrega.php';
+require_once __DIR__ . '/../modelos/Calificacion.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: ../../ple_frontend/alumno/index.php');
@@ -51,19 +52,29 @@ if (
 
 $accion = trim((string) ($_GET['accion'] ?? 'entregar'));
 
+// Guardia de Regla de Negocio: Si la entrega activa ya fue calificada por el docente,
+// queda bloqueada contra anulación o reemplazo de archivo.
+$entregaActivaActual = Entrega::obtenerActivaPorAlumno($pdo, $idActividad, $matriculaSesion);
+if (
+    $entregaActivaActual !== null
+    && $entregaActivaActual->entrega_id !== null
+    && Calificacion::obtenerPorEntrega($pdo, $entregaActivaActual->entrega_id) !== null
+) {
+    header('Location: ' . $urlRetorno . '&error=entrega_ya_calificada');
+    exit;
+}
+
 // ============================================================================
 // ACCIÓN 1: Anular entrega activa del alumno (Baja lógica con fecha_anulacion)
 // ============================================================================
 if ($accion === 'anular') {
-    $entregaActiva = Entrega::obtenerActivaPorAlumno($pdo, $idActividad, $matriculaSesion);
-
-    if ($entregaActiva === null) {
+    if ($entregaActivaActual === null) {
         header('Location: ' . $urlRetorno . '&error=sin_entrega');
         exit;
     }
 
     try {
-        $entregaActiva->remplazarEntrega($pdo);
+        $entregaActivaActual->remplazarEntrega($pdo);
         header('Location: ' . $urlRetorno . '&exito=entrega_anulada');
         exit;
     } catch (Throwable $e) {
@@ -108,9 +119,8 @@ if (!move_uploaded_file($archivoTmp, $rutaFisica)) {
 
 try {
     // Si existía una entrega activa previa no calificada, la reemplazamos lógicamente
-    $entregaPrevia = Entrega::obtenerActivaPorAlumno($pdo, $idActividad, $matriculaSesion);
-    if ($entregaPrevia !== null) {
-        $entregaPrevia->remplazarEntrega($pdo);
+    if ($entregaActivaActual !== null) {
+        $entregaActivaActual->remplazarEntrega($pdo);
     }
 
     $nuevaEntrega = new Entrega([

@@ -15,6 +15,7 @@ require_once __DIR__ . '/../../ple_backend/fachadas/Curso.php';
 require_once __DIR__ . '/../../ple_backend/modelos/Tema.php';
 require_once __DIR__ . '/../../ple_backend/modelos/Actividad.php';
 require_once __DIR__ . '/../../ple_backend/modelos/Entrega.php';
+require_once __DIR__ . '/../../ple_backend/modelos/Calificacion.php';
 
 $matriculaAlumno = trim((string) ($usuarioSesion['matricula'] ?? $usuarioSesion['usuario_id'] ?? ''));
 $cursoActivo     = Curso::obtenerCursoActivoPorAlumno($pdo, $matriculaAlumno);
@@ -109,8 +110,11 @@ $temasCurso      = $cursoActivo !== null
               <?php else: ?>
                 <?php foreach ($actividades as $act): ?>
                   <?php
-                  $idAct         = (int) $act['id_actividad'];
-                  $entregaActiva = Entrega::obtenerActivaPorAlumno($pdo, $idAct, $matriculaAlumno);
+                  $idAct              = (int) $act['id_actividad'];
+                  $entregaActiva      = Entrega::obtenerActivaPorAlumno($pdo, $idAct, $matriculaAlumno);
+                  $calificacionActiva = ($entregaActiva !== null && $entregaActiva->entrega_id !== null)
+                      ? Calificacion::obtenerPorEntrega($pdo, $entregaActiva->entrega_id)
+                      : null;
                   ?>
                   <div class="ple-entrega-fila" style="grid-template-columns: 2.5fr 1.2fr 1fr auto;">
                     <div class="ple-entrega-alumno">
@@ -127,7 +131,11 @@ $temasCurso      = $cursoActivo !== null
                     </div>
 
                     <div>
-                      <?php if ($entregaActiva !== null): ?>
+                      <?php if ($calificacionActiva !== null): ?>
+                        <span class="ple-badge-estado-alumno calificado">
+                          Calificado: <?= number_format($calificacionActiva->nota, 0) ?> / 100
+                        </span>
+                      <?php elseif ($entregaActiva !== null): ?>
                         <span class="ple-badge-estado-alumno entregado">Entregado</span>
                       <?php else: ?>
                         <span class="ple-badge-estado-alumno pendiente">No entregado</span>
