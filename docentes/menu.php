@@ -26,7 +26,7 @@ $urlBaseDocente = $estaEnRaizDocentes ? '' : '../';
 $urlBaseRaiz    = $estaEnRaizDocentes ? '../' : '../../';
 
 $rutaPanel  = $urlBaseDocente . 'panel_docente.php';
-$rutaGrupos = $urlBaseDocente . 'ple/mis_grupos.php';
+$rutaGrupos = $urlBaseDocente . 'MisGrupos.php';
 $rutaPerfil = $urlBaseDocente . 'Perfil.php';
 $rutaLogout = $urlBaseRaiz . 'config/logout.php';
 
@@ -128,8 +128,8 @@ $rutaModoOscuroJs = $urlBaseRaiz . 'assets/js/compartido/modo_oscuro.js?v=' . $v
 
             <!-- 2. Mis grupos -->
             <li class="nav-item <?= ($seccionActiva === 'grupos') ? 'active' : '' ?>">
-                <a href="<?= htmlspecialchars($urlBaseDocente . 'ple/mis_grupos.php', ENT_QUOTES, 'UTF-8') ?>"
-                    class="nav-link-item" data-section="grupos" data-tooltip="Mis grupos"
+                <a href="<?= htmlspecialchars($rutaGrupos, ENT_QUOTES, 'UTF-8') ?>" class="nav-link-item"
+                    data-section="grupos" data-tooltip="Mis grupos"
                     <?= ($seccionActiva === 'grupos') ? 'aria-current="page"' : '' ?>>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                         stroke-linejoin="round" aria-hidden="true">
