@@ -199,12 +199,42 @@ class Actividad implements ArrayAccess
     }
 
     /**
-     * Desactiva lógicamente la actividad (`+ desactivarActividad() : boolean`).
-     * Delega el Soft-Delete al método `eliminar()`.
+     * Desactiva lógicamente la actividad (`+ desactivarActividad() : boolean`) (RF4-3 / RF4-8).
+     * Permite invocarse tanto con un `$actividadId` explícito como sobre la instancia actual.
+     *
+     * @param PDO $pdo Conexión activa a la base de datos
+     * @param int|null $actividadId ID opcional de la actividad a desactivar
+     * @return bool True si se desactivó correctamente
      */
-    public function desactivarActividad(PDO $pdo): bool
+    public function desactivarActividad(PDO $pdo, ?int $actividadId = null): bool
     {
-        return $this->eliminar($pdo);
+        $idObjetivo = $actividadId ?? $this->actividad_id ?? 0;
+        if ($idObjetivo <= 0) {
+            return false;
+        }
+
+        $sql = "
+            UPDATE actividades
+               SET activo = 0
+             WHERE actividad_id = :id
+        ";
+
+        $stmt = $pdo->prepare($sql);
+        $exito = $stmt->execute([':id' => $idObjetivo]);
+
+        if ($exito && $this->actividad_id === $idObjetivo) {
+            $this->activo = false;
+        }
+
+        return $exito;
+    }
+
+    /**
+     * Método estático de conveniencia para desactivar lógicamente una actividad por su ID.
+     */
+    public static function desactivarPorId(PDO $pdo, int $actividadId): bool
+    {
+        return (new self())->desactivarActividad($pdo, $actividadId);
     }
 
     /**
@@ -322,6 +352,145 @@ class Actividad implements ArrayAccess
         }
 
         return new self($fila);
+    }
+
+    /**
+     * Obtiene el detalle integral de una actividad para la vista del alumno (TAREA 3 - RF6-3):
+     * 1. Consulta mediante PDO preparado los datos de la actividad, su unidad (`temas`)
+     *    y aplica LEFT JOIN con la tabla `material` para recuperar los archivos de apoyo del docente.
+     * 2. Consulta la tabla `entregas` filtrando por `actividad_id`, `matricula = :alumnoId`
+     *    y `activo = 1` para determinar si el alumno ya entregó y alimentar el panel "Tu trabajo".
+     *
+     * @param PDO $pdo Conexión activa a la base de datos
+     * @param int $actividadId Identificador de la actividad (`actividad_id`)
+     * @param string|int $alumnoId Identificador / matrícula del alumno en sesión
+     * @return array{
+     *   actividad: array<string, mixed>|null,
+     *   materiales: array<int, array<string, mixed>>,
+     *   entrega: array<string, mixed>|null,
+     *   entregado: bool
+     * }
+     */
+    public static function obtenerDetalleParaAlumno(
+        PDO $pdo,
+        int $actividadId,
+        string|int $alumnoId
+    ): array {
+        $resultado = [
+            'actividad'  => null,
+            'materiales' => [],
+            'entrega'    => null,
+            'entregado'  => false,
+        ];
+
+        $alumnoIdentificador = trim((string) $alumnoId);
+        if ($actividadId <= 0 || $alumnoIdentificador === '') {
+            return $resultado;
+        }
+
+        // 1. Consulta con LEFT JOIN a `material` para traer la actividad y sus adjuntos docentes
+        $sqlActividadMateriales = "
+            SELECT 
+                a.actividad_id,
+                a.tema_id,
+                a.titulo AS actividad_titulo,
+                a.descripcion AS actividad_descripcion,
+                a.tipo AS actividad_tipo,
+                a.ponderacion,
+                a.fecha_publicacion,
+                a.fecha_limite,
+                t.id_asignacion_docente AS curso_id,
+                t.titulo AS tema_titulo,
+                m.material_id,
+                m.nombre_archivo,
+                m.ruta AS material_ruta,
+                m.tipo_archivo,
+                m.comentario AS material_comentario
+            FROM actividades a
+            INNER JOIN temas t
+                ON t.tema_id = a.tema_id
+               AND t.activo = 1
+            LEFT JOIN material m
+                ON m.actividad_id = a.actividad_id
+               AND m.activo = 1
+            WHERE a.actividad_id = :actividad_id
+              AND a.activo = 1
+            ORDER BY m.fecha_subida ASC, m.material_id ASC
+        ";
+
+        $stmtAct = $pdo->prepare($sqlActividadMateriales);
+        $stmtAct->execute([':actividad_id' => $actividadId]);
+        $filas = $stmtAct->fetchAll(PDO::FETCH_ASSOC);
+
+        if (empty($filas)) {
+            return $resultado;
+        }
+
+        $primera = $filas[0];
+        $resultado['actividad'] = [
+            'actividad_id'      => (int) $primera['actividad_id'],
+            'tema_id'           => (int) $primera['tema_id'],
+            'curso_id'          => (int) $primera['curso_id'],
+            'tema_titulo'       => (string) $primera['tema_titulo'],
+            'titulo'            => (string) $primera['actividad_titulo'],
+            'descripcion'       => (string) ($primera['actividad_descripcion'] ?? ''),
+            'tipo'              => (string) ($primera['actividad_tipo'] ?? 'Tarea'),
+            'ponderacion'       => (float) $primera['ponderacion'],
+            'fecha_publicacion' => (string) $primera['fecha_publicacion'],
+            'fecha_limite'      => (string) $primera['fecha_limite'],
+        ];
+
+        foreach ($filas as $fila) {
+            if (!empty($fila['material_id'])) {
+                $resultado['materiales'][] = [
+                    'material_id'    => (int) $fila['material_id'],
+                    'nombre_archivo' => (string) $fila['nombre_archivo'],
+                    'ruta'           => (string) $fila['material_ruta'],
+                    'tipo_archivo'   => (string) $fila['tipo_archivo'],
+                    'comentario'     => (string) ($fila['comentario'] ?? ''),
+                ];
+            }
+        }
+
+        // 2. Consulta a `entregas` filtrando por actividad_id, alumnoId y activo = 1 (RF6-3)
+        $sqlEntrega = "
+            SELECT 
+                e.entrega_id,
+                e.actividad_id,
+                e.matricula,
+                e.archivos_ruta,
+                e.fecha_entrega,
+                e.tardio,
+                e.activo
+            FROM entregas e
+            WHERE e.actividad_id = :actividad_id
+              AND e.matricula = :alumno_id
+              AND e.activo = 1
+            ORDER BY e.fecha_entrega DESC, e.entrega_id DESC
+            LIMIT 1
+        ";
+
+        $stmtEntrega = $pdo->prepare($sqlEntrega);
+        $stmtEntrega->execute([
+            ':actividad_id' => $actividadId,
+            ':alumno_id'    => $alumnoIdentificador,
+        ]);
+        $filaEntrega = $stmtEntrega->fetch(PDO::FETCH_ASSOC);
+
+        if ($filaEntrega) {
+            $resultado['entrega'] = [
+                'entrega_id'     => (int) $filaEntrega['entrega_id'],
+                'actividad_id'   => (int) $filaEntrega['actividad_id'],
+                'matricula'      => (string) $filaEntrega['matricula'],
+                'archivos_ruta'  => (string) $filaEntrega['archivos_ruta'],
+                'nombre_archivo' => basename((string) $filaEntrega['archivos_ruta']),
+                'fecha_entrega'  => (string) $filaEntrega['fecha_entrega'],
+                'tardio'         => ((int) $filaEntrega['tardio']) === 1,
+            ];
+            $resultado['entregado'] = true;
+        }
+
+        return $resultado;
     }
 
     // =========================================================================

@@ -19,8 +19,8 @@ if (estaAutenticado()) {
     } elseif ($rol === 2) {
         header('Location: docentes/panel_docente.php');
         exit;
-    } elseif ($rol === 3) {
-        header('Location: estudiante/mi_informacion.php');
+    } elseif ($rol === 3 || (isset($_SESSION['rol_nombre']) && strtolower(trim((string) $_SESSION['rol_nombre'])) === 'alumno')) {
+        header('Location: ple_frontend/alumno/index.php');
         exit;
     }
 }
@@ -109,7 +109,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                     } elseif ((int) $usuario['id_rol'] === $idRolAlumno) {
                                         $_SESSION['matricula'] = $usuario['numero_identificador'];
                                         $_SESSION['rol_nombre'] = 'Alumno';
-                                        header('Location: estudiante/mi_informacion.php');
+                                        header('Location: ple_frontend/alumno/index.php');
                                         exit;
                                     } else {
                                         $errores[] = 'Su cuenta no tiene un rol autorizado en el sistema.';

@@ -154,6 +154,29 @@ class Tema implements ArrayAccess
         return $exito;
     }
 
+    /**
+     * Ejecuta la baja lógica (Soft-Delete) de un tema por su ID (RF4-3 / RF4-8).
+     *
+     * @param PDO $pdo Conexión activa a la base de datos
+     * @param int $temaId Identificador del tema (`tema_id`)
+     * @return bool True si se desactivó correctamente
+     */
+    public static function desactivarTema(PDO $pdo, int $temaId): bool
+    {
+        if ($temaId <= 0) {
+            return false;
+        }
+
+        $sql = "
+            UPDATE temas
+               SET activo = 0
+             WHERE tema_id = :id
+        ";
+
+        $stmt = $pdo->prepare($sql);
+        return $stmt->execute([':id' => $temaId]);
+    }
+
     // =========================================================================
     // 3. Métodos del Diagrama de Clases UML (Dominio Operativo)
     // =========================================================================
@@ -283,6 +306,79 @@ class Tema implements ArrayAccess
         }
     }
 
+    /**
+     * Clona una selección específica de temas (y sus actividades activas) hacia el curso destino (RF4-8).
+     *
+     * @param PDO $pdo Conexión activa
+     * @param array<int, int|string> $idsTemasOrigen Arreglo de IDs de temas seleccionados
+     * @param int $idCursoDestino ID del curso receptor (`id_asignacion_docente`)
+     * @return bool True si se clonaron correctamente
+     */
+    public static function clonarSeleccion(
+        PDO $pdo,
+        array $idsTemasOrigen,
+        int $idCursoDestino
+    ): bool {
+        if ($idCursoDestino <= 0 || empty($idsTemasOrigen)) {
+            return false;
+        }
+
+        $iniciarTransaccionPropia = !$pdo->inTransaction();
+        if ($iniciarTransaccionPropia) {
+            $pdo->beginTransaction();
+        }
+
+        try {
+            foreach ($idsTemasOrigen as $idRaw) {
+                $idTemaOrigen = (int) $idRaw;
+                if ($idTemaOrigen <= 0) {
+                    continue;
+                }
+
+                $temaBase = self::obtenerPorId($pdo, $idTemaOrigen);
+                if ($temaBase === null || $temaBase->id_asignacion_docente === $idCursoDestino) {
+                    continue;
+                }
+
+                $nuevoTema = new self([
+                    'id_asignacion_docente' => $idCursoDestino,
+                    'titulo'                => $temaBase->titulo,
+                    'descripcion'           => $temaBase->descripcion,
+                    'orden'                 => $temaBase->orden,
+                    'activo'                => 1,
+                ]);
+
+                if ($nuevoTema->guardar($pdo) && $nuevoTema->tema_id !== null && class_exists('Actividad')) {
+                    $actividadesOrigen = Actividad::obtenerPorTema($pdo, $idTemaOrigen);
+                    foreach ($actividadesOrigen as $actBase) {
+                        $nuevaActividad = new Actividad([
+                            'tema_id'      => $nuevoTema->tema_id,
+                            'titulo'       => $actBase->titulo,
+                            'descripcion'  => $actBase->descripcion,
+                            'tipo'         => $actBase->tipo !== '' ? $actBase->tipo : 'Tarea',
+                            'ponderacion'  => $actBase->ponderacion,
+                            'fecha_limite' => $actBase->fecha_limite,
+                            'activo'       => 1,
+                        ]);
+                        $nuevaActividad->guardar($pdo);
+                    }
+                }
+            }
+
+            if ($iniciarTransaccionPropia) {
+                $pdo->commit();
+            }
+
+            return true;
+        } catch (Throwable $e) {
+            if ($iniciarTransaccionPropia && $pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            error_log('[PLE Tema::clonarSeleccion] Error: ' . $e->getMessage());
+            return false;
+        }
+    }
+
     // =========================================================================
     // 4. Métodos Estáticos de Consulta (Lectura Hidratada)
     // =========================================================================
@@ -360,6 +456,63 @@ class Tema implements ArrayAccess
         }
 
         return new self($fila);
+    }
+
+    /**
+     * Obtiene los temas activos de cursos previos del mismo docente y mismo nivel
+     * que sean candidatos a clonarse hacia el curso actual (RF4-4).
+     *
+     * @param PDO $pdo Conexión activa a la base de datos
+     * @param string|int $docenteId Identificador del docente (`numero_docente`)
+     * @param string $nivel Nombre del nivel (ej. 'A1-1' o 'Nivel A1-1')
+     * @param int $cursoActualId ID del curso actual (`id_asignacion_docente`) a excluir
+     * @return array<int, array<string, mixed>> Arreglo de temas clonables con metadatos
+     */
+    public static function obtenerTemariosClonables(
+        PDO $pdo,
+        string|int $docenteId,
+        string $nivel,
+        int $cursoActualId
+    ): array {
+        $nivelLimpio = trim((string) preg_replace('/^Nivel\s+/i', '', trim($nivel)));
+
+        $sql = "
+            SELECT 
+                t.tema_id,
+                t.id_asignacion_docente AS curso_id,
+                t.titulo,
+                t.descripcion,
+                t.orden,
+                g.nombre_grupo,
+                n.nombre_level AS nivel,
+                p.nombre AS nombre_periodo,
+                (
+                    SELECT COUNT(*)
+                    FROM actividades a
+                    WHERE a.tema_id = t.tema_id
+                      AND a.activo = 1
+                ) AS total_actividades
+            FROM temas t
+            INNER JOIN asignaciones_docente ad ON ad.id_asignacion_docente = t.id_asignacion_docente
+            INNER JOIN grupos g ON g.id_grupo = ad.id_grupo
+            INNER JOIN niveles n ON n.id_nivel = g.id_nivel
+            INNER JOIN periodos_escolares p ON p.id_periodo = ad.id_periodo
+            WHERE ad.numero_docente = :docenteId
+              AND (n.nombre_level = :nivelLimpio OR n.nombre_level = :nivelOriginal)
+              AND ad.id_asignacion_docente != :cursoActualId
+              AND t.activo = 1
+            ORDER BY p.fecha_inicio DESC, t.orden ASC, t.tema_id ASC
+        ";
+
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute([
+            ':docenteId'     => (string) $docenteId,
+            ':nivelLimpio'   => $nivelLimpio,
+            ':nivelOriginal' => trim($nivel),
+            ':cursoActualId' => $cursoActualId,
+        ]);
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 }
 
