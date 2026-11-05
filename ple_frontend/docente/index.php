@@ -1,4 +1,5 @@
 <?php
+
 /**
  * PLATAFORMA DE LENGUAS EXTRANJERAS (PLE)
  * Archivo: ple_frontend/docente/index.php
@@ -46,7 +47,7 @@ $cursosActivos = \Ple\Fachadas\Curso::obtenerPorDocente($pdo, $numeroDocente);
                 </svg>
             </button>
             <div class="ple-topbar-brand" style="display: flex; align-items: center; gap: 0.75rem; margin-left: 1rem;">
-                <h2 style="margin: 0; font-size: 1.25rem; color: #334155;">Classroom PLE</h2>
+                <h2 style="margin: 0; font-size: 1.25rem; color: #334155;">Plataforma PLE</h2>
                 <span style="font-size: 0.85rem; color: #64748b; margin-top: 0.2rem;">Portal Docente</span>
             </div>
         </div>
@@ -68,26 +69,26 @@ $cursosActivos = \Ple\Fachadas\Curso::obtenerPorDocente($pdo, $numeroDocente);
                 <!-- Columna Izquierda (1fr): Grid Dinámico de Tarjetas de Curso -->
                 <div class="ple-cursos-grid">
                     <?php if (empty($cursosActivos)): ?>
-                    <p>No tienes grupos asignados en este periodo.</p>
+                        <p>No tienes grupos asignados en este periodo.</p>
                     <?php else: ?>
-                    <?php foreach ($cursosActivos as $curso): ?>
-                    <article class="ple-curso-card">
-                        <div class="ple-curso-header">
-                            <div class="ple-badges">
-                                <span
-                                    class="ple-badge"><?= htmlspecialchars($curso['nivel_idioma'] ?? 'N/A', ENT_QUOTES, 'UTF-8') ?></span>
-                                <span class="ple-badge">Grupo
-                                    <?= htmlspecialchars($curso['nombre_grupo'] ?? 'N/A', ENT_QUOTES, 'UTF-8') ?></span>
-                            </div>
-                            <a href="aula.php?id=<?= (int) $curso['id_curso'] ?>" class="ple-btn-aula">Ir al aula
-                                &rarr;</a>
-                        </div>
-                        <div class="ple-curso-footer">
-                            <span><?= htmlspecialchars($curso['nombre_periodo'] ?? 'Periodo Actual', ENT_QUOTES, 'UTF-8') ?></span>
-                            <span>Alumnos: <?= (int) ($curso['total_alumnos'] ?? 0) ?> estudiantes</span>
-                        </div>
-                    </article>
-                    <?php endforeach; ?>
+                        <?php foreach ($cursosActivos as $curso): ?>
+                            <article class="ple-curso-card">
+                                <div class="ple-curso-header">
+                                    <div class="ple-badges">
+                                        <span
+                                            class="ple-badge"><?= htmlspecialchars($curso['nivel_idioma'] ?? 'N/A', ENT_QUOTES, 'UTF-8') ?></span>
+                                        <span class="ple-badge">Grupo
+                                            <?= htmlspecialchars($curso['nombre_grupo'] ?? 'N/A', ENT_QUOTES, 'UTF-8') ?></span>
+                                    </div>
+                                    <a href="aula.php?id=<?= (int) $curso['id_curso'] ?>" class="ple-btn-aula">Ir al aula
+                                        &rarr;</a>
+                                </div>
+                                <div class="ple-curso-footer">
+                                    <span><?= htmlspecialchars($curso['nombre_periodo'] ?? 'Periodo Actual', ENT_QUOTES, 'UTF-8') ?></span>
+                                    <span>Alumnos: <?= (int) ($curso['total_alumnos'] ?? 0) ?> estudiantes</span>
+                                </div>
+                            </article>
+                        <?php endforeach; ?>
                     <?php endif; ?>
                 </div>
 
@@ -103,27 +104,27 @@ $cursosActivos = \Ple\Fachadas\Curso::obtenerPorDocente($pdo, $numeroDocente);
     </div>
 
     <script>
-    const menuBtn = document.querySelector('.ple-menu-btn');
-    const sidebar = document.querySelector('.ple-sidebar');
-    const overlay = document.getElementById('pleOverlay');
-    const body = document.body;
+        const menuBtn = document.querySelector('.ple-menu-btn');
+        const sidebar = document.querySelector('.ple-sidebar');
+        const overlay = document.getElementById('pleOverlay');
+        const body = document.body;
 
-    function toggleMenu() {
-        if (window.innerWidth <= 992) {
-            // Comportamiento en móvil: mostrar/ocultar con overlay
-            sidebar.classList.toggle('open');
-            overlay.classList.toggle('open');
-        } else {
-            // Comportamiento en escritorio: encoger/expandir tipo Classroom
-            body.classList.toggle('sidebar-collapsed');
+        function toggleMenu() {
+            if (window.innerWidth <= 992) {
+                // Comportamiento en móvil: mostrar/ocultar con overlay
+                sidebar.classList.toggle('open');
+                overlay.classList.toggle('open');
+            } else {
+                // Comportamiento en escritorio: encoger/expandir tipo Classroom
+                body.classList.toggle('sidebar-collapsed');
+            }
         }
-    }
 
-    menuBtn.addEventListener('click', toggleMenu);
-    overlay.addEventListener('click', () => {
-        sidebar.classList.remove('open');
-        overlay.classList.remove('open');
-    });
+        menuBtn.addEventListener('click', toggleMenu);
+        overlay.addEventListener('click', () => {
+            sidebar.classList.remove('open');
+            overlay.classList.remove('open');
+        });
     </script>
 </body>
 

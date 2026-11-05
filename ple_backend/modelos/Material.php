@@ -14,7 +14,7 @@
 
 declare(strict_types=1);
 
-class Material
+class Material implements ArrayAccess
 {
     // =========================================================================
     // 1. Propiedades del Modelo (Mutables para Active Record)
@@ -350,5 +350,42 @@ class Material
 
         return new self($fila);
     }
+
+    // =========================================================================
+    // 5. Soporte ArrayAccess para Vistas Frontend
+    // =========================================================================
+
+    public function offsetExists(mixed $offset): bool
+    {
+        return $this->offsetGet($offset) !== null;
+    }
+
+    public function offsetGet(mixed $offset): mixed
+    {
+        return match ((string) $offset) {
+            'id_material', 'material_id'                => $this->material_id,
+            'id_tema', 'tema_id'                        => $this->tema_id,
+            'id_actividad', 'actividad_id'              => $this->actividad_id,
+            'nombre_archivo', 'nombre_material', 'nombre' => $this->nombre_archivo,
+            'ruta'                                      => $this->ruta,
+            'tipo_archivo', 'extension'                 => $this->tipo_archivo,
+            'comentario'                                => $this->comentario,
+            'fecha_subida'                              => $this->fecha_subida,
+            'activo'                                    => $this->activo,
+            default                                     => null,
+        };
+    }
+
+    public function offsetSet(mixed $offset, mixed $value): void
+    {
+    }
+
+    public function offsetUnset(mixed $offset): void
+    {
+    }
+}
+
+if (!class_exists('Ple\\Modelos\\Material', false)) {
+    class_alias(Material::class, 'Ple\\Modelos\\Material');
 }
 

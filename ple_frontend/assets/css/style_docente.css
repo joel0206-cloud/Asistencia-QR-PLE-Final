@@ -453,3 +453,377 @@ body.sidebar-collapsed .ple-nav-link span {
 .ple-btn-secondary:hover {
   background: #f8fafc;
 }
+
+/* =========================================================================
+   Banner Superior del Aula Virtual
+   ========================================================================= */
+.ple-aula-banner {
+  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+  color: #ffffff;
+  border-radius: 12px;
+  padding: 2rem;
+  margin-bottom: 2rem;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 140px;
+}
+
+.ple-aula-banner h2 {
+  margin: 0 0 0.4rem 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.ple-aula-banner p {
+  margin: 0;
+  font-size: 0.95rem;
+  color: #e0f2fe;
+  opacity: 0.9;
+}
+
+/* =========================================================================
+   Complementos del Modal "Crear Tema" (Textarea, Number y Acciones)
+   ========================================================================= */
+.ple-modal-title {
+  margin: 0 0 1.5rem 0;
+  color: #0f172a;
+  font-size: 1.25rem;
+}
+
+.ple-required {
+  color: #dc2626;
+}
+
+.ple-textarea {
+  resize: vertical;
+  min-height: 90px;
+  line-height: 1.5;
+}
+
+.ple-input-number {
+  max-width: 140px;
+}
+
+.ple-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+
+.ple-btn-submit {
+  border: none;
+  cursor: pointer;
+}
+
+/* =========================================================================
+   Tarjeta de Tema y Filas de Tareas del Docente (Grid 3/5 Izquierda | 2/5 Derecha)
+   ========================================================================= */
+.ple-tema-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  margin-bottom: 1.75rem;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  overflow: hidden;
+}
+
+/* Encabezado del Tema (Fondo azul claro) */
+.ple-tema-header {
+  background-color: #e0f2fe; /* Azul clarito pastel */
+  padding: 1.25rem 1.5rem;
+  border-bottom: 2px solid #bae6fd; /* Borde sutil a juego */
+  display: flex;
+  justify-content: space-between;
+  align-items: center; /* Centra verticalmente título y botón */
+  gap: 1rem;
+}
+
+.ple-tema-header-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.ple-tema-header-info h3 {
+  margin: 0;
+  color: #0f172a;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.ple-tema-header-info p {
+  margin: 0;
+  color: #475569;
+  font-size: 0.9rem;
+}
+
+/* Estado Vacío dentro de un Tema (.tema-vacio) */
+.tema-vacio {
+  padding: 2rem 1.5rem;
+  text-align: center;
+  color: #64748b;
+  font-size: 0.92rem;
+  background-color: #ffffff;
+}
+
+.tema-vacio strong {
+  color: #0284c7;
+  font-weight: 600;
+}
+
+.ple-sin-material {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #94a3b8;
+  font-style: italic;
+}
+
+.ple-form-row-2col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+/* Fila de Tarea: Grid 3fr (60%) Izquierda | 2fr (40%) Derecha */
+.ple-tarea-row {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  align-items: stretch;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.ple-tarea-row:last-child {
+  border-bottom: none;
+}
+
+/* Columna Izquierda (3/5): Información de la Tarea y Métricas */
+.ple-tarea-info {
+  min-width: 0; /* Permite encoger libremente dentro de CSS Grid */
+  padding: 1.5rem;
+  border: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.ple-tarea-titulo {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.ple-tarea-instrucciones {
+  margin: 0;
+  color: #475569;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.ple-tarea-metricas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem;
+  margin-top: 0.35rem;
+  font-size: 0.85rem;
+  color: #64748b;
+}
+
+.ple-metrica-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  padding: 0.3rem 0.65rem;
+  border-radius: 6px;
+}
+
+.ple-metrica-item strong {
+  color: #0284c7;
+  font-weight: 700;
+}
+
+/* Columna Derecha (2/5): Materiales Didácticos con Borde Vertical Continuo */
+.ple-tarea-materiales {
+  min-width: 0; /* Permite encoger libremente dentro de CSS Grid */
+  padding: 1.5rem;
+  background: transparent;
+  border-left: 1px solid #e0e0e0;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/* Tarjeta horizontal de cada material (Fila ancha) */
+.ple-material-item {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+  overflow: hidden;
+  min-width: 0;
+  transition: border-color 0.2s;
+}
+
+.ple-material-item:hover {
+  border-color: #94a3b8;
+}
+
+.ple-material-icono {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+}
+
+/* Colores por tipo de archivo (Ejemplos) */
+.ple-icono-pdf {
+  color: #dc2626;
+  background: #fee2e2;
+}
+
+.ple-icono-word {
+  color: #2563eb;
+  background: #dbeafe;
+}
+
+.ple-material-info {
+  flex-grow: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ple-material-nombre {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #1e293b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ple-material-tipo {
+  margin: 0;
+  font-size: 0.75rem;
+  color: #64748b;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Contenedor horizontal para los nuevos botones */
+.ple-material-acciones {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+/* Botón de subir compacto (Azul) */
+.ple-btn-subir-sm {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.45rem 0.85rem;
+  border-radius: 8px;
+  background-color: #0284c7;
+  color: #ffffff;
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.ple-btn-subir-sm:hover {
+  background-color: #0369a1;
+}
+
+/* Botón de eliminar compacto (Rojo) */
+.ple-btn-eliminar-sm {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.45rem 0.85rem;
+  border-radius: 8px;
+  background-color: #ef4444;
+  color: #ffffff;
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.ple-btn-eliminar-sm:hover {
+  background-color: #dc2626;
+}
+
+.ple-btn-eliminar-sm:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.ple-file-dropzone {
+  border: 1.5px dashed #93c5fd;
+  background-color: #f8fafc;
+  border-radius: 10px;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  text-align: center;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.ple-file-dropzone:hover {
+  background-color: #f0f9ff;
+  border-color: #0284c7;
+}
+
+.ple-file-dropzone span {
+  font-size: 0.85rem;
+  color: #0284c7;
+  font-weight: 600;
+}
+
+.ple-file-input {
+  font-size: 0.8rem;
+  color: #475569;
+  max-width: 100%;
+}
+
+@media (max-width: 768px) {
+  .ple-tarea-row {
+    grid-template-columns: 1fr;
+  }
+
+  .ple-tarea-materiales {
+    border-left: none;
+    border-top: 1px solid #e0e0e0;
+  }
+
+  .ple-form-row-2col {
+    grid-template-columns: 1fr;
+  }
+}

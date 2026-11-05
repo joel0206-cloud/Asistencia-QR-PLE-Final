@@ -14,7 +14,7 @@
 
 declare(strict_types=1);
 
-class Actividad
+class Actividad implements ArrayAccess
 {
     // =========================================================================
     // 1. Propiedades del Modelo (Mutables para Active Record)
@@ -323,5 +323,42 @@ class Actividad
 
         return new self($fila);
     }
+
+    // =========================================================================
+    // 5. Soporte ArrayAccess para Vistas Frontend
+    // =========================================================================
+
+    public function offsetExists(mixed $offset): bool
+    {
+        return $this->offsetGet($offset) !== null;
+    }
+
+    public function offsetGet(mixed $offset): mixed
+    {
+        return match ((string) $offset) {
+            'id_actividad', 'actividad_id'      => $this->actividad_id,
+            'id_tema', 'tema_id'                => $this->tema_id,
+            'titulo'                            => $this->titulo,
+            'descripcion'                       => $this->descripcion,
+            'tipo'                              => $this->tipo,
+            'valor_porcentaje', 'ponderacion'   => $this->ponderacion,
+            'fecha_publicacion'                 => $this->fecha_publicacion,
+            'fecha_limite'                      => $this->fecha_limite,
+            'activo'                            => $this->activo,
+            default                             => null,
+        };
+    }
+
+    public function offsetSet(mixed $offset, mixed $value): void
+    {
+    }
+
+    public function offsetUnset(mixed $offset): void
+    {
+    }
+}
+
+if (!class_exists('Ple\\Modelos\\Actividad', false)) {
+    class_alias(Actividad::class, 'Ple\\Modelos\\Actividad');
 }
 

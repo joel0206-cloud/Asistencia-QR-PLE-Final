@@ -173,13 +173,22 @@ class Tema implements ArrayAccess
      * @param PDO $pdo Conexión activa a la base de datos
      * @param int $idCurso ID del curso (`id_asignacion_docente`)
      * @param string $titulo Título del tema
+     * @param string|null $descripcion Descripción opcional del tema
+     * @param int $orden Orden numérico de aparición
      * @return bool True si se insertó correctamente
      */
-    public static function crear(PDO $pdo, int $idCurso, string $titulo): bool
-    {
+    public static function crear(
+        PDO $pdo,
+        int $idCurso,
+        string $titulo,
+        ?string $descripcion = null,
+        int $orden = 1
+    ): bool {
         $nuevoTema = new self([
             'id_asignacion_docente' => $idCurso,
             'titulo'                => $titulo,
+            'descripcion'           => $descripcion,
+            'orden'                 => $orden > 0 ? $orden : 1,
         ]);
 
         return $nuevoTema->guardar($pdo);
