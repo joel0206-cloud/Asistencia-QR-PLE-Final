@@ -251,5 +251,67 @@ class Calificacion
 
         return new self($fila);
     }
+
+    /**
+     * Obtiene todas las entregas que ya cuentan con calificación activa en un curso (RF7-3).
+     *
+     * Reglas de Negocio:
+     * - Une con INNER JOIN `calificaciones`, `entregas`, `actividades`, `temas` y `alumnos` (usuarios).
+     * - Filtra exclusivamente registros donde `entregas.activo = 1` y `calificaciones.activo = 1`.
+     * - Ordena por Unidad (`temas.orden ASC`), `tema_id`, `actividad_id` y por fecha de calificación DESC.
+     *
+     * @param PDO $pdo Conexión activa a la base de datos
+     * @param int $cursoId Identificador del curso (`id_asignacion_docente`)
+     * @return array<int, array<string, mixed>> Lista de entregas evaluadas agrupables
+     */
+    public static function obtenerEntregasCalificadas(PDO $pdo, int $cursoId): array
+    {
+        if ($cursoId <= 0) {
+            return [];
+        }
+
+        $sql = "
+            SELECT 
+                c.calificacion_id,
+                c.nota,
+                c.comentario,
+                c.fecha_calificacion,
+                e.entrega_id,
+                e.matricula,
+                e.archivos_ruta,
+                e.fecha_entrega,
+                e.tardio,
+                a.actividad_id,
+                a.titulo AS actividad_titulo,
+                a.ponderacion,
+                t.tema_id,
+                t.titulo AS tema_titulo,
+                t.orden AS tema_orden,
+                al.nombre,
+                al.apellido_paterno,
+                al.apellido_materno,
+                TRIM(CONCAT_WS(' ', al.nombre, al.apellido_paterno, al.apellido_materno)) AS nombre_alumno
+            FROM calificaciones c
+            INNER JOIN entregas e
+                ON e.entrega_id = c.entrega_id
+               AND e.activo = 1
+            INNER JOIN actividades a
+                ON a.actividad_id = e.actividad_id
+               AND a.activo = 1
+            INNER JOIN temas t
+                ON t.tema_id = a.tema_id
+               AND t.activo = 1
+            INNER JOIN alumnos al
+                ON al.matricula = e.matricula
+            WHERE t.id_asignacion_docente = :curso_id
+              AND c.activo = 1
+            ORDER BY t.orden ASC, t.tema_id ASC, a.actividad_id ASC, c.fecha_calificacion DESC
+        ";
+
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute([':curso_id' => $cursoId]);
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
 }
 

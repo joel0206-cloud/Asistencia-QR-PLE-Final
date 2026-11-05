@@ -735,7 +735,8 @@ body.sidebar-collapsed .ple-logout-link span {
   border: 1px solid #cbd5e1;
   border-radius: 8px;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
-  overflow: hidden;
+  overflow: visible;
+  position: relative;
   min-width: 0;
   transition: border-color 0.2s;
 }
@@ -1440,7 +1441,8 @@ body.sidebar-collapsed .ple-logout-link span {
 
 .ple-preview-iframe {
   width: 100%;
-  height: 320px;
+  height: 100%;
+  min-height: 320px;
   border: none;
   background-color: #ffffff;
 }
@@ -1781,6 +1783,117 @@ body.sidebar-collapsed .ple-logout-link span {
   background-color: #fdecea;
   color: #b71c1c;
   font-weight: 700;
+}
+
+/* =========================================================================
+   Pestaña "Calificados" (RF7-3: Acordeones por Unidad y Tarea, Edición de Nota)
+   ========================================================================= */
+.ple-unidad-calificados-bloque {
+  margin-bottom: 2rem;
+}
+
+.ple-unidad-calificados-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.85rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid #e2e8f0;
+}
+
+.ple-unidad-calificados-header h3 {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.ple-badge-unidad {
+  background-color: #e0f2fe;
+  color: #0369a1;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.25rem 0.6rem;
+  border-radius: 6px;
+}
+
+.ple-badge-calificados {
+  background-color: #f0fdf4;
+  color: #166534;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.3rem 0.75rem;
+  border-radius: 20px;
+  border: 1px solid #bbf7d0;
+  flex-shrink: 0;
+}
+
+.ple-btn-secundario {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.85rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  background-color: #ffffff;
+  color: #334155;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.ple-btn-secundario:hover {
+  background-color: #f1f5f9;
+  border-color: #94a3b8;
+  color: #0284c7;
+}
+
+.ple-entrega-nota-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.ple-nota-badge {
+  display: inline-block;
+  width: fit-content;
+  padding: 0.2rem 0.55rem;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.ple-nota-badge.aprobado {
+  background-color: #e8f5e9;
+  color: #1b5e20;
+}
+
+.ple-nota-badge.reprobado {
+  background-color: #fdecea;
+  color: #b71c1c;
+}
+
+.ple-comentario-snippet {
+  display: block;
+  font-size: 0.75rem;
+  color: #64748b;
+  max-width: 220px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ple-tag-retraso {
+  font-size: 0.75rem;
+  color: #b91c1c;
+  font-weight: 600;
+  margin-left: 4px;
 }
 
 /* =========================================================================

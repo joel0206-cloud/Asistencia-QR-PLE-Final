@@ -3,8 +3,9 @@
  * PLATAFORMA DE LENGUAS EXTRANJERAS (PLE)
  * Archivo: ple_backend/controladores/MaterialControlador.php
  *
- * Responsabilidad: Recibir y procesar el formulario POST multipart del modal `#modalMaterial`
- * desde `ple_frontend/docente/aula.php`, validando la sesión del servidor.
+ * Responsabilidad: Recibir y procesar los formularios POST de gestión de Material Didáctico
+ * (subir nuevo recurso, editar metadatos y baja lógica por ID específico)
+ * desde `ple_frontend/docente/aula.php`, validando la sesión del docente y pertenencia del curso.
  */
 
 declare(strict_types=1);
@@ -23,7 +24,40 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $idActividad   = filter_input(INPUT_GET, 'id_actividad', FILTER_VALIDATE_INT)
         ?: filter_input(INPUT_POST, 'id_actividad', FILTER_VALIDATE_INT);
 
-    // Baja lógica de material (Soft-Delete)
+    // =========================================================================
+    // ACCIÓN 1: Editar metadatos de material (nombre_archivo, comentario)
+    // =========================================================================
+    if ($accion === 'editar') {
+        $idMaterial = filter_input(INPUT_GET, 'id_material', FILTER_VALIDATE_INT)
+            ?: filter_input(INPUT_POST, 'id_material', FILTER_VALIDATE_INT);
+
+        if ($idMaterial && $idMaterial > 0) {
+            $material = Material::obtenerPorId($pdo, $idMaterial);
+            if ($material !== null) {
+                $temaObj = Tema::obtenerPorId($pdo, $material->tema_id);
+                if ($temaObj !== null && Curso::perteneceADocente($pdo, $temaObj->id_asignacion_docente, $numeroDocente)) {
+                    $nombreNuevo     = trim((string) ($_POST['nombre_material'] ?? $_POST['nombre_archivo'] ?? ''));
+                    $comentarioNuevo = trim((string) ($_POST['comentario'] ?? ''));
+
+                    if ($nombreNuevo !== '') {
+                        $material->nombre_archivo = $nombreNuevo;
+                        $material->comentario     = $comentarioNuevo !== '' ? $comentarioNuevo : null;
+                        $material->guardar($pdo);
+                    }
+                    $idCurso = $temaObj->id_asignacion_docente;
+                }
+            }
+        }
+
+        if ($idCurso > 0) {
+            header('Location: ../../ple_frontend/docente/aula.php?id=' . $idCurso . '&exito=material_actualizado');
+            exit;
+        }
+    }
+
+    // =========================================================================
+    // ACCIÓN 2: Baja lógica de material específico (Soft-Delete por ID)
+    // =========================================================================
     if ($accion === 'eliminar') {
         $idMaterial = filter_input(INPUT_GET, 'id_material', FILTER_VALIDATE_INT)
             ?: filter_input(INPUT_POST, 'id_material', FILTER_VALIDATE_INT);
@@ -40,12 +74,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         if ($idCurso > 0) {
-            header('Location: ../../ple_frontend/docente/aula.php?id=' . $idCurso);
+            header('Location: ../../ple_frontend/docente/aula.php?id=' . $idCurso . '&exito=material_eliminado');
             exit;
         }
     }
 
-    // Subida de nuevo material vinculado a la actividad
+    // =========================================================================
+    // ACCIÓN 3: Subida de nuevo material vinculado a la actividad
+    // =========================================================================
     if ($idActividad && $idActividad > 0 && isset($_FILES['archivo_material']) && $_FILES['archivo_material']['error'] === UPLOAD_ERR_OK) {
         $actividad = Actividad::obtenerPorId($pdo, $idActividad);
 
@@ -59,6 +95,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 $nombrePersonalizado = trim((string) ($_POST['nombre_material'] ?? ''));
                 $nombreMostrar       = $nombrePersonalizado !== '' ? $nombrePersonalizado : $nombreOriginal;
+                $comentarioMaterial  = trim((string) ($_POST['comentario'] ?? ''));
 
                 $directorioDestino = __DIR__ . '/../../uploads/ple/materiales';
                 if (!is_dir($directorioDestino)) {
@@ -76,6 +113,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         'nombre_archivo' => $nombreMostrar,
                         'ruta'           => $rutaRelativa,
                         'tipo_archivo'   => strtoupper($extension !== '' ? $extension : 'ARCHIVO'),
+                        'comentario'     => $comentarioMaterial !== '' ? $comentarioMaterial : null,
                     ]);
                     $nuevoMaterial->guardar($pdo);
                 }

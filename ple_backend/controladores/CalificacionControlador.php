@@ -3,9 +3,8 @@
  * PLATAFORMA DE LENGUAS EXTRANJERAS (PLE)
  * Archivo: ple_backend/controladores/CalificacionControlador.php
  *
- * Responsabilidad: Procesar el asentamiento de calificaciones y retroalimentación
- * por parte del docente desde el submódulo "Por Calificar", sin depender de
- * inputs ocultos en el formulario (leyendo el curso en sesión y `id_entrega` en URL).
+ * Responsabilidad: Procesar el asentamiento y modificación de calificaciones
+ * con integridad transaccional PDO y bitácora inmutable de auditoría (RF7).
  */
 
 declare(strict_types=1);
@@ -17,6 +16,7 @@ require_once __DIR__ . '/../modelos/Tema.php';
 require_once __DIR__ . '/../modelos/Actividad.php';
 require_once __DIR__ . '/../modelos/Entrega.php';
 require_once __DIR__ . '/../modelos/Calificacion.php';
+require_once __DIR__ . '/../modelos/Registro.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: ../../ple_frontend/docente/index.php');
@@ -38,7 +38,18 @@ if (!Curso::perteneceADocente($pdo, $idCursoSesion, $numeroDocente)) {
     exit;
 }
 
-$idEntrega = filter_input(INPUT_GET, 'id_entrega', FILTER_VALIDATE_INT);
+$idEntrega = filter_input(INPUT_GET, 'id_entrega', FILTER_VALIDATE_INT)
+    ?: filter_input(INPUT_POST, 'id_entrega', FILTER_VALIDATE_INT);
+$idCalificacion = filter_input(INPUT_GET, 'id_calificacion', FILTER_VALIDATE_INT)
+    ?: filter_input(INPUT_POST, 'id_calificacion', FILTER_VALIDATE_INT);
+
+if ((!$idEntrega || $idEntrega <= 0) && $idCalificacion && $idCalificacion > 0) {
+    $califTemp = Calificacion::obtenerPorId($pdo, $idCalificacion);
+    if ($califTemp !== null) {
+        $idEntrega = $califTemp->entrega_id;
+    }
+}
+
 if ($idEntrega === false || $idEntrega === null || $idEntrega <= 0) {
     header('Location: ' . $urlRetorno . '&error=entrega_invalida');
     exit;
@@ -61,28 +72,57 @@ if ($notaRaw === false || $notaRaw === null || $notaRaw < 0 || $notaRaw > 100) {
     exit;
 }
 
+$notaNueva = round((float) $notaRaw, 2);
+
 try {
-    $calificacionExistente = Calificacion::obtenerPorEntrega($pdo, $idEntrega);
+    $pdo->beginTransaction();
+
+    $calificacionExistente = ($idCalificacion && $idCalificacion > 0)
+        ? Calificacion::obtenerPorId($pdo, $idCalificacion)
+        : Calificacion::obtenerPorEntrega($pdo, $idEntrega);
 
     if ($calificacionExistente !== null) {
-        $calificacionExistente->nota       = (float) $notaRaw;
+        $notaAnterior       = (float) $calificacionExistente->nota;
+        $comentarioAnterior = $calificacionExistente->comentario;
+
+        $calificacionExistente->nota       = $notaNueva;
         $calificacionExistente->comentario = $comentario !== '' ? $comentario : null;
-        $calificacionExistente->guardar($pdo);
+
+        if (!$calificacionExistente->guardar($pdo)) {
+            throw new RuntimeException('Error al actualizar la calificación en la base de datos.');
+        }
+
+        // Registrar evento inmutable en la bitácora de auditoría (RF7)
+        $registro = new Registro([
+            'calificacion_id'     => $calificacionExistente->calificacion_id,
+            'nota_anterior'       => $notaAnterior,
+            'nota_nueva'          => $notaNueva,
+            'comentario_anterior' => $comentarioAnterior,
+            'comentario_nuevo'    => $comentario !== '' ? $comentario : null,
+        ]);
+
+        if (!$registro->guardar($pdo)) {
+            throw new RuntimeException('Error al registrar la bitácora inmutable de auditoría.');
+        }
     } else {
         $nuevaCalificacion = new Calificacion([
             'entrega_id' => $idEntrega,
             'matricula'  => $entrega->matricula,
-            'nota'       => (float) $notaRaw,
+            'nota'       => $notaNueva,
             'comentario' => $comentario !== '' ? $comentario : null,
             'activo'     => 1,
         ]);
         $nuevaCalificacion->asentarNota($pdo);
     }
 
+    $pdo->commit();
     header('Location: ' . $urlRetorno . '&exito=calificacion_asentada');
     exit;
 } catch (Throwable $e) {
+    if ($pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
+    error_log('[PLE CalificacionControlador] Error transaccional: ' . $e->getMessage());
     header('Location: ' . $urlRetorno . '&error=excepcion_bd');
     exit;
 }
-

@@ -424,6 +424,18 @@ class Entrega
 
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
+
+    /**
+     * Helper de conveniencia para consultar entregas evaluadas de un curso (RF7-3).
+     * Delega la consulta a Calificacion::obtenerEntregasCalificadas().
+     */
+    public static function obtenerEntregasCalificadas(PDO $pdo, int $cursoId): array
+    {
+        if (!class_exists('Calificacion')) {
+            require_once __DIR__ . '/Calificacion.php';
+        }
+        return Calificacion::obtenerEntregasCalificadas($pdo, $cursoId);
+    }
 }
 
 

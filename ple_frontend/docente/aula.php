@@ -20,6 +20,7 @@ require_once __DIR__ . '/../../ple_backend/modelos/Tema.php';
 require_once __DIR__ . '/../../ple_backend/modelos/Actividad.php';
 require_once __DIR__ . '/../../ple_backend/modelos/Material.php';
 require_once __DIR__ . '/../../ple_backend/modelos/Entrega.php';
+require_once __DIR__ . '/../../ple_backend/modelos/Calificacion.php';
 
 // 3. Capturar y validar el ID del curso desde la URL
 $idCurso = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
@@ -60,6 +61,35 @@ foreach ($entregasPorCalificar as $entregaPendiente) {
         ];
     }
     $actividadesPorCalificar[$idAct]['entregas'][] = $entregaPendiente;
+}
+
+// 6. Obtener las entregas ya calificadas y agruparlas por Unidad y Tarea (RF7-3)
+$entregasCalificadas = Calificacion::obtenerEntregasCalificadas($pdo, $idCurso);
+$unidadesCalificadas = [];
+
+foreach ($entregasCalificadas as $entregaCal) {
+    $idTema = (int) ($entregaCal['tema_id'] ?? 0);
+    $idAct  = (int) ($entregaCal['actividad_id'] ?? 0);
+
+    if (!isset($unidadesCalificadas[$idTema])) {
+        $unidadesCalificadas[$idTema] = [
+            'tema_id'     => $idTema,
+            'tema_titulo' => (string) ($entregaCal['tema_titulo'] ?? 'Unidad'),
+            'tema_orden'  => (int) ($entregaCal['tema_orden'] ?? 1),
+            'tareas'      => [],
+        ];
+    }
+
+    if (!isset($unidadesCalificadas[$idTema]['tareas'][$idAct])) {
+        $unidadesCalificadas[$idTema]['tareas'][$idAct] = [
+            'actividad_id'     => $idAct,
+            'actividad_titulo' => (string) ($entregaCal['actividad_titulo'] ?? 'Actividad'),
+            'ponderacion'      => (float) ($entregaCal['ponderacion'] ?? 0),
+            'entregas'         => [],
+        ];
+    }
+
+    $unidadesCalificadas[$idTema]['tareas'][$idAct]['entregas'][] = $entregaCal;
 }
 ?>
 <!DOCTYPE html>
@@ -119,6 +149,11 @@ foreach ($entregasPorCalificar as $entregaPendiente) {
                     <button type="button" class="ple-tab-btn" data-tab-target="seccionPorCalificar">
                         Por Calificar
                         <span class="ple-tab-count"><?= count($entregasPorCalificar) ?></span>
+                    </button>
+
+                    <button type="button" class="ple-tab-btn" data-tab-target="seccionCalificados">
+                        Calificados
+                        <span class="ple-tab-count"><?= count($entregasCalificadas) ?></span>
                     </button>
                 </nav>
 
@@ -369,13 +404,53 @@ foreach ($entregasPorCalificar as $entregaPendiente) {
                                     </p>
                                     <p class="ple-material-tipo">
                                         <?= htmlspecialchars($etiquetaTipo, ENT_QUOTES, 'UTF-8') ?>
+                                        <?php if (!empty($material['comentario'])): ?>
+                                            &bull; <span title="<?= htmlspecialchars((string) $material['comentario'], ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars((string) $material['comentario'], ENT_QUOTES, 'UTF-8') ?></span>
+                                        <?php endif; ?>
                                     </p>
+                                </div>
+
+                                <!-- Menú Contextual (Kebab Menu) del Material -->
+                                <div class="ple-kebab-container" style="margin-left: auto;">
+                                    <button type="button" class="ple-kebab-btn"
+                                        aria-label="Opciones del material">&#8942;</button>
+                                    <div class="ple-kebab-dropdown" role="menu">
+                                        <button type="button" class="ple-kebab-item btn-editar-material"
+                                            data-material-id="<?= (int) $material['id_material'] ?>"
+                                            data-nombre="<?= htmlspecialchars((string) $material['nombre_archivo'], ENT_QUOTES, 'UTF-8') ?>"
+                                            data-comentario="<?= htmlspecialchars((string) ($material['comentario'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
+                                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none"
+                                                stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                                stroke-linejoin="round">
+                                                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7">
+                                                </path>
+                                                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z">
+                                                </path>
+                                            </svg>
+                                            Editar
+                                        </button>
+
+                                        <button type="button" class="ple-kebab-item danger btn-eliminar-elemento"
+                                            data-material-id="<?= (int) $material['id_material'] ?>"
+                                            data-id="<?= (int) $material['id_material'] ?>"
+                                            data-tipo="material">
+                                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none"
+                                                stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                                stroke-linejoin="round">
+                                                <polyline points="3 6 5 6 21 6"></polyline>
+                                                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                                                <path d="M10 11v6"></path>
+                                                <path d="M14 11v6"></path>
+                                            </svg>
+                                            Eliminar
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
                             <?php endforeach; ?>
                             <?php endif; ?>
 
-                            <!-- Botones Compactos Alineados Horizontalmente -->
+                            <!-- Botón Subir Material -->
                             <div class="ple-material-acciones">
                                 <button type="button" class="ple-btn-subir-sm btn-subir-material"
                                     data-id-actividad="<?= $idActividadActual ?>">
@@ -384,40 +459,8 @@ foreach ($entregasPorCalificar as $entregaPendiente) {
                                         <line x1="12" y1="5" x2="12" y2="19"></line>
                                         <line x1="5" y1="12" x2="19" y2="12"></line>
                                     </svg>
-                                    Subir
+                                    Subir material
                                 </button>
-
-                                <?php if (!empty($materiales)): ?>
-                                <?php $ultimoMaterial = end($materiales); ?>
-                                <form
-                                    action="../../ple_backend/controladores/MaterialControlador.php?accion=eliminar&amp;id_material=<?= (int) $ultimoMaterial['id_material'] ?>"
-                                    method="POST" style="margin: 0;">
-                                    <button type="submit" class="ple-btn-eliminar-sm">
-                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none"
-                                            stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
-                                            stroke-linejoin="round">
-                                            <polyline points="3 6 5 6 21 6"></polyline>
-                                            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
-                                            <path d="M10 11v6"></path>
-                                            <path d="M14 11v6"></path>
-                                            <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
-                                        </svg>
-                                        Eliminar
-                                    </button>
-                                </form>
-                                <?php else: ?>
-                                <button type="button" class="ple-btn-eliminar-sm" disabled>
-                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                        stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                        <polyline points="3 6 5 6 21 6"></polyline>
-                                        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
-                                        <path d="M10 11v6"></path>
-                                        <path d="M14 11v6"></path>
-                                        <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
-                                    </svg>
-                                    Eliminar
-                                </button>
-                                <?php endif; ?>
                             </div>
                         </div>
                     </div>
@@ -488,8 +531,14 @@ foreach ($entregasPorCalificar as $entregaPendiente) {
                                     $nombreAlumno   = (string) ($itemEntrega['nombre_alumno'] ?? 'Alumno');
                                     $matriculaItem  = (string) ($itemEntrega['matricula'] ?? '');
                                     $fechaEnvio     = (string) ($itemEntrega['fecha_entrega'] ?? '');
-                                    $archivoRutaRaw = ltrim((string) ($itemEntrega['archivos_ruta'] ?? ''), '/');
-                                    $archivoRuta    = $archivoRutaRaw !== '' ? ('../../' . $archivoRutaRaw) : '';
+                                    $rutaDbPend     = trim((string) ($itemEntrega['archivos_ruta'] ?? ''));
+                                    $archivoRuta    = '';
+                                    if ($rutaDbPend !== '' && $rutaDbPend !== 'null') {
+                                        $rutaNormalizada = preg_replace('#^(\.\./)+#', '', ltrim($rutaDbPend, '/'));
+                                        if ($rutaNormalizada !== '') {
+                                            $archivoRuta = '../../' . $rutaNormalizada;
+                                        }
+                                    }
                                     $esTardio       = ((int) ($itemEntrega['tardio'] ?? 0)) === 1;
                                     ?>
                         <div class="ple-entrega-fila">
@@ -529,6 +578,134 @@ foreach ($entregasPorCalificar as $entregaPendiente) {
                         <?php endforeach; ?>
                     </div>
                 </details>
+                <?php endforeach; ?>
+                <?php endif; ?>
+            </section>
+
+            <!-- =========================================================================
+                 SECCIÓN 3: Pestaña "Calificados" (RF7-3: Acordeones por Unidad y Tarea)
+                 ========================================================================= -->
+            <section id="seccionCalificados" class="ple-tab-panel">
+                <?php if (empty($unidadesCalificadas)): ?>
+                <div class="ple-empty-state" style="margin-top: 4rem; font-style: normal;">
+                    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.5"
+                        stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 1rem;">
+                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                        <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                    </svg>
+                    <h3 style="margin: 0 0 0.5rem 0; color: #334155; font-size: 1.15rem;">Aún no hay actividades calificadas</h3>
+                    <p style="margin: 0; color: #64748b; font-size: 0.95rem;">
+                        Las entregas revisadas en "Por Calificar" aparecerán aquí agrupadas por unidad para su consulta o edición de nota.
+                    </p>
+                </div>
+                <?php else: ?>
+                <?php foreach ($unidadesCalificadas as $unidadCalificada): ?>
+                <div class="ple-unidad-calificados-bloque">
+                    <div class="ple-unidad-calificados-header">
+                        <span class="ple-badge-unidad">Unidad <?= (int) $unidadCalificada['tema_orden'] ?></span>
+                        <h3><?= htmlspecialchars((string) $unidadCalificada['tema_titulo'], ENT_QUOTES, 'UTF-8') ?></h3>
+                    </div>
+
+                    <?php foreach ($unidadCalificada['tareas'] as $tareaCalificada): ?>
+                    <?php $totalCalificadas = count($tareaCalificada['entregas']); ?>
+                    <details class="ple-acordeon-calificar" open>
+                        <summary class="ple-acordeon-summary">
+                            <div class="ple-acordeon-titulo-wrap">
+                                <svg class="ple-acordeon-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                                    stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="9 18 15 12 9 6"></polyline>
+                                </svg>
+                                <div>
+                                    <h3 class="ple-acordeon-titulo">
+                                        <?= htmlspecialchars((string) $tareaCalificada['actividad_titulo'], ENT_QUOTES, 'UTF-8') ?>
+                                    </h3>
+                                    <span class="ple-acordeon-sub">
+                                        Ponderación: <?= number_format($tareaCalificada['ponderacion'], 0) ?>% &bull;
+                                        <?= $totalCalificadas ?> <?= $totalCalificadas === 1 ? 'alumno calificado' : 'alumnos calificados' ?>
+                                    </span>
+                                </div>
+                            </div>
+
+                            <span class="ple-badge-calificados">
+                                <?= $totalCalificadas ?> evaluada<?= $totalCalificadas === 1 ? '' : 's' ?>
+                            </span>
+                        </summary>
+
+                        <div class="ple-entregas-tabla">
+                            <div class="ple-entrega-header">
+                                <span>Nombre del Alumno</span>
+                                <span>Fecha de Entrega</span>
+                                <span>Calificación (Base 100)</span>
+                                <span>Acción</span>
+                            </div>
+
+                            <?php foreach ($tareaCalificada['entregas'] as $entregaCal): ?>
+                            <?php
+                            $idCalificacion = (int) ($entregaCal['calificacion_id'] ?? 0);
+                            $idEntregaItem  = (int) ($entregaCal['entrega_id'] ?? 0);
+                            $nombreAlumno   = (string) ($entregaCal['nombre_alumno'] ?? 'Alumno');
+                            $matriculaItem  = (string) ($entregaCal['matricula'] ?? '');
+                            $fechaEnvio     = (string) ($entregaCal['fecha_entrega'] ?? '');
+                            $notaAsignada   = (float) ($entregaCal['nota'] ?? 0);
+                            $comentarioDoc  = (string) ($entregaCal['comentario'] ?? '');
+                            $rutaDbCal      = trim((string) ($entregaCal['archivos_ruta'] ?? ''));
+                            $archivoRuta    = '';
+                            if ($rutaDbCal !== '' && $rutaDbCal !== 'null') {
+                                $rutaNormalizada = preg_replace('#^(\.\./)+#', '', ltrim($rutaDbCal, '/'));
+                                if ($rutaNormalizada !== '') {
+                                    $archivoRuta = '../../' . $rutaNormalizada;
+                                }
+                            }
+                            $esTardio       = ((int) ($entregaCal['tardio'] ?? 0)) === 1;
+                            ?>
+                            <div class="ple-entrega-fila">
+                                <div class="ple-entrega-alumno">
+                                    <span class="ple-entrega-alumno-nombre">
+                                        <?= htmlspecialchars($nombreAlumno, ENT_QUOTES, 'UTF-8') ?>
+                                    </span>
+                                    <span class="ple-entrega-alumno-matricula">
+                                        Matrícula: <?= htmlspecialchars($matriculaItem, ENT_QUOTES, 'UTF-8') ?>
+                                    </span>
+                                </div>
+
+                                <div class="ple-entrega-fecha">
+                                    <?= htmlspecialchars($fechaEnvio, ENT_QUOTES, 'UTF-8') ?>
+                                    <?php if ($esTardio): ?>
+                                        <span class="ple-tag-retraso">(Con retraso)</span>
+                                    <?php endif; ?>
+                                </div>
+
+                                <div class="ple-entrega-nota-col">
+                                    <span class="ple-nota-badge <?= $notaAsignada >= 70 ? 'aprobado' : 'reprobado' ?>">
+                                        <?= number_format($notaAsignada, 0) ?> / 100
+                                    </span>
+                                    <?php if ($comentarioDoc !== ''): ?>
+                                        <small class="ple-comentario-snippet" title="<?= htmlspecialchars($comentarioDoc, ENT_QUOTES, 'UTF-8') ?>">
+                                            <?= htmlspecialchars($comentarioDoc, ENT_QUOTES, 'UTF-8') ?>
+                                        </small>
+                                    <?php endif; ?>
+                                </div>
+
+                                <div>
+                                    <button type="button" class="ple-btn-secundario btn-editar-nota"
+                                        data-calificacion-id="<?= $idCalificacion ?>"
+                                        data-entrega-id="<?= $idEntregaItem ?>"
+                                        data-nota="<?= number_format($notaAsignada, 0) ?>"
+                                        data-comentario="<?= htmlspecialchars($comentarioDoc, ENT_QUOTES, 'UTF-8') ?>"
+                                        data-alumno="<?= htmlspecialchars($nombreAlumno, ENT_QUOTES, 'UTF-8') ?>"
+                                        data-matricula="<?= htmlspecialchars($matriculaItem, ENT_QUOTES, 'UTF-8') ?>"
+                                        data-actividad="<?= htmlspecialchars((string) $tareaCalificada['actividad_titulo'], ENT_QUOTES, 'UTF-8') ?>"
+                                        data-archivo-ruta="<?= htmlspecialchars($archivoRuta, ENT_QUOTES, 'UTF-8') ?>"
+                                        data-tardio="<?= $esTardio ? '1' : '0' ?>">
+                                        Editar Nota
+                                    </button>
+                                </div>
+                            </div>
+                            <?php endforeach; ?>
+                        </div>
+                    </details>
+                    <?php endforeach; ?>
+                </div>
                 <?php endforeach; ?>
                 <?php endif; ?>
             </section>
@@ -744,6 +921,31 @@ foreach ($entregasPorCalificar as $entregaPendiente) {
         </div>
     </div>
 
+    <!-- Modal: Editar Material Didáctico (RF5: Solo metadatos nombre_archivo y comentario) -->
+    <div class="ple-modal-overlay" id="modalEditarMaterial">
+        <div class="ple-modal">
+            <h3 class="ple-modal-title">Editar material didáctico</h3>
+            <form id="formEditarMaterial" action="../../ple_backend/controladores/MaterialControlador.php" method="POST">
+                <div class="ple-form-group">
+                    <label for="edit_nombre_material">Nombre o título del material <span class="ple-required">*</span></label>
+                    <input type="text" id="edit_nombre_material" name="nombre_material" maxlength="150" required
+                        class="ple-input" placeholder="Ej. Guía de estudio Gramática Unidad 1">
+                </div>
+
+                <div class="ple-form-group">
+                    <label for="edit_comentario_material">Comentario u observaciones (opcional)</label>
+                    <textarea id="edit_comentario_material" name="comentario" rows="3" class="ple-input ple-textarea"
+                        placeholder="Instrucciones breves o notas sobre este recurso..."></textarea>
+                </div>
+
+                <div class="ple-modal-actions">
+                    <button type="button" id="btnCerrarModalEditarMaterial" class="ple-btn-secondary">Cancelar</button>
+                    <button type="submit" class="ple-btn-aula ple-btn-submit">Guardar Cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- Modal 7: Clonar Temario conectado a BD y TemaControlador (RF4-8) -->
     <div class="ple-modal-overlay" id="modalClonarTemario">
         <div class="ple-modal">
@@ -833,7 +1035,7 @@ foreach ($entregasPorCalificar as $entregaPendiente) {
                 <!-- Columna Izquierda: Previsualizador iframe o Botón de descarga si es ZIP -->
                 <div class="ple-calificar-visor">
                     <iframe id="iframePreviewEntrega" class="ple-preview-iframe"
-                        title="Previsualización de archivo entregado" src="about:blank"></iframe>
+                        title="Previsualización de archivo entregado" src="about:blank" style="display: none;"></iframe>
 
                     <div id="boxDescargaEntrega" class="ple-preview-descarga-box" style="display: none;">
                         <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="1.8"
@@ -842,7 +1044,7 @@ foreach ($entregasPorCalificar as $entregaPendiente) {
                             <polyline points="7 10 12 15 17 10"></polyline>
                             <line x1="12" y1="15" x2="12" y2="3"></line>
                         </svg>
-                        <p style="margin: 0; color: #334155; font-size: 0.92rem; font-weight: 600;">
+                        <p id="msgDescargaEntrega" style="margin: 0; color: #334155; font-size: 0.92rem; font-weight: 600;">
                             Archivo comprimido (ZIP) o formato de descarga directa
                         </p>
                         <a id="btnDescargarArchivoEntrega" href="#" download class="ple-btn-aula">
@@ -1076,6 +1278,11 @@ foreach ($entregasPorCalificar as $entregaPendiente) {
                     formConfirmarEliminar.action =
                         '../../ple_backend/controladores/ActividadControlador.php?accion=eliminar&id_actividad=' +
                         encodeURIComponent(idElemento);
+                } else if (tipo === 'material') {
+                    const idMaterial = btn.getAttribute('data-material-id') || idElemento;
+                    formConfirmarEliminar.action =
+                        '../../ple_backend/controladores/MaterialControlador.php?accion=eliminar&id_material=' +
+                        encodeURIComponent(idMaterial);
                 }
 
                 modalConfirmarEliminar.classList.add('active');
@@ -1084,6 +1291,35 @@ foreach ($entregasPorCalificar as $entregaPendiente) {
 
         btnCancelarEliminar.addEventListener('click', () => modalConfirmarEliminar.classList.remove('active'));
         configurarCierreOverlay(modalConfirmarEliminar);
+    }
+
+    // Modal: Editar Material Didáctico
+    const botonesEditarMaterial = document.querySelectorAll('.btn-editar-material');
+    const modalEditarMaterial = document.getElementById('modalEditarMaterial');
+    const formEditarMaterial = document.getElementById('formEditarMaterial');
+    const btnCerrarModalEditarMaterial = document.getElementById('btnCerrarModalEditarMaterial');
+    const inputEditNombreMaterial = document.getElementById('edit_nombre_material');
+    const inputEditComentarioMaterial = document.getElementById('edit_comentario_material');
+
+    if (modalEditarMaterial && formEditarMaterial && btnCerrarModalEditarMaterial) {
+        botonesEditarMaterial.forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const idMaterial = btn.getAttribute('data-material-id') || '';
+                formEditarMaterial.action =
+                    '../../ple_backend/controladores/MaterialControlador.php?accion=editar&id_material=' +
+                    encodeURIComponent(idMaterial);
+                if (inputEditNombreMaterial) {
+                    inputEditNombreMaterial.value = btn.getAttribute('data-nombre') || '';
+                }
+                if (inputEditComentarioMaterial) {
+                    inputEditComentarioMaterial.value = btn.getAttribute('data-comentario') || '';
+                }
+                modalEditarMaterial.classList.add('active');
+            });
+        });
+
+        btnCerrarModalEditarMaterial.addEventListener('click', () => modalEditarMaterial.classList.remove('active'));
+        configurarCierreOverlay(modalEditarMaterial);
     }
 
     // Modal 7: Clonar Temario
@@ -1137,11 +1373,70 @@ foreach ($entregasPorCalificar as $entregaPendiente) {
     const calificarBadgeEstado = document.getElementById('calificarBadgeEstado');
     const iframePreviewEntrega = document.getElementById('iframePreviewEntrega');
     const boxDescargaEntrega = document.getElementById('boxDescargaEntrega');
+    const msgDescargaEntrega = document.getElementById('msgDescargaEntrega');
     const btnDescargarArchivoEntrega = document.getElementById('btnDescargarArchivoEntrega');
     const inputNotaCalificacion = document.getElementById('nota_calificacion');
     const inputComentarioCalificacion = document.getElementById('comentario_calificacion');
 
     if (modalCalificar && formCalificarEntrega && btnCerrarModalCalificar) {
+        // Blindaje del visor: previene Efecto Inception y administra previsualización vs descarga/aviso
+        function configurarVisorEntrega(archivoRuta) {
+            const ruta = (archivoRuta || '').trim();
+            const tieneArchivo = ruta !== '' && ruta !== '../../' && ruta !== '#' && ruta !== 'about:blank';
+            const esPrevisualizable = tieneArchivo && /\.(pdf|png|jpe?g|gif|webp|txt)$/i.test(ruta);
+
+            if (esPrevisualizable) {
+                if (boxDescargaEntrega) boxDescargaEntrega.style.display = 'none';
+                if (iframePreviewEntrega) {
+                    iframePreviewEntrega.style.display = 'block';
+                    iframePreviewEntrega.src = ruta;
+                }
+            } else if (tieneArchivo) {
+                if (iframePreviewEntrega) {
+                    iframePreviewEntrega.style.display = 'none';
+                    iframePreviewEntrega.src = 'about:blank';
+                }
+                if (boxDescargaEntrega) {
+                    boxDescargaEntrega.style.display = 'flex';
+                    if (msgDescargaEntrega) {
+                        msgDescargaEntrega.textContent = 'Archivo comprimido (ZIP) o formato de descarga directa';
+                    }
+                    if (btnDescargarArchivoEntrega) {
+                        btnDescargarArchivoEntrega.style.display = 'inline-flex';
+                        btnDescargarArchivoEntrega.href = ruta;
+                    }
+                }
+            } else {
+                // Sin archivo adjunto o ruta vacía
+                if (iframePreviewEntrega) {
+                    iframePreviewEntrega.style.display = 'none';
+                    iframePreviewEntrega.src = 'about:blank';
+                }
+                if (boxDescargaEntrega) {
+                    boxDescargaEntrega.style.display = 'flex';
+                    if (msgDescargaEntrega) {
+                        msgDescargaEntrega.textContent = 'El alumno no adjuntó un archivo válido para previsualizar.';
+                    }
+                    if (btnDescargarArchivoEntrega) {
+                        btnDescargarArchivoEntrega.style.display = 'none';
+                        btnDescargarArchivoEntrega.href = '#';
+                    }
+                }
+            }
+        }
+
+        function cerrarModalCalificar() {
+            modalCalificar.classList.remove('active');
+            if (iframePreviewEntrega) {
+                iframePreviewEntrega.style.display = 'none';
+                iframePreviewEntrega.src = 'about:blank';
+            }
+            if (boxDescargaEntrega) {
+                boxDescargaEntrega.style.display = 'none';
+            }
+        }
+
+        // Listener para Botón "Revisar" (Pestaña "Por Calificar")
         botonesRevisarEntrega.forEach((btn) => {
             btn.addEventListener('click', () => {
                 const entregaId = btn.getAttribute('data-entrega-id') || '';
@@ -1150,7 +1445,6 @@ foreach ($entregasPorCalificar as $entregaPendiente) {
                 const archivoRuta = btn.getAttribute('data-archivo-ruta') || '';
                 const esTardio = btn.getAttribute('data-tardio') === '1';
 
-                // Configurar action del formulario sin usar <input type="hidden">
                 formCalificarEntrega.action =
                     '../../ple_backend/controladores/CalificacionControlador.php?accion=asentar&id_entrega=' +
                     encodeURIComponent(entregaId);
@@ -1164,36 +1458,72 @@ foreach ($entregasPorCalificar as $entregaPendiente) {
                         'ple-badge-entrega ' + (esTardio ? 'con-retraso' : 'en-tiempo');
                 }
 
-                // Previsualizar en iframe si el navegador lo soporta en localhost (PDF / Imágenes);
-                // para ZIP o documentos de Office (Word, Excel, PowerPoint), mostrar tarjeta de descarga directa
-                const esPrevisualizable = /\.(pdf|png|jpe?g|gif|webp|txt)$/i.test(archivoRuta.trim());
-                if (esPrevisualizable && archivoRuta !== '') {
-                    if (boxDescargaEntrega) boxDescargaEntrega.style.display = 'none';
-                    if (iframePreviewEntrega) {
-                        iframePreviewEntrega.style.display = 'block';
-                        iframePreviewEntrega.src = archivoRuta;
-                    }
-                } else {
-                    if (iframePreviewEntrega) {
-                        iframePreviewEntrega.style.display = 'none';
-                        iframePreviewEntrega.src = 'about:blank';
-                    }
-                    if (boxDescargaEntrega) boxDescargaEntrega.style.display = 'flex';
-                    if (btnDescargarArchivoEntrega) btnDescargarArchivoEntrega.href = archivoRuta !== '' ? archivoRuta : '#';
-                }
+                configurarVisorEntrega(archivoRuta);
 
                 if (inputNotaCalificacion) inputNotaCalificacion.value = '';
                 if (inputComentarioCalificacion) inputComentarioCalificacion.value = '';
+
+                const btnSubmitCalificar = formCalificarEntrega.querySelector('button[type="submit"]');
+                if (btnSubmitCalificar) {
+                    btnSubmitCalificar.textContent = 'Asentar Calificación';
+                }
 
                 modalCalificar.classList.add('active');
             });
         });
 
-        btnCerrarModalCalificar.addEventListener('click', () => {
-            modalCalificar.classList.remove('active');
-            if (iframePreviewEntrega) iframePreviewEntrega.src = 'about:blank';
+        // TAREA 2: Listener para Botón "Editar Nota" (Pestaña "Calificados")
+        const botonesEditarNota = document.querySelectorAll('.btn-editar-nota');
+        botonesEditarNota.forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const calificacionId = btn.getAttribute('data-calificacion-id') || '';
+                const entregaId = btn.getAttribute('data-entrega-id') || '';
+                const nota = btn.getAttribute('data-nota') || '';
+                const comentario = btn.getAttribute('data-comentario') || '';
+                const alumnoNombre = btn.getAttribute('data-alumno') || '';
+                const actividadTitulo = btn.getAttribute('data-actividad') || 'Revisar Entrega';
+                const archivoRuta = btn.getAttribute('data-archivo-ruta') || '';
+                const esTardio = btn.getAttribute('data-tardio') === '1';
+
+                formCalificarEntrega.action =
+                    '../../ple_backend/controladores/CalificacionControlador.php?accion=asentar&id_entrega=' +
+                    encodeURIComponent(entregaId) +
+                    '&id_calificacion=' +
+                    encodeURIComponent(calificacionId);
+
+                if (calificarTituloActividad) {
+                    calificarTituloActividad.textContent = 'Editar Calificación — ' + actividadTitulo;
+                }
+                if (calificarNombreAlumno) {
+                    calificarNombreAlumno.textContent = alumnoNombre;
+                }
+
+                if (calificarBadgeEstado) {
+                    calificarBadgeEstado.textContent = esTardio ? 'Con retraso' : 'En tiempo';
+                    calificarBadgeEstado.className =
+                        'ple-badge-entrega ' + (esTardio ? 'con-retraso' : 'en-tiempo');
+                }
+
+                configurarVisorEntrega(archivoRuta);
+
+                if (inputNotaCalificacion) inputNotaCalificacion.value = nota;
+                if (inputComentarioCalificacion) inputComentarioCalificacion.value = comentario;
+
+                const btnSubmitCalificar = formCalificarEntrega.querySelector('button[type="submit"]');
+                if (btnSubmitCalificar) {
+                    btnSubmitCalificar.textContent = 'Actualizar Calificación';
+                }
+
+                modalCalificar.classList.add('active');
+            });
         });
-        configurarCierreOverlay(modalCalificar);
+
+        btnCerrarModalCalificar.addEventListener('click', cerrarModalCalificar);
+        modalCalificar.addEventListener('click', (e) => {
+            if (e.target === modalCalificar) {
+                cerrarModalCalificar();
+            }
+        });
     }
     </script>
 </body>
