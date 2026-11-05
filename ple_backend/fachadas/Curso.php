@@ -14,7 +14,7 @@
 
 declare(strict_types=1);
 
-class Curso
+class Curso implements ArrayAccess
 {
     // =========================================================================
     // 1. Propiedades del Dominio (Tipado Estricto PHP 8.2)
@@ -36,8 +36,7 @@ class Curso
     public readonly int $totalAlumnosActivos;
 
     /**
-     * Constructor privado/protegido semánticamente mediante hidratación controlada.
-     * Recibe un arreglo asociativo proveniente de la consulta SQL unificada.
+     * Constructor semánticamente hidratado desde la consulta SQL unificada.
      *
      * @param array<string, mixed> $fila Datos crudos de PDO::FETCH_ASSOC
      */
@@ -80,6 +79,47 @@ class Curso
     {
         return $this->estadoAsignacion === 'Activa'
             && $this->estadoPeriodo === 'Activo';
+    }
+
+    // =========================================================================
+    // 2.1 Soporte ArrayAccess de Solo Lectura para Vistas Frontend
+    // =========================================================================
+
+    public function offsetExists(mixed $offset): bool
+    {
+        return $this->offsetGet($offset) !== null;
+    }
+
+    public function offsetGet(mixed $offset): mixed
+    {
+        return match ((string) $offset) {
+            'id_curso', 'id_asignacion_docente' => $this->idAsignacionDocente,
+            'numero_docente'                    => $this->numeroDocente,
+            'nombre_docente'                    => $this->nombreDocente,
+            'id_grupo'                          => $this->idGrupo,
+            'nombre_grupo'                      => $this->nombreGrupo,
+            'id_nivel'                          => $this->idNivel,
+            'nivel_idioma', 'nombre_nivel'      => 'Nivel ' . $this->nombreNivel,
+            'nombre_curso'                      => $this->obtenerTituloCurso(),
+            'id_periodo'                        => $this->idPeriodo,
+            'nombre_periodo'                    => $this->nombrePeriodo,
+            'fecha_inicio'                      => $this->fechaInicioPeriodo,
+            'fecha_fin'                         => $this->fechaFinPeriodo,
+            'estado_periodo'                    => $this->estadoPeriodo,
+            'estado_asignacion'                 => $this->estadoAsignacion,
+            'total_alumnos'                     => $this->totalAlumnosActivos,
+            default                             => null,
+        };
+    }
+
+    public function offsetSet(mixed $offset, mixed $value): void
+    {
+        throw new LogicException('La fachada Curso es de solo lectura.');
+    }
+
+    public function offsetUnset(mixed $offset): void
+    {
+        throw new LogicException('La fachada Curso es de solo lectura.');
     }
 
     // =========================================================================
@@ -148,6 +188,15 @@ class Curso
         }
 
         return new self($fila);
+    }
+
+    /**
+     * Obtiene la información básica hidratada de un curso por su ID (`id_asignacion_docente`).
+     * Alias semántico de `obtenerPorId()` para las vistas del aula virtual.
+     */
+    public static function obtenerInformacionBasica(PDO $pdo, int $idAsignacionDocente): ?self
+    {
+        return self::obtenerPorId($pdo, $idAsignacionDocente);
     }
 
     /**
@@ -242,4 +291,15 @@ class Curso
 
         return $curso->numeroDocente === $numeroDocente && $curso->estaActivo();
     }
+}
+
+// Alias de compatibilidad para llamadas con namespace \Ple\Fachadas\Curso
+if (!class_exists('Ple\\Fachadas\\Curso', false)) {
+    class_alias(Curso::class, 'Ple\\Fachadas\\Curso');
+}
+
+
+// Alias de compatibilidad para llamadas con namespace \Ple\Fachadas\Curso
+if (!class_exists('Ple\\Fachadas\\Curso', false)) {
+    class_alias(Curso::class, 'Ple\\Fachadas\\Curso');
 }

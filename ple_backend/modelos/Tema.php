@@ -14,7 +14,7 @@
 
 declare(strict_types=1);
 
-class Tema
+class Tema implements ArrayAccess
 {
     // =========================================================================
     // 1. Propiedades del Modelo (Mutables para Active Record)
@@ -168,6 +168,58 @@ class Tema
     }
 
     /**
+     * Método estático de conveniencia para crear e insertar un tema directamente.
+     *
+     * @param PDO $pdo Conexión activa a la base de datos
+     * @param int $idCurso ID del curso (`id_asignacion_docente`)
+     * @param string $titulo Título del tema
+     * @return bool True si se insertó correctamente
+     */
+    public static function crear(PDO $pdo, int $idCurso, string $titulo): bool
+    {
+        $nuevoTema = new self([
+            'id_asignacion_docente' => $idCurso,
+            'titulo'                => $titulo,
+        ]);
+
+        return $nuevoTema->guardar($pdo);
+    }
+
+    // =========================================================================
+    // 3.1 Soporte ArrayAccess para Vistas Frontend ($tema['titulo'])
+    // =========================================================================
+
+    public function offsetExists(mixed $offset): bool
+    {
+        return $this->offsetGet($offset) !== null;
+    }
+
+    public function offsetGet(mixed $offset): mixed
+    {
+        return match ((string) $offset) {
+            'id_tema', 'tema_id'                => $this->tema_id,
+            'id_curso', 'id_asignacion_docente' => $this->id_asignacion_docente,
+            'titulo'                            => $this->titulo,
+            'descripcion'                       => $this->descripcion,
+            'orden'                             => $this->orden,
+            'fecha_creacion'                    => $this->fecha_creacion,
+            'activo'                            => $this->activo,
+            default                             => null,
+        };
+    }
+
+    public function offsetSet(mixed $offset, mixed $value): void
+    {
+        if ($offset === 'titulo') {
+            $this->titulo = (string) $value;
+        }
+    }
+
+    public function offsetUnset(mixed $offset): void
+    {
+    }
+
+    /**
      * Clona todos los temas activos de un curso origen hacia un curso destino,
      * respetando su título, descripción y orden (`+ clonarTemario() : boolean`).
      * Utiliza una transacción PDO para garantizar atomicidad.
@@ -300,5 +352,9 @@ class Tema
 
         return new self($fila);
     }
+}
+
+if (!class_exists('Ple\\Modelos\\Tema', false)) {
+    class_alias(Tema::class, 'Ple\\Modelos\\Tema');
 }
 

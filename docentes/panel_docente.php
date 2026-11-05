@@ -23,10 +23,17 @@ require __DIR__ . '/Cabecera.php';
 <section class="teacher-overview" aria-labelledby="resumenDocenteTitulo">
   <div class="section-title-box"><span class="section-title-tag">Resumen</span><h3 id="resumenDocenteTitulo">Actividad académica</h3><p>Información calculada con tus asignaciones activas.</p></div>
   <div class="teacher-metrics-grid">
-    <a class="teacher-metric-card" href="MisGrupos.php" aria-label="Ver <?= $resumen['grupos'] ?> grupos asignados"><span class="teacher-metric-icon" aria-hidden="true">▣</span><span><strong><?= number_format($resumen['grupos']) ?></strong><small>Grupos asignados</small></span></a>
-    <a class="teacher-metric-card" href="MisGrupos.php" aria-label="Ver grupos con <?= $resumen['alumnos'] ?> alumnos activos"><span class="teacher-metric-icon" aria-hidden="true">♙</span><span><strong><?= number_format($resumen['alumnos']) ?></strong><small>Alumnos activos</small></span></a>
-    <a class="teacher-metric-card" href="MisGrupos.php" aria-label="Ver <?= $resumen['periodos'] ?> periodos relacionados"><span class="teacher-metric-icon" aria-hidden="true">▤</span><span><strong><?= number_format($resumen['periodos']) ?></strong><small>Periodos relacionados</small></span></a>
+    <div class="teacher-metric-card" aria-label="<?= $resumen['grupos'] ?> grupos asignados"><span class="teacher-metric-icon" aria-hidden="true">▣</span><span><strong><?= number_format($resumen['grupos']) ?></strong><small>Grupos asignados</small></span></div>
+    <div class="teacher-metric-card" aria-label="<?= $resumen['alumnos'] ?> alumnos activos"><span class="teacher-metric-icon" aria-hidden="true">♙</span><span><strong><?= number_format($resumen['alumnos']) ?></strong><small>Alumnos activos</small></span></div>
+    <div class="teacher-metric-card" aria-label="<?= $resumen['periodos'] ?> periodos relacionados"><span class="teacher-metric-icon" aria-hidden="true">▤</span><span><strong><?= number_format($resumen['periodos']) ?></strong><small>Periodos relacionados</small></span></div>
   </div>
 </section>
-<section class="teacher-quick-card" aria-labelledby="accesoGruposTitulo"><div><span class="section-title-tag">Mis grupos</span><h3 id="accesoGruposTitulo">Consulta tus listas de alumnos</h3><p>Filtra por periodo o nivel y abre el detalle de cada grupo asignado.</p></div><a class="teacher-primary-link" href="MisGrupos.php">Ver mis grupos <span aria-hidden="true">→</span></a></section>
+<section class="teacher-quick-card" aria-labelledby="accesoGruposTitulo">
+  <div>
+    <span class="section-title-tag">Mis grupos</span>
+    <h3 id="accesoGruposTitulo">Consulta tus listas de alumnos</h3>
+    <p>Filtra por periodo o nivel y abre el detalle de cada grupo asignado.</p>
+  </div>
+  <button type="button" class="teacher-primary-link nav-link-pending" data-module-name="Mis grupos" disabled style="opacity: 0.7; cursor: not-allowed; border: none;">Próximamente</button>
+</section>
 <?php require __DIR__ . '/Pie.php'; ?>
