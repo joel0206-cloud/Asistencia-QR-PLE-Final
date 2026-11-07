@@ -18,10 +18,11 @@ declare(strict_types=1);
 /**
  * Cuenta el total de niveles que coinciden con los filtros aplicados.
  */
-function contarNiveles(PDO $pdo, string $busqueda = '', string $filtroEstado = ''): int
+function contarNiveles(PDO $pdo, string $busqueda = '', string $filtroEstado = '', string $filtroGrupos = ''): int
 {
     $sql = 'SELECT COUNT(DISTINCT n.id_nivel)
               FROM niveles n
+         LEFT JOIN grupos g ON g.id_nivel = n.id_nivel
              WHERE 1=1';
 
     $params = [];
@@ -37,12 +38,26 @@ function contarNiveles(PDO $pdo, string $busqueda = '', string $filtroEstado = '
         $params[':estado'] = $filtroEstado;
     }
 
+    if ($filtroGrupos === 'con_grupos') {
+        $sql .= ' GROUP BY n.id_nivel HAVING COUNT(g.id_grupo) > 0';
+        $sqlCount = 'SELECT COUNT(*) FROM (' . $sql . ') AS t_niveles_con_grupos';
+        $stmt = $pdo->prepare($sqlCount);
+        $stmt->execute($params);
+        return (int) $stmt->fetchColumn();
+    } elseif ($filtroGrupos === 'sin_grupos') {
+        $sql .= ' GROUP BY n.id_nivel HAVING COUNT(g.id_grupo) = 0';
+        $sqlCount = 'SELECT COUNT(*) FROM (' . $sql . ') AS t_niveles_sin_grupos';
+        $stmt = $pdo->prepare($sqlCount);
+        $stmt->execute($params);
+        return (int) $stmt->fetchColumn();
+    }
+
     $stmt = $pdo->prepare($sql);
     $stmt->execute($params);
 
     return (int) $stmt->fetchColumn();
 }
-function obtenerNiveles(PDO $pdo, string $busqueda = '', string $filtroEstado = '', ?int $limite = null, int $desplazamiento = 0): array
+function obtenerNiveles(PDO $pdo, string $busqueda = '', string $filtroEstado = '', ?int $limite = null, int $desplazamiento = 0, string $filtroGrupos = ''): array
 {
     $sql = 'SELECT n.id_nivel,
                    n.nombre_level,
@@ -67,6 +82,13 @@ function obtenerNiveles(PDO $pdo, string $busqueda = '', string $filtroEstado = 
     }
 
     $sql .= ' GROUP BY n.id_nivel, n.nombre_level, n.estado';
+
+    if ($filtroGrupos === 'con_grupos') {
+        $sql .= ' HAVING COUNT(g.id_grupo) > 0';
+    } elseif ($filtroGrupos === 'sin_grupos') {
+        $sql .= ' HAVING COUNT(g.id_grupo) = 0';
+    }
+
     $sql .= ' ORDER BY n.id_nivel ASC';
 
     if ($limite !== null) {

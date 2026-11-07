@@ -99,7 +99,9 @@ function procesarAltaNivel(PDO $pdo): array
     } catch (PDOException $e) {
         error_log('[BD Error] Error en procesarAltaNivel: ' . $e->getMessage());
 
-        if ($e->getCode() === '23000') {
+        $sqlState = (string) $e->getCode();
+        $driverCode = (int) ($e->errorInfo[1] ?? 0);
+        if ($sqlState === '23000' || $driverCode === 1062) {
             return [
                 'exito'   => false,
                 'mensaje' => "El código de nivel '{$codigo}' ya existe.",

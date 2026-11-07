@@ -95,6 +95,7 @@ $queryExportBase = !empty($paramsExport) ? '&' . http_build_query($paramsExport)
   <link rel="stylesheet" href="../../assets/css/compartido/validaciones.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/validaciones.css') ?>">
   <link rel="stylesheet" href="../../assets/css/coordinador/periodos.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/periodos.css') ?>">
   <link rel="stylesheet" href="../../assets/css/compartido/modo_oscuro.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/modo_oscuro.css') ?>">
+  <link rel="stylesheet" href="../../assets/css/compartido/filtros.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/filtros.css') ?>">
   <link rel="stylesheet" href="../../assets/css/compartido/mobile.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/mobile.css') ?>">
 </head>
 
@@ -157,14 +158,15 @@ $queryExportBase = !empty($paramsExport) ? '&' . http_build_query($paramsExport)
       <div class="periodos-container">
         <!-- Breadcrumbs -->
         <nav class="breadcrumb-nav" aria-label="Ruta de navegación">
-          <a href="../PanelCoordinador.php" class="breadcrumb-link">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <ol class="breadcrumb-list">
+            <li><a href="../PanelCoordinador.php" class="breadcrumb-link">
+            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
             </svg>
             Panel Principal
-          </a>
-          <span class="breadcrumb-separator">/</span>
-          <span class="breadcrumb-current">Periodos Escolares</span>
+          </a></li>
+            <li><span class="breadcrumb-separator" aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">Periodos Escolares</span></li>
+          </ol>
         </nav>
 
         <!-- Cabecera del Módulo -->
@@ -224,7 +226,7 @@ $queryExportBase = !empty($paramsExport) ? '&' . http_build_query($paramsExport)
             </div>
           </div>
 
-          <div class="stat-chip">
+          <div class="stat-chip stat-chip-inactive">
             <div class="stat-chip-icon muted">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <circle cx="12" cy="12" r="10"></circle>
@@ -253,7 +255,7 @@ $queryExportBase = !empty($paramsExport) ? '&' . http_build_query($paramsExport)
         </div>
 
         <!-- Barra de Herramientas (Búsqueda, Filtros y Exportaciones) -->
-        <div class="toolbar-card">
+        <div class="toolbar-card filter-toolbar">
           <form method="get" action="Index.php" class="toolbar-form" id="formFiltrosPeriodos">
             <div class="toolbar-search-group">
               <div class="search-input-wrapper">
@@ -272,19 +274,15 @@ $queryExportBase = !empty($paramsExport) ? '&' . http_build_query($paramsExport)
                 <option value="Cerrado" <?= $filtroEstado === 'Cerrado' ? 'selected' : '' ?>>Solo Cerrados</option>
               </select>
 
-              <?php if ($busqueda !== '' || $filtroEstado !== ''): ?>
-                <a href="Index.php" class="btn-filter-reset" id="btnLimpiarPeriodos" title="Restablecer filtros" style="display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.45rem 0.85rem; border-radius: 8px; font-size: 0.85rem; font-weight: 600; text-decoration: none; color: #db2777; background: rgba(219,39,119,0.08); border: 1px solid rgba(219,39,119,0.2);">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <line x1="18" y1="6" x2="6" y2="18"></line>
-                    <line x1="6" y1="6" x2="18" y2="18"></line>
-                  </svg>
-                  Limpiar filtros
+              <a href="Index.php" class="btn-filter-reset" id="btnLimpiarPeriodos" title="Restablecer filtros">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
+                  Limpiar
                 </a>
-              <?php endif; ?>
             </div>
 
             <!-- Botones de Exportación Oficial -->
             <div class="toolbar-actions">
+              <span class="export-label">Exportar:</span>
               <a href="Index.php?exportar=xlsx<?= $queryExportBase ?>" class="btn-export excel" id="btnExportExcel" title="Exportar a Microsoft Excel (.xlsx)">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
@@ -315,7 +313,7 @@ $queryExportBase = !empty($paramsExport) ? '&' . http_build_query($paramsExport)
                 <span>CSV</span>
               </a>
             </div>
-          </div>
+          </form>
         </div>
 
         <!-- Tarjeta de Tabla de Datos -->
@@ -343,7 +341,7 @@ $queryExportBase = !empty($paramsExport) ? '&' . http_build_query($paramsExport)
                 <?php else: ?>
                   <?php
                   $hoy = date('Y-m-d');
-                  $numeroFila = 1;
+                  $numeroFila = $paginacionPer['desplazamiento'] + 1;
                   foreach ($periodos as $p):
                       $esVigente = ($p['estado'] === 'Activo' && $hoy >= $p['fecha_inicio'] && $hoy <= $p['fecha_fin']);
                   ?>

@@ -33,6 +33,13 @@ function generarContenidoPlantillaCsv(array $asig): string
     $nombreDocente = trim((string) ($asig['docente_nombre'] ?? 'DOCENTE'));
     $telefonoDocente = trim((string) ($asig['telefono'] ?? ''));
     $nombrePeriodo = trim((string) ($asig['nombre_periodo'] ?? 'PERIODO'));
+    $fechaInicio = trim((string) ($asig['fecha_inicio'] ?? ''));
+    $fechaFin = trim((string) ($asig['fecha_fin'] ?? ''));
+
+    $periodoTexto = $nombrePeriodo;
+    if ($fechaInicio !== '' && $fechaFin !== '') {
+        $periodoTexto .= ' (' . $fechaInicio . ' a ' . $fechaFin . ')';
+    }
 
     $stream = fopen('php://temp', 'r+');
     if ($stream === false) {
@@ -48,21 +55,18 @@ function generarContenidoPlantillaCsv(array $asig): string
     // Fila 2: Subtítulo
     fputcsv($stream, ['ASISTENCIA QR - Coordinación del Programa de Inglés']);
 
-    // Contexto: DOCENTE, TELÉFONO DEL DOCENTE, GRUPO, PERIODO (sin Nivel)
+    // Contexto: DOCENTE, TELÉFONO DEL DOCENTE, GRUPO, PERIODO
     fputcsv($stream, ['DOCENTE:', sanitizarCeldaCsv($nombreDocente)]);
     fputcsv($stream, ['TELÉFONO DEL DOCENTE:', sanitizarCeldaCsv($telefonoDocente)]);
     fputcsv($stream, ['GRUPO:', sanitizarCeldaCsv($nombreGrupo)]);
-    fputcsv($stream, ['PERIODO:', sanitizarCeldaCsv($nombrePeriodo)]);
+    fputcsv($stream, ['PERIODO:', sanitizarCeldaCsv($periodoTexto)]);
 
-    // Línea en blanco separadora
-    fputcsv($stream, []);
-
-    // Cabecera de columnas para alumnos (sin filas de ejemplo)
+    // Cabecera de columnas para alumnos
     fputcsv($stream, [
-        'MATRÍCULA',
+        'MATRICULA',
         'NOMBRE COMPLETO',
-        'GRUPO',
-        'TELÉFONO DEL ALUMNO'
+        'Grupo',
+        'Telefono'
     ]);
 
     rewind($stream);
@@ -85,19 +89,28 @@ function generarContenidoPlantillaXlsx(array $asig): string
     $nombreDocente = trim((string) ($asig['docente_nombre'] ?? 'DOCENTE'));
     $telefonoDocente = trim((string) ($asig['telefono'] ?? 'S/T'));
 
+    $nombrePeriodo = trim((string) ($asig['nombre_periodo'] ?? 'PERIODO'));
+    $fechaInicio = trim((string) ($asig['fecha_inicio'] ?? ''));
+    $fechaFin = trim((string) ($asig['fecha_fin'] ?? ''));
+
+    $periodoTexto = $nombrePeriodo;
+    if ($fechaInicio !== '' && $fechaFin !== '') {
+        $periodoTexto .= ' (' . $fechaInicio . ' a ' . $fechaFin . ')';
+    }
+
     $headers = [
-        'MATRÍCULA',
+        'MATICULA',
         'NOMBRE COMPLETO',
-        'GRUPO',
-        'TELÉFONO DEL ALUMNO'
+        'Grupo',
+        'Telefono'
     ];
 
-    // Anchos de columna óptimos para evitar textos cortados
+    // Anchos de columna óptimos
     $anchos = [
-        1 => 22, // A: MATRÍCULA
+        1 => 22, // A: MATICULA
         2 => 40, // B: NOMBRE COMPLETO
-        3 => 20, // C: GRUPO (de procedencia)
-        4 => 24  // D: TELÉFONO DEL ALUMNO
+        3 => 20, // C: Grupo
+        4 => 24  // D: Telefono
     ];
 
     $sheetXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' . "\n";
@@ -125,8 +138,6 @@ function generarContenidoPlantillaXlsx(array $asig): string
     $sheetXml .= '<c r="B2" s="2"/><c r="C2" s="2"/><c r="D2" s="2"/>' . "\n";
     $sheetXml .= '</row>' . "\n";
 
-    $nombrePeriodo = trim((string) ($asig['nombre_periodo'] ?? 'PERIODO'));
-
     // Fila 3: DOCENTE
     $sheetXml .= '<row r="3" ht="22" customHeight="1">' . "\n";
     $sheetXml .= '<c r="A3" s="3" t="inlineStr"><is><t>DOCENTE:</t></is></c>';
@@ -151,15 +162,12 @@ function generarContenidoPlantillaXlsx(array $asig): string
     // Fila 6: PERIODO
     $sheetXml .= '<row r="6" ht="22" customHeight="1">' . "\n";
     $sheetXml .= '<c r="A6" s="3" t="inlineStr"><is><t>PERIODO:</t></is></c>';
-    $sheetXml .= '<c r="B6" s="4" t="inlineStr"><is><t>' . htmlspecialchars($nombrePeriodo, ENT_XML1, 'UTF-8') . '</t></is></c>';
+    $sheetXml .= '<c r="B6" s="4" t="inlineStr"><is><t>' . htmlspecialchars($periodoTexto, ENT_XML1, 'UTF-8') . '</t></is></c>';
     $sheetXml .= '<c r="C6" s="4"/><c r="D6" s="4"/>' . "\n";
     $sheetXml .= '</row>' . "\n";
 
-    // Fila 7: Separador suave
-    $sheetXml .= '<row r="7" ht="10" customHeight="1"><c r="A7"/><c r="B7"/><c r="C7"/><c r="D7"/></row>' . "\n";
-
-    // Fila 8: Encabezados de columnas de alumnos (MATRÍCULA, NOMBRE COMPLETO, GRUPO, TELÉFONO DEL ALUMNO)
-    $sheetXml .= '<row r="8" ht="28" customHeight="1">' . "\n";
+    // Fila 7: Encabezados de columnas de alumnos (MATICULA, NOMBRE COMPLETO, Grupo, Telefono) con fondo BLANCO
+    $sheetXml .= '<row r="7" ht="24" customHeight="1">' . "\n";
     $cols = ['A', 'B', 'C', 'D'];
     foreach ($headers as $idx => $h) {
         $colLetter = $cols[$idx];
@@ -167,8 +175,8 @@ function generarContenidoPlantillaXlsx(array $asig): string
     }
     $sheetXml .= "\n</row>\n";
 
-    // Filas 8 a 27: 20 filas preformateadas listas como TEXTO para no truncar ceros iniciales
-    // s="10" = Formato texto (@) alineado izquierda, s="11" = Formato texto (@) alineado centro
+    // Filas 8 a 27: 20 filas preformateadas listas como TEXTO sobre fondo BLANCO
+    // s="10" = Formato texto (@) alineado izquierda con borde tenue, s="11" = Formato texto (@) alineado centro con borde tenue
     for ($rIdx = 8; $rIdx <= 27; $rIdx++) {
         $sheetXml .= '<row r="' . $rIdx . '" ht="22" customHeight="1">' . "\n";
         $sheetXml .= '<c r="A' . $rIdx . '" s="11"/>';
@@ -191,7 +199,7 @@ function generarContenidoPlantillaXlsx(array $asig): string
     $sheetXml .= '<pageMargins left="0.5" right="0.5" top="0.65" bottom="0.65" header="0.3" footer="0.3"/>' . "\n";
     $sheetXml .= '</worksheet>';
 
-    // Definición de estilos profesionales OpenXML (Paleta institucional rosa de ASISTENCIA QR #be185d / #db2777)
+    // Definición de estilos profesionales OpenXML
     $stylesXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' . "\n"
         . '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
         . '<numFmts count="1">'
@@ -202,35 +210,35 @@ function generarContenidoPlantillaXlsx(array $asig): string
         . '<font><b/><sz val="13"/><color rgb="FFFFFFFF"/><name val="Arial"/><family val="2"/></font>' // 1: Título A1
         . '<font><sz val="9.5"/><color rgb="FF475569"/><name val="Arial"/><family val="2"/></font>' // 2: Subtítulo A2
         . '<font><b/><sz val="9"/><color rgb="FF9D174D"/><name val="Arial"/><family val="2"/></font>' // 3: Meta labels
-        . '<font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Arial"/><family val="2"/></font>' // 4: Column headers
+        . '<font><b/><sz val="10"/><color rgb="FF000000"/><name val="Arial"/><family val="2"/></font>' // 4: Column headers (Negrita Negro sobre blanco)
         . '<font><b/><sz val="10"/><color rgb="FF1F2A44"/><name val="Arial"/><family val="2"/></font>' // 5: Meta valores negrita (Docente, Grupo, Contacto)
         . '</fonts>'
         . '<fills count="5">'
         . '<fill><patternFill patternType="none"/></fill>' // 0
         . '<fill><patternFill patternType="gray125"/></fill>' // 1
         . '<fill><patternFill patternType="solid"><fgColor rgb="FFBE185D"/><bgColor indexed="64"/></patternFill></fill>' // 2: Rosa primario (#be185d)
-        . '<fill><patternFill patternType="solid"><fgColor rgb="FFFDF2F8"/><bgColor indexed="64"/></patternFill></fill>' // 3: Rosa claro tenue
-        . '<fill><patternFill patternType="solid"><fgColor rgb="FFF8FAFC"/><bgColor indexed="64"/></patternFill></fill>' // 4: Gris muy claro
+        . '<fill><patternFill patternType="solid"><fgColor rgb="FFFDF2F8"/><bgColor indexed="64"/></patternFill></fill>' // 3: Rosa claro tenue para metadatos
+        . '<fill><patternFill patternType="solid"><fgColor rgb="FFFFFFFF"/><bgColor indexed="64"/></patternFill></fill>' // 4: Blanco puro (#ffffff)
         . '</fills>'
         . '<borders count="3">'
         . '<border><left/><right/><top/><bottom/><diagonal/></border>' // 0: Sin borde
-        . '<border><left style="thin"><color rgb="FF9D174D"/></left><right style="thin"><color rgb="FF9D174D"/></right><top style="thin"><color rgb="FF9D174D"/></top><bottom style="medium"><color rgb="FF9D174D"/></bottom><diagonal/></border>' // 1: Borde cabecera
-        . '<border><left style="thin"><color rgb="FFE2E8F0"/></left><right style="thin"><color rgb="FFE2E8F0"/></right><top style="thin"><color rgb="FFE2E8F0"/></top><bottom style="thin"><color rgb="FFE2E8F0"/></bottom><diagonal/></border>' // 2: Borde suave celdas datos
+        . '<border><left style="thin"><color rgb="FFCBD5E1"/></left><right style="thin"><color rgb="FFCBD5E1"/></right><top style="thin"><color rgb="FFCBD5E1"/></top><bottom style="thin"><color rgb="FFCBD5E1"/></bottom><diagonal/></border>' // 1: Borde suave estándar
+        . '<border><left style="thin"><color rgb="FFE2E8F0"/></left><right style="thin"><color rgb="FFE2E8F0"/></right><top style="thin"><color rgb="FFE2E8F0"/></top><bottom style="thin"><color rgb="FFE2E8F0"/></bottom><diagonal/></border>' // 2: Borde suave metadatos
         . '</borders>'
         . '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
         . '<cellXfs count="12">'
         . '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' // 0: Normal
         . '<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' // 1: Título A1:D1
-        . '<xf numFmtId="0" fontId="2" fillId="4" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' // 2: Subtítulo A2:D2
+        . '<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' // 2: Subtítulo A2:D2
         . '<xf numFmtId="0" fontId="3" fillId="3" borderId="2" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>' // 3: Meta label
         . '<xf numFmtId="0" fontId="5" fillId="0" borderId="2" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf>' // 4: Meta valor negrita
-        . '<xf numFmtId="0" fontId="4" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>' // 5: Cabecera columnas
-        . '<xf numFmtId="0" fontId="0" fillId="0" borderId="2" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>' // 6: Datos normal izq
-        . '<xf numFmtId="0" fontId="0" fillId="4" borderId="2" xfId="0" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>' // 7: Datos zebra izq
-        . '<xf numFmtId="0" fontId="0" fillId="0" borderId="2" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' // 8: Datos blanco centro
-        . '<xf numFmtId="0" fontId="0" fillId="4" borderId="2" xfId="0" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' // 9: Datos zebra centro
-        . '<xf numFmtId="49" fontId="0" fillId="0" borderId="2" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>' // 10: Texto (@) izq
-        . '<xf numFmtId="49" fontId="0" fillId="0" borderId="2" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' // 11: Texto (@) centro
+        . '<xf numFmtId="0" fontId="4" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf>' // 5: Cabecera columnas (Blanco con texto negro en negrita)
+        . '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>' // 6: Datos normal izq
+        . '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>' // 7: Datos izq blanco
+        . '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' // 8: Datos blanco centro
+        . '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' // 9: Datos blanco centro
+        . '<xf numFmtId="49" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>' // 10: Texto (@) izq
+        . '<xf numFmtId="49" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf>' // 11: Texto (@) izq
         . '</cellXfs>'
         . '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>'
         . '</styleSheet>';

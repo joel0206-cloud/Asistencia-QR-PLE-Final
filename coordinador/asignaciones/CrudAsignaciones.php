@@ -349,21 +349,21 @@ function darBajaAlumno(PDO $pdo, int $idAsignacionAlumno): array
     $fila = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$fila) {
-        return resultadoAsignacion(false, 'La inscripción del alumno seleccionada no existe o ya fue dada de baja anteriormente.');
+        return resultadoAsignacion(false, 'La inscripción seleccionada no existe o ya fue desactivada.');
     }
 
     if ($fila['periodo_estado'] !== 'Activo') {
-        return resultadoAsignacion(false, 'Solo es posible gestionar bajas de alumnos en periodos escolares activos.');
+        return resultadoAsignacion(false, 'Solo es posible desactivar inscripciones en periodos escolares activos.');
     }
 
     try {
         $upd = $pdo->prepare('UPDATE asignaciones_alumno SET fecha_fin = CURDATE() WHERE id_asignacion_alumno = :id');
         $upd->execute([':id' => $idAsignacionAlumno]);
 
-        return resultadoAsignacion(true, '', 'la baja del alumno', (string) $fila['nombre_alumno'], 'desactivar');
+        return resultadoAsignacion(true, '', 'la inscripción de', (string) $fila['nombre_alumno'], 'desactivar');
     } catch (PDOException $e) {
         error_log('[BD Error] darBajaAlumno: ' . $e->getMessage());
-        return resultadoAsignacion(false, 'No fue posible procesar la baja del alumno.');
+        return resultadoAsignacion(false, 'No fue posible desactivar la inscripción.');
     }
 }
 

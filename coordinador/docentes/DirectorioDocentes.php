@@ -7,11 +7,18 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/../../includes/auth_coordinador.php';
+if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
+    http_response_code(404);
+    exit;
+}
+
 require_once __DIR__ . '/FuncionesDocentes.php';
 
 // Fallbacks de variables cuando la vista es inspeccionada de forma aislada
 $tabActivo = $tabActivo ?? 'directorio';
 $todosDocentes = $todosDocentes ?? [];
+$totalDocentesCatalogo = $totalDocentesCatalogo ?? (isset($pdo) ? contarDocentes($pdo) : count($todosDocentes));
 ?>
 <!-- ==============================================================
      OPCIÓN 1: FILTRAR Y DESCARGAR INFORMACIÓN (DIRECTORIO)
@@ -27,9 +34,9 @@ $todosDocentes = $todosDocentes ?? [];
         </header>
 
         <!-- Barra de Herramientas: Búsqueda, Filtro y Descarga -->
-        <div class="ad-toolbar">
+        <div class="ad-toolbar filter-toolbar">
             <div class="ad-search-filters">
-                <form method="get" action="AltaDocentes.php" id="formDirectorioDocentes" style="display: flex; gap: 0.75rem; flex-wrap: wrap; flex: 1;">
+                <form method="get" action="AltaDocentes.php" id="formDirectorioDocentes">
                     <div class="ad-search-box">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <circle cx="11" cy="11" r="8"></circle>
@@ -46,20 +53,16 @@ $todosDocentes = $todosDocentes ?? [];
                         <option value="Inactivo" <?= ($filtroEstadoDocentes ?? '') === 'Inactivo' ? 'selected' : '' ?>>Solo Inactivos</option>
                     </select>
 
-                    <?php if (($busquedaDocentes ?? '') !== '' || ($filtroEstadoDocentes ?? '') !== ''): ?>
-                        <a href="AltaDocentes.php#listado" class="btn-filter-reset" id="btnLimpiarDocentes" title="Restablecer filtros" style="display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.45rem 0.85rem; border-radius: 8px; font-size: 0.85rem; font-weight: 600; text-decoration: none; color: #db2777; background: rgba(219,39,119,0.08); border: 1px solid rgba(219,39,119,0.2);">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <line x1="18" y1="6" x2="6" y2="18"></line>
-                                <line x1="6" y1="6" x2="18" y2="18"></line>
-                            </svg>
-                            Limpiar filtros
+                    <a href="AltaDocentes.php#listado" class="btn-filter-reset" id="btnLimpiarDocentes" title="Restablecer filtros">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
+                            Limpiar
                         </a>
-                    <?php endif; ?>
                 </form>
             </div>
 
             <div class="export-actions" aria-label="Opciones de exportación">
-                <a href="AltaDocentes.php?accion=exportar_docentes&amp;formato=xlsx"
+                <span class="export-label">Exportar:</span>
+                <a href="AltaDocentes.php?accion=exportar_docentes&amp;formato=xlsx<?= $queryStrExportDoc ?? '' ?>"
                     class="btn-export excel js-exportar-docentes" data-formato="xlsx"
                     title="Exportar resultados a Microsoft Excel (.xlsx)">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -70,7 +73,7 @@ $todosDocentes = $todosDocentes ?? [];
                     </svg>
                     Excel
                 </a>
-                <a href="AltaDocentes.php?accion=exportar_docentes&amp;formato=pdf"
+                <a href="AltaDocentes.php?accion=exportar_docentes&amp;formato=pdf<?= $queryStrExportDoc ?? '' ?>"
                     class="btn-export pdf js-exportar-docentes" data-formato="pdf"
                     title="Exportar resultados a PDF (.pdf)">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -81,7 +84,7 @@ $todosDocentes = $todosDocentes ?? [];
                     </svg>
                     PDF
                 </a>
-                <a href="AltaDocentes.php?accion=exportar_docentes&amp;formato=csv"
+                <a href="AltaDocentes.php?accion=exportar_docentes&amp;formato=csv<?= $queryStrExportDoc ?? '' ?>"
                     class="btn-export csv js-exportar-docentes" data-formato="csv"
                     title="Exportar resultados a CSV (.csv)">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -204,19 +207,6 @@ $todosDocentes = $todosDocentes ?? [];
                                                     <polyline points="22 4 12 14.01 9 11.01"></polyline>
                                                 </svg>
                                             </button>
-
-                                            <!-- Botón Dar de Baja (Solo docentes inactivos) -->
-                                            <button type="button" class="btn-table-action baja btn-baja-docente"
-                                                data-numero="<?= e($doc['numero_docente']) ?>"
-                                                data-nombre="<?= e($doc['nombre'] . ' ' . $doc['apellido_paterno'] . ($doc['apellido_materno'] ? ' ' . $doc['apellido_materno'] : '')) ?>"
-                                                title="Dar de baja"
-                                                aria-label="Dar de baja docente <?= e($doc['nombre'] . ' ' . $doc['apellido_paterno']) ?>">
-                                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                    <path d="M3 6h18"></path>
-                                                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path>
-                                                    <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                                                </svg>
-                                            </button>
                                         <?php endif; ?>
                                     </div>
                                 </td>
@@ -231,7 +221,7 @@ $todosDocentes = $todosDocentes ?? [];
         <div class="table-footer" style="flex-wrap: wrap; gap: 1rem;">
             <span id="contadorDocentes">
                 <?php if (($busquedaDocentes ?? '') !== '' || ($filtroEstadoDocentes ?? '') !== ''): ?>
-                    Mostrando <strong><?= count($todosDocentes) ?></strong> de <?= $totalDocentes ?? count($todosDocentes) ?> docentes filtrados (Catálogo total: <?= contarDocentes($pdo) ?>)
+                    Mostrando <strong><?= count($todosDocentes) ?></strong> de <?= $totalDocentes ?? count($todosDocentes) ?> docentes filtrados (Catálogo total: <?= $totalDocentesCatalogo ?>)
                 <?php else: ?>
                     Mostrando <strong><?= count($todosDocentes) ?></strong> de <?= $totalDocentes ?? count($todosDocentes) ?> docentes en catálogo
                 <?php endif; ?>

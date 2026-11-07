@@ -73,9 +73,15 @@
     const triggersAbrir = document.querySelectorAll('[data-open-ajustes="true"]');
     const botonesCerrar = modal.querySelectorAll('[data-close-ajustes="true"]');
     const botonesTema = Array.from(modal.querySelectorAll('[data-set-theme]'));
-    const btnRestablecer = document.getElementById('btnRestablecerTemaClaro');
 
     let elementoFocoPrevio = null;
+
+    const ocultarTooltipSidebar = () => {
+      const tooltip = document.getElementById('sidebarFloatingTooltip');
+      if (!tooltip) return;
+      tooltip.classList.remove('visible');
+      tooltip.setAttribute('aria-hidden', 'true');
+    };
 
     const abrirModalAjustes = (evento) => {
       if (evento) {
@@ -90,6 +96,7 @@
 
       modal.classList.add('open');
       modal.setAttribute('aria-hidden', 'false');
+      ocultarTooltipSidebar();
 
       // Enfocar la opción actualmente activa para navegación por teclado
       const opcionActiva = modal.querySelector('[data-set-theme][aria-checked="true"]') || botonesTema[0];
@@ -105,6 +112,7 @@
       if (elementoFocoPrevio && typeof elementoFocoPrevio.focus === 'function') {
         elementoFocoPrevio.focus();
       }
+      ocultarTooltipSidebar();
     };
 
     triggersAbrir.forEach((btn) => {
@@ -130,6 +138,7 @@
       btn.addEventListener('click', () => {
         const nuevoTema = btn.getAttribute('data-set-theme') || DEFAULT_THEME;
         aplicarTema(nuevoTema, storageKey, true);
+        ocultarTooltipSidebar();
       });
 
       btn.addEventListener('keydown', (e) => {
@@ -139,6 +148,7 @@
           if (sig) {
             sig.focus();
             aplicarTema(sig.getAttribute('data-set-theme') || DEFAULT_THEME, storageKey, true);
+            ocultarTooltipSidebar();
           }
         } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
           e.preventDefault();
@@ -146,21 +156,11 @@
           if (ant) {
             ant.focus();
             aplicarTema(ant.getAttribute('data-set-theme') || DEFAULT_THEME, storageKey, true);
+            ocultarTooltipSidebar();
           }
         }
       });
     });
-
-    // Botón para restablecer explícitamente al tema Claro
-    if (btnRestablecer) {
-      btnRestablecer.addEventListener('click', () => {
-        aplicarTema('claro', storageKey, true);
-        const btnClaro = modal.querySelector('[data-set-theme="claro"]');
-        if (btnClaro instanceof HTMLElement) {
-          btnClaro.focus();
-        }
-      });
-    }
 
     // Cerrar con tecla Escape
     document.addEventListener('keydown', (e) => {

@@ -29,24 +29,30 @@ manejarExportacionesAlumnos($pdo);
 $busqueda = trim((string) ($_GET['busqueda'] ?? ''));
 $filtroCarrera = trim((string) ($_GET['carrera'] ?? ''));
 $filtroEstado = trim((string) ($_GET['estado'] ?? ''));
+$filtroGrupo = trim((string) ($_GET['grupo'] ?? ''));
+$filtroInscripcion = trim((string) ($_GET['inscripcion'] ?? ''));
 
 if (!in_array($filtroEstado, ['Activo', 'Inactivo'], true)) {
     $filtroEstado = '';
 }
+if (!in_array($filtroInscripcion, ['inscrito', 'no_inscrito'], true)) {
+    $filtroInscripcion = '';
+}
 
 // 7. Paginación del servidor: 50 filas por defecto y nunca más de 100.
 $porPaginaSolicitado = filter_input(INPUT_GET, 'por_pagina', FILTER_VALIDATE_INT);
-$porPagina = ($porPaginaSolicitado !== false && $porPaginaSolicitado !== null) ? min(100, max(1, $porPaginaSolicitado)) : 15;
+$porPagina = ($porPaginaSolicitado !== false && $porPaginaSolicitado !== null) ? min(100, max(1, $porPaginaSolicitado)) : 20;
 $paginaSolicitada = filter_input(INPUT_GET, 'pagina', FILTER_VALIDATE_INT) ?: 1;
-$totalAlumnosFiltrados = contarAlumnos($pdo, $busqueda, $filtroCarrera, $filtroEstado);
+$totalAlumnosFiltrados = contarAlumnos($pdo, $busqueda, $filtroCarrera, $filtroEstado, $filtroGrupo, $filtroInscripcion);
 $pagParams = calcularParametrosPaginacion($totalAlumnosFiltrados, $paginaSolicitada, $porPagina);
 $paginaActual = $pagParams['pagina_actual'];
 $totalPaginas = $pagParams['total_paginas'];
 $desplazamiento = $pagParams['desplazamiento'];
 
 // La tabla recibe solo la página actual; las exportaciones siguen obteniendo todo el resultado filtrado.
-$alumnos = obtenerAlumnos($pdo, $busqueda, $filtroCarrera, $filtroEstado, $porPagina, $desplazamiento);
+$alumnos = obtenerAlumnos($pdo, $busqueda, $filtroCarrera, $filtroEstado, $porPagina, $desplazamiento, $filtroGrupo, $filtroInscripcion);
 $carreras = obtenerCarreras($pdo);
+$gruposIngles = obtenerGruposInglesAlumnos($pdo);
 $stats = obtenerEstadisticasAlumnos($pdo);
 
 // 8. Datos del usuario en sesión
@@ -60,6 +66,12 @@ if ($busqueda !== '') {
 }
 if ($filtroCarrera !== '') {
     $paramsExport['carrera'] = $filtroCarrera;
+}
+if ($filtroGrupo !== '') {
+    $paramsExport['grupo'] = $filtroGrupo;
+}
+if ($filtroInscripcion !== '') {
+    $paramsExport['inscripcion'] = $filtroInscripcion;
 }
 if ($filtroEstado !== '') {
     $paramsExport['estado'] = $filtroEstado;
@@ -124,6 +136,7 @@ function abreviarCarreraAlumno(string $carrera): string
   <link rel="stylesheet" href="../../assets/css/compartido/validaciones.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/validaciones.css') ?>">
   <link rel="stylesheet" href="../../assets/css/coordinador/alumnos.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/alumnos.css') ?>">
   <link rel="stylesheet" href="../../assets/css/compartido/modo_oscuro.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/modo_oscuro.css') ?>">
+  <link rel="stylesheet" href="../../assets/css/compartido/filtros.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/filtros.css') ?>">
   <link rel="stylesheet" href="../../assets/css/compartido/mobile.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/mobile.css') ?>">
 </head>
 
@@ -186,14 +199,15 @@ function abreviarCarreraAlumno(string $carrera): string
       <div class="alumnos-container">
         <!-- Breadcrumbs -->
         <nav class="breadcrumb-nav" aria-label="Ruta de navegación">
-          <a href="../PanelCoordinador.php" class="breadcrumb-link">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <ol class="breadcrumb-list">
+            <li><a href="../PanelCoordinador.php" class="breadcrumb-link">
+            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
             </svg>
             Panel Principal
-          </a>
-          <span class="breadcrumb-separator">/</span>
-          <span class="breadcrumb-current">Alumnos</span>
+          </a></li>
+            <li><span class="breadcrumb-separator" aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">Alumnos</span></li>
+          </ol>
         </nav>
 
         <!-- Cabecera del Módulo -->
@@ -278,7 +292,7 @@ function abreviarCarreraAlumno(string $carrera): string
             </div>
           </div>
 
-          <div class="tarjeta-metrica">
+          <div class="tarjeta-metrica tarjeta-metrica-inactive">
             <div class="metrica-icono icono-inactivos">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <circle cx="12" cy="12" r="10"></circle>
@@ -306,7 +320,7 @@ function abreviarCarreraAlumno(string $carrera): string
         </section>
 
         <!-- Barra de Búsqueda, Filtrado y Exportación -->
-        <section class="toolbar-alumnos" aria-label="Herramientas de filtrado y exportación">
+        <section class="toolbar-alumnos filter-toolbar" aria-label="Herramientas de filtrado y exportación">
           <div class="filtros-formulario">
             <div class="campo-busqueda">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -318,7 +332,7 @@ function abreviarCarreraAlumno(string $carrera): string
             </div>
 
             <div class="campo-filtro">
-              <select id="selectFiltroCarrera" aria-label="Filtrar por carrera">
+              <select id="selectFiltroCarrera" name="carrera" aria-label="Filtrar por carrera">
                 <option value="">Todas las carreras</option>
                 <?php foreach ($carreras as $c): ?>
                   <option value="<?= (int) $c['id_carrera'] ?>" <?= ((string) $c['id_carrera'] === $filtroCarrera) ? 'selected' : '' ?>>
@@ -328,8 +342,27 @@ function abreviarCarreraAlumno(string $carrera): string
               </select>
             </div>
 
+            <div class="campo-filtro campo-filtro-grupo-ingles">
+              <select id="selectFiltroGrupo" name="grupo" aria-label="Filtrar por grupo de inglés">
+                <option value="">Todos los grupos de inglés</option>
+                <?php foreach ($gruposIngles as $gpo): ?>
+                  <option value="<?= (int) $gpo['id_grupo'] ?>" <?= ((string) $gpo['id_grupo'] === $filtroGrupo) ? 'selected' : '' ?>>
+                    <?= htmlspecialchars($gpo['nombre_level'] . ' / ' . $gpo['nombre_grupo'], ENT_QUOTES, 'UTF-8') ?>
+                  </option>
+                <?php endforeach; ?>
+              </select>
+            </div>
+
+            <div class="campo-filtro campo-filtro-inscripcion">
+              <select id="selectFiltroInscripcion" name="inscripcion" aria-label="Filtrar por inscripción a inglés">
+                <option value="">Todas las inscripciones</option>
+                <option value="inscrito" <?= $filtroInscripcion === 'inscrito' ? 'selected' : '' ?>>Inscritos</option>
+                <option value="no_inscrito" <?= $filtroInscripcion === 'no_inscrito' ? 'selected' : '' ?>>No inscritos</option>
+              </select>
+            </div>
+
             <div class="campo-filtro">
-              <select id="selectFiltroEstado" aria-label="Filtrar por estado">
+              <select id="selectFiltroEstado" name="estado" aria-label="Filtrar por estado">
                 <option value="">Todos los estados</option>
                 <option value="Activo" <?= ($filtroEstado === 'Activo') ? 'selected' : '' ?>>Activos</option>
                 <option value="Inactivo" <?= ($filtroEstado === 'Inactivo') ? 'selected' : '' ?>>Inactivos</option>
@@ -396,6 +429,7 @@ function abreviarCarreraAlumno(string $carrera): string
                   <th scope="col" style="width: 80px; text-align: center;">Semestre</th>
                   <th scope="col" style="width: 90px; text-align: center;">Grupo</th>
                   <th scope="col">Sede / Modalidad</th>
+                  <th scope="col" style="min-width: 150px; text-align: center;">Grupo inglés</th>
                   <th scope="col" style="width: 95px; text-align: center;">Estado</th>
                   <th scope="col" style="width: 200px; text-align: center;">Acciones</th>
                 </tr>
@@ -403,13 +437,13 @@ function abreviarCarreraAlumno(string $carrera): string
               <tbody>
                 <?php if (empty($alumnos)): ?>
                   <tr class="fila-vacia" id="filaSinRegistros">
-                    <td colspan="11">
+                    <td colspan="12">
                       <div class="estado-vacio">
                         <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
                           <circle cx="11" cy="11" r="8"></circle>
                           <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                         </svg>
-                        <?php if ($busqueda !== '' || $filtroCarrera !== '' || $filtroEstado !== ''): ?>
+                        <?php if ($busqueda !== '' || $filtroCarrera !== '' || $filtroGrupo !== '' || $filtroInscripcion !== '' || $filtroEstado !== ''): ?>
                           <p>No se encontraron resultados con los filtros seleccionados.</p>
                           <span>Intente modificar el término de búsqueda o limpie los filtros activos.</span>
                         <?php else: ?>
@@ -464,13 +498,20 @@ function abreviarCarreraAlumno(string $carrera): string
                         </span>
                       </td>
                       <td style="text-align: center;">
-                        <span class="semestre-chip"><?= (int) ($al['semestre_actual'] ?? 1) ?>°</span>
+                        <?= (int) ($al['semestre_actual'] ?? 1) ?>°
                       </td>
                       <td style="text-align: center;">
                         <?= !empty($al['grupo_academico']) ? htmlspecialchars($al['grupo_academico'], ENT_QUOTES, 'UTF-8') : '<em class="texto-tenue">No asignado</em>' ?>
                       </td>
                       <td>
                         <span class="modalidad-tag"><?= htmlspecialchars($al['sede_modalidad'] ?? 'Presencial', ENT_QUOTES, 'UTF-8') ?></span>
+                      </td>
+                      <td style="text-align: center;">
+                        <?php if (!empty($al['nombre_grupo_ingles'])): ?>
+                          <span class="grupo-ingles-tag"><span class="grupo-ingles-solo-lector">Inscrito en grupo de inglés: </span><?= htmlspecialchars($al['nombre_grupo_ingles'], ENT_QUOTES, 'UTF-8') ?></span>
+                        <?php else: ?>
+                          <span class="grupo-ingles-sin-inscribir">No inscrito</span>
+                        <?php endif; ?>
                       </td>
                       <td style="text-align: center;">
                         <span class="badge-estado <?= $estadoClase ?>"><?= htmlspecialchars($al['estado'], ENT_QUOTES, 'UTF-8') ?></span>
@@ -522,19 +563,6 @@ function abreviarCarreraAlumno(string $carrera): string
                                 <polyline points="22 4 12 14.01 9 11.01"></polyline>
                               </svg>
                             </button>
-                            <button type="button" class="btn-table-action baja btn-baja-alumno"
-                              title="Dar de baja"
-                              aria-label="Dar de baja alumno <?= htmlspecialchars($nombreCompleto, ENT_QUOTES, 'UTF-8') ?>"
-                              data-matricula="<?= htmlspecialchars($al['matricula'], ENT_QUOTES, 'UTF-8') ?>"
-                              data-nombre-completo="<?= htmlspecialchars($nombreCompleto, ENT_QUOTES, 'UTF-8') ?>"
-                              data-grupo-ingles="<?= htmlspecialchars($al['nombre_grupo_ingles'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
-                              data-tiene-asignacion="<?= !empty($al['tiene_asignacion_activa']) ? '1' : '0' ?>">
-                              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <path d="M3 6h18"></path>
-                                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path>
-                                <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                              </svg>
-                            </button>
                           <?php endif; ?>
                         </div>
                       </td>
@@ -544,7 +572,7 @@ function abreviarCarreraAlumno(string $carrera): string
 
                 <!-- Fila vacía dinámica cuando la búsqueda no coincide -->
                 <tr class="fila-vacia" id="filaSinResultados" style="display: none;">
-                  <td colspan="10">
+                  <td colspan="12">
                     <div class="estado-vacio">
                       <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
                         <circle cx="11" cy="11" r="8"></circle>
@@ -577,12 +605,11 @@ function abreviarCarreraAlumno(string $carrera): string
     </main>
   </div>
 
-  <!-- Modales de Operaciones: Crear, Editar, Confirmación de Estado y Baja -->
+  <!-- Modales de Operaciones: Crear, Editar y Confirmación de Estado -->
   <?php
     include __DIR__ . '/Crear.php';
     include __DIR__ . '/Editar.php';
     include __DIR__ . '/Estado.php';
-    include __DIR__ . '/Baja.php';
   ?>
 
   <!-- Scripts Globales del Coordinador y Específicos de Alumnos -->

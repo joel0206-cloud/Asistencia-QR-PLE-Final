@@ -129,6 +129,35 @@ html[data-theme="oscuro"] .card-icon-box.incidencias {
   border-color: rgba(251, 146, 60, 0.32) !important;
 }
 
+html[data-theme="oscuro"] .card-icon-box.docentes,
+html[data-theme="oscuro"] .card-icon-box.carreras,
+html[data-theme="oscuro"] .card-icon-box.periodos {
+  background-color: rgba(236, 72, 153, 0.3) !important;
+  color: #f9a8d4 !important;
+}
+
+html[data-theme="oscuro"] .card-icon-box.alumnos {
+  background-color: rgba(20, 184, 166, 0.3) !important;
+  color: #5eead4 !important;
+}
+
+html[data-theme="oscuro"] .card-icon-box.niveles,
+html[data-theme="oscuro"] .card-icon-box.asignaciones {
+  background-color: rgba(168, 85, 247, 0.3) !important;
+}
+
+html[data-theme="oscuro"] .card-icon-box.grupos {
+  background-color: rgba(59, 130, 246, 0.3) !important;
+}
+
+html[data-theme="oscuro"] .card-icon-box.asistencias {
+  background-color: rgba(16, 185, 129, 0.3) !important;
+}
+
+html[data-theme="oscuro"] .card-icon-box.incidencias {
+  background-color: rgba(249, 115, 22, 0.3) !important;
+}
+
 html[data-theme="oscuro"] .modal-header .modal-close-btn,
 html[data-theme="oscuro"] .ad-modal-header .ad-modal-close-btn,
 html[data-theme="oscuro"] .modal-cabecera .btn-cerrar-modal,
@@ -901,25 +930,24 @@ body {
 
 /* Área de Bienvenida (Hero Rosa Armonioso) */
 .welcome-card {
-  background: linear-gradient(135deg, #701a75 0%, #be185d 45%, #db2777 80%, #f43f5e 100%);
-  color: #ffffff;
+  background: var(--bg-card);
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
   border-radius: 18px;
-  padding: 2rem 2.25rem;
-  box-shadow: 0 10px 25px -5px rgba(219, 39, 119, 0.35);
+  padding: 1.25rem 1.85rem;
+  box-shadow: var(--shadow-sm);
   position: relative;
   overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 1.15rem;
 }
 
-.welcome-card::after {
-  content: "";
-  position: absolute;
-  right: -50px;
-  bottom: -50px;
-  width: 240px;
-  height: 240px;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.18) 0%, transparent 70%);
-  border-radius: 50%;
-  pointer-events: none;
+.welcome-logo {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  flex-shrink: 0;
 }
 
 .welcome-content {
@@ -946,9 +974,9 @@ body {
 }
 
 .welcome-content h2 {
-  font-size: 1.7rem;
+  font-size: 1.35rem;
   font-weight: 700;
-  margin-bottom: 0.5rem;
+  margin: 0;
   line-height: 1.25;
 }
 
@@ -995,34 +1023,16 @@ body {
   justify-content: space-between;
   border: 1px solid var(--border-color);
   border-radius: 16px;
-  padding: 1.6rem;
+  padding: 1.35rem;
   box-shadow: var(--shadow-sm);
-  transition: var(--transition);
+  transition: none;
   position: relative;
   overflow: hidden;
 }
 
-.interactive-card::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: linear-gradient(90deg, #f472b6, #db2777);
-  opacity: 0;
-  transition: opacity 0.25s ease, height 0.25s ease;
-}
-
-.interactive-card:hover {
-  transform: translateY(-5px);
-  box-shadow: var(--shadow-lg);
-  border-color: #f472b6;
-}
-
-.interactive-card:hover::before {
-  opacity: 1;
-  height: 4px;
+.info-card.interactive-card {
+  min-height: 136px;
+  justify-content: flex-start;
 }
 
 .interactive-card:focus-visible {
@@ -1031,56 +1041,103 @@ body {
   box-shadow: 0 0 0 4px rgba(219, 39, 119, 0.25);
 }
 
-.interactive-card:active {
-  transform: translateY(-2px);
-}
-
-/* Variante pendiente de tarjeta interactiva */
-.interactive-card.is-pending:hover {
-  border-color: #f59e0b;
-  box-shadow: 0 12px 22px -3px rgba(245, 158, 11, 0.15);
-}
-
-.interactive-card.is-pending::before {
-  background: linear-gradient(90deg, #fbbf24, #f59e0b);
-}
-
 .interactive-card.is-pending:focus-visible {
   outline-color: #f59e0b;
   box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.25);
+}
+
+a.info-card.interactive-card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.card-nav-arrow {
+  position: absolute;
+  right: 1.35rem;
+  bottom: 1.2rem;
+  display: flex;
+  align-items: center;
+  color: var(--text-muted);
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+@media (hover: hover) {
+  a.info-card.interactive-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--primary);
+  }
+
+  a.info-card.interactive-card:hover .card-nav-arrow {
+    transform: translateX(3px);
+    color: var(--primary);
+  }
+
+  html[data-theme="oscuro"] a.info-card.interactive-card:hover {
+    border-color: var(--primary) !important;
+  }
+}
+
+a.info-card.interactive-card:focus-visible .card-nav-arrow {
+  color: var(--primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  a.info-card.interactive-card,
+  .card-nav-arrow {
+    transition: none;
+  }
 }
 
 .card-top {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  margin-bottom: 1rem;
+  margin-bottom: 0;
+}
+
+.card-metric-row {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin-top: 0.85rem;
+  padding-right: 1.75rem;
+}
+
+.card-metric-row .card-value-box {
+  margin: 0;
 }
 
 .card-meta h3 {
   font-size: 0.82rem;
-  font-weight: 600;
-  color: var(--text-muted);
+  font-weight: 700;
+  color: var(--text-main);
   margin-bottom: 0.25rem;
   text-transform: uppercase;
   letter-spacing: 0.03em;
 }
 
 .card-icon-box {
-  width: 46px;
-  height: 46px;
+  width: 42px;
+  height: 42px;
   border-radius: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+
+.card-icon-box svg {
+  width: 24px;
+  height: 24px;
+  stroke-width: 2.3;
 }
 
 /* Combinación de colores armónicos para las tarjetas */
 .card-icon-box.docentes {
-  background-color: #fdf2f8;   /* Rosa suave */
-  color: #db2777;
-  border: 1px solid #fbcfe8;
+  background-color: #fce7f3;
+  color: #be185d;
+  border: 1px solid #f9a8d4;
 }
 
 .card-icon-box.niveles {
@@ -1096,9 +1153,9 @@ body {
 }
 
 .card-icon-box.alumnos {
-  background-color: #f0fdfa;   /* Teal / turquesa suave */
-  color: #0d9488;
-  border: 1px solid #ccfbf1;
+  background-color: #ccfbf1;
+  color: #0f766e;
+  border: 1px solid #5eead4;
 }
 
 .card-icon-box.carreras {
@@ -1132,11 +1189,11 @@ body {
 }
 
 .card-value-box {
-  margin-bottom: 0.75rem;
+  margin-bottom: 0.6rem;
 }
 
 .card-value {
-  font-size: 2.25rem;
+  font-size: 2rem;
   font-weight: 800;
   color: var(--text-main);
   letter-spacing: -0.03em;
@@ -1148,7 +1205,7 @@ body {
   align-items: center;
   justify-content: space-between;
   border-top: 1px dashed var(--border-color);
-  padding-top: 0.75rem;
+  padding-top: 0.6rem;
   font-size: 0.75rem;
   gap: 0.5rem;
 }
@@ -1200,19 +1257,11 @@ body {
   font-size: 0.75rem;
   font-weight: 600;
   color: var(--primary);
-  transition: var(--transition);
+  transition: none;
 }
 
 .card-action-cue svg {
-  transition: transform 0.25s ease;
-}
-
-.interactive-card:hover .card-action-cue {
-  color: var(--primary-hover);
-}
-
-.interactive-card:hover .card-action-cue svg {
-  transform: translateX(3px);
+  transition: none;
 }
 
 .card-action-cue.pending {
@@ -1283,26 +1332,13 @@ body {
   background: #fff8fc;
   border-radius: 12px;
   border: 1px solid var(--border-color);
-  transition: var(--transition);
-}
-
-.feature-item:hover {
-  background: #ffffff;
-  border-color: #fbcfe8;
-  box-shadow: 0 4px 12px rgba(219, 39, 119, 0.08);
+  transition: none;
 }
 
 .feature-item-interactive {
   text-decoration: none;
   color: inherit;
   cursor: pointer;
-}
-
-.feature-item-interactive:hover {
-  background: #ffffff;
-  border-color: #f472b6;
-  box-shadow: 0 6px 16px rgba(219, 39, 119, 0.12);
-  transform: translateY(-2px);
 }
 
 .feature-item-interactive:focus-visible {
@@ -1623,43 +1659,20 @@ body {
 .quick-action-card {
   display: flex;
   gap: 1rem;
-  padding: 1.35rem;
+  padding: 1.15rem;
   background: #fff8fc;
   border: 1px solid var(--border-color);
   border-radius: 14px;
   text-decoration: none;
   color: inherit;
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: none;
   position: relative;
   overflow: hidden;
 }
 
-.quick-action-card::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: linear-gradient(90deg, #f472b6, #db2777);
-  opacity: 0;
-  transition: opacity 0.25s ease;
-}
-
-.quick-action-card:hover {
-  background: #ffffff;
-  border-color: #f472b6;
-  transform: translateY(-4px);
-  box-shadow: 0 10px 24px -4px rgba(219, 39, 119, 0.16);
-}
-
-.quick-action-card:hover::before {
-  opacity: 1;
-}
-
 .qa-icon-wrap {
-  width: 48px;
-  height: 48px;
+  width: 42px;
+  height: 42px;
   border-radius: 12px;
   display: flex;
   align-items: center;
@@ -1715,15 +1728,6 @@ body {
   font-weight: 700;
   color: var(--primary);
   margin-top: auto;
-}
-
-.quick-action-card:hover .qa-link-cue {
-  color: var(--primary-hover);
-}
-
-.quick-action-card:hover .qa-link-cue svg {
-  transform: translateX(4px);
-  transition: transform 0.2s ease;
 }
 
 /* ==========================================================================
@@ -2373,4 +2377,23 @@ html[data-theme="oscuro"] .vqr-floating-tooltip {
 .paginacion-tabla .pag-indicador strong {
   color: var(--text-main, #0f172a);
   font-weight: 700;
+}
+
+/* Lista semántica de migas; conserva los estilos propios de cada módulo. */
+.breadcrumb-nav .breadcrumb-list,
+.ad-breadcrumb .breadcrumb-list,
+.ia-breadcrumb .breadcrumb-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.breadcrumb-list > li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
 }

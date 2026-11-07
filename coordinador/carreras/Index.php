@@ -76,6 +76,7 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCompleto, 0
   <link rel="stylesheet" href="../../assets/css/compartido/validaciones.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/validaciones.css') ?>">
   <link rel="stylesheet" href="../../assets/css/coordinador/carreras.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/carreras.css') ?>">
   <link rel="stylesheet" href="../../assets/css/compartido/modo_oscuro.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/modo_oscuro.css') ?>">
+  <link rel="stylesheet" href="../../assets/css/compartido/filtros.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/filtros.css') ?>">
   <link rel="stylesheet" href="../../assets/css/compartido/mobile.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/mobile.css') ?>">
 </head>
 
@@ -138,15 +139,16 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCompleto, 0
 
         <!-- Ruta de Navegación (Breadcrumb accesible) -->
         <nav class="breadcrumb-nav" aria-label="Ruta de navegación">
-          <a href="../PanelCoordinador.php" class="breadcrumb-link" title="Regresar al Panel Principal del Coordinador">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <ol class="breadcrumb-list">
+            <li><a href="../PanelCoordinador.php" class="breadcrumb-link" title="Regresar al Panel Principal del Coordinador">
+            <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
               <polyline points="9 22 9 12 15 12 15 22"></polyline>
             </svg>
             <span>Panel Principal</span>
-          </a>
-          <span class="breadcrumb-separator" aria-hidden="true">/</span>
-          <span class="breadcrumb-current" aria-current="page">Gestión de Carreras</span>
+          </a></li>
+            <li><span class="breadcrumb-separator" aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">Gestión de Carreras</span></li>
+          </ol>
         </nav>
 
         <!-- Tarjetas Resumen de Métricas -->
@@ -177,7 +179,7 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCompleto, 0
             </div>
           </div>
 
-          <div class="stat-chip">
+          <div class="stat-chip stat-chip-inactive">
             <div class="stat-chip-icon muted">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <circle cx="12" cy="12" r="10"></circle>
@@ -207,7 +209,7 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCompleto, 0
         </div>
 
         <!-- Barra de Herramientas: Búsqueda, Filtros y Alta -->
-        <div class="toolbar-card">
+        <div class="toolbar-card filter-toolbar">
           <form method="GET" action="Index.php" class="toolbar-form" id="filterFormCarreras">
             <div class="toolbar-filters">
               <!-- Búsqueda por nombre de carrera -->
@@ -229,15 +231,10 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCompleto, 0
                 <option value="Inactivo" <?= $filtroEstado === 'Inactivo' ? 'selected' : '' ?>>Solo Inactivas</option>
               </select>
 
-              <?php if ($busqueda !== '' || $filtroEstado !== ''): ?>
-                <a href="Index.php" class="btn-filter-reset" id="btnLimpiarCarreras" title="Restablecer filtros">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <line x1="18" y1="6" x2="6" y2="18"></line>
-                    <line x1="6" y1="6" x2="18" y2="18"></line>
-                  </svg>
-                  Limpiar filtros
+              <a href="Index.php" class="btn-filter-reset" id="btnLimpiarCarreras" title="Restablecer filtros">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
+                  Limpiar
                 </a>
-              <?php endif; ?>
             </div>
 
             <!-- Acción: Registrar Nueva Carrera -->
@@ -260,7 +257,7 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCompleto, 0
             <table class="carreras-table" id="carrerasTable">
               <thead>
                 <tr>
-                  <th style="width: 80px; text-align: center;">ID</th>
+                  <th style="width: 80px; text-align: center;">#</th>
                   <th style="text-align: center;">Nombre de la Carrera</th>
                   <th style="width: 200px; text-align: center;">Alumnos Asociados</th>
                   <th style="width: 150px; text-align: center;">Estado</th>
@@ -287,7 +284,7 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCompleto, 0
                     </td>
                   </tr>
                 <?php else: ?>
-                  <?php foreach ($carreras as $car): ?>
+                  <?php $numeroFilaCarrera = $paginacionCar['desplazamiento'] + 1; foreach ($carreras as $car): ?>
                     <?php
                       $id = (int) $car['id_carrera'];
                       $nombre = htmlspecialchars((string) $car['nombre'], ENT_QUOTES, 'UTF-8');
@@ -296,7 +293,7 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCompleto, 0
                       $totalAlu = (int) ($car['total_alumnos'] ?? 0);
                     ?>
                     <tr data-id="<?= $id ?>" data-nombre="<?= $nombre ?>" data-estado="<?= $estado ?>">
-                      <td class="carrera-id-cell" style="text-align: center;">#<?= $id ?></td>
+                      <td class="carrera-id-cell" style="text-align: center;">#<?= $numeroFilaCarrera++ ?></td>
                       <td style="text-align: center;">
                         <span class="carrera-nombre-text"><?= $nombre ?></span>
                       </td>

@@ -211,17 +211,19 @@ if (!in_array($filtroEstadoDocentes, ['Activo', 'Inactivo'], true)) {
     $filtroEstadoDocentes = '';
 }
 $paginaDocentes = max(1, (int) ($_GET['pagina_doc'] ?? 1));
+$totalDocentesCatalogo = contarDocentes($pdo);
 $totalDocentes = contarDocentes($pdo, $busquedaDocentes, $filtroEstadoDocentes);
 $pagDocentes = calcularParametrosPaginacion($totalDocentes, $paginaDocentes, 15);
 $todosDocentes = obtenerDocentes($pdo, $busquedaDocentes, $filtroEstadoDocentes, $pagDocentes['por_pagina'], $pagDocentes['desplazamiento']);
 
 $paramsDocentes = [];
 if ($busquedaDocentes !== '') {
-    $paramsDocentes['busqueda_doc'] = $busquedaDocentes;
+    $paramsDocentes['busqueda'] = $busquedaDocentes;
 }
 if ($filtroEstadoDocentes !== '') {
-    $paramsDocentes['estado_doc'] = $filtroEstadoDocentes;
+    $paramsDocentes['estado'] = $filtroEstadoDocentes;
 }
+$queryStrExportDoc = !empty($paramsDocentes) ? '&' . http_build_query($paramsDocentes) : '';
 
 // Consultas y datos para la pestaña de asignaciones integradas
 $filtroBusquedaAsig = trim((string) ($_GET['busqueda_asig'] ?? ''));
@@ -283,13 +285,14 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCompleto, 0
     <link rel="stylesheet" href="../../assets/css/coordinador/asignaciones.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/asignaciones.css') ?>">
     <link rel="stylesheet" href="../../assets/css/coordinador/asignaciones-modal-alumnos.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/asignaciones-modal-alumnos.css') ?>">
     <link rel="stylesheet" href="../../assets/css/compartido/modo_oscuro.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/modo_oscuro.css') ?>">
+    <link rel="stylesheet" href="../../assets/css/compartido/filtros.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/filtros.css') ?>">
     <link rel="stylesheet" href="../../assets/css/compartido/mobile.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/mobile.css') ?>">
 </head>
 
 <body class="preload">
     <div class="dashboard-wrapper preload" id="dashboardWrapper">
         <?php
-        $seccionActiva = 'docentes';
+        $seccionActiva = ($tabActivo === 'asignaciones') ? 'asignaciones' : 'docentes';
         require_once __DIR__ . '/../menu.php';
         ?>
 
@@ -344,11 +347,11 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCompleto, 0
             <!-- Cuerpo del Dashboard -->
             <div class="dashboard-body">
                 <nav class="ad-breadcrumb" aria-label="Ruta de navegación">
-                    <a href="../PanelCoordinador.php">Panel Principal</a>
-                    <span aria-hidden="true">/</span>
-                    <a href="AltaDocentes.php">Gestión de Docentes</a>
-                    <span aria-hidden="true">/</span>
-                    <span id="breadcrumbCurrent"><?= $tabActivo === 'individual' ? 'Registrar Docente' : ($tabActivo === 'masivo' ? 'Importar Docentes' : ($tabActivo === 'asignaciones' ? 'Asignaciones Académicas' : 'Directorio y Gestión')) ?></span>
+                    <ol class="breadcrumb-list">
+                        <li><a href="../PanelCoordinador.php">Panel Principal</a></li>
+                        <li><span aria-hidden="true">/</span><a href="AltaDocentes.php">Gestión de Docentes</a></li>
+                        <li><span aria-hidden="true">/</span><span id="breadcrumbCurrent" aria-current="page"><?= $tabActivo === 'individual' ? 'Registrar Docente' : ($tabActivo === 'masivo' ? 'Importar Docentes' : ($tabActivo === 'asignaciones' ? 'Asignaciones Académicas' : 'Directorio y Gestión')) ?></span></li>
+                    </ol>
                 </nav>
 
                 <!-- Pestañas de Nivel Superior: 4 Opciones Integradas de Gestión Docente -->
@@ -400,10 +403,13 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCompleto, 0
                         aria-selected="<?= ($tabActivo === 'asignaciones') ? 'true' : 'false' ?>"
                         aria-controls="seccionAsignacionesDocentes">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                            <circle cx="9" cy="7" r="4"></circle>
-                            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-                            <path d="M21 21v-2a4 4 0 0 0-3-3.87"></path>
+                            <!-- Birrete de graduación -->
+                            <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                            <path d="M20 9.5v5"></path>
+                            <!-- Cabeza -->
+                            <circle cx="12" cy="11.5" r="3.5"></circle>
+                            <!-- Cuerpo / Toga / Cuello en V -->
+                            <path d="M4 22v-1.5c0-3 2.5-4.5 5.5-5.5l2.5 2.5 2.5-2.5c3 1 5.5 2.5 5.5 5.5v1.5"></path>
                         </svg>
                         <span>Asignaciones Académicas (<?= number_format((int)($statsAsignaciones['activas'] ?? 0)) ?>)</span>
                     </button>
@@ -422,9 +428,6 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCompleto, 0
 
     <!-- Componente Modal de Edición -->
     <?php include __DIR__ . '/ModalEditarDocente.php'; ?>
-
-    <!-- Modal Accesible: Confirmar Baja de Docente -->
-    <?php include __DIR__ . '/ModalBajaDocente.php'; ?>
 
     <!-- Modal Accesible: Confirmar Activación / Desactivación de Docente -->
     <div class="modal-backdrop" id="modalConfirmarEstadoDocente" role="dialog" aria-modal="true" aria-labelledby="tituloModalConfirmarDocente">

@@ -159,7 +159,8 @@ function obtenerUsuarioSesion(): ?array {
 
 /**
  * Exige que la sesión esté autenticada y corresponda exactamente al rol especificado.
- * Si la comprobación falla, redirige al login y finaliza la ejecución.
+ * Las sesiones sin acceso se redirigen en navegación HTML o reciben 403
+ * en peticiones de operación y API.
  *
  * @param int $rolEsperado Rol requerido (1 = Coordinador, 2 = Docente)
  * @return array Datos estructurados del usuario autenticado
@@ -173,6 +174,36 @@ function requerirRol(int $rolEsperado): array {
 
     $rolActual = obtenerRolSesion();
     if ($rolActual === null || $rolActual !== $rolEsperado) {
+        $paneles = [
+            1 => 'coordinador/PanelCoordinador.php',
+            2 => 'docentes/panel_docente.php',
+            3 => 'estudiante/mi_informacion.php',
+        ];
+        if (isset($paneles[$rolActual])) {
+            $metodo = strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'));
+            $accept = strtolower((string) ($_SERVER['HTTP_ACCEPT'] ?? ''));
+            $peticionAjax = strtolower((string) ($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '')) === 'xmlhttprequest';
+            $peticionApi = isset($_GET['api']) || isset($_GET['accion'])
+                || isset($_GET['exportar']) || isset($_GET['exportar_asig'])
+                || isset($_GET['formato']) || isset($_GET['plantilla']);
+            $aceptaHtml = $accept === '' || str_contains($accept, 'text/html') || str_contains($accept, '*/*');
+
+            if (in_array($metodo, ['GET', 'HEAD'], true) && $aceptaHtml && !$peticionAjax && !$peticionApi) {
+                $rutaRaiz = substr(obtenerRutaLogin(), 0, -strlen('login.php'));
+                header('Location: ' . $rutaRaiz . $paneles[$rolActual], true, 302);
+                exit;
+            }
+
+            http_response_code(403);
+            if (str_contains($accept, 'application/json') || $peticionAjax || isset($_GET['api'])) {
+                header('Content-Type: application/json; charset=UTF-8');
+                echo json_encode(['error' => 'Acceso denegado'], JSON_UNESCAPED_UNICODE);
+            } else {
+                header('Content-Type: text/plain; charset=UTF-8');
+                echo 'Acceso denegado';
+            }
+            exit;
+        }
         redirigirLogin();
     }
 

@@ -14,7 +14,8 @@
 
     const resumenBox = document.getElementById('resumenAlumnos');
     const listaInscritos = document.getElementById('listaInscritos');
-    const alertBox = document.getElementById('alertModalAlumnos');
+    let alertBox = document.getElementById('alertModalAlumnos');
+    const confirmacion = document.getElementById('modalConfirmarInscripcion');
     const inpPeriodo = document.getElementById('modalAlumnosIdPeriodo');
     const inpGrupo = document.getElementById('modalAlumnosIdGrupo');
     const inpAsignacion = document.getElementById('modalAlumnosIdAsignacion');
@@ -25,6 +26,7 @@
     const panelCsv = document.getElementById('panelInscripcionCsv');
 
     let asignacionActual = null;
+    let tooltipAccion = null;
 
     function escaparHtml(texto) {
       if (texto === null || texto === undefined) return '';
@@ -36,17 +38,103 @@
         .replace(/'/g, '&#039;');
     }
 
+    function ocultarTooltipAccion() {
+      tooltipAccion?.remove();
+      tooltipAccion = null;
+    }
+
+    function mostrarTooltipAccion(boton) {
+      ocultarTooltipAccion();
+      tooltipAccion = document.createElement('div');
+      tooltipAccion.className = 'alumno-action-tooltip';
+      tooltipAccion.setAttribute('aria-hidden', 'true');
+      tooltipAccion.textContent = boton.dataset.tooltip || '';
+      document.body.appendChild(tooltipAccion);
+
+      const rect = boton.getBoundingClientRect();
+      const ancho = tooltipAccion.offsetWidth;
+      const alto = tooltipAccion.offsetHeight;
+      tooltipAccion.style.left = `${Math.max(8, Math.min(rect.left + rect.width / 2 - ancho / 2, window.innerWidth - ancho - 8))}px`;
+      tooltipAccion.style.top = `${rect.top >= alto + 8 ? rect.top - alto - 6 : rect.bottom + 6}px`;
+    }
+
     function mostrarAlerta(mensaje, esError = true) {
-      if (!alertBox) return;
-      alertBox.textContent = mensaje;
-      alertBox.className = 'modal-inline-alert ' + (esError ? 'modal-inline-alert-error' : 'modal-inline-alert-success');
-      alertBox.style.display = 'block';
+      if (!alertBox) {
+        alertBox = document.createElement('div');
+        alertBox.id = 'alertModalAlumnos';
+        alertBox.setAttribute('role', 'alert');
+        alertBox.tabIndex = -1;
+        modal.querySelector('.modal-alumnos-body')?.prepend(alertBox);
+      }
+      alertBox.replaceChildren();
+      const cuerpo = document.createElement('span');
+      cuerpo.className = 'modal-inline-alert-body';
+      cuerpo.textContent = mensaje;
+      const cerrar = document.createElement('button');
+      cerrar.type = 'button';
+      cerrar.className = 'modal-inline-alert-close';
+      cerrar.setAttribute('data-dismiss-alert', '');
+      cerrar.setAttribute('aria-label', 'Cerrar mensaje');
+      cerrar.textContent = '×';
+      cerrar.addEventListener('click', ocultarAlerta);
+      alertBox.append(cuerpo, cerrar);
+      alertBox.className = 'modal-inline-alert show ' + (esError ? 'danger' : 'success');
+      alertBox.hidden = false;
+      alertBox.focus();
     }
 
     function ocultarAlerta() {
       if (!alertBox) return;
-      alertBox.style.display = 'none';
-      alertBox.textContent = '';
+      alertBox.remove();
+      alertBox = null;
+    }
+
+    function confirmarInscripcion(mensaje) {
+      if (!confirmacion) {
+        mostrarAlerta('No se pudo abrir la confirmación. Vuelva a intentarlo.', true);
+        return Promise.resolve(false);
+      }
+      const pregunta = document.getElementById('mensajeConfirmarInscripcion');
+      const aceptar = document.getElementById('btnConfirmarInscripcion');
+      const focoAnterior = document.activeElement;
+      if (pregunta) pregunta.textContent = mensaje;
+      confirmacion.classList.add('open', 'active');
+      confirmacion.setAttribute('aria-hidden', 'false');
+      confirmacion.querySelector('[data-cancelar-inscripcion]')?.focus();
+      modal.setAttribute('aria-hidden', 'true');
+      return new Promise((resolve) => {
+        function terminar(confirmado) {
+          confirmacion.classList.remove('open', 'active');
+          confirmacion.setAttribute('aria-hidden', 'true');
+          modal.setAttribute('aria-hidden', 'false');
+          confirmacion.removeEventListener('click', alClic);
+          document.removeEventListener('keydown', alTeclado, true);
+          focoAnterior?.focus?.();
+          resolve(confirmado);
+        }
+        function alClic(evento) {
+          if (evento.target === confirmacion || evento.target.closest('[data-cancelar-inscripcion]')) terminar(false);
+          else if (evento.target === aceptar || evento.target.closest('#btnConfirmarInscripcion')) terminar(true);
+        }
+        function alTeclado(evento) {
+          if (evento.key === 'Escape') {
+            evento.stopImmediatePropagation();
+            terminar(false);
+          } else if (evento.key === 'Tab') {
+            const botones = [...confirmacion.querySelectorAll('button:not([disabled])')];
+            if (!botones.length) return;
+            if (evento.shiftKey && document.activeElement === botones[0]) {
+              evento.preventDefault();
+              botones[botones.length - 1].focus();
+            } else if (!evento.shiftKey && document.activeElement === botones[botones.length - 1]) {
+              evento.preventDefault();
+              botones[0].focus();
+            }
+          }
+        }
+        confirmacion.addEventListener('click', alClic);
+        document.addEventListener('keydown', alTeclado, true);
+      });
     }
 
     // Funciones de control de apertura y cierre
@@ -57,6 +145,8 @@
     }
 
     function cerrarModal() {
+      ocultarAlerta();
+      ocultarTooltipAccion();
       modal.classList.remove('open', 'active');
       modal.setAttribute('aria-hidden', 'true');
     }
@@ -64,6 +154,7 @@
     // Navegación entre sub-pestañas
     function activarSubPestana(tipo) {
       ocultarAlerta();
+      document.dispatchEvent(new CustomEvent('asignacion:subpestana'));
       if (!tabBtnManual || !tabBtnCsv || !panelManual || !panelCsv) return;
 
       if (tipo === 'csv') {
@@ -97,8 +188,8 @@
     }
 
     // Carga asíncrona de datos de la asignación
-    async function cargarDetallesAsignacion(idAsignacion) {
-      ocultarAlerta();
+    async function cargarDetallesAsignacion(idAsignacion, conservarAlerta = false) {
+      if (!conservarAlerta) ocultarAlerta();
       if (resumenBox) resumenBox.innerHTML = '<em>Cargando información del grupo y alumnos...</em>';
       if (listaInscritos) listaInscritos.innerHTML = '<p style="padding:1rem;color:#64748b;">Cargando inscritos...</p>';
 
@@ -129,6 +220,13 @@
 
         // Renderizar resumen superior
         const totalInscritos = datos.inscritos ? datos.inscritos.length : 0;
+        const fila = document.querySelector(`tr[data-id-asignacion="${CSS.escape(String(idAsignacion))}"]`);
+        const contadorFila = fila?.querySelector('.alumnos-count-text');
+        if (contadorFila) contadorFila.textContent = `${totalInscritos} inscritos`;
+        const contadorGlobal = document.getElementById('statAlumnosInscritos');
+        if (contadorGlobal && datos.estadisticas) {
+          contadorGlobal.textContent = Number(datos.estadisticas.alumnos || 0).toLocaleString('es-MX');
+        }
         if (resumenBox) {
           resumenBox.innerHTML = `
             <div>
@@ -165,10 +263,11 @@
 
     function renderizarInscritos(inscritos) {
       if (!listaInscritos) return;
+      ocultarTooltipAccion();
 
       if (inscritos.length === 0) {
         listaInscritos.innerHTML = `
-          <div style="padding: 1.5rem; text-align: center; color: #64748b; background: #f8fafc; border-radius: 8px; border: 1px dashed #cbd5e1;">
+          <div class="alumnos-empty-state">
             No hay alumnos inscritos en este grupo actualmente.
           </div>
         `;
@@ -186,21 +285,22 @@
         html += `
           <div class="alumno-item-card">
             <div class="alumno-item-info">
-              <strong>${nom}</strong>
-              <span>Matrícula: <strong>${mat}</strong> | Correo: <strong>${correo}</strong> | Grupo: <strong>${grupoProc}</strong> | Tel: <strong>${tel}</strong></span>
+              <div class="alumno-item-meta"><span class="alumno-meta-field"><span class="alumno-meta-label">Matrícula:</span><strong>${mat}</strong></span><span class="alumno-meta-field alumno-meta-nombre"><span class="alumno-meta-label">Nombre:</span><strong>${nom}</strong></span><span class="alumno-meta-field"><span class="alumno-meta-label">Correo:</span><strong>${correo}</strong></span><span class="alumno-meta-field"><span class="alumno-meta-label">Grupo:</span><strong>${grupoProc}</strong></span><span class="alumno-meta-field"><span class="alumno-meta-label">Teléfono:</span><strong>${tel}</strong></span></div>
             </div>
             <div class="alumno-item-actions">
               <button type="button" class="btn-action-sm btn-cambiar-grupo"
                       data-id="${alu.id_asignacion_alumno}"
                       data-nombre="${nom}"
-                      title="Cambiar a otro grupo">
-                Cambiar Grupo
+                      data-tooltip="Reasignar"
+                      aria-label="Reasignar el grupo de ${nom}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16l-3-3"/><path d="M20 17H4l3 3"/></svg>
               </button>
               <button type="button" class="btn-action-sm btn-baja-alumno"
                       data-id="${alu.id_asignacion_alumno}"
                       data-nombre="${nom}"
-                      title="Dar de baja de este grupo">
-                Dar de Baja
+                      data-tooltip="Desactivar"
+                      aria-label="Desactivar la inscripción de ${nom} en este grupo">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>
               </button>
             </div>
           </div>
@@ -209,11 +309,18 @@
       html += '</div>';
       listaInscritos.innerHTML = html;
 
-      // Vincular botones de baja y cambio de grupo
+      // Vincular botones de desactivación y cambio de grupo
       vincularBotonesAccionInscritos();
     }
 
     function vincularBotonesAccionInscritos() {
+      listaInscritos.querySelectorAll('.alumno-item-actions .btn-action-sm').forEach((btn) => {
+        btn.addEventListener('pointerenter', () => mostrarTooltipAccion(btn));
+        btn.addEventListener('pointerleave', ocultarTooltipAccion);
+        btn.addEventListener('focus', () => mostrarTooltipAccion(btn));
+        btn.addEventListener('blur', ocultarTooltipAccion);
+      });
+
       listaInscritos.querySelectorAll('.btn-baja-alumno').forEach((btn) => {
         btn.addEventListener('click', () => {
           const id = btn.getAttribute('data-id');
@@ -222,7 +329,7 @@
           const txt = document.getElementById('mensajeConfirmarBaja');
           const btnSubmit = document.getElementById('btnSubmitConfirmarBaja');
 
-          if (txt) txt.innerHTML = `¿Está seguro de que desea dar de baja al alumno «<strong>${escaparHtml(nombre)}</strong>» de este grupo?`;
+          if (txt) txt.innerHTML = `¿Desea desactivar la inscripción de «<strong>${escaparHtml(nombre)}</strong>» en este grupo?`;
           if (modalBaja) {
             modalBaja.classList.add('open', 'active');
             modalBaja.setAttribute('aria-hidden', 'false');
@@ -281,7 +388,8 @@
             btnSubmit.onclick = () => {
               const nuevoGrupoVal = select ? select.value : '';
               if (!nuevoGrupoVal) {
-                alert('Debe seleccionar un grupo destino.');
+                select?.focus();
+                select?.reportValidity();
                 return;
               }
               const formAccion = document.getElementById('formAccion');
@@ -362,6 +470,7 @@
     // Cerrar con tecla Escape
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
+        if (confirmacion?.classList.contains('open')) return;
         cerrarModal();
         const mb = document.getElementById('modalConfirmarBajaAlumno');
         if (mb) mb.classList.remove('open', 'active');
@@ -379,13 +488,20 @@
       cerrar: cerrarModal,
       recargar: () => {
         if (inpAsignacion && inpAsignacion.value) {
-          cargarDetallesAsignacion(inpAsignacion.value);
+          cargarDetallesAsignacion(inpAsignacion.value, true);
         }
       },
       mostrarAlerta,
       ocultarAlerta,
+      confirmarInscripcion,
       obtenerAsignacion: () => asignacionActual
     };
+
+    window.addEventListener('pageshow', (evento) => {
+      if (evento.persisted) ocultarAlerta();
+    });
+    window.addEventListener('scroll', ocultarTooltipAccion, true);
+    window.addEventListener('resize', ocultarTooltipAccion);
   }
 
   // Ejecución segura

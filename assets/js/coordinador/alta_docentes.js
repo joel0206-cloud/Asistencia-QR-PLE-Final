@@ -56,6 +56,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (tab) {
         tab.classList.remove('active');
         tab.setAttribute('aria-selected', 'false');
+        tab.tabIndex = -1;
       }
     });
 
@@ -98,6 +99,19 @@ document.addEventListener('DOMContentLoaded', () => {
       if (breadcrumbCurrent) breadcrumbCurrent.textContent = 'Directorio y Gestión';
       if (actualizarUrl) actualizarUrlPestana('listado', modoHistorial);
     }
+
+    const pestanaActiva = [navTabDirectorio, navTabIndividual, navTabMasivo, navTabAsignaciones]
+      .find(tab => tab?.getAttribute('aria-selected') === 'true');
+    if (pestanaActiva) pestanaActiva.tabIndex = 0;
+
+    // El menú lateral distingue la pestaña de asignaciones de las demás vistas.
+    const seccionMenuActual = opcion === 'asignaciones' ? 'asignaciones' : 'docentes';
+    document.querySelectorAll('.sidebar-nav [data-section="docentes"], .sidebar-nav [data-section="asignaciones"]').forEach(enlace => {
+      const actual = enlace.dataset.section === seccionMenuActual;
+      enlace.parentElement?.classList.toggle('active', actual);
+      if (actual) enlace.setAttribute('aria-current', 'page');
+      else enlace.removeAttribute('aria-current');
+    });
   };
 
   if (navTabDirectorio) {
@@ -112,6 +126,21 @@ document.addEventListener('DOMContentLoaded', () => {
   if (navTabAsignaciones) {
     navTabAsignaciones.addEventListener('click', () => activarOpcionDocente('asignaciones', true, 'push'));
   }
+
+  const pestanasDocentes = [navTabDirectorio, navTabIndividual, navTabMasivo, navTabAsignaciones].filter(Boolean);
+  pestanasDocentes.forEach((tab, indice) => {
+    tab.addEventListener('keydown', event => {
+      let destino;
+      if (event.key === 'ArrowRight') destino = (indice + 1) % pestanasDocentes.length;
+      else if (event.key === 'ArrowLeft') destino = (indice - 1 + pestanasDocentes.length) % pestanasDocentes.length;
+      else if (event.key === 'Home') destino = 0;
+      else if (event.key === 'End') destino = pestanasDocentes.length - 1;
+      else return;
+      event.preventDefault();
+      pestanasDocentes[destino].focus();
+      pestanasDocentes[destino].click();
+    });
+  });
 
   // El hash canónico define la pestaña. `tab=asignaciones` se conserva solo
   // como compatibilidad para enlaces antiguos y se normaliza inmediatamente.
@@ -583,67 +612,6 @@ document.addEventListener('DOMContentLoaded', () => {
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && modalConfirmarDocente.classList.contains('open')) {
         cerrarModalConfirmarDocente();
-      }
-    });
-  }
-
-  /* ==========================================================================
-     9. Modal Accesible: Confirmar Baja de Docente
-     ========================================================================== */
-  const modalBajaDocente = document.getElementById('modalBajaDocente');
-  const inputBajaNumero = document.getElementById('baja_numero_docente');
-  const textoBajaDocente = document.getElementById('confirmarTextoBajaDocente');
-  const btnSubmitBajaDocente = document.getElementById('btnSubmitBajaDocente');
-
-  const abrirModalBajaDocente = () => {
-    if (!modalBajaDocente) return;
-    modalBajaDocente.classList.add('open');
-    modalBajaDocente.setAttribute('aria-hidden', 'false');
-    if (btnSubmitBajaDocente) btnSubmitBajaDocente.focus();
-  };
-
-  const cerrarModalBajaDocente = () => {
-    if (!modalBajaDocente) return;
-    modalBajaDocente.classList.remove('open');
-    modalBajaDocente.setAttribute('aria-hidden', 'true');
-  };
-
-  document.addEventListener('click', (e) => {
-    const btnBaja = e.target.closest('.btn-baja-docente');
-    if (!btnBaja) return;
-
-    const numero = btnBaja.getAttribute('data-numero') || '';
-    const nombre = btnBaja.getAttribute('data-nombre') || 'este docente';
-
-    if (inputBajaNumero) inputBajaNumero.value = numero;
-
-    if (textoBajaDocente) {
-      textoBajaDocente.replaceChildren();
-      textoBajaDocente.append(document.createTextNode('¿Está seguro de que desea dar de baja al docente «'));
-
-      const nombreDestacado = document.createElement('strong');
-      nombreDestacado.textContent = nombre;
-      textoBajaDocente.append(
-        nombreDestacado,
-        document.createTextNode(`» (${numero})?`)
-      );
-    }
-
-    abrirModalBajaDocente();
-  });
-
-  if (modalBajaDocente) {
-    modalBajaDocente.querySelectorAll('[data-close-modal]').forEach((btn) => {
-      btn.addEventListener('click', cerrarModalBajaDocente);
-    });
-
-    modalBajaDocente.addEventListener('click', (e) => {
-      if (e.target === modalBajaDocente) cerrarModalBajaDocente();
-    });
-
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && modalBajaDocente.classList.contains('open')) {
-        cerrarModalBajaDocente();
       }
     });
   }

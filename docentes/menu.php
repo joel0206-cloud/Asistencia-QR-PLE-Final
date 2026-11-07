@@ -10,12 +10,17 @@ declare(strict_types=1);
 
 // 0. Seguridad modular: exige rol 2 (Docente) y sesión activa
 require_once __DIR__ . '/../includes/auth_docente.php';
+if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
+    http_response_code(404);
+    exit;
+}
 
 // 1. Detección del estado colapsado mediante Cookie
 $isSidebarCollapsed = (isset($_COOKIE['asistencia_qr_docente_sidebar_colapsado']) && $_COOKIE['asistencia_qr_docente_sidebar_colapsado'] === 'true');
 
 // 2. Cálculo seguro y dinámico de rutas relativas
 $scriptActual = str_replace('\\', '/', realpath($_SERVER['SCRIPT_FILENAME'] ?? '') ?: ($_SERVER['SCRIPT_FILENAME'] ?? ''));
+$paginaActualDocente = basename($scriptActual);
 $dirDocentes = str_replace('\\', '/', realpath(__DIR__) ?: __DIR__);
 $dirScript = dirname($scriptActual);
 
@@ -24,14 +29,18 @@ $urlBaseDocente = $estaEnRaizDocentes ? '' : '../';
 $urlBaseRaiz    = $estaEnRaizDocentes ? '../' : '../../';
 
 $rutaPanel  = $urlBaseDocente . 'panel_docente.php';
-$rutaGrupos = $urlBaseDocente . 'MisGrupos.php';
-$rutaPerfil = $urlBaseDocente . 'Perfil.php';
+$rutaGrupos = $urlBaseDocente . 'grupos/Index.php';
+$rutaPerfil = $urlBaseDocente . 'perfil/Index.php';
 $rutaLogout = $urlBaseRaiz . 'config/logout.php';
 
 // 3. Auto-detección de la sección activa si no fue provista explícitamente
 if (!isset($seccionActiva) || empty($seccionActiva)) {
     if (basename($scriptActual) === 'panel_docente.php') {
         $seccionActiva = 'inicio';
+    } elseif (strpos($scriptActual, '/grupos/') !== false || $paginaActualDocente === 'MisGrupos.php' || $paginaActualDocente === 'DetalleGrupo.php') {
+        $seccionActiva = 'grupos';
+    } elseif (strpos($scriptActual, '/perfil/') !== false || $paginaActualDocente === 'Perfil.php') {
+        $seccionActiva = 'perfil';
     } else {
         $seccionActiva = 'inicio';
     }
@@ -106,7 +115,7 @@ $rutaModoOscuroJs = $urlBaseRaiz . 'assets/js/compartido/modo_oscuro.js?v=' . $v
   </div>
 
   <!-- Navegación Principal -->
-  <nav class="sidebar-nav" aria-label="Secciones del Portal Docente">
+  <nav class="sidebar-nav" aria-label="Navegación principal">
     <div class="nav-section-title">Mi espacio</div>
     <ul class="nav-list">
       <!-- 1. Inicio -->
@@ -125,7 +134,7 @@ $rutaModoOscuroJs = $urlBaseRaiz . 'assets/js/compartido/modo_oscuro.js?v=' . $v
       <!-- 2. Mis grupos -->
       <li class="nav-item <?= ($seccionActiva === 'grupos') ? 'active' : '' ?>">
         <a href="<?= htmlspecialchars($rutaGrupos, ENT_QUOTES, 'UTF-8') ?>" class="nav-link-item" data-section="grupos"
-          data-tooltip="Mis grupos" <?= ($seccionActiva === 'grupos') ? 'aria-current="page"' : '' ?>>
+          data-tooltip="Mis grupos" <?= ($seccionActiva === 'grupos' && ($paginaActualDocente === 'Index.php' || $paginaActualDocente === 'MisGrupos.php')) ? 'aria-current="page"' : '' ?>>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
             stroke-linejoin="round" aria-hidden="true">
             <path d="M17 21v-2a4 4 0 0 0-3-3.87"></path>
@@ -327,14 +336,6 @@ $rutaModoOscuroJs = $urlBaseRaiz . 'assets/js/compartido/modo_oscuro.js?v=' . $v
     </div>
 
     <div class="ajustes-modal-footer">
-      <button type="button" class="btn-restablecer-tema" id="btnRestablecerTemaClaro">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <polyline points="1 4 1 10 7 10"></polyline>
-          <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
-        </svg>
-        Restablecer al tema Claro
-      </button>
       <button type="button" class="btn-cerrar-ajustes" data-close-ajustes="true">
         Listo
       </button>

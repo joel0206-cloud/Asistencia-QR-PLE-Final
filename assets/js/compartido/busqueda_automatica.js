@@ -170,6 +170,13 @@
     }
 
     function realizarPeticionAsincrona(targetUrl) {
+      // Búsquedas y paginación dentro de una vista deben conservar su pestaña.
+      var urlDestino = new URL(targetUrl, window.location.href);
+      if (urlDestino.origin === window.location.origin && urlDestino.pathname === window.location.pathname && !urlDestino.hash) {
+        urlDestino.hash = window.location.hash;
+      }
+      targetUrl = urlDestino.toString();
+
       if (timerDebounce) {
         clearTimeout(timerDebounce);
         timerDebounce = null;
@@ -410,6 +417,49 @@
         }
 
         var cleanUrl = new URL(formulario && formulario.action ? formulario.action : window.location.href, window.location.origin);
+        var parametrosContexto = new URLSearchParams(cleanUrl.search);
+        // Al limpiar, remover todos los parámetros de búsqueda, filtros y paginación
+        cleanUrl.searchParams.delete(paramBusqueda);
+        cleanUrl.searchParams.delete('busqueda');
+        cleanUrl.searchParams.delete('buscar');
+        cleanUrl.searchParams.delete('q');
+        cleanUrl.searchParams.delete('carrera');
+        cleanUrl.searchParams.delete('grupo');
+        cleanUrl.searchParams.delete('inscripcion');
+        cleanUrl.searchParams.delete('estado');
+        cleanUrl.searchParams.delete('periodo');
+        cleanUrl.searchParams.delete('nivel');
+        cleanUrl.searchParams.delete('docente');
+        cleanUrl.searchParams.delete(paramPagina);
+        cleanUrl.searchParams.delete('pagina');
+        cleanUrl.searchParams.delete('pagina_doc');
+
+        if (Array.isArray(selectoresFiltro)) {
+          selectoresFiltro.forEach(function (selRef) {
+            var selEl = typeof selRef === 'string' ? document.querySelector(selRef) : selRef;
+            if (selEl) {
+              var keyName = selEl.name || selEl.id;
+              if (keyName) {
+                cleanUrl.searchParams.delete(keyName);
+              }
+            }
+          });
+        }
+
+        if (formulario) {
+          var formActualData = new FormData(formulario);
+          formActualData.forEach(function (val, key) {
+            cleanUrl.searchParams.delete(key);
+          });
+        }
+
+        // Conservar la identidad del recurso cuando la vista la declara explícitamente.
+        (config.parametrosPersistentes || []).forEach(function (key) {
+          if (parametrosContexto.has(key)) {
+            cleanUrl.searchParams.set(key, parametrosContexto.get(key));
+          }
+        });
+
         // Preservar hash si existe
         if (window.location.hash) {
           cleanUrl.hash = window.location.hash;

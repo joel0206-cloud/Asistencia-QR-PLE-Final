@@ -58,7 +58,7 @@ $matricula = (string) ($usuarioSesion['matricula'] ?? $usuarioSesion['usuario_id
 $stmtEstado = $pdo->prepare('SELECT a.matricula, a.nombre, a.apellido_paterno, a.apellido_materno,
                                     a.correo_institucional, a.telefono, a.semestre_actual,
                                     a.grupo_academico, a.sede_modalidad, a.estado,
-                                    c.nombre_carrera
+                                    c.nombre AS nombre_carrera
                                FROM alumnos a
                           LEFT JOIN carreras c ON c.id_carrera = a.id_carrera
                               WHERE a.matricula = :mat

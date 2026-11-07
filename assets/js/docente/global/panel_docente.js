@@ -184,6 +184,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const toggleSidebarCollapse = () => {
     if (!sidebar) return;
+    if (window.innerWidth <= 860) {
+      if (sidebar.classList.contains('open')) {
+        closeSidebar();
+      } else {
+        openSidebar();
+      }
+      return;
+    }
     const isCurrentlyCollapsed = sidebar.classList.contains('collapsed');
     const newState = !isCurrentlyCollapsed;
     applySidebarState(newState);
@@ -198,8 +206,10 @@ document.addEventListener('DOMContentLoaded', () => {
    * 3. Control del Menú Lateral en Dispositivos Móviles
    */
   let focusOrigin = null;
+  let tiempoUltimaApertura = 0;
 
   const openSidebar = () => {
+    tiempoUltimaApertura = Date.now();
     focusOrigin = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     if (sidebar) sidebar.classList.add('open');
     if (sidebarOverlay) {
@@ -224,21 +234,35 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   if (openSidebarBtn) {
-    openSidebarBtn.addEventListener('click', () => {
+    openSidebarBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
       if (window.innerWidth > 860) {
         toggleSidebarCollapse();
       } else {
-        openSidebar();
+        if (sidebar && sidebar.classList.contains('open')) {
+          closeSidebar();
+        } else {
+          openSidebar();
+        }
       }
     });
   }
 
   if (closeSidebarBtn) {
-    closeSidebarBtn.addEventListener('click', closeSidebar);
+    closeSidebarBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      closeSidebar();
+    });
   }
 
   if (sidebarOverlay) {
-    sidebarOverlay.addEventListener('click', closeSidebar);
+    sidebarOverlay.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      closeSidebar();
+    });
   }
 
   // Cerrar sidebar al presionar tecla Escape y ocultar tooltips flotantes
@@ -350,4 +374,24 @@ document.addEventListener('DOMContentLoaded', () => {
       }, 5000);
     }
   });
+
+  /**
+   * 7. Búsqueda y Paginación Asíncrona en Listados Docentes
+   */
+  const teacherFilterForm = document.querySelector('.teacher-filter-form, .teacher-detail-search');
+  if (teacherFilterForm && typeof iniciarBusquedaAutomatica === 'function') {
+    iniciarBusquedaAutomatica({
+      form: teacherFilterForm,
+      input: teacherFilterForm.querySelector('input[type="search"]'),
+      btnLimpiar: teacherFilterForm.querySelector('.teacher-secondary-link'),
+      // La vista puede alternar entre tabla y estado vacío; renovar el listado completo.
+      selectorTbody: '.teacher-list-card',
+      selectorPaginacion: '.paginacion-tabla',
+      selectorFooter: '.teacher-list-header',
+      debounceMs: 300,
+      paramBusqueda: 'busqueda',
+      paramPagina: 'pagina',
+      parametrosPersistentes: ['id']
+    });
+  }
 });
