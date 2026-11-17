@@ -2,7 +2,7 @@
 -- PLATAFORMA DE LENGUAS EXTRANJERAS (PLE) - MIGRACIÓN 01
 -- Archivo: database/ple_migraciones/01_esquema_ple.sql
 -- Base de datos destino: control_asistencia_ingles
--- Descripción: Creación no invasiva de las 6 tablas operativas de la PLE
+-- Descripción:  6 tablas operativas de la PLE
 --              (temas, actividades, material, entregas, calificaciones, registros)
 --              ancladas mediante llaves foráneas a `asignaciones_docente`
 --              y `alumnos` del sistema base Asistencia-QR.
@@ -35,7 +35,7 @@ CREATE TABLE IF NOT EXISTS `temas` (
 
 -- ----------------------------------------------------------------------------
 -- 2. Tabla: `actividades`
--- Se crea antes que `material` porque un material puede adjuntarse opcionalmente
+-- `material` porque un material puede adjuntarse opcionalmente
 -- a una actividad específica (`actividad_id`).
 -- ----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS `actividades` (
