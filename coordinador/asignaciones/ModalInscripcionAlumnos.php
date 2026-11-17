@@ -9,6 +9,12 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/../../includes/auth_coordinador.php';
+if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
+    http_response_code(404);
+    exit;
+}
+
 $csrfTokenAsignacionesModal = $csrfTokenAsignaciones ?? (isset($_SESSION['csrf_token_asignaciones']) ? (string) $_SESSION['csrf_token_asignaciones'] : '');
 $origenVista = $origenVista ?? (str_contains($_SERVER['SCRIPT_NAME'] ?? '', '/docentes/') ? 'docentes' : 'asignaciones');
 ?>
@@ -42,7 +48,7 @@ $origenVista = $origenVista ?? (str_contains($_SERVER['SCRIPT_NAME'] ?? '', '/do
 
         <div class="modal-body modal-alumnos-body">
             <!-- Alerta en línea accesible -->
-            <div id="alertModalAlumnos" class="modal-inline-alert" style="display:none;" role="alert" tabindex="-1"></div>
+            <div id="alertModalAlumnos" class="modal-inline-alert" hidden role="alert" tabindex="-1"></div>
 
             <!-- Resumen Informativo del Grupo y Docente -->
             <div id="resumenAlumnos" class="alumnos-group-summary" aria-live="polite"></div>
@@ -80,12 +86,12 @@ $origenVista = $origenVista ?? (str_contains($_SERVER['SCRIPT_NAME'] ?? '', '/do
 
             <!-- PANEL 1: Inscripción Manual -->
             <div class="modal-subtab-panel active" id="panelInscripcionManual" role="tabpanel" aria-labelledby="tabBtnManual">
-                <div class="manual-toolbar">
+                <div class="manual-toolbar filter-toolbar">
                     <div class="search-input-wrap">
                         <span class="search-icon" aria-hidden="true">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
                         </span>
-                        <input type="search" id="busqAlumnoManual" class="form-input search-input-styled" placeholder="Buscar alumno por matrícula o correo electrónico..." autocomplete="off">
+                        <input type="search" id="busqAlumnoManual" class="form-input search-input-styled" placeholder="Buscar alumno por matrícula o correo electrónico..." aria-label="Buscar alumno por matrícula, nombre, correo o grupo" maxlength="80" autocomplete="off">
                     </div>
                     <div class="manual-action-bar">
                         <span class="counter-badge" id="contadorSeleccionadosManual">0 seleccionado(s)</span>
@@ -218,6 +224,22 @@ $origenVista = $origenVista ?? (str_contains($_SERVER['SCRIPT_NAME'] ?? '', '/do
                 </svg>
                 Cerrar Ventana
             </button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-backdrop modal-confirmar-inscripcion" id="modalConfirmarInscripcion" role="dialog" aria-modal="true" aria-labelledby="tituloConfirmarInscripcion" aria-describedby="mensajeConfirmarInscripcion" aria-hidden="true">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="tituloConfirmarInscripcion">Confirmar inscripción de alumnos</h3>
+            <button type="button" class="modal-close-btn" data-cancelar-inscripcion aria-label="Cerrar ventana">&times;</button>
+        </div>
+        <div class="modal-body">
+            <p id="mensajeConfirmarInscripcion" class="confirmar-pregunta"></p>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn-secondary" data-cancelar-inscripcion>Cancelar</button>
+            <button type="button" class="btn-primary" id="btnConfirmarInscripcion">Sí, inscribir alumnos</button>
         </div>
     </div>
 </div>

@@ -11,6 +11,27 @@ declare(strict_types=1);
 require_once __DIR__ . '/ConsultasAlumnos.php';
 
 /**
+ * Convierte texto UTF-8 a codificación compatible con fuentes estándar Type1 de PDF (Windows-1252/WinAnsi).
+ */
+function convertirTextoPdfAlumnos(string $texto): string
+{
+    $convertido = iconv('UTF-8', 'Windows-1252//TRANSLIT//IGNORE', $texto);
+    if ($convertido === false) {
+        $convertido = $texto;
+    }
+    $convertido = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F]/', '', $convertido) ?? '';
+    return trim((string) preg_replace('/\s+/', ' ', $convertido));
+}
+
+/**
+ * Escapa caracteres reservados de literales de cadena PDF.
+ */
+function escaparTextoPdfAlumnos(string $texto): string
+{
+    return str_replace(['\\', '(', ')'], ['\\\\', '\\(', '\\)'], $texto);
+}
+
+/**
  * Sanitiza valores de texto para prevenir inyección de fórmulas en CSV y hojas de cálculo.
  *
  * @param string $valor Texto original.
@@ -27,9 +48,9 @@ function sanitizarParaFormula(string $valor): string
 /**
  * Exporta el catálogo de alumnos en formato CSV respetando filtros y búsqueda.
  */
-function exportarAlumnosCsv(PDO $pdo, string $busqueda = '', string $filtroCarrera = '', string $filtroEstado = ''): void
+function exportarAlumnosCsv(PDO $pdo, string $busqueda = '', string $filtroCarrera = '', string $filtroEstado = '', string $filtroGrupo = '', string $filtroInscripcion = ''): void
 {
-    $alumnos = obtenerAlumnos($pdo, $busqueda, $filtroCarrera, $filtroEstado);
+    $alumnos = obtenerAlumnos($pdo, $busqueda, $filtroCarrera, $filtroEstado, null, 0, $filtroGrupo, $filtroInscripcion);
     $fechaHoy = date('Y-m-d');
     $nombreArchivo = 'alumnos_' . $fechaHoy . '.csv';
 
@@ -52,11 +73,8 @@ function exportarAlumnosCsv(PDO $pdo, string $busqueda = '', string $filtroCarre
             'Correo Institucional',
             'Telefono',
             'Carrera',
-            'Semestre',
-            'Grupo Academico Origen',
             'Sede / Modalidad',
-            'Estado',
-            'Tiene Asignacion Activa',
+            'Grupo Ingles',
             'Fecha de Registro',
             'Fecha de Exportacion',
         ]);
@@ -70,11 +88,8 @@ function exportarAlumnosCsv(PDO $pdo, string $busqueda = '', string $filtroCarre
                 sanitizarParaFormula((string) ($a['correo_institucional'] ?? '')),
                 sanitizarParaFormula((string) ($a['telefono'] ?? '')),
                 sanitizarParaFormula((string) ($a['nombre_carrera'] ?? 'Sin carrera')),
-                (int) $a['semestre_actual'],
-                sanitizarParaFormula((string) $a['grupo_academico']),
                 sanitizarParaFormula((string) ($a['sede_modalidad'] ?? '')),
-                sanitizarParaFormula((string) $a['estado']),
-                ((int) ($a['tiene_asignacion_activa'] ?? 0)) > 0 ? 'Si' : 'No',
+                sanitizarParaFormula((string) ($a['nombre_grupo_ingles'] ?? 'No inscrito')),
                 (string) $a['fecha_registro'],
                 $fechaHoy,
             ]);
@@ -88,9 +103,9 @@ function exportarAlumnosCsv(PDO $pdo, string $busqueda = '', string $filtroCarre
 /**
  * Genera un archivo OpenXML (.xlsx) auténtico y válido mediante empaquetado ZIP en memoria.
  */
-function exportarAlumnosXlsx(PDO $pdo, string $busqueda = '', string $filtroCarrera = '', string $filtroEstado = ''): void
+function exportarAlumnosXlsx(PDO $pdo, string $busqueda = '', string $filtroCarrera = '', string $filtroEstado = '', string $filtroGrupo = '', string $filtroInscripcion = ''): void
 {
-    $alumnos = obtenerAlumnos($pdo, $busqueda, $filtroCarrera, $filtroEstado);
+    $alumnos = obtenerAlumnos($pdo, $busqueda, $filtroCarrera, $filtroEstado, null, 0, $filtroGrupo, $filtroInscripcion);
     $fechaHoy = date('Y-m-d');
     $nombreArchivo = 'alumnos_' . $fechaHoy . '.xlsx';
 
@@ -99,18 +114,15 @@ function exportarAlumnosXlsx(PDO $pdo, string $busqueda = '', string $filtroCarr
     $sheetXml .= '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' . "\n";
     $sheetXml .= '<sheetData>' . "\n";
 
-    // Encabezados
+    // Encabezados (excluyendo semestre, grupo de origen y estado por requerimiento)
     $headers = [
         'Matrícula',
         'Nombre Completo',
         'Correo Institucional',
         'Teléfono',
         'Carrera',
-        'Semestre',
-        'Grupo Origen',
         'Sede/Modalidad',
-        'Estado',
-        'Asignación Activa',
+        'Grupo Inglés',
         'Fecha Registro',
     ];
 
@@ -149,27 +161,16 @@ function exportarAlumnosXlsx(PDO $pdo, string $busqueda = '', string $filtroCarr
         $safeCar = htmlspecialchars(sanitizarParaFormula((string) ($a['nombre_carrera'] ?? 'Sin carrera')), ENT_XML1, 'UTF-8');
         $sheetXml .= '<c r="E' . $r . '" t="inlineStr"><is><t>' . $safeCar . '</t></is></c>';
 
-        // F: Semestre (número)
-        $sheetXml .= '<c r="F' . $r . '"><v>' . (int) $a['semestre_actual'] . '</v></c>';
-
-        // G: Grupo Origen
-        $safeGpo = htmlspecialchars(sanitizarParaFormula((string) $a['grupo_academico']), ENT_XML1, 'UTF-8');
-        $sheetXml .= '<c r="G' . $r . '" t="inlineStr"><is><t>' . $safeGpo . '</t></is></c>';
-
-        // H: Sede
+        // F: Sede
         $safeSede = htmlspecialchars(sanitizarParaFormula((string) ($a['sede_modalidad'] ?? 'Principal')), ENT_XML1, 'UTF-8');
-        $sheetXml .= '<c r="H' . $r . '" t="inlineStr"><is><t>' . $safeSede . '</t></is></c>';
+        $sheetXml .= '<c r="F' . $r . '" t="inlineStr"><is><t>' . $safeSede . '</t></is></c>';
 
-        // I: Estado
-        $safeEst = htmlspecialchars(sanitizarParaFormula((string) $a['estado']), ENT_XML1, 'UTF-8');
-        $sheetXml .= '<c r="I' . $r . '" t="inlineStr"><is><t>' . $safeEst . '</t></is></c>';
+        // G: Grupo de inglés
+        $safeGpoIngles = htmlspecialchars(sanitizarParaFormula((string) ($a['nombre_grupo_ingles'] ?? 'No inscrito')), ENT_XML1, 'UTF-8');
+        $sheetXml .= '<c r="G' . $r . '" t="inlineStr"><is><t>' . $safeGpoIngles . '</t></is></c>';
 
-        // J: Asignación Activa
-        $asigTxt = ((int) ($a['tiene_asignacion_activa'] ?? 0)) > 0 ? 'Sí (Asignado)' : 'Sin Asignar';
-        $sheetXml .= '<c r="J' . $r . '" t="inlineStr"><is><t>' . $asigTxt . '</t></is></c>';
-
-        // K: Fecha Registro
-        $sheetXml .= '<c r="K' . $r . '" t="inlineStr"><is><t>' . (string) $a['fecha_registro'] . '</t></is></c>';
+        // H: Fecha Registro
+        $sheetXml .= '<c r="H' . $r . '" t="inlineStr"><is><t>' . (string) $a['fecha_registro'] . '</t></is></c>';
 
         $sheetXml .= '</row>' . "\n";
         $r++;
@@ -249,26 +250,43 @@ function exportarAlumnosXlsx(PDO $pdo, string $busqueda = '', string $filtroCarr
 /**
  * Genera un documento PDF 1.4 auténtico, multi-página y estructurado para impresión oficial.
  */
-function exportarAlumnosPdf(PDO $pdo, string $busqueda = '', string $filtroCarrera = '', string $filtroEstado = ''): void
+function exportarAlumnosPdf(PDO $pdo, string $busqueda = '', string $filtroCarrera = '', string $filtroEstado = '', string $filtroGrupo = '', string $filtroInscripcion = ''): void
 {
-    $alumnos = obtenerAlumnos($pdo, $busqueda, $filtroCarrera, $filtroEstado);
-    $fechaHoy = date('Y-m-d H:i:s');
+    $alumnos = obtenerAlumnos($pdo, $busqueda, $filtroCarrera, $filtroEstado, null, 0, $filtroGrupo, $filtroInscripcion);
+    $fechaHoy = date('Y-m-d / H:i:s');
     $nombreArchivo = 'alumnos_' . date('Y-m-d') . '.pdf';
 
-    $filtroTexto = 'Todos los estados';
+    $filtroPartes = [];
     if ($filtroEstado === 'Activo') {
-        $filtroTexto = 'Solo Activos';
+        $filtroPartes[] = 'Solo Activos';
     } elseif ($filtroEstado === 'Inactivo') {
-        $filtroTexto = 'Solo Inactivos';
+        $filtroPartes[] = 'Solo Inactivos';
     }
     if ($filtroCarrera !== '') {
-        $filtroTexto .= ' (Carrera ID: ' . (int) $filtroCarrera . ')';
+        $filtroPartes[] = 'Carrera ID: ' . (int) $filtroCarrera;
+    }
+    if ($filtroGrupo !== '') {
+        $etiquetaGrupo = $filtroGrupo;
+        foreach (obtenerGruposInglesAlumnos($pdo) as $grupo) {
+            if ((string) $grupo['id_grupo'] === $filtroGrupo) {
+                $etiquetaGrupo = $grupo['nombre_level'] . ' / ' . $grupo['nombre_grupo'];
+                break;
+            }
+        }
+        $filtroPartes[] = 'Grupo ingles: ' . $etiquetaGrupo;
+    }
+    if ($filtroInscripcion === 'inscrito') {
+        $filtroPartes[] = 'Inscritos en ingles';
+    } elseif ($filtroInscripcion === 'no_inscrito') {
+        $filtroPartes[] = 'No inscritos en ingles';
     }
     if ($busqueda !== '') {
-        $filtroTexto .= ' (Búsqueda: "' . $busqueda . '")';
+        $filtroPartes[] = 'Busqueda: "' . $busqueda . '"';
     }
 
-    $registrosPorPagina = 28;
+    $filtroTexto = !empty($filtroPartes) ? implode(' | ', $filtroPartes) : 'General';
+
+    $registrosPorPagina = 26;
     $paginas = !empty($alumnos) ? array_chunk($alumnos, $registrosPorPagina) : [[]];
     $totalPaginas = count($paginas);
 
@@ -303,31 +321,31 @@ function exportarAlumnosPdf(PDO $pdo, string $busqueda = '', string $filtroCarre
         if ($p === 1) {
             $stream .= "/F2 16 Tf\n50 740 Td\n(CONTROL DE ASISTENCIA QR - PROGRAMA DE INGLES) Tj\n";
             $stream .= "/F2 12 Tf\n0 -20 Td\n(Directorio Oficial de Alumnos Matriculados) Tj\n";
-            $stream .= "/F1 9 Tf\n0 -16 Td\n(Fecha de emision: " . $fechaHoy . "   |   Filtros: " . addcslashes($filtroTexto, "()\\") . "   |   Total: " . count($alumnos) . ") Tj\n";
+            $stream .= "/F1 9 Tf\n0 -16 Td\n(Fecha de emision: " . $fechaHoy . "   |   " . escaparTextoPdfAlumnos(convertirTextoPdfAlumnos($filtroTexto)) . "   |   Total: " . count($alumnos) . ") Tj\n";
             $stream .= "ET\n";
 
             $stream .= "0.85 0.25 0.45 RG\n1.5 w\n50 690 m 562 690 l S\n";
             $y = 660;
         } else {
             $stream .= "/F2 11 Tf\n50 745 Td\n(CONTROL DE ASISTENCIA QR - Directorio de Alumnos - Continuacion) Tj\n";
-            $stream .= "/F1 8 Tf\n0 -14 Td\n(Emision: " . $fechaHoy . "   |   Filtros: " . addcslashes($filtroTexto, "()\\") . ") Tj\n";
+            $stream .= "/F1 8 Tf\n0 -14 Td\n(Emision: " . $fechaHoy . "   |   " . escaparTextoPdfAlumnos(convertirTextoPdfAlumnos($filtroTexto)) . ") Tj\n";
             $stream .= "ET\n";
 
             $stream .= "0.85 0.25 0.45 RG\n1.0 w\n50 722 m 562 722 l S\n";
             $y = 695;
         }
 
-        // Encabezado de la tabla
+        // Encabezado de la tabla (512pt de ancho: 50 a 562)
+        // Columnas fijas sin SEMESTRE, GRUPO DE ORIGEN ni ESTADO:
+        // MATRICULA (X: 56), NOMBRE COMPLETO (X: 135), CORREO INSTITUCIONAL (X: 275), CARRERA (X: 430), TELEFONO (X: 495)
         $stream .= "0.12 0.16 0.24 rg\n50 " . ($y - 5) . " 512 22 re\nf\n";
 
         $stream .= "1 1 1 rg\nBT\n/F2 8 Tf\n";
         $stream .= "56 " . ($y + 2) . " Td (MATRICULA) Tj\n";
-        $stream .= "60 0 Td (NOMBRE COMPLETO) Tj\n";
-        $stream .= "110 0 Td (CORREO INSTITUCIONAL) Tj\n";
-        $stream .= "135 0 Td (CARRERA) Tj\n";
-        $stream .= "50 0 Td (SEM./GPO.) Tj\n";
-        $stream .= "55 0 Td (TELEFONO) Tj\n";
-        $stream .= "50 0 Td (ESTADO) Tj\n";
+        $stream .= "79 0 Td (NOMBRE COMPLETO) Tj\n";
+        $stream .= "140 0 Td (CORREO INSTITUCIONAL) Tj\n";
+        $stream .= "155 0 Td (CARRERA) Tj\n";
+        $stream .= "65 0 Td (TELEFONO) Tj\n";
         $stream .= "ET\n";
 
         $y -= 22;
@@ -344,20 +362,21 @@ function exportarAlumnosPdf(PDO $pdo, string $busqueda = '', string $filtroCarre
                 }
                 $zebra = !$zebra;
 
+                // Fila principal
                 $stream .= "0.15 0.18 0.25 rg\nBT\n/F1 8 Tf\n";
-                $stream .= "56 " . ($y + 1) . " Td (" . addcslashes((string) $item['matricula'], "()\\") . ") Tj\n";
+                $stream .= "56 " . ($y + 1) . " Td (" . escaparTextoPdfAlumnos((string) $item['matricula']) . ") Tj\n";
 
                 $nombreComp = trim($item['nombre'] . ' ' . $item['apellido_paterno'] . ' ' . ($item['apellido_materno'] ?? ''));
-                if (mb_strlen($nombreComp, 'UTF-8') > 19) {
-                    $nombreComp = mb_substr($nombreComp, 0, 17, 'UTF-8') . '..';
+                if (mb_strlen($nombreComp, 'UTF-8') > 28) {
+                    $nombreComp = mb_substr($nombreComp, 0, 26, 'UTF-8') . '..';
                 }
-                $stream .= "60 0 Td (" . addcslashes($nombreComp, "()\\") . ") Tj\n";
+                $stream .= "79 0 Td (" . escaparTextoPdfAlumnos(convertirTextoPdfAlumnos($nombreComp)) . ") Tj\n";
 
                 $correoTxt = (string) ($item['correo_institucional'] ?? '');
-                if (mb_strlen($correoTxt, 'UTF-8') > 24) {
-                    $correoTxt = mb_substr($correoTxt, 0, 22, 'UTF-8') . '..';
+                if (mb_strlen($correoTxt, 'UTF-8') > 30) {
+                    $correoTxt = mb_substr($correoTxt, 0, 28, 'UTF-8') . '..';
                 }
-                $stream .= "110 0 Td (" . addcslashes($correoTxt !== '' ? $correoTxt : 'S/C', "()\\") . ") Tj\n";
+                $stream .= "140 0 Td (" . escaparTextoPdfAlumnos($correoTxt !== '' ? $correoTxt : 'S/C') . ") Tj\n";
 
                 $carreraRaw = (string) ($item['nombre_carrera'] ?? 'Sin carrera');
                 $carreraSigla = 'S/C';
@@ -373,23 +392,15 @@ function exportarAlumnosPdf(PDO $pdo, string $busqueda = '', string $filtroCarre
                 } elseif (strpos($cNorm, 'forestal') !== false || $cNorm === 'igf') {
                     $carreraSigla = 'IGF';
                 } else {
-                    $carreraSigla = mb_substr($carreraRaw, 0, 6, 'UTF-8');
+                    $carreraSigla = mb_substr($carreraRaw, 0, 8, 'UTF-8');
                 }
-                $stream .= "135 0 Td (" . addcslashes($carreraSigla, "()\\") . ") Tj\n";
-
-                $semGpo = (int) $item['semestre_actual'] . '° ' . (string) $item['grupo_academico'];
-                if (mb_strlen($semGpo, 'UTF-8') > 9) {
-                    $semGpo = mb_substr($semGpo, 0, 8, 'UTF-8') . '.';
-                }
-                $stream .= "50 0 Td (" . addcslashes($semGpo, "()\\") . ") Tj\n";
+                $stream .= "155 0 Td (" . escaparTextoPdfAlumnos(convertirTextoPdfAlumnos($carreraSigla)) . ") Tj\n";
 
                 $telTxt = (string) ($item['telefono'] ?? '');
-                if (mb_strlen($telTxt, 'UTF-8') > 12) {
-                    $telTxt = mb_substr($telTxt, 0, 10, 'UTF-8') . '..';
+                if (mb_strlen($telTxt, 'UTF-8') > 14) {
+                    $telTxt = mb_substr($telTxt, 0, 12, 'UTF-8') . '..';
                 }
-                $stream .= "55 0 Td (" . addcslashes($telTxt !== '' ? $telTxt : 'S/T', "()\\") . ") Tj\n";
-
-                $stream .= "50 0 Td (" . addcslashes((string) $item['estado'], "()\\") . ") Tj\n";
+                $stream .= "65 0 Td (" . escaparTextoPdfAlumnos($telTxt !== '' ? $telTxt : 'S/T') . ") Tj\n";
                 $stream .= "ET\n";
 
                 $stream .= "0.90 0.92 0.95 RG\n0.5 w\n50 " . ($y - 4) . " m 562 " . ($y - 4) . " l S\n";
@@ -443,15 +454,20 @@ function manejarExportacionesAlumnos(PDO $pdo): void
     $busqueda = trim((string) ($_GET['busqueda'] ?? ''));
     $filtroCarrera = trim((string) ($_GET['carrera'] ?? ''));
     $filtroEstado = trim((string) ($_GET['estado'] ?? ''));
+    $filtroGrupo = trim((string) ($_GET['grupo'] ?? ''));
+    $filtroInscripcion = trim((string) ($_GET['inscripcion'] ?? ''));
     if (!in_array($filtroEstado, ['Activo', 'Inactivo'], true)) {
         $filtroEstado = '';
     }
+    if (!in_array($filtroInscripcion, ['inscrito', 'no_inscrito'], true)) {
+        $filtroInscripcion = '';
+    }
 
     if ($formato === 'csv') {
-        exportarAlumnosCsv($pdo, $busqueda, $filtroCarrera, $filtroEstado);
+        exportarAlumnosCsv($pdo, $busqueda, $filtroCarrera, $filtroEstado, $filtroGrupo, $filtroInscripcion);
     } elseif ($formato === 'xlsx') {
-        exportarAlumnosXlsx($pdo, $busqueda, $filtroCarrera, $filtroEstado);
+        exportarAlumnosXlsx($pdo, $busqueda, $filtroCarrera, $filtroEstado, $filtroGrupo, $filtroInscripcion);
     } elseif ($formato === 'pdf') {
-        exportarAlumnosPdf($pdo, $busqueda, $filtroCarrera, $filtroEstado);
+        exportarAlumnosPdf($pdo, $busqueda, $filtroCarrera, $filtroEstado, $filtroGrupo, $filtroInscripcion);
     }
 }

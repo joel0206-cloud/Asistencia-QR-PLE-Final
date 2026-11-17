@@ -99,6 +99,16 @@ function procesarCreacionPeriodo(PDO $pdo): array
         $errores[] = 'La fecha de fin no tiene un formato válido (AAAA-MM-DD).';
     }
 
+    $hoyCreacion = new DateTimeImmutable('now', new DateTimeZone('America/Mexico_City'));
+    $fechaMinima = $hoyCreacion->format('Y-m-d');
+    $fechaMaxima = $hoyCreacion->format('Y') . '-12-31';
+    if (validarFormatoFecha($fechaInicio) && ($fechaInicio < $fechaMinima || $fechaInicio > $fechaMaxima)) {
+        $errores[] = 'La fecha de inicio debe estar entre hoy y el 31 de diciembre del año actual.';
+    }
+    if (validarFormatoFecha($fechaFin) && ($fechaFin < $fechaMinima || $fechaFin > $fechaMaxima)) {
+        $errores[] = 'La fecha de fin debe estar entre hoy y el 31 de diciembre del año actual.';
+    }
+
     if (empty($errores) && $fechaInicio > $fechaFin) {
         $errores[] = 'La fecha de inicio no puede ser posterior a la fecha de fin.';
     }

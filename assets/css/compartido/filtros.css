@@ -1,0 +1,194 @@
+/* Barras de consulta compartidas. Referencia visual: directorio de Alumnos.
+   Cargar después del CSS del módulo y antes de mobile.css. */
+.filter-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  margin-bottom: 1.5rem;
+  padding: 1.1rem 1.5rem;
+  border: 1px solid var(--border-color, var(--border-subtle));
+  border-radius: 16px;
+  background: var(--bg-card);
+  box-shadow: none;
+}
+
+.filter-toolbar *, .filter-toolbar *::before, .filter-toolbar *::after {
+  box-sizing: border-box;
+}
+
+.filter-toolbar :is(.toolbar-form, .teacher-filter-form, .teacher-detail-search),
+.filter-toolbar #formDirectorioDocentes {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.75rem;
+  min-width: 0;
+  margin: 0;
+}
+
+.filter-toolbar #formDirectorioDocentes { flex-basis: 28rem; }
+
+.filter-toolbar :is(.toolbar-filters, .toolbar-search-group, .filters-group, .ad-search-filters) {
+  display: contents;
+}
+
+.filter-toolbar .filtros-formulario {
+  display: flex;
+  flex: 1 1 40rem;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.filter-toolbar :is(.search-box, .search-wrapper, .search-input-wrapper, .ad-search-box, .campo-busqueda, .teacher-search-field, .search-input-wrap) {
+  position: relative;
+  flex: 1 1 16rem;
+  min-width: min(100%, 14rem);
+  max-width: none;
+  margin: 0;
+}
+
+.filter-toolbar :is(.campo-filtro, .teacher-filter-form > label:not(.teacher-search-field)) {
+  flex: 0 1 auto;
+  min-width: 10rem;
+  max-width: 100%;
+}
+
+.filter-toolbar :is(input[type="text"], input[type="search"], select) {
+  min-height: 38px;
+  height: 38px;
+  margin: 0;
+  border: 1px solid var(--border-subtle, var(--border-color));
+  border-radius: 10px;
+  background-color: var(--bg-input, var(--bg-body));
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 0.85rem;
+  line-height: 1.25;
+  transition: none;
+}
+
+.filter-toolbar :is(input[type="text"], input[type="search"]) {
+  width: 100%;
+  padding: 0.6rem 0.85rem 0.6rem 2.4rem;
+}
+
+.filter-toolbar select {
+  flex: 0 1 auto;
+  width: auto;
+  min-width: 10rem;
+  max-width: min(100%, 24rem);
+  padding: 0.6rem 2.2rem 0.6rem 0.95rem;
+  font-weight: 600;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23865d86' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 0.85rem;
+  cursor: pointer;
+}
+
+.filter-toolbar :is(.campo-filtro, .teacher-filter-form > label) select { width: 100%; }
+
+.filter-toolbar .teacher-filter-form > label:not(.teacher-search-field) > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.filter-toolbar .teacher-search-field input {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.35-4.35'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-size: 17px;
+  background-position: 0.85rem center;
+}
+
+.filter-toolbar :is(.export-actions, .toolbar-actions) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.filter-toolbar .export-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.filter-toolbar :is(.btn-limpiar, .btn-filter-reset, .btn-reset, .teacher-secondary-link, .btn-filter, .teacher-primary-button, .btn-primary-action, .btn-export) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  gap: 0.4rem;
+  min-height: 38px;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid var(--border-subtle, var(--border-color));
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: none;
+  transition: none;
+}
+
+.filter-toolbar :is(.btn-limpiar, .btn-filter-reset, .btn-reset, .teacher-secondary-link) {
+  background: var(--bg-elevated, var(--bg-body));
+  color: var(--text-main);
+}
+
+.filter-toolbar :is(button, a):hover,
+.filter-toolbar :is(button, a):active {
+  transform: none !important;
+  box-shadow: none;
+}
+
+.filter-toolbar :is(input, select, button, a):focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+.filter-toolbar .btn-export {
+  min-height: 36px;
+  border-radius: 8px;
+  font-size: 0.8rem;
+}
+
+.filter-toolbar .btn-export:is(.excel, .btn-xlsx) {
+  color: #15803d;
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+}
+.filter-toolbar .btn-export:is(.pdf, .btn-pdf) {
+  color: #b91c1c;
+  background: #fef2f2;
+  border-color: #fecaca;
+}
+.filter-toolbar .btn-export:is(.csv, .btn-csv) {
+  color: #475569;
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+}

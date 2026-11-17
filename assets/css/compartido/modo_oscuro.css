@@ -69,18 +69,26 @@ html[data-theme="oscuro"] .ia-card {
   color: var(--text-main);
 }
 
+/* Estado inactivo o cerrado: el rojo se limita al icono de la tarjeta. */
+.stat-chip-inactive .stat-chip-icon,
+.tarjeta-metrica-inactive .metrica-icono {
+  background-color: #fee2e2 !important;
+  border: 1px solid #fca5a5 !important;
+  color: #b91c1c !important;
+}
+
+html[data-theme="oscuro"] .stat-chip-inactive .stat-chip-icon,
+html[data-theme="oscuro"] .tarjeta-metrica-inactive .metrica-icono {
+  background-color: rgba(239, 68, 68, 0.2) !important;
+  border-color: rgba(248, 113, 113, 0.5) !important;
+  color: #fecaca !important;
+}
+
 html[data-theme="oscuro"] .feature-item,
 html[data-theme="oscuro"] .quick-action-card,
 html[data-theme="oscuro"] .summary-card {
   background-color: var(--bg-elevated, #1e293b) !important;
   border-color: var(--border-color) !important;
-}
-
-html[data-theme="oscuro"] .feature-item:hover,
-html[data-theme="oscuro"] .quick-action-card:hover,
-html[data-theme="oscuro"] .summary-card:hover {
-  background-color: var(--bg-card) !important;
-  border-color: var(--primary) !important;
 }
 
 html[data-theme="oscuro"] .feature-icon,
@@ -584,6 +592,89 @@ html[data-theme="oscuro"] .btn-table-action.toggle-deactivate:hover {
   color: #fecaca !important;
 }
 
+/* Acciones: borde, icono y fondo suave del mismo color semántico. */
+.btn-table-action.edit,
+.btn-accion-tabla.editar,
+.btn-action-sm.reasignar,
+.roster-btn.move {
+  background: rgba(2, 132, 199, 0.1) !important;
+  border: 1px solid #0284c7 !important;
+  color: #0369a1 !important;
+}
+
+.btn-action-sm.alumnos {
+  background: rgba(219, 39, 119, 0.1) !important;
+  border: 1px solid #db2777 !important;
+  color: #be185d !important;
+}
+
+.btn-table-action.toggle-activate,
+.btn-accion-tabla.activar,
+.btn-action-sm.activar {
+  background: rgba(16, 185, 129, 0.1) !important;
+  border: 1px solid #10b981 !important;
+  color: #047857 !important;
+}
+
+.btn-table-action.toggle-deactivate,
+.btn-table-action.baja,
+.btn-accion-tabla.desactivar,
+.btn-action-sm.desactivar,
+.roster-btn.drop {
+  background: rgba(239, 68, 68, 0.1) !important;
+  border: 1px solid #ef4444 !important;
+  color: #b91c1c !important;
+}
+
+:is(.btn-table-action.edit, .btn-accion-tabla.editar, .btn-action-sm.reasignar, .roster-btn.move):hover {
+  background: rgba(2, 132, 199, 0.18) !important;
+}
+
+.btn-action-sm.alumnos:hover {
+  background: rgba(219, 39, 119, 0.18) !important;
+}
+
+:is(.btn-table-action.toggle-activate, .btn-accion-tabla.activar, .btn-action-sm.activar):hover {
+  background: rgba(16, 185, 129, 0.18) !important;
+}
+
+:is(.btn-table-action.toggle-deactivate, .btn-table-action.baja, .btn-accion-tabla.desactivar, .btn-action-sm.desactivar, .roster-btn.drop):hover {
+  background: rgba(239, 68, 68, 0.18) !important;
+}
+
+html[data-theme="oscuro"] .btn-table-action.edit,
+html[data-theme="oscuro"] .btn-accion-tabla.editar,
+html[data-theme="oscuro"] .btn-action-sm.reasignar,
+html[data-theme="oscuro"] .roster-btn.move {
+  background: rgba(56, 189, 248, 0.15) !important;
+  border-color: #38bdf8 !important;
+  color: #38bdf8 !important;
+}
+
+html[data-theme="oscuro"] .btn-action-sm.alumnos {
+  background: rgba(236, 72, 153, 0.16) !important;
+  border-color: #f472b6 !important;
+  color: #f472b6 !important;
+}
+
+html[data-theme="oscuro"] .btn-table-action.toggle-activate,
+html[data-theme="oscuro"] .btn-accion-tabla.activar,
+html[data-theme="oscuro"] .btn-action-sm.activar {
+  background: rgba(16, 185, 129, 0.15) !important;
+  border-color: #34d399 !important;
+  color: #34d399 !important;
+}
+
+html[data-theme="oscuro"] .btn-table-action.toggle-deactivate,
+html[data-theme="oscuro"] .btn-table-action.baja,
+html[data-theme="oscuro"] .btn-accion-tabla.desactivar,
+html[data-theme="oscuro"] .btn-action-sm.desactivar,
+html[data-theme="oscuro"] .roster-btn.drop {
+  background: rgba(239, 68, 68, 0.15) !important;
+  border-color: #f87171 !important;
+  color: #f87171 !important;
+}
+
 /* Badges de Estado y Etiquetas en Tablas */
 html[data-theme="oscuro"] .status-badge.activo,
 html[data-theme="oscuro"] .ad-status-badge.activo,
@@ -609,6 +700,82 @@ html[data-theme="oscuro"] .roster-badge-grupo {
   border-color: rgba(148, 163, 184, 0.3) !important;
 }
 
+/* Estados con borde y texto semánticos, sin relleno de color. */
+.status-badge.activo,
+.ad-status-badge.activo,
+.badge-estado.activo,
+.badge-estado.badge-activo {
+  background: transparent !important;
+  border: 1px solid #10b981 !important;
+  color: #047857 !important;
+}
+
+.status-badge.inactivo,
+.status-badge.cerrado,
+.ad-status-badge.inactivo,
+.badge-estado.inactivo,
+.badge-estado.badge-inactivo {
+  background: transparent !important;
+  border: 1px solid #ef4444 !important;
+  color: #b91c1c !important;
+}
+
+.status-badge.activo .status-dot,
+.status-badge.activo > span:first-child,
+.ad-status-badge.activo > span:first-child,
+.badge-estado.badge-activo::before {
+  background-color: #10b981 !important;
+}
+
+.status-badge.inactivo .status-dot,
+.status-badge.cerrado .status-dot,
+.status-badge.inactivo > span:first-child,
+.ad-status-badge.inactivo > span:first-child,
+.badge-estado.badge-inactivo::before {
+  background-color: #ef4444 !important;
+}
+
+html[data-theme="oscuro"] .status-badge.activo,
+html[data-theme="oscuro"] .ad-status-badge.activo,
+html[data-theme="oscuro"] .badge-estado.activo,
+html[data-theme="oscuro"] .badge-estado.badge-activo {
+  background: transparent !important;
+  border: 1px solid #34d399 !important;
+  color: #34d399 !important;
+}
+
+html[data-theme="oscuro"] .status-badge.inactivo,
+html[data-theme="oscuro"] .status-badge.cerrado,
+html[data-theme="oscuro"] .ad-status-badge.inactivo,
+html[data-theme="oscuro"] .badge-estado.inactivo,
+html[data-theme="oscuro"] .badge-estado.badge-inactivo {
+  background: transparent !important;
+  border: 1px solid #f87171 !important;
+  color: #f87171 !important;
+}
+
+/* Etiquetas de datos en tablas: texto y borde del mismo color, sin relleno. */
+:is(table tbody, html[data-theme="oscuro"] table tbody) :is(
+  .matricula-col,
+  .carrera-tag,
+  .modalidad-tag,
+  .grupo-ingles-tag,
+  .grupo-ingles-sin-inscribir,
+  .badge-nivel,
+  .groups-pill,
+  .level-code-badge,
+  .alumnos-pill,
+  .vigente-pill,
+  .alumnos-count-badge,
+  .status-badge,
+  .ad-status-badge,
+  .badge-estado,
+  .teacher-status-active
+) {
+  background: transparent !important;
+  border: 1px solid currentColor !important;
+}
+
 html[data-theme="oscuro"] .badge-nivel,
 html[data-theme="oscuro"] .level-code-badge,
 html[data-theme="oscuro"] .matricula-col {
@@ -620,7 +787,6 @@ html[data-theme="oscuro"] .matricula-col {
 html[data-theme="oscuro"] .alumnos-pill.has-alumnos,
 html[data-theme="oscuro"] .groups-pill.has-groups,
 html[data-theme="oscuro"] .carrera-tag,
-html[data-theme="oscuro"] .semestre-chip,
 html[data-theme="oscuro"] .modalidad-tag {
   background: rgba(56, 189, 248, 0.14) !important;
   color: #7dd3fc !important;
@@ -880,36 +1046,9 @@ html[data-theme="oscuro"] .alumnos-group-summary {
   border-top: 1px solid var(--border-color);
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 0.75rem;
   flex-wrap: wrap;
-}
-
-.btn-restablecer-tema {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.6rem 1rem;
-  border-radius: 10px;
-  font-size: 0.84rem;
-  font-weight: 600;
-  background: transparent;
-  color: var(--text-muted);
-  border: 1.5px solid var(--border-subtle);
-  cursor: pointer;
-  transition: all 0.2s ease;
-  font-family: inherit;
-}
-
-.btn-restablecer-tema:hover {
-  color: var(--primary);
-  border-color: var(--primary);
-  background: var(--primary-light);
-}
-
-.btn-restablecer-tema:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
 }
 
 .btn-cerrar-ajustes {

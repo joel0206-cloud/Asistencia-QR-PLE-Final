@@ -198,21 +198,9 @@ if ($dbConectada) {
              3. Área de Bienvenida
              ==================================================================== -->
         <section class="welcome-card">
+          <img src="../assets/img/logo/logo_tec.webp?v=<?= htmlspecialchars(obtenerVersionRecurso(__DIR__ . '/../assets/img/logo/logo_tec.webp'), ENT_QUOTES, 'UTF-8') ?>" alt="Logo del Instituto Tecnológico Superior de Jesús Carranza" class="welcome-logo" width="64" height="64">
           <div class="welcome-content">
-            <div class="welcome-badge">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="10"></circle>
-                <line x1="12" y1="16" x2="12" y2="12"></line>
-                <line x1="12" y1="8" x2="12.01" y2="8"></line>
-              </svg>
-              <span>Centro de Gestión Académica</span>
-            </div>
             <h2>Bienvenido al Panel del Coordinador</h2>
-            <p>
-              Sistema conectado en tiempo real. Gestiona el cuerpo docente, supervisa los niveles y grupos de inglés, y
-              audita las asistencias escaneadas mediante códigos QR.
-            </p>
           </div>
         </section>
 
@@ -226,8 +214,10 @@ if ($dbConectada) {
             aria-label="Docentes: <?= number_format($totalDocentes) ?>. Clic para abrir el módulo de gestión y alta de docentes.">
             <div class="card-top">
               <div class="card-meta">
-                <h3>Docentes</h3>
+                <h3>Gestión de Docentes</h3>
               </div>
+            </div>
+            <div class="card-metric-row">
               <div class="card-icon-box docentes">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                   stroke-linecap="round" stroke-linejoin="round">
@@ -237,23 +227,11 @@ if ($dbConectada) {
                   <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
                 </svg>
               </div>
+              <div class="card-value-box">
+                <span class="card-value"><?= number_format($totalDocentes) ?></span>
+              </div>
             </div>
-            <div class="card-value-box">
-              <span class="card-value"><?= number_format($totalDocentes) ?></span>
-            </div>
-            <div class="card-footer-info">
-              <span class="status-badge-active">
-                <span></span> Activo
-              </span>
-              <span class="card-action-cue">
-                Gestionar docentes
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                  stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M5 12h14"></path>
-                  <path d="M12 5l7 7-7 7"></path>
-                </svg>
-              </span>
-            </div>
+            <span class="card-nav-arrow" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg></span>
           </a>
 
           <!-- Tarjeta: Directorio de Alumnos (Módulo Activo) -->
@@ -262,8 +240,10 @@ if ($dbConectada) {
             aria-label="Alumnos: <?= number_format($totalAlumnos) ?> registrados. Clic para abrir el directorio de alumnos.">
             <div class="card-top">
               <div class="card-meta">
-                <h3>Alumnos</h3>
+                <h3>Gestión de Alumnos</h3>
               </div>
+            </div>
+            <div class="card-metric-row">
               <div class="card-icon-box alumnos">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                   stroke-linecap="round" stroke-linejoin="round">
@@ -271,23 +251,11 @@ if ($dbConectada) {
                   <circle cx="12" cy="7" r="4"></circle>
                 </svg>
               </div>
+              <div class="card-value-box">
+                <span class="card-value"><?= number_format($totalAlumnos) ?></span>
+              </div>
             </div>
-            <div class="card-value-box">
-              <span class="card-value"><?= number_format($totalAlumnos) ?></span>
-            </div>
-            <div class="card-footer-info">
-              <span class="status-badge-active">
-                <span></span> Activo
-              </span>
-              <span class="card-action-cue">
-                Gestionar alumnos
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                  stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M5 12h14"></path>
-                  <path d="M12 5l7 7-7 7"></path>
-                </svg>
-              </span>
-            </div>
+            <span class="card-nav-arrow" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg></span>
           </a>
 
           <!-- Tarjeta: Gestión de Carreras (Módulo Activo) -->
@@ -298,6 +266,8 @@ if ($dbConectada) {
               <div class="card-meta">
                 <h3>Carreras Académicas</h3>
               </div>
+            </div>
+            <div class="card-metric-row">
               <div class="card-icon-box carreras">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                   stroke-linecap="round" stroke-linejoin="round">
@@ -305,23 +275,11 @@ if ($dbConectada) {
                   <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
                 </svg>
               </div>
+              <div class="card-value-box">
+                <span class="card-value"><?= number_format($totalCarreras) ?></span>
+              </div>
             </div>
-            <div class="card-value-box">
-              <span class="card-value"><?= number_format($totalCarreras) ?></span>
-            </div>
-            <div class="card-footer-info">
-              <span class="status-badge-active">
-                <span></span> Activo
-              </span>
-              <span class="card-action-cue">
-                Gestionar carreras
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                  stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M5 12h14"></path>
-                  <path d="M12 5l7 7-7 7"></path>
-                </svg>
-              </span>
-            </div>
+            <span class="card-nav-arrow" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg></span>
           </a>
 
           <!-- Tarjeta 2: Gestión de Niveles (Módulo Activo) -->
@@ -332,6 +290,8 @@ if ($dbConectada) {
               <div class="card-meta">
                 <h3>Niveles de Inglés</h3>
               </div>
+            </div>
+            <div class="card-metric-row">
               <div class="card-icon-box niveles">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                   stroke-linecap="round" stroke-linejoin="round">
@@ -339,23 +299,11 @@ if ($dbConectada) {
                   <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
                 </svg>
               </div>
+              <div class="card-value-box">
+                <span class="card-value"><?= number_format($totalNiveles) ?></span>
+              </div>
             </div>
-            <div class="card-value-box">
-              <span class="card-value"><?= number_format($totalNiveles) ?></span>
-            </div>
-            <div class="card-footer-info">
-              <span class="status-badge-active">
-                <span></span> Activo
-              </span>
-              <span class="card-action-cue">
-                Gestionar niveles
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                  stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M5 12h14"></path>
-                  <path d="M12 5l7 7-7 7"></path>
-                </svg>
-              </span>
-            </div>
+            <span class="card-nav-arrow" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg></span>
           </a>
 
           <!-- Tarjeta 3: Gestión de Grupos (Módulo Activo) -->
@@ -366,6 +314,8 @@ if ($dbConectada) {
               <div class="card-meta">
                 <h3>Grupos Académicos</h3>
               </div>
+            </div>
+            <div class="card-metric-row">
               <div class="card-icon-box grupos">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                   stroke-linecap="round" stroke-linejoin="round">
@@ -375,23 +325,11 @@ if ($dbConectada) {
                   <line x1="8" y1="10" x2="16" y2="10"></line>
                 </svg>
               </div>
+              <div class="card-value-box">
+                <span class="card-value"><?= number_format($totalGrupos) ?></span>
+              </div>
             </div>
-            <div class="card-value-box">
-              <span class="card-value"><?= number_format($totalGrupos) ?></span>
-            </div>
-            <div class="card-footer-info">
-              <span class="status-badge-active">
-                <span></span> Activo
-              </span>
-              <span class="card-action-cue">
-                Gestionar grupos
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                  stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M5 12h14"></path>
-                  <path d="M12 5l7 7-7 7"></path>
-                </svg>
-              </span>
-            </div>
+            <span class="card-nav-arrow" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg></span>
           </a>
 
           <!-- Tarjeta 4: Periodos Escolares (Módulo Activo) -->
@@ -402,6 +340,8 @@ if ($dbConectada) {
               <div class="card-meta">
                 <h3>Periodos Escolares</h3>
               </div>
+            </div>
+            <div class="card-metric-row">
               <div class="card-icon-box periodos">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                   stroke-linecap="round" stroke-linejoin="round">
@@ -411,23 +351,11 @@ if ($dbConectada) {
                   <line x1="3" y1="10" x2="21" y2="10"></line>
                 </svg>
               </div>
+              <div class="card-value-box">
+                <span class="card-value"><?= number_format($totalPeriodos) ?></span>
+              </div>
             </div>
-            <div class="card-value-box">
-              <span class="card-value"><?= number_format($totalPeriodos) ?></span>
-            </div>
-            <div class="card-footer-info">
-              <span class="status-badge-active">
-                <span></span> Activo
-              </span>
-              <span class="card-action-cue">
-                Gestionar periodos
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                  stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M5 12h14"></path>
-                  <path d="M12 5l7 7-7 7"></path>
-                </svg>
-              </span>
-            </div>
+            <span class="card-nav-arrow" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg></span>
           </a>
 
           <!-- Tarjeta: Asignaciones Académicas (Módulo Integrado en Docentes) -->
@@ -438,32 +366,25 @@ if ($dbConectada) {
               <div class="card-meta">
                 <h3>Asignaciones</h3>
               </div>
+            </div>
+            <div class="card-metric-row">
               <div class="card-icon-box asignaciones">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                   stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                  <circle cx="9" cy="7" r="4"></circle>
-                  <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-                  <path d="M21 21v-2a4 4 0 0 0-3-3.87"></path>
+                  <!-- Birrete de graduación -->
+                  <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                  <path d="M20 9.5v5"></path>
+                  <!-- Cabeza -->
+                  <circle cx="12" cy="11.5" r="3.5"></circle>
+                  <!-- Cuerpo / Toga / Cuello en V -->
+                  <path d="M4 22v-1.5c0-3 2.5-4.5 5.5-5.5l2.5 2.5 2.5-2.5c3 1 5.5 2.5 5.5 5.5v1.5"></path>
                 </svg>
               </div>
+              <div class="card-value-box">
+                <span class="card-value"><?= number_format($totalAsignaciones) ?></span>
+              </div>
             </div>
-            <div class="card-value-box">
-              <span class="card-value"><?= number_format($totalAsignaciones) ?></span>
-            </div>
-            <div class="card-footer-info">
-              <span class="status-badge-active">
-                <span></span> Activo
-              </span>
-              <span class="card-action-cue">
-                Gestionar asignaciones
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                  stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M5 12h14"></path>
-                  <path d="M12 5l7 7-7 7"></path>
-                </svg>
-              </span>
-            </div>
+            <span class="card-nav-arrow" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg></span>
           </a>
 
           <!-- Tarjeta 3: Asistencias Hoy (Destino pendiente -> Notificación explicativa sin simular) -->
@@ -474,6 +395,8 @@ if ($dbConectada) {
               <div class="card-meta">
                 <h3>Asistencias de Hoy</h3>
               </div>
+            </div>
+            <div class="card-metric-row">
               <div class="card-icon-box asistencias">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                   stroke-linecap="round" stroke-linejoin="round">
@@ -481,22 +404,9 @@ if ($dbConectada) {
                   <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
                 </svg>
               </div>
-            </div>
-            <div class="card-value-box">
-              <span class="card-value"><?= number_format($asistenciasHoy) ?></span>
-            </div>
-            <div class="card-footer-info">
-              <span class="status-badge-pending">
-                <span></span> Pendiente
-              </span>
-              <span class="card-action-cue pending">
-                En preparación
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                  stroke-linecap="round" stroke-linejoin="round">
-                  <circle cx="12" cy="12" r="10"></circle>
-                  <polyline points="12 6 12 12 16 14"></polyline>
-                </svg>
-              </span>
+              <div class="card-value-box">
+                <span class="card-value"><?= number_format($asistenciasHoy) ?></span>
+              </div>
             </div>
           </button>
 
@@ -508,6 +418,8 @@ if ($dbConectada) {
               <div class="card-meta">
                 <h3>Incidencias / Inasistencias</h3>
               </div>
+            </div>
+            <div class="card-metric-row">
               <div class="card-icon-box incidencias">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                   stroke-linecap="round" stroke-linejoin="round">
@@ -516,22 +428,9 @@ if ($dbConectada) {
                   <line x1="12" y1="16" x2="12.01" y2="16"></line>
                 </svg>
               </div>
-            </div>
-            <div class="card-value-box">
-              <span class="card-value"><?= number_format($incidenciasHoy) ?></span>
-            </div>
-            <div class="card-footer-info">
-              <span class="status-badge-pending">
-                <span></span> Pendiente
-              </span>
-              <span class="card-action-cue pending">
-                En preparación
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                  stroke-linecap="round" stroke-linejoin="round">
-                  <circle cx="12" cy="12" r="10"></circle>
-                  <polyline points="12 6 12 12 16 14"></polyline>
-                </svg>
-              </span>
+              <div class="card-value-box">
+                <span class="card-value"><?= number_format($incidenciasHoy) ?></span>
+              </div>
             </div>
           </button>
 

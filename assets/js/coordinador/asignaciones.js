@@ -6,21 +6,21 @@
  */
 
 document.addEventListener('DOMContentLoaded', () => {
-    // Búsqueda automática estandarizada en Asignaciones
-    if (typeof iniciarBusquedaAutomatica === 'function') {
-        iniciarBusquedaAutomatica({
-            input: '#buscarAsignacion',
-            form: '#formFiltrosAsignaciones',
-            btnLimpiar: '#btnLimpiarAsignaciones',
-            filtros: ['#filtroPeriodo', '#filtroNivel', '#filtroEstado'],
-            debounceMs: 300,
-            paramBusqueda: 'busqueda',
-            paramPagina: 'pagina',
-            selectorTbody: '.custom-table tbody',
-            selectorPaginacion: '.paginacion-tabla',
-            selectorFooter: '.table-footer'
-        });
-    }
+  // Búsqueda automática estandarizada en Asignaciones
+  if (typeof iniciarBusquedaAutomatica === 'function') {
+    iniciarBusquedaAutomatica({
+      input: '#buscarAsignacion',
+      form: '#formFiltrosAsignaciones',
+      btnLimpiar: '#btnLimpiarAsignaciones',
+      filtros: ['#filtroPeriodo', '#filtroNivel', '#filtroGrupo', '#filtroDocente', '#filtroEstado'],
+      debounceMs: 300,
+      paramBusqueda: 'busqueda',
+      paramPagina: 'pagina',
+      selectorTbody: '.custom-table tbody',
+      selectorPaginacion: '.paginacion-tabla',
+      selectorFooter: '.table-footer'
+    });
+  }
   const modalDocente = document.getElementById('modalDocente');
   const modalAlumnos = document.getElementById('modalAlumnos');
   const formAccion = document.getElementById('formAccion');

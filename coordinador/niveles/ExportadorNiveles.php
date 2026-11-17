@@ -24,9 +24,9 @@ function sanitizarParaFormula(string $valor): string
 /**
  * Exporta el catálogo de niveles en formato CSV respetando filtros y búsqueda.
  */
-function exportarNivelesCsv(PDO $pdo, string $busqueda = '', string $filtroEstado = ''): void
+function exportarNivelesCsv(PDO $pdo, string $busqueda = '', string $filtroEstado = '', string $filtroGrupos = ''): void
 {
-    $niveles = obtenerNiveles($pdo, $busqueda, $filtroEstado);
+    $niveles = obtenerNiveles($pdo, $busqueda, $filtroEstado, null, 0, $filtroGrupos);
     $fechaHoy = date('Y-m-d');
     $nombreArchivo = 'niveles_' . $fechaHoy . '.csv';
 
@@ -244,9 +244,9 @@ function construirXlsxNiveles(array $niveles, ?string $fechaExportacion = null):
 /**
  * Exporta niveles a XLSX respetando filtros y búsqueda.
  */
-function exportarNivelesXlsx(PDO $pdo, string $busqueda = '', string $filtroEstado = ''): void
+function exportarNivelesXlsx(PDO $pdo, string $busqueda = '', string $filtroEstado = '', string $filtroGrupos = ''): void
 {
-    $contenido = construirXlsxNiveles(obtenerNiveles($pdo, $busqueda, $filtroEstado));
+    $contenido = construirXlsxNiveles(obtenerNiveles($pdo, $busqueda, $filtroEstado, null, 0, $filtroGrupos));
     $nombreArchivo = 'niveles_' . date('Y-m-d') . '.xlsx';
 
     header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
@@ -348,9 +348,14 @@ function prepararFilasPdfNiveles(array $niveles): array
 /**
  * Genera un PDF institucional multipágina para el catálogo de niveles.
  */
-function construirPdfNiveles(array $niveles, string $busqueda = '', string $filtroEstado = ''): string
+function construirPdfNiveles(array $niveles, string $busqueda = '', string $filtroEstado = '', string $filtroGrupos = ''): string
 {
     $filtro = $filtroEstado === '' ? 'Todos los estados' : 'Estado: ' . $filtroEstado;
+    if ($filtroGrupos === 'con_grupos') {
+        $filtro .= ' - Grupos: Con grupos';
+    } elseif ($filtroGrupos === 'sin_grupos') {
+        $filtro .= ' - Grupos: Sin grupos';
+    }
     if ($busqueda !== '') {
         $filtro .= ' - Búsqueda: ' . $busqueda;
     }
@@ -462,9 +467,9 @@ function construirPdfNiveles(array $niveles, string $busqueda = '', string $filt
 /**
  * Exporta niveles a PDF respetando filtros y búsqueda.
  */
-function exportarNivelesPdf(PDO $pdo, string $busqueda = '', string $filtroEstado = ''): void
+function exportarNivelesPdf(PDO $pdo, string $busqueda = '', string $filtroEstado = '', string $filtroGrupos = ''): void
 {
-    $contenido = construirPdfNiveles(obtenerNiveles($pdo, $busqueda, $filtroEstado), $busqueda, $filtroEstado);
+    $contenido = construirPdfNiveles(obtenerNiveles($pdo, $busqueda, $filtroEstado, null, 0, $filtroGrupos), $busqueda, $filtroEstado, $filtroGrupos);
     $nombreArchivo = 'niveles_' . date('Y-m-d') . '.pdf';
 
     header('Content-Type: application/pdf');
@@ -489,15 +494,19 @@ function manejarExportacionesNiveles(PDO $pdo): void
     $formato = strtolower(trim((string) $_GET['exportar']));
     $busqueda = trim((string) ($_GET['busqueda'] ?? ''));
     $filtroEstado = trim((string) ($_GET['estado'] ?? ''));
+    $filtroGrupos = trim((string) ($_GET['grupos'] ?? ''));
     if (!in_array($filtroEstado, ['Activo', 'Inactivo'], true)) {
         $filtroEstado = '';
     }
+    if (!in_array($filtroGrupos, ['con_grupos', 'sin_grupos'], true)) {
+        $filtroGrupos = '';
+    }
 
     if ($formato === 'csv') {
-        exportarNivelesCsv($pdo, $busqueda, $filtroEstado);
+        exportarNivelesCsv($pdo, $busqueda, $filtroEstado, $filtroGrupos);
     } elseif ($formato === 'xlsx') {
-        exportarNivelesXlsx($pdo, $busqueda, $filtroEstado);
+        exportarNivelesXlsx($pdo, $busqueda, $filtroEstado, $filtroGrupos);
     } elseif ($formato === 'pdf') {
-        exportarNivelesPdf($pdo, $busqueda, $filtroEstado);
+        exportarNivelesPdf($pdo, $busqueda, $filtroEstado, $filtroGrupos);
     }
 }

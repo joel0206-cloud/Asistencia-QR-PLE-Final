@@ -46,6 +46,7 @@ if (basename($_SERVER['SCRIPT_FILENAME'] ?? '') === basename(__FILE__)) {
 $csrfToken = $csrfToken ?? obtenerCsrfTokenPeriodos();
 $busqueda = $busqueda ?? '';
 $filtroEstado = $filtroEstado ?? '';
+$hoyCreacion = new DateTimeImmutable('now', new DateTimeZone('America/Mexico_City'));
 ?>
 <!-- ==========================================================================
      MODAL 1: Crear Nuevo Periodo Escolar
@@ -95,6 +96,7 @@ $filtroEstado = $filtroEstado ?? '';
             <input type="date" id="crear_fecha_fin" name="fecha_fin" class="form-input" required data-validar="fecha_fin">
           </div>
         </div>
+        <p class="form-hint">Solo se pueden registrar fechas desde hoy hasta el 31 de diciembre de <?= $hoyCreacion->format('Y') ?>.</p>
 
         <div class="form-group">
           <label for="crear_estado" class="form-label">Estado Inicial *</label>

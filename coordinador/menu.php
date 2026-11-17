@@ -1,4 +1,9 @@
 <?php
+require_once __DIR__ . '/../includes/auth_coordinador.php';
+if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
+    http_response_code(404);
+    exit;
+}
 /**
  * Componente Centralizado del Menú Lateral (Sidebar)
  * ASISTENCIA QR - Panel de Coordinación
@@ -12,6 +17,7 @@ $isSidebarCollapsed = (isset($_COOKIE['asistencia_qr_sidebar_collapsed']) && $_C
 
 // 2. Cálculo seguro y dinámico de rutas relativas
 $scriptActual = str_replace('\\', '/', realpath($_SERVER['SCRIPT_FILENAME'] ?? '') ?: ($_SERVER['SCRIPT_FILENAME'] ?? ''));
+$paginaActualCoord = basename($scriptActual);
 $dirCoordinador = str_replace('\\', '/', realpath(__DIR__) ?: __DIR__);
 $dirScript = dirname($scriptActual);
 
@@ -103,12 +109,12 @@ $rutaModoOscuroJs = $urlBaseRaiz . 'assets/js/compartido/modo_oscuro.js?v=' . (f
     </button>
   </div>
   <!-- Navegación Principal -->
-  <nav class="sidebar-nav" aria-label="Módulos del sistema">
+  <nav class="sidebar-nav" aria-label="Navegación principal">
     <div class="nav-section-title">Navegación</div>
     <ul class="nav-list">
       <li class="nav-item <?= ($seccionActiva === 'inicio') ? 'active' : '' ?>">
         <a href="<?= htmlspecialchars($rutaPanel, ENT_QUOTES, 'UTF-8') ?>" class="nav-link-item" data-section="inicio"
-          data-tooltip="Panel Principal" <?= ($seccionActiva === 'inicio') ? 'aria-current="page"' : '' ?>>
+          data-tooltip="Panel Principal" <?= ($paginaActualCoord === 'PanelCoordinador.php') ? 'aria-current="page"' : '' ?>>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
             stroke-linejoin="round" aria-hidden="true">
             <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
@@ -120,7 +126,7 @@ $rutaModoOscuroJs = $urlBaseRaiz . 'assets/js/compartido/modo_oscuro.js?v=' . (f
 
       <li class="nav-item <?= ($seccionActiva === 'docentes') ? 'active' : '' ?>">
         <a href="<?= htmlspecialchars($rutaDocentes, ENT_QUOTES, 'UTF-8') ?>" class="nav-link-item" data-section="docentes"
-          data-tooltip="Gestión de Docentes" <?= ($seccionActiva === 'docentes') ? 'aria-current="page"' : '' ?>>
+          data-tooltip="Gestión de Docentes" <?= ($seccionActiva === 'docentes' && $paginaActualCoord === 'AltaDocentes.php') ? 'aria-current="page"' : '' ?>>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
             stroke-linejoin="round" aria-hidden="true">
             <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
@@ -134,12 +140,15 @@ $rutaModoOscuroJs = $urlBaseRaiz . 'assets/js/compartido/modo_oscuro.js?v=' . (f
 
       <li class="nav-item <?= ($seccionActiva === 'asignaciones') ? 'active' : '' ?>">
         <a href="<?= htmlspecialchars($rutaAsignaciones, ENT_QUOTES, 'UTF-8') ?>" class="nav-link-item" data-section="asignaciones"
-          data-tooltip="Asignaciones Académicas" <?= ($seccionActiva === 'asignaciones') ? 'aria-current="page"' : '' ?>>
+          data-tooltip="Asignaciones Académicas" <?= ($seccionActiva === 'asignaciones' && $paginaActualCoord === 'AltaDocentes.php') ? 'aria-current="page"' : '' ?>>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-            <circle cx="9" cy="7" r="4"></circle>
-            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-            <path d="M21 21v-2a4 4 0 0 0-3-3.87"></path>
+            <!-- Birrete de graduación -->
+            <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+            <path d="M20 9.5v5"></path>
+            <!-- Cabeza -->
+            <circle cx="12" cy="11.5" r="3.5"></circle>
+            <!-- Cuerpo / Toga / Cuello en V -->
+            <path d="M4 22v-1.5c0-3 2.5-4.5 5.5-5.5l2.5 2.5 2.5-2.5c3 1 5.5 2.5 5.5 5.5v1.5"></path>
           </svg>
           <span>Asignaciones Académicas</span>
         </a>
@@ -147,7 +156,7 @@ $rutaModoOscuroJs = $urlBaseRaiz . 'assets/js/compartido/modo_oscuro.js?v=' . (f
 
       <li class="nav-item <?= ($seccionActiva === 'alumnos') ? 'active' : '' ?>">
         <a href="<?= htmlspecialchars($rutaAlumnos, ENT_QUOTES, 'UTF-8') ?>" class="nav-link-item" data-section="alumnos"
-          data-tooltip="Alumnos" <?= ($seccionActiva === 'alumnos') ? 'aria-current="page"' : '' ?>>
+          data-tooltip="Alumnos" <?= ($seccionActiva === 'alumnos' && $paginaActualCoord === 'Index.php') ? 'aria-current="page"' : '' ?>>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
             stroke-linejoin="round" aria-hidden="true">
             <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
@@ -159,7 +168,7 @@ $rutaModoOscuroJs = $urlBaseRaiz . 'assets/js/compartido/modo_oscuro.js?v=' . (f
 
       <li class="nav-item <?= ($seccionActiva === 'carreras') ? 'active' : '' ?>">
         <a href="<?= htmlspecialchars($rutaCarreras, ENT_QUOTES, 'UTF-8') ?>" class="nav-link-item" data-section="carreras"
-          data-tooltip="Gestión de Carreras" <?= ($seccionActiva === 'carreras') ? 'aria-current="page"' : '' ?>>
+          data-tooltip="Gestión de Carreras" <?= ($seccionActiva === 'carreras' && $paginaActualCoord === 'Index.php') ? 'aria-current="page"' : '' ?>>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
             stroke-linejoin="round" aria-hidden="true">
             <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
@@ -171,7 +180,7 @@ $rutaModoOscuroJs = $urlBaseRaiz . 'assets/js/compartido/modo_oscuro.js?v=' . (f
 
       <li class="nav-item <?= ($seccionActiva === 'niveles') ? 'active' : '' ?>">
         <a href="<?= htmlspecialchars($rutaNiveles, ENT_QUOTES, 'UTF-8') ?>" class="nav-link-item" data-section="niveles"
-          data-tooltip="Gestión de Niveles" <?= ($seccionActiva === 'niveles') ? 'aria-current="page"' : '' ?>>
+          data-tooltip="Gestión de Niveles" <?= ($seccionActiva === 'niveles' && $paginaActualCoord === 'Index.php') ? 'aria-current="page"' : '' ?>>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
             stroke-linejoin="round" aria-hidden="true">
             <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
@@ -183,7 +192,7 @@ $rutaModoOscuroJs = $urlBaseRaiz . 'assets/js/compartido/modo_oscuro.js?v=' . (f
 
       <li class="nav-item <?= ($seccionActiva === 'grupos') ? 'active' : '' ?>">
         <a href="<?= htmlspecialchars($rutaGrupos, ENT_QUOTES, 'UTF-8') ?>" class="nav-link-item" data-section="grupos"
-          data-tooltip="Gestión de Grupos" <?= ($seccionActiva === 'grupos') ? 'aria-current="page"' : '' ?>>
+          data-tooltip="Gestión de Grupos" <?= ($seccionActiva === 'grupos' && $paginaActualCoord === 'Index.php') ? 'aria-current="page"' : '' ?>>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
             stroke-linejoin="round" aria-hidden="true">
             <path d="M17 21v-2a4 4 0 0 0-3-3.87"></path>
@@ -197,7 +206,7 @@ $rutaModoOscuroJs = $urlBaseRaiz . 'assets/js/compartido/modo_oscuro.js?v=' . (f
 
       <li class="nav-item <?= ($seccionActiva === 'periodos') ? 'active' : '' ?>">
         <a href="<?= htmlspecialchars($rutaPeriodos, ENT_QUOTES, 'UTF-8') ?>" class="nav-link-item" data-section="periodos"
-          data-tooltip="Periodos Escolares" <?= ($seccionActiva === 'periodos') ? 'aria-current="page"' : '' ?>>
+          data-tooltip="Periodos Escolares" <?= ($seccionActiva === 'periodos' && $paginaActualCoord === 'Index.php') ? 'aria-current="page"' : '' ?>>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
             stroke-linejoin="round" aria-hidden="true">
             <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
@@ -210,8 +219,7 @@ $rutaModoOscuroJs = $urlBaseRaiz . 'assets/js/compartido/modo_oscuro.js?v=' . (f
       </li>
 
       <li class="nav-item <?= ($seccionActiva === 'asistencias') ? 'active' : '' ?>">
-        <a href="#" class="nav-link-item" data-section="asistencias" data-tooltip="Control de Asistencias"
-          <?= ($seccionActiva === 'asistencias') ? 'aria-current="page"' : '' ?>>
+        <a href="#" class="nav-link-item" data-section="asistencias" data-tooltip="Control de Asistencias">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
             stroke-linejoin="round" aria-hidden="true">
             <polyline points="9 11 12 14 22 4"></polyline>
@@ -223,8 +231,7 @@ $rutaModoOscuroJs = $urlBaseRaiz . 'assets/js/compartido/modo_oscuro.js?v=' . (f
       </li>
 
       <li class="nav-item <?= ($seccionActiva === 'reportes') ? 'active' : '' ?>">
-        <a href="#" class="nav-link-item" data-section="reportes" data-tooltip="Reportes y Métricas"
-          <?= ($seccionActiva === 'reportes') ? 'aria-current="page"' : '' ?>>
+        <a href="#" class="nav-link-item" data-section="reportes" data-tooltip="Reportes y Métricas">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
             stroke-linejoin="round" aria-hidden="true">
             <line x1="18" y1="20" x2="18" y2="10"></line>
@@ -241,8 +248,7 @@ $rutaModoOscuroJs = $urlBaseRaiz . 'assets/js/compartido/modo_oscuro.js?v=' . (f
     <ul class="nav-list">
       <li class="nav-item <?= ($seccionActiva === 'configuracion') ? 'active' : '' ?>">
         <a href="#ajustes-generales" class="nav-link-item" data-section="configuracion" data-tooltip="Ajustes Generales"
-          data-open-ajustes="true" aria-haspopup="dialog" aria-controls="modalAjustesGenerales"
-          <?= ($seccionActiva === 'configuracion') ? 'aria-current="page"' : '' ?>>
+          data-open-ajustes="true" aria-haspopup="dialog" aria-controls="modalAjustesGenerales">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
             stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="3"></circle>
@@ -370,14 +376,6 @@ $rutaModoOscuroJs = $urlBaseRaiz . 'assets/js/compartido/modo_oscuro.js?v=' . (f
     </div>
 
     <div class="ajustes-modal-footer">
-      <button type="button" class="btn-restablecer-tema" id="btnRestablecerTemaClaro">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <polyline points="1 4 1 10 7 10"></polyline>
-          <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
-        </svg>
-        Restablecer al tema Claro
-      </button>
       <button type="button" class="btn-cerrar-ajustes" data-close-ajustes="true">
         Listo
       </button>

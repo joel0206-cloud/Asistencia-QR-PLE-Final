@@ -114,6 +114,7 @@ $exportPrefix = $queryStringExport !== '' ? '&' . $queryStringExport : '';
   <link rel="stylesheet" href="../../assets/css/coordinador/asignaciones.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/asignaciones.css') ?>">
   <link rel="stylesheet" href="../../assets/css/coordinador/asignaciones-modal-alumnos.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/asignaciones-modal-alumnos.css') ?>">
   <link rel="stylesheet" href="../../assets/css/compartido/modo_oscuro.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/modo_oscuro.css') ?>">
+  <link rel="stylesheet" href="../../assets/css/compartido/filtros.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/filtros.css') ?>">
   <link rel="stylesheet" href="../../assets/css/compartido/mobile.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/mobile.css') ?>">
 </head>
 
@@ -169,14 +170,15 @@ $exportPrefix = $queryStringExport !== '' ? '&' . $queryStringExport : '';
       <div class="asignaciones-container">
         <!-- Breadcrumbs -->
         <nav class="breadcrumb-nav" aria-label="Ruta de navegación">
-          <a href="../PanelCoordinador.php" class="breadcrumb-link">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <ol class="breadcrumb-list">
+            <li><a href="../PanelCoordinador.php" class="breadcrumb-link">
+            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
             </svg>
             Panel Principal
-          </a>
-          <span class="breadcrumb-separator">/</span>
-          <span class="breadcrumb-current">Asignaciones</span>
+          </a></li>
+            <li><span class="breadcrumb-separator" aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">Asignaciones</span></li>
+          </ol>
         </nav>
 
         <!-- Notificaciones Flash PRG -->
@@ -187,10 +189,13 @@ $exportPrefix = $queryStringExport !== '' ? '&' . $queryStringExport : '';
           <div class="module-title">
             <h2>
               <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--primary);">
-                <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                <circle cx="9" cy="7" r="4"></circle>
-                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-                <path d="M21 21v-2a4 4 0 0 0-3-3.87"></path>
+                <!-- Birrete de graduación -->
+                <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                <path d="M20 9.5v5"></path>
+                <!-- Cabeza -->
+                <circle cx="12" cy="11.5" r="3.5"></circle>
+                <!-- Cuerpo / Toga / Cuello en V -->
+                <path d="M4 22v-1.5c0-3 2.5-4.5 5.5-5.5l2.5 2.5 2.5-2.5c3 1 5.5 2.5 5.5 5.5v1.5"></path>
               </svg>
               Grupos y Asignaciones por Periodo
             </h2>
@@ -239,6 +244,19 @@ $exportPrefix = $queryStringExport !== '' ? '&' . $queryStringExport : '';
             </div>
           </div>
 
+          <div class="stat-chip stat-chip-inactive">
+            <div class="stat-chip-icon muted">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
+              </svg>
+            </div>
+            <div class="stat-chip-info">
+              <span class="stat-chip-label">Grupos Inactivos</span>
+              <span class="stat-chip-value"><?= number_format($stats['inactivas']) ?></span>
+            </div>
+          </div>
+
           <div class="stat-chip">
             <div class="stat-chip-icon info">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -263,13 +281,13 @@ $exportPrefix = $queryStringExport !== '' ? '&' . $queryStringExport : '';
             </div>
             <div class="stat-chip-info">
               <span class="stat-chip-label">Alumnos Inscritos</span>
-              <span class="stat-chip-value"><?= number_format($stats['alumnos']) ?></span>
+              <span class="stat-chip-value" id="statAlumnosInscritos"><?= number_format($stats['alumnos']) ?></span>
             </div>
           </div>
         </div>
 
         <!-- Barra de Búsqueda, Filtrado y Exportación -->
-        <section class="toolbar-card">
+        <section class="toolbar-card filter-toolbar">
           <form class="toolbar-form" id="formFiltrosAsignaciones" method="get" action="Index.php">
               <!-- Búsqueda en Vivo -->
               <div class="search-wrapper">
@@ -283,11 +301,16 @@ $exportPrefix = $queryStringExport !== '' ? '&' . $queryStringExport : '';
               <!-- Filtros Desplegables -->
               <div class="filters-group">
                 <!-- Filtro Periodo -->
-                <select name="periodo" id="filtroPeriodo" class="filter-select" aria-label="Filtrar por Periodo Escolar">
+                <select name="periodo" id="filtroPeriodo" class="filter-select filter-periodo-asignaciones" aria-label="Filtrar por Periodo Escolar">
                   <option value="">Todos los periodos</option>
                   <?php foreach ($todosPeriodos as $item): ?>
+                    <?php
+                    $anioInicio = substr((string) $item['fecha_inicio'], 0, 4);
+                    $anioFin = substr((string) $item['fecha_fin'], 0, 4);
+                    $aniosPeriodo = $anioInicio === $anioFin ? $anioInicio : $anioInicio . '–' . $anioFin;
+                    ?>
                     <option value="<?= $item['id_periodo'] ?>" <?= $periodo === (string) $item['id_periodo'] ? 'selected' : '' ?>>
-                      <?= htmlspecialchars($item['nombre'], ENT_QUOTES, 'UTF-8') ?> <?= $item['estado'] === 'Cerrado' ? '(Cerrado)' : '' ?>
+                      <?= htmlspecialchars($item['nombre'] . ' (' . $aniosPeriodo . ')', ENT_QUOTES, 'UTF-8') ?> <?= $item['estado'] === 'Cerrado' ? '(Cerrado)' : '' ?>
                     </option>
                   <?php endforeach; ?>
                 </select>
@@ -309,17 +332,14 @@ $exportPrefix = $queryStringExport !== '' ? '&' . $queryStringExport : '';
                   <option value="Inactiva" <?= $estado === 'Inactiva' ? 'selected' : '' ?>>Inactivas</option>
                 </select>
 
-                <button class="btn-filter" type="submit">Filtrar</button>
                 <a class="btn-reset" id="btnLimpiarAsignaciones" href="Index.php" title="Limpiar todos los filtros">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <line x1="18" y1="6" x2="6" y2="18"></line>
-                    <line x1="6" y1="6" x2="18" y2="18"></line>
-                  </svg>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
                   Limpiar
                 </a>
 
                 <!-- Botones de Exportación Oficiales -->
                 <div class="export-actions">
+                <span class="export-label">Exportar:</span>
                   <a href="Index.php?exportar=excel<?= $exportPrefix ?>" id="btnExportExcel" class="btn-export excel" title="Exportar asignaciones a Microsoft Excel (.xlsx)">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                       <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
@@ -371,18 +391,20 @@ $exportPrefix = $queryStringExport !== '' ? '&' . $queryStringExport : '';
                 <?php if (empty($asignaciones)): ?>
                   <tr>
                     <td colspan="7" class="empty-state">
-                      <div class="empty-state-icon">
-                        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                          <circle cx="12" cy="12" r="10"></circle>
-                          <line x1="8" y1="12" x2="16" y2="12"></line>
-                        </svg>
+                      <div class="empty-state-content">
+                        <div class="empty-state-icon">
+                          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="8" y1="12" x2="16" y2="12"></line>
+                          </svg>
+                        </div>
+                        <p>No se encontraron asignaciones.</p>
                       </div>
-                      <p>No se encontraron asignaciones que coincidan con los criterios seleccionados.</p>
                     </td>
                   </tr>
                 <?php else: ?>
                   <?php $numAsig = $paginacionAsig['desplazamiento'] + 1; foreach ($asignaciones as $a): ?>
-                    <tr>
+                    <tr data-id-asignacion="<?= (int) $a['id_asignacion_docente'] ?>">
                       <td style="font-weight: 700; color: var(--text-muted);">
                         <?= $numAsig++ ?>
                       </td>
@@ -393,8 +415,7 @@ $exportPrefix = $queryStringExport !== '' ? '&' . $queryStringExport : '';
                         </div>
                       </td>
                       <td>
-                        <span class="badge-nivel"><?= htmlspecialchars($a['nombre_level'], ENT_QUOTES, 'UTF-8') ?></span>
-                        <span class="grupo-nombre"><?= htmlspecialchars($a['nombre_grupo'], ENT_QUOTES, 'UTF-8') ?></span>
+                        <span class="nivel-grupo-en-linea"><span class="badge-nivel"><?= htmlspecialchars($a['nombre_level'], ENT_QUOTES, 'UTF-8') ?></span><span aria-hidden="true">/</span><span class="grupo-nombre"><?= htmlspecialchars($a['nombre_grupo'], ENT_QUOTES, 'UTF-8') ?></span></span>
                       </td>
                       <td>
                         <div class="docente-info">
@@ -408,7 +429,7 @@ $exportPrefix = $queryStringExport !== '' ? '&' . $queryStringExport : '';
                       <td>
                         <span class="alumnos-count-badge">
                           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-                          <?= (int) $a['total_alumnos'] ?> inscritos
+                          <span class="alumnos-count-text"><?= (int) $a['total_alumnos'] ?> inscritos</span>
                         </span>
                       </td>
                       <td>
@@ -426,11 +447,8 @@ $exportPrefix = $queryStringExport !== '' ? '&' . $queryStringExport : '';
                             title="Reasignar docente a este grupo"
                             aria-label="Reasignar docente">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                              <path d="M16 3h5v5"></path>
-                              <path d="M4 20L21 3"></path>
-                              <path d="M21 16v5h-5"></path>
-                              <path d="M15 15l6 6"></path>
-                              <path d="M4 4l5 5"></path>
+                              <path d="M4 7h16l-3-3"></path>
+                              <path d="M20 17H4l3 3"></path>
                             </svg>
                           </button>
 
@@ -608,7 +626,7 @@ $exportPrefix = $queryStringExport !== '' ? '&' . $queryStringExport : '';
     </div>
   </div>
 
-  <!-- Modal 4: Confirmar Baja de Alumno del Grupo -->
+  <!-- Modal 4: Confirmar desactivación de inscripción en el grupo -->
   <div class="modal-backdrop" id="modalConfirmarBajaAlumno" role="dialog" aria-modal="true" aria-labelledby="tituloModalConfirmarBaja" aria-hidden="true" style="z-index: 10005;">
     <div class="modal-content">
       <div class="modal-header">
@@ -618,7 +636,7 @@ $exportPrefix = $queryStringExport !== '' ? '&' . $queryStringExport : '';
             <line x1="12" y1="8" x2="12" y2="12"></line>
             <line x1="12" y1="16" x2="12.01" y2="16"></line>
           </svg>
-          Confirmar Baja de Alumno
+          Desactivar inscripción
         </h3>
         <button type="button" class="modal-close-btn" data-cerrar-baja aria-label="Cerrar ventana">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -630,16 +648,16 @@ $exportPrefix = $queryStringExport !== '' ? '&' . $queryStringExport : '';
 
       <div class="modal-body">
         <p id="mensajeConfirmarBaja" class="confirmar-pregunta">
-          ¿Está seguro de que desea dar de baja a este alumno?
+          ¿Desea desactivar la inscripción de este alumno en el grupo?
         </p>
         <div class="confirmar-detalle-box warning-info">
-          <p class="confirmar-detalle-texto">El alumno será desvinculado de este grupo. No se eliminará ningún registro y todo su historial de asistencias acumuladas se conservará intacto en la base de datos institucional.</p>
+          <p class="confirmar-detalle-texto">La inscripción en este grupo dejará de estar activa. El alumno conservará su cuenta y su historial de asistencias.</p>
         </div>
       </div>
 
       <div class="modal-footer">
         <button type="button" class="btn-secondary" data-cerrar-baja>Cancelar</button>
-        <button type="button" class="btn-danger" id="btnSubmitConfirmarBaja">Sí, Dar de Baja</button>
+        <button type="button" class="btn-danger" id="btnSubmitConfirmarBaja">Sí, desactivar inscripción</button>
       </div>
     </div>
   </div>
@@ -674,7 +692,7 @@ $exportPrefix = $queryStringExport !== '' ? '&' . $queryStringExport : '';
           <label for="selectNuevoGrupoModal" style="font-weight: 600; font-size: 0.88rem; color: var(--text-main); margin-bottom: 0.4rem; display: block;">
             Grupo Destino
           </label>
-          <select id="selectNuevoGrupoModal" class="form-input" style="width: 100%; padding: 0.65rem 0.85rem; border: 1.5px solid var(--border-color); border-radius: 8px; font-size: 0.9rem;">
+          <select id="selectNuevoGrupoModal" class="form-input" required style="width: 100%; padding: 0.65rem 0.85rem; border: 1.5px solid var(--border-color); border-radius: 8px; font-size: 0.9rem;">
           </select>
         </div>
 

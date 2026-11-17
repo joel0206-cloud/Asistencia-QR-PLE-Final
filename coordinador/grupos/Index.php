@@ -61,6 +61,7 @@ if ($filtroNivel !== '') {
 if ($filtroEstado !== '') {
     $paramsFiltroGrupos['estado'] = $filtroEstado;
 }
+$queryExportBase = !empty($paramsFiltroGrupos) ? '&' . http_build_query($paramsFiltroGrupos) : '';
 
 // 8. Datos del usuario en sesión
 $nombreCoordinador = $usuarioSesion['nombre_completo'] ?? ($_SESSION['usuario_nombre'] ?? 'Coordinador');
@@ -92,6 +93,7 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCoordinador
     <link rel="stylesheet" href="../../assets/css/compartido/validaciones.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/validaciones.css') ?>">
     <link rel="stylesheet" href="../../assets/css/coordinador/grupos.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/grupos.css') ?>">
     <link rel="stylesheet" href="../../assets/css/compartido/modo_oscuro.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/modo_oscuro.css') ?>">
+    <link rel="stylesheet" href="../../assets/css/compartido/filtros.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/filtros.css') ?>">
     <link rel="stylesheet" href="../../assets/css/compartido/mobile.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/mobile.css') ?>">
 </head>
 
@@ -153,14 +155,15 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCoordinador
             <div class="grupos-container">
                 <!-- Breadcrumb -->
                 <nav class="breadcrumb-nav" aria-label="Ruta de navegación">
-                    <a href="../PanelCoordinador.php" class="breadcrumb-link">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <ol class="breadcrumb-list">
+                    <li><a href="../PanelCoordinador.php" class="breadcrumb-link">
+                        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
                         </svg>
                         Panel Principal
-                    </a>
-                    <span class="breadcrumb-separator">/</span>
-                    <span class="breadcrumb-current">Gestión de Grupos</span>
+                    </a></li>
+                    <li><span class="breadcrumb-separator" aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">Gestión de Grupos</span></li>
+                  </ol>
                 </nav>
 
                 <!-- Cabecera del Módulo -->
@@ -221,7 +224,7 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCoordinador
                         </div>
                     </div>
 
-                    <div class="stat-chip">
+                    <div class="stat-chip stat-chip-inactive">
                         <div class="stat-chip-icon muted">
                             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <circle cx="12" cy="12" r="10"></circle>
@@ -249,7 +252,7 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCoordinador
                 </div>
 
                 <!-- Barra de Herramientas: Búsqueda, Filtros y Exportaciones -->
-                <div class="toolbar-card">
+                <div class="toolbar-card filter-toolbar">
                     <form method="get" action="Index.php" class="toolbar-form" id="formFiltrosGrupos">
                         <div class="toolbar-filters">
                             <div class="search-box">
@@ -265,7 +268,7 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCoordinador
 
                             <select name="nivel" id="filtroNivelSelect" class="filter-select" aria-label="Filtrar por nivel">
                                 <option value="">Todos los niveles</option>
-                                <?php foreach ($todosNiveles as $nl): ?>
+                                <?php foreach ($nivelesActivos as $nl): ?>
                                     <option value="<?= (int) $nl['id_nivel'] ?>" <?= ((string) $nl['id_nivel'] === $filtroNivel) ? 'selected' : '' ?>>
                                         <?= htmlspecialchars($nl['nombre_level'], ENT_QUOTES, 'UTF-8') ?>
                                     </option>
@@ -279,17 +282,15 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCoordinador
                             </select>
 
                             <a href="Index.php" class="btn-filter-reset" id="btnLimpiarGrupos" title="Restablecer filtros">
-                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
-                                    <path d="M3 3v5h5"></path>
-                                </svg>
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
                                 Limpiar
                             </a>
                         </div>
 
                         <div class="toolbar-actions">
                             <div class="export-actions" role="group" aria-label="Exportar datos de grupos">
-                                <a href="Index.php?exportar=xlsx" class="btn-export excel" id="btnExportExcel" title="Exportar a Microsoft Excel (.xlsx)">
+                <span class="export-label">Exportar:</span>
+                                <a href="Index.php?exportar=xlsx<?= $queryExportBase ?>" class="btn-export excel" id="btnExportExcel" title="Exportar a Microsoft Excel (.xlsx)">
                                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                         <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
                                         <polyline points="14 2 14 8 20 8"></polyline>
@@ -299,7 +300,7 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCoordinador
                                     Excel
                                 </a>
 
-                                <a href="Index.php?exportar=pdf" class="btn-export pdf" id="btnExportPdf" title="Exportar reporte en PDF (.pdf)">
+                                <a href="Index.php?exportar=pdf<?= $queryExportBase ?>" class="btn-export pdf" id="btnExportPdf" title="Exportar reporte en PDF (.pdf)">
                                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                         <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
                                         <polyline points="14 2 14 8 20 8"></polyline>
@@ -309,7 +310,7 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCoordinador
                                     PDF
                                 </a>
 
-                                <a href="Index.php?exportar=csv" class="btn-export csv" id="btnExportCsv" title="Exportar a valores separados por comas (.csv)">
+                                <a href="Index.php?exportar=csv<?= $queryExportBase ?>" class="btn-export csv" id="btnExportCsv" title="Exportar a valores separados por comas (.csv)">
                                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                                         <polyline points="7 10 12 15 17 10"></polyline>

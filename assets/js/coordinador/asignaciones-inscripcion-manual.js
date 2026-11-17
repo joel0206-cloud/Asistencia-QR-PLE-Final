@@ -190,7 +190,13 @@
     if (seleccionados.size === 0) return;
 
     if (!asignacionActiva) {
-      alert('No hay información de la asignación académica seleccionada.');
+      window.AsignacionesModal?.mostrarAlerta('No hay información de la asignación académica seleccionada.', true);
+      return;
+    }
+
+    if (!Number.isInteger(Number(asignacionActiva.id_periodo)) || Number(asignacionActiva.id_periodo) <= 0 ||
+        !Number.isInteger(Number(asignacionActiva.id_grupo)) || Number(asignacionActiva.id_grupo) <= 0) {
+      window.AsignacionesModal?.mostrarAlerta('El periodo o el grupo no son válidos. Vuelva a seleccionar la asignación.', true);
       return;
     }
 
@@ -198,10 +204,14 @@
     const nombreGrupo = `${asignacionActiva.nombre_level} - ${asignacionActiva.nombre_grupo}`;
     const periodo = asignacionActiva.nombre_periodo;
 
-    const confirma = confirm(`¿Confirma la inscripción de ${cantidad} alumno(s) en el grupo «${nombreGrupo}» para el periodo «${periodo}»?`);
+    const confirma = await window.AsignacionesModal?.confirmarInscripcion(`¿Confirma la inscripción de ${cantidad} alumno(s) en el grupo «${nombreGrupo}» para el periodo «${periodo}»?`);
     if (!confirma) return;
 
     const csrf = document.getElementById('modalAlumnosCsrf')?.value || '';
+    if (!csrf) {
+      window.AsignacionesModal?.mostrarAlerta('La sesión de seguridad expiró. Recargue la página e inténtelo de nuevo.', true);
+      return;
+    }
     const esVistaDocentes = window.location.pathname.includes('/docentes/');
     const urlProcesar = esVistaDocentes ? '../asignaciones/Procesar.php' : 'Procesar.php';
 
@@ -234,21 +244,17 @@
       const res = await resp.json();
       if (res.exito) {
         if (window.AsignacionesModal) {
-          window.AsignacionesModal.mostrarAlerta(`Se inscribieron correctamente ${cantidad} alumno(s) en el grupo.`, false);
+          window.AsignacionesModal.mostrarAlerta(`Se ha creado correctamente la inscripción de ${cantidad} alumno(s) en el grupo.`, false);
           window.AsignacionesModal.recargar();
         }
       } else {
         if (window.AsignacionesModal) {
           window.AsignacionesModal.mostrarAlerta(res.mensaje || 'No fue posible completar la inscripción.', true);
-        } else {
-          alert(res.mensaje || 'Error al inscribir.');
         }
       }
     } catch (err) {
       if (window.AsignacionesModal) {
         window.AsignacionesModal.mostrarAlerta(err.message, true);
-      } else {
-        alert(err.message);
       }
     } finally {
       btnInscribir.disabled = false;

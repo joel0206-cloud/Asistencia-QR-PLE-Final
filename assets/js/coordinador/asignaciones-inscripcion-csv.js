@@ -54,13 +54,20 @@
       advertenciaEncabezado.textContent = '';
     }
     alumnosValidosParaGuardar = [];
+    if (statsGrid) statsGrid.replaceChildren();
+    if (tbodyPreview) tbodyPreview.replaceChildren();
     if (btnConfirmar) btnConfirmar.disabled = true;
   }
+
+  document.addEventListener('asignacion:subpestana', limpiarImportador);
+  window.addEventListener('pageshow', (evento) => {
+    if (evento.persisted) limpiarImportador();
+  });
 
   // 1. Descarga de Plantilla (XLSX oficial por defecto)
   btnDescargar.addEventListener('click', () => {
     if (!asignacionActiva || !asignacionActiva.id_asignacion_docente) {
-      alert('Seleccione primero una asignación válida.');
+      window.AsignacionesModal?.mostrarAlerta('Seleccione primero una asignación válida.', true);
       return;
     }
     const esVistaDocentes = window.location.pathname.includes('/docentes/');
@@ -71,7 +78,7 @@
   if (btnDescargarXlsx) {
     btnDescargarXlsx.addEventListener('click', () => {
       if (!asignacionActiva || !asignacionActiva.id_asignacion_docente) {
-        alert('Seleccione primero una asignación válida.');
+        window.AsignacionesModal?.mostrarAlerta('Seleccione primero una asignación válida.', true);
         return;
       }
       const esVistaDocentes = window.location.pathname.includes('/docentes/');
@@ -132,15 +139,17 @@
         if (inputFile) inputFile.value = '';
         if (window.AsignacionesModal) {
           window.AsignacionesModal.mostrarAlerta(errorArchivo, true);
-        } else {
-          alert(errorArchivo);
         }
         return;
       }
     } else {
       const nombreLower = archivo.name.toLowerCase();
       if (!nombreLower.endsWith('.xlsx') && !nombreLower.endsWith('.csv')) {
-        alert('El archivo seleccionado debe ser un archivo en formato Excel (.xlsx) o CSV (.csv).');
+        window.AsignacionesModal?.mostrarAlerta('El archivo seleccionado debe ser un archivo en formato Excel (.xlsx) o CSV (.csv).', true);
+        return;
+      }
+      if (archivo.size > 2 * 1024 * 1024) {
+        window.AsignacionesModal?.mostrarAlerta('El archivo no debe superar 2 MB.', true);
         return;
       }
     }
@@ -184,8 +193,6 @@
       } catch (err) {
         if (window.AsignacionesModal) {
           window.AsignacionesModal.mostrarAlerta(err.message, true);
-        } else {
-          alert(err.message);
         }
       } finally {
         if (cargando) cargando.style.display = 'none';
@@ -204,7 +211,7 @@
       if (advertenciaEncabezado) {
         if (resultado.advertencia_encabezado) {
           advertenciaEncabezado.textContent = resultado.advertencia_encabezado;
-          advertenciaEncabezado.className = 'modal-inline-alert modal-inline-alert-warning';
+          advertenciaEncabezado.className = 'modal-inline-alert warning show';
           advertenciaEncabezado.style.display = 'block';
         } else {
           advertenciaEncabezado.style.display = 'none';
@@ -312,19 +319,30 @@
         if (alumnosValidosParaGuardar.length === 0) return;
 
         if (!asignacionActiva) {
-          alert('No hay asignación activa disponible.');
+          window.AsignacionesModal?.mostrarAlerta('No hay asignación activa disponible.', true);
           return;
         }
 
         const cantidad = alumnosValidosParaGuardar.length;
         const grupo = `${asignacionActiva.nombre_level} - ${asignacionActiva.nombre_grupo}`;
-        const confirma = confirm(`¿Confirma el registro definitivo de ${cantidad} alumno(s) válidos en «${grupo}»?`);
+        const confirma = await window.AsignacionesModal?.confirmarInscripcion(`¿Confirma el registro definitivo de ${cantidad} alumno(s) válidos en «${grupo}»?`);
         if (!confirma) return;
+
+        if (!Number.isInteger(Number(asignacionActiva.id_periodo)) || Number(asignacionActiva.id_periodo) <= 0 ||
+            !Number.isInteger(Number(asignacionActiva.id_grupo)) || Number(asignacionActiva.id_grupo) <= 0) {
+          window.AsignacionesModal?.mostrarAlerta('El periodo o el grupo no son válidos. Vuelva a seleccionar la asignación.', true);
+          return;
+        }
 
         btnConfirmar.disabled = true;
         btnConfirmar.textContent = 'Guardando inscripciones en base de datos...';
 
         const csrf = document.getElementById('modalAlumnosCsrf')?.value || '';
+        if (!csrf) {
+          window.AsignacionesModal?.mostrarAlerta('La sesión de seguridad expiró. Recargue la página e inténtelo de nuevo.', true);
+          btnConfirmar.disabled = false;
+          return;
+        }
         const esVistaDocentes = window.location.pathname.includes('/docentes/');
         const urlProcesar = esVistaDocentes ? '../asignaciones/Procesar.php' : 'Procesar.php';
 
@@ -354,22 +372,18 @@
           const res = await resp.json();
           if (res.exito) {
             if (window.AsignacionesModal) {
-              window.AsignacionesModal.mostrarAlerta(`Se completó con éxito la importación masiva de ${cantidad} alumno(s).`, false);
+              window.AsignacionesModal.mostrarAlerta(`Se ha creado correctamente la inscripción de ${cantidad} alumno(s) en el grupo.`, false);
               limpiarImportador();
               window.AsignacionesModal.recargar();
             }
           } else {
             if (window.AsignacionesModal) {
               window.AsignacionesModal.mostrarAlerta(res.mensaje || 'Error al completar la inscripción.', true);
-            } else {
-              alert(res.mensaje);
             }
           }
         } catch (err) {
           if (window.AsignacionesModal) {
             window.AsignacionesModal.mostrarAlerta(err.message, true);
-          } else {
-            alert(err.message);
           }
         } finally {
           btnConfirmar.disabled = false;

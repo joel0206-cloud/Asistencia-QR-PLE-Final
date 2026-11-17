@@ -648,16 +648,16 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCoordinador
       <div class="ia-importar-container">
         <!-- Breadcrumb -->
         <nav class="ia-breadcrumb" aria-label="Ruta de navegación">
-          <a href="../PanelCoordinador.php">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
-            </svg>
-            Panel Principal
-          </a>
-          <span class="ia-breadcrumb-sep">/</span>
-          <a href="Index.php">Alumnos</a>
-          <span class="ia-breadcrumb-sep">/</span>
-          <span class="ia-breadcrumb-cur">Importación Masiva</span>
+          <ol class="breadcrumb-list">
+            <li><a href="../PanelCoordinador.php">
+              <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+              </svg>
+              Panel Principal
+            </a></li>
+            <li><span class="ia-breadcrumb-sep" aria-hidden="true">/</span><a href="Index.php">Alumnos</a></li>
+            <li><span class="ia-breadcrumb-sep" aria-hidden="true">/</span><span class="ia-breadcrumb-cur" aria-current="page">Importación Masiva</span></li>
+          </ol>
         </nav>
 
         <!-- Cabecera de la Página -->

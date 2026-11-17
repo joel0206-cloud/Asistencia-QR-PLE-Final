@@ -87,6 +87,14 @@ Cada equipo mantiene su propia base de datos MySQL local independiente. Para mov
   * No subir archivos `.env` reales con contraseñas.
   * No subir el archivo candado `config/.coord_instalado.lock`.
   * Respeta las reglas de notificaciones flash estandarizadas y el patrón PRG.
+* **Numeración de tablas (Coordinador, Docente y futuros portales de Alumnos y Jefatura):**
+  * La columna de posición visible se titula `#` y enumera consecutivamente los resultados de la búsqueda y los filtros actuales. En la primera página comienza en `#1`; en las siguientes, en `desplazamiento + 1`.
+  * Los identificadores reales de MySQL permanecen en consultas, enlaces y operaciones. Si deben mostrarse, usan una columna con su nombre de negocio, como `Matrícula` o `Código`; nunca se sustituyen por el número visual.
+  * Esta convención no autoriza la creación de los portales futuros.
+* **Acciones en tablas para todos los roles, incluidos futuros paneles de Estudiantes y Jefatura:**
+  * Las etiquetas de datos y estado de las tablas, fuera de `Acciones`, usan fondo transparente y borde del color de su texto; los estados activos son verdes y los inactivos o cerrados son rojos.
+  * Los controles de `Acciones` usan un fondo suave, borde e icono del color de la acción en temas claro y oscuro. Editar o reasignar usa azul; ver alumnos, rosa; activar, verde; desactivar o dar de baja, rojo. Al pasar el cursor el fondo conserva el color con mayor intensidad.
+  * Reutilizar las clases y estilos compartidos de `assets/css/compartido/modo_oscuro.css` y mantener nombres y etiquetas accesibles de cada acción. Esta regla no autoriza crear los paneles futuros.
 
 ---
 

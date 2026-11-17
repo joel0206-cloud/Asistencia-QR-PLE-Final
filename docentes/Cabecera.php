@@ -1,4 +1,9 @@
 <?php
+require_once __DIR__ . '/../includes/auth_docente.php';
+if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
+    http_response_code(404);
+    exit;
+}
 /** @var array<string, string|int> $usuarioSesion */
 /** @var string $tituloPagina */
 /** @var string $subtituloPagina */
@@ -8,7 +13,13 @@ $inicialesVistaDocente = (string) ($usuarioSesion['iniciales'] ?? 'DC');
 $numeroVistaDocente = (string) ($usuarioSesion['numero_docente'] ?? 'docente');
 $rutaCssDocente = __DIR__ . '/../assets/css/docente/global/panel_docente.css';
 $rutaJsDocente = __DIR__ . '/../assets/js/docente/global/panel_docente.js';
-$sidebarColapsadoDocente = isset($_COOKIE['asistencia_qr_docente_sidebar_colapsado']) && $_COOKIE['asistencia_qr_docente_sidebar_colapsado'] === 'true';
+$sidebarColapsadoDocente = isset($_COOKIE['asistencia_qr_docente_sidebar_colapsado'])
+    && $_COOKIE['asistencia_qr_docente_sidebar_colapsado'] === 'true';
+$dirDocentesCabecera = str_replace('\\', '/', realpath(__DIR__) ?: __DIR__);
+$dirScriptCabecera   = dirname(str_replace('\\', '/', realpath($_SERVER['SCRIPT_FILENAME'] ?? '') ?: ($_SERVER['SCRIPT_FILENAME'] ?? '')));
+$estaEnRaizCabecera  = ($dirScriptCabecera === $dirDocentesCabecera);
+$urlBaseAssets       = $estaEnRaizCabecera ? '../' : '../../';
+$urlRutaInicio       = $estaEnRaizCabecera ? 'panel_docente.php' : '../panel_docente.php';
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -25,10 +36,11 @@ $sidebarColapsadoDocente = isset($_COOKIE['asistencia_qr_docente_sidebar_colapsa
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="../assets/css/docente/global/panel_docente.css?v=<?= htmlspecialchars(obtenerVersionRecurso($rutaCssDocente), ENT_QUOTES, 'UTF-8') ?>">
-  <link rel="stylesheet" href="../assets/css/compartido/modo_oscuro.css?v=<?= htmlspecialchars(obtenerVersionRecurso(__DIR__ . '/../assets/css/compartido/modo_oscuro.css'), ENT_QUOTES, 'UTF-8') ?>">
-  <link rel="stylesheet" href="../assets/css/compartido/validaciones.css?v=<?= htmlspecialchars(obtenerVersionRecurso(__DIR__ . '/../assets/css/compartido/validaciones.css'), ENT_QUOTES, 'UTF-8') ?>">
-  <link rel="stylesheet" href="../assets/css/compartido/mobile.css?v=<?= htmlspecialchars(obtenerVersionRecurso(__DIR__ . '/../assets/css/compartido/mobile.css'), ENT_QUOTES, 'UTF-8') ?>">
+  <link rel="stylesheet" href="<?= $urlBaseAssets ?>assets/css/docente/global/panel_docente.css?v=<?= htmlspecialchars(obtenerVersionRecurso($rutaCssDocente), ENT_QUOTES, 'UTF-8') ?>">
+  <link rel="stylesheet" href="<?= $urlBaseAssets ?>assets/css/compartido/modo_oscuro.css?v=<?= htmlspecialchars(obtenerVersionRecurso(__DIR__ . '/../assets/css/compartido/modo_oscuro.css'), ENT_QUOTES, 'UTF-8') ?>">
+  <link rel="stylesheet" href="<?= $urlBaseAssets ?>assets/css/compartido/validaciones.css?v=<?= htmlspecialchars(obtenerVersionRecurso(__DIR__ . '/../assets/css/compartido/validaciones.css'), ENT_QUOTES, 'UTF-8') ?>">
+  <link rel="stylesheet" href="<?= $urlBaseAssets ?>assets/css/compartido/filtros.css?v=<?= htmlspecialchars(obtenerVersionRecurso(__DIR__ . '/../assets/css/compartido/filtros.css'), ENT_QUOTES, 'UTF-8') ?>">
+  <link rel="stylesheet" href="<?= $urlBaseAssets ?>assets/css/compartido/mobile.css?v=<?= htmlspecialchars(obtenerVersionRecurso(__DIR__ . '/../assets/css/compartido/mobile.css'), ENT_QUOTES, 'UTF-8') ?>">
 </head>
 <body class="preload portal-docente">
   <div class="dashboard-wrapper preload" id="dashboardWrapper">
@@ -51,3 +63,20 @@ $sidebarColapsadoDocente = isset($_COOKIE['asistencia_qr_docente_sidebar_colapsa
       </header>
       <?= renderizarContenedorNotificaciones() ?>
       <div class="dashboard-body">
+        <?php if (!empty($migasDocente)): ?>
+        <nav class="breadcrumb-nav teacher-breadcrumb" aria-label="Ruta de navegación">
+          <ol class="breadcrumb-list">
+            <li><a href="<?= htmlspecialchars($urlRutaInicio, ENT_QUOTES, 'UTF-8') ?>" class="breadcrumb-link">Inicio</a></li>
+            <?php foreach ($migasDocente as $miga): ?>
+              <li>
+                <span class="breadcrumb-separator" aria-hidden="true">/</span>
+                <?php if (isset($miga['url'])): ?>
+                  <a href="<?= htmlspecialchars($miga['url'], ENT_QUOTES, 'UTF-8') ?>" class="breadcrumb-link"><?= htmlspecialchars($miga['texto'], ENT_QUOTES, 'UTF-8') ?></a>
+                <?php else: ?>
+                  <span class="breadcrumb-current" aria-current="page"><?= htmlspecialchars($miga['texto'], ENT_QUOTES, 'UTF-8') ?></span>
+                <?php endif; ?>
+              </li>
+            <?php endforeach; ?>
+          </ol>
+        </nav>
+        <?php endif; ?>

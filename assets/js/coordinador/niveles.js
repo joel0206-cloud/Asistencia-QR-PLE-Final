@@ -13,7 +13,7 @@ document.addEventListener('DOMContentLoaded', function () {
       input: '#searchNivelInput',
       form: '#filterForm',
       btnLimpiar: '#btnLimpiarNiveles',
-      filtros: ['#filterEstadoSelect'],
+      filtros: ['#filterGruposSelect', '#filterEstadoSelect'],
       debounceMs: 300,
       paramBusqueda: 'busqueda',
       paramPagina: 'pagina',

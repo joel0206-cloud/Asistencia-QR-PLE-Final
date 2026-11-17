@@ -21,6 +21,199 @@
   opacity: 1 !important;
 }
 
+.modal-confirmar-inscripcion {
+  z-index: 10006;
+}
+
+.modal-confirmar-inscripcion .modal-content {
+  width: min(460px, calc(100vw - 2rem));
+}
+
+.modal-confirmar-inscripcion .confirmar-pregunta {
+  color: var(--text-main);
+  line-height: 1.55;
+}
+
+.modal-alumnos-body .modal-inline-alert[hidden] {
+  display: none;
+}
+
+.alumnos-empty-state {
+  padding: 1.5rem;
+  text-align: center;
+  color: var(--text-muted);
+  background: var(--bg-card);
+  border: 1px dashed var(--border-color);
+  border-radius: 8px;
+}
+
+.alumnos-list-scroll {
+  max-height: 270px;
+  overflow-y: auto;
+  display: grid;
+  gap: 0.65rem;
+  padding-right: 0.25rem;
+}
+
+.alumno-item-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.15rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-left: 3px solid var(--primary);
+  border-radius: 10px;
+  box-shadow: var(--shadow-sm);
+}
+
+.alumno-item-info {
+  min-width: 0;
+  flex: 1 1 auto;
+  color: var(--text-main);
+}
+
+.alumno-item-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-size: 0.88rem;
+  overflow-wrap: anywhere;
+}
+
+.alumno-meta-field {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.3rem;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0.4rem 0.65rem;
+  background: #f8fafc;
+  border: 1px solid var(--border-color);
+  border-radius: 7px;
+}
+
+.alumno-meta-label {
+  color: var(--text-muted);
+}
+
+.alumno-meta-field strong {
+  color: var(--text-main);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.alumno-meta-nombre {
+  background: var(--primary-light);
+  border-color: var(--primary-border);
+}
+
+.alumno-meta-nombre strong {
+  font-size: 1rem;
+}
+
+html[data-theme="oscuro"] .alumno-meta-field {
+  background: var(--bg-elevated);
+}
+
+html[data-theme="oscuro"] .alumno-meta-nombre {
+  background: var(--primary-light);
+}
+
+.alumno-item-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  flex-shrink: 0;
+}
+
+.alumno-item-actions .btn-action-sm {
+  width: 42px;
+  min-width: 42px;
+  height: 42px;
+  min-height: 42px;
+  padding: 0;
+  transition: none;
+}
+
+.alumno-item-actions .btn-action-sm svg {
+  width: 19px;
+  height: 19px;
+  flex: none;
+}
+
+.alumno-action-tooltip {
+  position: fixed;
+  z-index: 10020;
+  max-width: calc(100vw - 16px);
+  padding: 0.4rem 0.65rem;
+  border-radius: 7px;
+  background: #111827;
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.3;
+  pointer-events: none;
+  text-align: center;
+}
+
+.alumno-item-actions .btn-cambiar-grupo {
+  background: #eff6ff;
+  color: #1d4ed8;
+  border-color: #93c5fd;
+}
+
+.alumno-item-actions .btn-cambiar-grupo:hover {
+  background: #dbeafe;
+  border-color: #60a5fa;
+}
+
+.alumno-item-actions .btn-baja-alumno {
+  background: #fef2f2;
+  color: #b91c1c;
+  border-color: #fca5a5;
+}
+
+.alumno-item-actions .btn-baja-alumno:hover {
+  background: #fee2e2;
+  border-color: #f87171;
+}
+
+.alumno-item-actions .btn-action-sm:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+html[data-theme="oscuro"] .alumno-item-actions .btn-cambiar-grupo {
+  background: #172554;
+  color: #93c5fd;
+  border-color: #1d4ed8;
+}
+
+html[data-theme="oscuro"] .alumno-item-actions .btn-cambiar-grupo:hover {
+  background: #1e3a8a;
+  border-color: #60a5fa;
+}
+
+html[data-theme="oscuro"] .alumno-item-actions .btn-baja-alumno {
+  background: #450a0a;
+  color: #fca5a5;
+  border-color: #b91c1c;
+}
+
+html[data-theme="oscuro"] .alumno-item-actions .btn-baja-alumno:hover {
+  background: #7f1d1d;
+  border-color: #f87171;
+}
+
+@media (max-width: 767px) {
+  .alumno-item-card { align-items: stretch; flex-direction: column; }
+  .alumno-item-actions { justify-content: flex-end; }
+}
+
 /* Modal Card de Alumnos: Dimensiones amplias para abarcar el ancho del área de trabajo */
 .modal-card.modal-wide.modal-alumnos-card {
   width: min(1680px, 94vw) !important;
@@ -389,6 +582,67 @@
 
 .tabla-alumnos-disponibles tbody tr.selected td {
   border-bottom-color: #fbcfe8 !important;
+}
+
+/* Soporte para Modo Oscuro en la tabla de alumnos disponibles */
+html[data-theme="oscuro"] .tabla-alumnos-disponibles thead th {
+  background: var(--bg-elevated, #1e293b) !important;
+  color: var(--text-muted, #94a3b8) !important;
+  border-bottom-color: var(--border-color, #334155) !important;
+}
+
+html[data-theme="oscuro"] .tabla-alumnos-disponibles tbody tr {
+  background-color: transparent !important;
+}
+
+html[data-theme="oscuro"] .tabla-alumnos-disponibles tbody tr:nth-child(even) {
+  background-color: rgba(255, 255, 255, 0.02) !important;
+}
+
+html[data-theme="oscuro"] .tabla-alumnos-disponibles tbody td {
+  border-bottom-color: var(--border-color, #334155) !important;
+  color: var(--text-muted, #cbd5e1) !important;
+}
+
+html[data-theme="oscuro"] .tabla-alumnos-disponibles .td-nom {
+  color: #f1f5f9 !important;
+}
+
+html[data-theme="oscuro"] .tabla-alumnos-disponibles .td-mat {
+  color: #f472b6 !important;
+}
+
+html[data-theme="oscuro"] .tabla-alumnos-disponibles .td-cor {
+  color: #94a3b8 !important;
+}
+
+html[data-theme="oscuro"] .tabla-alumnos-disponibles .td-tel {
+  color: #cbd5e1 !important;
+}
+
+html[data-theme="oscuro"] .tabla-alumnos-disponibles .badge-grupo-proc {
+  background: var(--bg-elevated, #1e293b) !important;
+  color: #cbd5e1 !important;
+  border-color: var(--border-color, #334155) !important;
+}
+
+html[data-theme="oscuro"] .tabla-alumnos-disponibles tbody tr:hover,
+html[data-theme="oscuro"] .tabla-alumnos-disponibles tbody tr:hover td {
+  background-color: rgba(219, 39, 119, 0.12) !important;
+}
+
+html[data-theme="oscuro"] .tabla-alumnos-disponibles tbody tr.selected,
+html[data-theme="oscuro"] .tabla-alumnos-disponibles tbody tr.selected td {
+  background-color: rgba(219, 39, 119, 0.22) !important;
+  border-bottom-color: rgba(219, 39, 119, 0.4) !important;
+}
+
+html[data-theme="oscuro"] .tabla-alumnos-disponibles tbody tr.selected .td-nom {
+  color: #ffffff !important;
+}
+
+html[data-theme="oscuro"] .tabla-alumnos-disponibles tbody tr.selected .td-mat {
+  color: #fbcfe8 !important;
 }
 
 .tabla-vista-previa-csv {

@@ -35,10 +35,45 @@ function obtenerResumenDocente(PDO $pdo, string $numeroDocente): array
     $stmt->execute([':docente' => $numeroDocente]);
     $fila = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
 
+    // Asistencias del día para este docente (si existen registros en asistencias)
+    $asistenciasHoy = 0;
+    $faltasHoy = 0;
+    $justificacionesHoy = 0;
+
+    try {
+        $stmtHoy = $pdo->prepare(
+            "SELECT a.estado_asistencia, COUNT(*) AS total
+               FROM asistencias a
+               INNER JOIN asignaciones_docente ad ON ad.id_asignacion_docente = a.id_asignacion_docente
+              WHERE ad.numero_docente = :docente
+                AND DATE(a.fecha_registro) = CURDATE()
+              GROUP BY a.estado_asistencia"
+        );
+        $stmtHoy->execute([':docente' => $numeroDocente]);
+        $filasHoy = $stmtHoy->fetchAll(PDO::FETCH_ASSOC);
+
+        foreach ($filasHoy as $f) {
+            $est = mb_strtolower((string) $f['estado_asistencia'], 'UTF-8');
+            $cant = (int) $f['total'];
+            if ($est === 'asistencia' || $est === 'presente') {
+                $asistenciasHoy += $cant;
+            } elseif ($est === 'falta') {
+                $faltasHoy += $cant;
+            } elseif ($est === 'justificado' || $est === 'justificante' || $est === 'retardo') {
+                $justificacionesHoy += $cant;
+            }
+        }
+    } catch (PDOException $e) {
+        // En caso de que la tabla asistencias no esté inicializada
+    }
+
     return [
         'grupos' => (int) ($fila['grupos'] ?? 0),
         'periodos' => (int) ($fila['periodos'] ?? 0),
         'alumnos' => (int) ($fila['alumnos'] ?? 0),
+        'asistencias_hoy' => $asistenciasHoy,
+        'faltas_hoy' => $faltasHoy,
+        'justificaciones_hoy' => $justificacionesHoy,
     ];
 }
 
@@ -55,8 +90,8 @@ function contarGruposDocente(PDO $pdo, string $numeroDocente, string $busqueda =
     $params = [':docente' => $numeroDocente];
 
     if ($busqueda !== '') {
-        $sql .= ' AND (g.nombre_grupo LIKE :busqueda OR n.nombre_level LIKE :busqueda OR p.nombre LIKE :busqueda)';
-        $params[':busqueda'] = '%' . $busqueda . '%';
+        $sql .= ' AND (g.nombre_grupo LIKE :busqueda_grupo OR n.nombre_level LIKE :busqueda_nivel OR p.nombre LIKE :busqueda_periodo)';
+        $params[':busqueda_grupo'] = $params[':busqueda_nivel'] = $params[':busqueda_periodo'] = '%' . $busqueda . '%';
     }
     if ($periodo > 0) {
         $sql .= ' AND ad.id_periodo = :periodo';
@@ -93,8 +128,8 @@ function obtenerGruposDocente(PDO $pdo, string $numeroDocente, string $busqueda,
     $params = [':docente' => $numeroDocente];
 
     if ($busqueda !== '') {
-        $sql .= ' AND (g.nombre_grupo LIKE :busqueda OR n.nombre_level LIKE :busqueda OR p.nombre LIKE :busqueda)';
-        $params[':busqueda'] = '%' . $busqueda . '%';
+        $sql .= ' AND (g.nombre_grupo LIKE :busqueda_grupo OR n.nombre_level LIKE :busqueda_nivel OR p.nombre LIKE :busqueda_periodo)';
+        $params[':busqueda_grupo'] = $params[':busqueda_nivel'] = $params[':busqueda_periodo'] = '%' . $busqueda . '%';
     }
     if ($periodo > 0) {
         $sql .= ' AND ad.id_periodo = :periodo';
@@ -123,6 +158,7 @@ function obtenerPeriodosDocente(PDO $pdo, string $numeroDocente): array
     $stmt = $pdo->prepare(
         "SELECT DISTINCT p.id_periodo, p.nombre, p.estado, p.fecha_inicio
            FROM asignaciones_docente ad
+           INNER JOIN grupos g ON g.id_grupo = ad.id_grupo
            INNER JOIN periodos_escolares p ON p.id_periodo = ad.id_periodo
           WHERE ad.numero_docente = :docente AND ad.estado = 'Activa' AND g.estado = 'Activo'
           ORDER BY p.fecha_inicio DESC"
@@ -181,8 +217,10 @@ function contarAlumnosGrupoDocente(PDO $pdo, array $grupo, string $busqueda = ''
                AND aa.fecha_fin IS NULL";
     $params = [':grupo' => (int) $grupo['id_grupo'], ':periodo' => (int) $grupo['id_periodo']];
     if ($busqueda !== '') {
-        $sql .= ' AND (a.matricula LIKE :busqueda OR a.nombre LIKE :busqueda OR a.apellido_paterno LIKE :busqueda OR a.apellido_materno LIKE :busqueda OR c.nombre LIKE :busqueda)';
-        $params[':busqueda'] = '%' . $busqueda . '%';
+        $sql .= ' AND (a.matricula LIKE :busqueda_matricula OR a.nombre LIKE :busqueda_nombre OR a.apellido_paterno LIKE :busqueda_paterno OR a.apellido_materno LIKE :busqueda_materno OR c.nombre LIKE :busqueda_carrera)';
+        foreach (['matricula', 'nombre', 'paterno', 'materno', 'carrera'] as $campoBusqueda) {
+            $params[':busqueda_' . $campoBusqueda] = '%' . $busqueda . '%';
+        }
     }
     $stmt = $pdo->prepare($sql);
     $stmt->execute($params);
@@ -202,8 +240,10 @@ function obtenerAlumnosGrupoDocente(PDO $pdo, array $grupo, string $busqueda, in
                AND aa.fecha_fin IS NULL";
     $params = [':grupo' => (int) $grupo['id_grupo'], ':periodo' => (int) $grupo['id_periodo']];
     if ($busqueda !== '') {
-        $sql .= ' AND (a.matricula LIKE :busqueda OR a.nombre LIKE :busqueda OR a.apellido_paterno LIKE :busqueda OR a.apellido_materno LIKE :busqueda OR c.nombre LIKE :busqueda)';
-        $params[':busqueda'] = '%' . $busqueda . '%';
+        $sql .= ' AND (a.matricula LIKE :busqueda_matricula OR a.nombre LIKE :busqueda_nombre OR a.apellido_paterno LIKE :busqueda_paterno OR a.apellido_materno LIKE :busqueda_materno OR c.nombre LIKE :busqueda_carrera)';
+        foreach (['matricula', 'nombre', 'paterno', 'materno', 'carrera'] as $campoBusqueda) {
+            $params[':busqueda_' . $campoBusqueda] = '%' . $busqueda . '%';
+        }
     }
     $sql .= ' ORDER BY a.apellido_paterno ASC, a.apellido_materno ASC, a.nombre ASC LIMIT :limite OFFSET :desplazamiento';
     $stmt = $pdo->prepare($sql);

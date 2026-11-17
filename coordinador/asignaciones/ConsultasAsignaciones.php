@@ -258,6 +258,7 @@ function obtenerDetalleAlumnosAsignacion(PDO $pdo, int $idAsignacion): array
                                        CONCAT(a.nombre, " ", a.apellido_paterno, IFNULL(CONCAT(" ", a.apellido_materno), "")) AS nombre_completo,
                                        a.correo_institucional,
                                        a.grupo_academico, a.semestre_actual, a.telefono,
+                                       a.estado AS estado_alumno,
                                        c.nombre AS nombre_carrera,
                                        g.nombre_grupo,
                                        n.nombre_level
@@ -297,6 +298,7 @@ function obtenerDetalleAlumnosAsignacion(PDO $pdo, int $idAsignacion): array
         'asignacion'  => $asignacion,
         'inscritos'   => $inscritos->fetchAll(PDO::FETCH_ASSOC),
         'disponibles' => $disponibles->fetchAll(PDO::FETCH_ASSOC),
+        'estadisticas' => obtenerEstadisticasAsignaciones($pdo),
     ];
 }
 
@@ -306,7 +308,8 @@ function obtenerDetalleAlumnosAsignacion(PDO $pdo, int $idAsignacion): array
 function obtenerEstadisticasAsignaciones(PDO $pdo): array
 {
     $row = $pdo->query("SELECT COUNT(*) AS total, 
-                               SUM(estado = 'Activa') AS activas, 
+                               SUM(estado = 'Activa') AS activas,
+                               SUM(estado = 'Inactiva') AS inactivas,
                                COUNT(DISTINCT CASE WHEN estado = 'Activa' THEN numero_docente END) AS docentes 
                           FROM asignaciones_docente")->fetch(PDO::FETCH_ASSOC) ?: [];
 
@@ -315,6 +318,7 @@ function obtenerEstadisticasAsignaciones(PDO $pdo): array
     return [
         'total'    => (int) ($row['total'] ?? 0),
         'activas'  => (int) ($row['activas'] ?? 0),
+        'inactivas' => (int) ($row['inactivas'] ?? 0),
         'docentes' => (int) ($row['docentes'] ?? 0),
         'alumnos'  => $alumnos,
     ];

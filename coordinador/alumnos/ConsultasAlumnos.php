@@ -14,9 +14,11 @@ declare(strict_types=1);
  * @param string $busqueda Término de búsqueda (matrícula, nombre o apellidos).
  * @param string $filtroCarrera Identificador de carrera o '' para todas.
  * @param string $filtroEstado Estado del alumno: 'Activo', 'Inactivo' o '' para todos.
- * @return array Lista asociativa de alumnos.
+ * @param string $filtroGrupo ID del grupo de inglés o '' para todos.
+ * @param string $filtroInscripcion 'inscrito', 'no_inscrito' o '' para todos.
+ * @return array{0: string, 1: array} SQL WHERE y parámetros.
  */
-function construirFiltroAlumnos(string $busqueda, string $filtroCarrera, string $filtroEstado): array
+function construirFiltroAlumnos(string $busqueda, string $filtroCarrera, string $filtroEstado, string $filtroGrupo = '', string $filtroInscripcion = ''): array
 {
     $where = ' WHERE 1=1';
     $params = [];
@@ -51,18 +53,43 @@ function construirFiltroAlumnos(string $busqueda, string $filtroCarrera, string 
         $params[':estado'] = $filtroEstado;
     }
 
+    $filtroGrupoLimpio = trim($filtroGrupo);
+    if ($filtroGrupoLimpio !== '') {
+        if (!ctype_digit($filtroGrupoLimpio) || (int) $filtroGrupoLimpio <= 0) {
+            $where .= ' AND 1=0';
+        } else {
+            $where .= " AND EXISTS (
+                SELECT 1 FROM asignaciones_alumno aa
+                INNER JOIN grupos g ON g.id_grupo = aa.id_grupo AND g.estado = 'Activo'
+                INNER JOIN niveles n ON n.id_nivel = g.id_nivel AND n.estado = 'Activo'
+                INNER JOIN asignaciones_docente ad ON ad.id_grupo = aa.id_grupo
+                    AND ad.id_periodo = aa.id_periodo AND ad.estado = 'Activa'
+                INNER JOIN usuarios u ON u.numero_identificador = ad.numero_docente
+                    AND u.id_rol = 2 AND u.estado = 'Activo'
+                WHERE aa.matricula = a.matricula AND aa.fecha_fin IS NULL
+                    AND aa.id_grupo = :id_grupo_ingles)";
+            $params[':id_grupo_ingles'] = (int) $filtroGrupoLimpio;
+        }
+    }
+
+    if ($filtroInscripcion === 'inscrito') {
+        $where .= ' AND EXISTS (SELECT 1 FROM asignaciones_alumno ai WHERE ai.matricula = a.matricula AND ai.fecha_fin IS NULL)';
+    } elseif ($filtroInscripcion === 'no_inscrito') {
+        $where .= ' AND NOT EXISTS (SELECT 1 FROM asignaciones_alumno ai WHERE ai.matricula = a.matricula AND ai.fecha_fin IS NULL)';
+    }
+
     return [$where, $params];
 }
 
-function contarAlumnos(PDO $pdo, string $busqueda = '', string $filtroCarrera = '', string $filtroEstado = ''): int
+function contarAlumnos(PDO $pdo, string $busqueda = '', string $filtroCarrera = '', string $filtroEstado = '', string $filtroGrupo = '', string $filtroInscripcion = ''): int
 {
-    [$where, $params] = construirFiltroAlumnos($busqueda, $filtroCarrera, $filtroEstado);
+    [$where, $params] = construirFiltroAlumnos($busqueda, $filtroCarrera, $filtroEstado, $filtroGrupo, $filtroInscripcion);
     $stmt = $pdo->prepare('SELECT COUNT(*) FROM alumnos a' . $where);
     $stmt->execute($params);
     return (int) $stmt->fetchColumn();
 }
 
-function obtenerAlumnos(PDO $pdo, string $busqueda = '', string $filtroCarrera = '', string $filtroEstado = '', ?int $limite = null, int $desplazamiento = 0): array
+function obtenerAlumnos(PDO $pdo, string $busqueda = '', string $filtroCarrera = '', string $filtroEstado = '', ?int $limite = null, int $desplazamiento = 0, string $filtroGrupo = '', string $filtroInscripcion = ''): array
 {
     $sql = 'SELECT a.matricula,
                    a.nombre,
@@ -81,15 +108,17 @@ function obtenerAlumnos(PDO $pdo, string $busqueda = '', string $filtroCarrera =
                    c.estado AS estado_carrera,
                    (SELECT COUNT(*) FROM asignaciones_alumno aa WHERE aa.matricula = a.matricula AND aa.asignacion_activa = 1) AS tiene_asignacion_activa,
                    (SELECT COUNT(*) FROM asignaciones_alumno aa WHERE aa.matricula = a.matricula) AS total_asignaciones_historicas,
-                   (SELECT g.nombre_grupo 
+                   (SELECT CONCAT(n.nombre_level, " / ", g.nombre_grupo)
                       FROM asignaciones_alumno aa 
-                      INNER JOIN grupos g ON g.id_grupo = aa.id_grupo 
-                     WHERE aa.matricula = a.matricula AND aa.fecha_fin IS NULL 
+                      INNER JOIN grupos g ON g.id_grupo = aa.id_grupo
+                      INNER JOIN niveles n ON n.id_nivel = g.id_nivel
+                     WHERE aa.matricula = a.matricula AND aa.fecha_fin IS NULL
+                     ORDER BY aa.id_asignacion_alumno DESC
                      LIMIT 1) AS nombre_grupo_ingles
               FROM alumnos a
          LEFT JOIN carreras c ON a.id_carrera = c.id_carrera';
 
-    [$where, $params] = construirFiltroAlumnos($busqueda, $filtroCarrera, $filtroEstado);
+    [$where, $params] = construirFiltroAlumnos($busqueda, $filtroCarrera, $filtroEstado, $filtroGrupo, $filtroInscripcion);
     $sql .= $where;
 
     $sql .= ' ORDER BY a.apellido_paterno ASC, a.apellido_materno ASC, a.nombre ASC, a.matricula ASC';
@@ -186,6 +215,30 @@ function obtenerCarreras(PDO $pdo, bool $soloActivas = true): array
 
     $stmt = $pdo->query($sql);
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
+/**
+ * Obtiene grupos de inglés activos con docente activo y alumnos inscritos.
+ *
+ * @param PDO $pdo Instancia de conexión PDO.
+ * @return array<int, array{id_grupo:int, nombre_grupo:string, nombre_level:string}> Grupos filtrables.
+ */
+function obtenerGruposInglesAlumnos(PDO $pdo): array
+{
+    $stmt = $pdo->query("SELECT g.id_grupo, g.nombre_grupo, n.nombre_level
+        FROM grupos g
+        INNER JOIN niveles n ON n.id_nivel = g.id_nivel
+        WHERE g.estado = 'Activo' AND n.estado = 'Activo'
+          AND EXISTS (
+              SELECT 1 FROM asignaciones_alumno aa
+              INNER JOIN asignaciones_docente ad ON ad.id_grupo = aa.id_grupo
+                  AND ad.id_periodo = aa.id_periodo AND ad.estado = 'Activa'
+              INNER JOIN usuarios u ON u.numero_identificador = ad.numero_docente
+                  AND u.id_rol = 2 AND u.estado = 'Activo'
+              WHERE aa.id_grupo = g.id_grupo AND aa.fecha_fin IS NULL
+          )
+        ORDER BY n.nombre_level, g.nombre_grupo, g.id_grupo");
+    return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
 }
 
 /**
