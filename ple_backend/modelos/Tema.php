@@ -177,6 +177,29 @@ class Tema implements ArrayAccess
         return $stmt->execute([':id' => $temaId]);
     }
 
+    /**
+     * Reactiva un tema previamente desactivado (`activo = 1`).
+     *
+     * @param PDO $pdo Conexión activa a la base de datos
+     * @param int $temaId Identificador del tema (`tema_id`)
+     * @return bool True si se reactivó correctamente
+     */
+    public static function reactivarTema(PDO $pdo, int $temaId): bool
+    {
+        if ($temaId <= 0) {
+            return false;
+        }
+
+        $sql = "
+            UPDATE temas
+               SET activo = 1
+             WHERE tema_id = :id
+        ";
+
+        $stmt = $pdo->prepare($sql);
+        return $stmt->execute([':id' => $temaId]);
+    }
+
     // =========================================================================
     // 3. Métodos del Diagrama de Clases UML (Dominio Operativo)
     // =========================================================================
@@ -329,6 +352,15 @@ class Tema implements ArrayAccess
         }
 
         try {
+            $stmtExistentes = $pdo->prepare(
+                'SELECT LOWER(TRIM(titulo)) FROM temas WHERE id_asignacion_docente = :curso_actual AND activo = 1'
+            );
+            $stmtExistentes->execute([':curso_actual' => $idCursoDestino]);
+            $titulosExistentes = array_map(
+                static fn(mixed $t): string => mb_strtolower(trim((string) $t), 'UTF-8'),
+                $stmtExistentes->fetchAll(PDO::FETCH_COLUMN)
+            );
+
             foreach ($idsTemasOrigen as $idRaw) {
                 $idTemaOrigen = (int) $idRaw;
                 if ($idTemaOrigen <= 0) {
@@ -339,6 +371,12 @@ class Tema implements ArrayAccess
                 if ($temaBase === null || $temaBase->id_asignacion_docente === $idCursoDestino) {
                     continue;
                 }
+
+                $tituloNorm = mb_strtolower(trim($temaBase->titulo), 'UTF-8');
+                if (in_array($tituloNorm, $titulosExistentes, true)) {
+                    continue;
+                }
+                $titulosExistentes[] = $tituloNorm;
 
                 $nuevoTema = new self([
                     'id_asignacion_docente' => $idCursoDestino,

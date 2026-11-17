@@ -4,8 +4,8 @@
  * Archivo: ple_frontend/includes/sidebar_alumno.php
  *
  * Responsabilidad: Menú lateral izquierdo (Sidebar) de navegación para el
- * Portal del Alumno de la PLE (TAREA 1), con botón inferior de Cerrar sesión
- * conectado a `config/logout.php` de Asistencia-QR.
+ * Portal del Alumno de la PLE, con puente de retorno a `estudiante/mi_informacion.php`
+ * y botón inferior de Cerrar sesión conectado a `config/logout.php` de Asistencia-QR.
  */
 
 declare(strict_types=1);
@@ -13,6 +13,17 @@ declare(strict_types=1);
 <aside class="ple-sidebar" aria-label="Navegación principal del Portal Alumno PLE">
   <nav class="ple-sidebar-nav">
     <ul class="ple-nav-list">
+      <!-- 0. Puente de Retorno: Volver a Asistencia QR -->
+      <li class="ple-nav-item ple-nav-item-return">
+        <a href="../../estudiante/mi_informacion.php" class="ple-nav-link" title="Volver a Asistencia QR">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+          <span>Volver a Asistencia QR</span>
+        </a>
+      </li>
+
       <!-- 1. Inicio (Casa) -->
       <li class="ple-nav-item">
         <a href="index.php" class="ple-nav-link active" title="Inicio">

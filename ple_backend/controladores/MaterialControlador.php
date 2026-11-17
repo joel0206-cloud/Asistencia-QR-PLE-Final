@@ -4,7 +4,7 @@
  * Archivo: ple_backend/controladores/MaterialControlador.php
  *
  * Responsabilidad: Recibir y procesar los formularios POST de gestión de Material Didáctico
- * (subir nuevo recurso, editar metadatos y baja lógica por ID específico)
+ * (subida masiva / bulk upload con nombres automáticos, edición de metadatos y baja lógica)
  * desde `ple_frontend/docente/aula.php`, validando la sesión del docente y pertenencia del curso.
  */
 
@@ -16,6 +16,27 @@ require_once __DIR__ . '/../fachadas/Curso.php';
 require_once __DIR__ . '/../modelos/Tema.php';
 require_once __DIR__ . '/../modelos/Actividad.php';
 require_once __DIR__ . '/../modelos/Material.php';
+
+/**
+ * Formatea el nombre base del archivo (sin extensión) para utilizarlo como título legible:
+ * reemplaza guiones y guiones bajos por espacios, colapsa espacios múltiples y capitaliza
+ * la primera letra en UTF-8.
+ */
+function formatearTituloDesdeArchivo(string $nombreOriginalArchivo): string
+{
+    $nombreSinExtension = (string) pathinfo($nombreOriginalArchivo, PATHINFO_FILENAME);
+    $reemplazado        = str_replace(['-', '_'], ' ', $nombreSinExtension);
+    $limpio             = trim((string) preg_replace('/\s+/', ' ', $reemplazado));
+
+    if ($limpio === '') {
+        return 'Material de apoyo';
+    }
+
+    $primeraLetra = mb_strtoupper(mb_substr($limpio, 0, 1, 'UTF-8'), 'UTF-8');
+    $restoTexto   = mb_substr($limpio, 1, null, 'UTF-8');
+
+    return mb_substr($primeraLetra . $restoTexto, 0, 150, 'UTF-8');
+}
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $accion        = trim((string) ($_GET['accion'] ?? $_POST['accion'] ?? 'subir'));
@@ -80,46 +101,64 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     // =========================================================================
-    // ACCIÓN 3: Subida de nuevo material vinculado a la actividad
+    // ACCIÓN 3: Subida masiva (Bulk Upload) de material vinculado a la actividad
     // =========================================================================
-    if ($idActividad && $idActividad > 0 && isset($_FILES['archivo_material']) && $_FILES['archivo_material']['error'] === UPLOAD_ERR_OK) {
-        $actividad = Actividad::obtenerPorId($pdo, $idActividad);
+    if ($idActividad && $idActividad > 0 && isset($_FILES['archivos_material']) && is_array($_FILES['archivos_material']['name'])) {
+        try {
+            $actividad = Actividad::obtenerPorId($pdo, $idActividad);
 
-        if ($actividad !== null) {
-            $temaObj = Tema::obtenerPorId($pdo, $actividad->tema_id);
+            if ($actividad !== null) {
+                $temaObj = Tema::obtenerPorId($pdo, $actividad->tema_id);
 
-            if ($temaObj !== null && Curso::perteneceADocente($pdo, $temaObj->id_asignacion_docente, $numeroDocente)) {
-                $archivoTmp     = (string) $_FILES['archivo_material']['tmp_name'];
-                $nombreOriginal = basename((string) $_FILES['archivo_material']['name']);
-                $extension      = strtolower(pathinfo($nombreOriginal, PATHINFO_EXTENSION));
+                if ($temaObj !== null && Curso::perteneceADocente($pdo, $temaObj->id_asignacion_docente, $numeroDocente)) {
+                    $idCurso            = $temaObj->id_asignacion_docente;
+                    $comentarioMaterial = trim((string) ($_POST['comentario'] ?? ''));
+                    $directorioDestino  = __DIR__ . '/../../uploads/ple/materiales';
 
-                $nombrePersonalizado = trim((string) ($_POST['nombre_material'] ?? ''));
-                $nombreMostrar       = $nombrePersonalizado !== '' ? $nombrePersonalizado : $nombreOriginal;
-                $comentarioMaterial  = trim((string) ($_POST['comentario'] ?? ''));
+                    if (!is_dir($directorioDestino)) {
+                        mkdir($directorioDestino, 0775, true);
+                    }
 
-                $directorioDestino = __DIR__ . '/../../uploads/ple/materiales';
-                if (!is_dir($directorioDestino)) {
-                    mkdir($directorioDestino, 0775, true);
+                    $nombresArchivos = $_FILES['archivos_material']['name'];
+                    $rutasTemporales = $_FILES['archivos_material']['tmp_name'];
+                    $codigosError    = $_FILES['archivos_material']['error'];
+                    $totalArchivos   = count($nombresArchivos);
+
+                    for ($i = 0; $i < $totalArchivos; $i++) {
+                        if (($codigosError[$i] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+                            continue;
+                        }
+
+                        $archivoTmp            = (string) ($rutasTemporales[$i] ?? '');
+                        $nombreOriginalArchivo = basename((string) ($nombresArchivos[$i] ?? ''));
+
+                        if ($archivoTmp === '' || $nombreOriginalArchivo === '') {
+                            continue;
+                        }
+
+                        // REGLA DE NEGOCIO: Extraer nombre sin extensión, formatear y usar como título
+                        $tituloFormateado = formatearTituloDesdeArchivo($nombreOriginalArchivo);
+                        $extension        = strtolower((string) pathinfo($nombreOriginalArchivo, PATHINFO_EXTENSION));
+
+                        $nombreFisico = sprintf('mat_%d_%s.%s', $idActividad, bin2hex(random_bytes(6)), $extension);
+                        $rutaFisica   = $directorioDestino . '/' . $nombreFisico;
+                        $rutaRelativa = 'uploads/ple/materiales/' . $nombreFisico;
+
+                        if (move_uploaded_file($archivoTmp, $rutaFisica)) {
+                            Material::crear($pdo, [
+                                'tema_id'        => $actividad->tema_id,
+                                'actividad_id'   => $idActividad,
+                                'nombre_archivo' => $tituloFormateado,
+                                'ruta'           => $rutaRelativa,
+                                'tipo_archivo'   => strtoupper($extension !== '' ? $extension : 'ARCHIVO'),
+                                'comentario'     => $comentarioMaterial !== '' ? $comentarioMaterial : null,
+                            ]);
+                        }
+                    }
                 }
-
-                $nombreFisico = sprintf('mat_%d_%s.%s', $idActividad, bin2hex(random_bytes(6)), $extension);
-                $rutaFisica   = $directorioDestino . '/' . $nombreFisico;
-                $rutaRelativa = 'uploads/ple/materiales/' . $nombreFisico;
-
-                if (move_uploaded_file($archivoTmp, $rutaFisica)) {
-                    $nuevoMaterial = new Material([
-                        'tema_id'        => $actividad->tema_id,
-                        'actividad_id'   => $idActividad,
-                        'nombre_archivo' => $nombreMostrar,
-                        'ruta'           => $rutaRelativa,
-                        'tipo_archivo'   => strtoupper($extension !== '' ? $extension : 'ARCHIVO'),
-                        'comentario'     => $comentarioMaterial !== '' ? $comentarioMaterial : null,
-                    ]);
-                    $nuevoMaterial->guardar($pdo);
-                }
-
-                $idCurso = $temaObj->id_asignacion_docente;
             }
+        } catch (Throwable $e) {
+            error_log('[PLE MaterialControlador Bulk Upload] Error: ' . $e->getMessage());
         }
     }
 

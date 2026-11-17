@@ -77,6 +77,19 @@ class Material implements ArrayAccess
      * @param PDO $pdo Conexión activa a la base de datos
      * @return bool True si la operación tuvo éxito
      */
+    /**
+     * Crea y persiste directamente un nuevo registro de Material en la base de datos.
+     *
+     * @param PDO $pdo Conexión activa a la base de datos
+     * @param array<string, mixed> $datos Datos del material
+     * @return bool True si la inserción tuvo éxito
+     */
+    public static function crear(PDO $pdo, array $datos): bool
+    {
+        $material = new self($datos);
+        return $material->guardar($pdo);
+    }
+
     public function guardar(PDO $pdo): bool
     {
         $actividadIdParam = ($this->actividad_id !== null && $this->actividad_id > 0)

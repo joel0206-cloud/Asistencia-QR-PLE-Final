@@ -22,6 +22,28 @@ $cursoActivo     = Curso::obtenerCursoActivoPorAlumno($pdo, $matriculaAlumno);
 $temasCurso      = $cursoActivo !== null
     ? Tema::obtenerPorCurso($pdo, $cursoActivo->idAsignacionDocente)
     : [];
+
+// Formateo de fecha actual en español y datos del alumno para el Topbar
+$diasSemanaTopbar = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+$mesesTopbar      = ['', 'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+$diaNomTopbar     = $diasSemanaTopbar[(int) date('w')];
+$diaNumTopbar     = date('j');
+$mesNomTopbar     = $mesesTopbar[(int) date('n')];
+$anioTopbar       = date('Y');
+$fechaHoyEspPle   = "{$diaNomTopbar}, {$diaNumTopbar} de {$mesNomTopbar} de {$anioTopbar}";
+
+$partesNombreTopbar = array_filter([
+    $usuarioSesion['nombre'] ?? ($_SESSION['nombre'] ?? ''),
+    $usuarioSesion['apellido_paterno'] ?? ($_SESSION['apellido_paterno'] ?? ''),
+    $usuarioSesion['apellido_materno'] ?? ($_SESSION['apellido_materno'] ?? ''),
+], static fn($p): bool => is_string($p) && trim($p) !== '');
+
+$nombreCompletoRaw = !empty($partesNombreTopbar)
+    ? implode(' ', $partesNombreTopbar)
+    : (string) ($usuarioSesion['nombre_completo'] ?? 'ALUMNO');
+
+$nombreAlumnoTopbar    = mb_strtoupper(trim($nombreCompletoRaw), 'UTF-8');
+$inicialesAlumnoTopbar = (string) ($usuarioSesion['iniciales'] ?? 'AL');
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -41,7 +63,7 @@ $temasCurso      = $cursoActivo !== null
     <div class="ple-topbar-left">
       <button type="button" class="ple-menu-btn" aria-label="Alternar menú lateral">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round">
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <line x1="3" y1="12" x2="21" y2="12"></line>
           <line x1="3" y1="6" x2="21" y2="6"></line>
           <line x1="3" y1="18" x2="21" y2="18"></line>
@@ -54,8 +76,29 @@ $temasCurso      = $cursoActivo !== null
     </div>
 
     <div class="ple-topbar-right">
-      <div class="ple-avatar" title="<?= htmlspecialchars((string) ($usuarioSesion['nombre_completo'] ?? 'Alumno'), ENT_QUOTES, 'UTF-8') ?>">
-        <?= htmlspecialchars((string) ($usuarioSesion['iniciales'] ?? 'AL'), ENT_QUOTES, 'UTF-8') ?>
+      <div class="ple-user-widget">
+        <!-- 1. Perfil del Alumno (Avatar + Rol + Nombre Completo) -->
+        <div class="ple-user-profile">
+          <div class="ple-avatar" aria-hidden="true">
+            <?= htmlspecialchars($inicialesAlumnoTopbar, ENT_QUOTES, 'UTF-8') ?>
+          </div>
+          <div class="ple-user-info">
+            <span class="ple-user-role">ALUMNO</span>
+            <span class="ple-user-name"><?= htmlspecialchars($nombreAlumnoTopbar, ENT_QUOTES, 'UTF-8') ?></span>
+          </div>
+        </div>
+
+        <!-- 2. Fecha Actual en Español -->
+        <div class="ple-user-date">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+          <span><?= htmlspecialchars($fechaHoyEspPle, ENT_QUOTES, 'UTF-8') ?></span>
+        </div>
       </div>
     </div>
   </header>
@@ -72,11 +115,16 @@ $temasCurso      = $cursoActivo !== null
           </p>
         </div>
       <?php else: ?>
+        <?php
+        $nombreGrupoRaw    = trim((string) ($cursoActivo['nombre_grupo'] ?? ''));
+        $etiquetaGrupoLimpia = stripos($nombreGrupoRaw, 'grupo') === 0
+            ? $nombreGrupoRaw
+            : ($nombreGrupoRaw !== '' ? 'Grupo ' . $nombreGrupoRaw : '');
+        ?>
         <div class="ple-aula-banner">
-          <h2><?= htmlspecialchars($cursoActivo['nivel_idioma'] ?? 'Curso') ?> &mdash; Grupo <?= htmlspecialchars($cursoActivo['nombre_grupo'] ?? '') ?></h2>
+          <h2><?= htmlspecialchars($cursoActivo['nivel_idioma'] ?? 'Curso', ENT_QUOTES, 'UTF-8') ?><?= $etiquetaGrupoLimpia !== '' ? ' &mdash; ' . htmlspecialchars($etiquetaGrupoLimpia, ENT_QUOTES, 'UTF-8') : '' ?></h2>
           <p>
-            Docente: <?= htmlspecialchars($cursoActivo['nombre_docente'] ?? 'Titular') ?> &bull;
-            Periodo: <?= htmlspecialchars($cursoActivo['nombre_periodo'] ?? 'Actual') ?>
+            Docente: <?= htmlspecialchars($cursoActivo['nombre_docente'] ?? 'Titular', ENT_QUOTES, 'UTF-8') ?>
           </p>
         </div>
 
@@ -110,24 +158,36 @@ $temasCurso      = $cursoActivo !== null
               <?php else: ?>
                 <?php foreach ($actividades as $act): ?>
                   <?php
-                  $idAct              = (int) $act['id_actividad'];
+                  $actividad          = $act;
+                  $idAct              = (int) $actividad['id_actividad'];
                   $entregaActiva      = Entrega::obtenerActivaPorAlumno($pdo, $idAct, $matriculaAlumno);
                   $calificacionActiva = ($entregaActiva !== null && $entregaActiva->entrega_id !== null)
                       ? Calificacion::obtenerPorEntrega($pdo, $entregaActiva->entrega_id)
                       : null;
+
+                  $partesFechaLimite = explode(' ', trim((string) ($actividad['fecha_limite'] ?? '')));
+                  $fechaLimpia       = $partesFechaLimite[0] ?? '';
+                  $horaLimpia        = $partesFechaLimite[1] ?? '';
                   ?>
                   <div class="ple-entrega-fila" style="grid-template-columns: 2.5fr 1.2fr 1fr auto;">
                     <div class="ple-entrega-alumno">
                       <span class="ple-entrega-alumno-nombre">
-                        <?= htmlspecialchars($act['titulo'] ?? 'Actividad', ENT_QUOTES, 'UTF-8') ?>
+                        <?= htmlspecialchars($actividad['titulo'] ?? 'Actividad', ENT_QUOTES, 'UTF-8') ?>
                       </span>
                       <span class="ple-entrega-alumno-matricula">
-                        Valor: <?= number_format((float) ($act['valor_porcentaje'] ?? 0), 0) ?>%
+                        Valor: <?= number_format((float) ($actividad['valor_porcentaje'] ?? 0), 0) ?>%
                       </span>
                     </div>
 
-                    <div class="ple-entrega-fecha">
-                      Fecha límite: <?= htmlspecialchars((string) ($act['fecha_limite'] ?? ''), ENT_QUOTES, 'UTF-8') ?>
+                    <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+                      <span class="ple-badge" style="gap: 0.35rem; display: inline-flex; align-items: center; padding: 0.25rem 0.6rem; border-radius: 9999px; background-color: #e0f2fe; color: #0284c7; font-size: 0.75rem; font-weight: 500;">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                        Fecha: <?= htmlspecialchars($fechaLimpia, ENT_QUOTES, 'UTF-8') ?>
+                      </span>
+                      <span class="ple-badge" style="gap: 0.35rem; display: inline-flex; align-items: center; padding: 0.25rem 0.6rem; border-radius: 9999px; background-color: #e0f2fe; color: #0284c7; font-size: 0.75rem; font-weight: 500;">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                        Hora: <?= htmlspecialchars($horaLimpia, ENT_QUOTES, 'UTF-8') ?>
+                      </span>
                     </div>
 
                     <div>

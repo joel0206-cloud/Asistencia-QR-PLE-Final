@@ -86,6 +86,41 @@ if ($accion === 'anular') {
 // ============================================================================
 // ACCIÓN 2: Subir y registrar entrega del alumno (RF6)
 // ============================================================================
+Actividad::asegurarEsquemaExtensiones($pdo);
+
+$tzPle       = new DateTimeZone('America/Mexico_City');
+$fechaActual = new DateTime('now', $tzPle);
+$fechaLimite = new DateTime((string) $actividad->fecha_limite, $tzPle);
+
+$stmtExt = $pdo->prepare(
+    'SELECT nueva_fecha_limite
+       FROM extensiones_tarea
+      WHERE id_tarea = :id_tarea
+        AND matricula_alumno = :matricula
+      LIMIT 1'
+);
+$stmtExt->execute([
+    ':id_tarea'  => $idActividad,
+    ':matricula' => $matriculaSesion,
+]);
+$filaExt = $stmtExt->fetch(PDO::FETCH_ASSOC);
+
+$tieneExtensionActiva = false;
+$fechaLimiteEvaluar   = (string) $actividad->fecha_limite;
+
+if ($filaExt && !empty($filaExt['nueva_fecha_limite'])) {
+    $fechaExtObj = new DateTime((string) $filaExt['nueva_fecha_limite'], $tzPle);
+    if ($fechaActual <= $fechaExtObj) {
+        $tieneExtensionActiva = true;
+        $fechaLimiteEvaluar   = (string) $filaExt['nueva_fecha_limite'];
+    }
+}
+
+if ($fechaActual > $fechaLimite && !$actividad->permite_entrega_tardia && !$tieneExtensionActiva) {
+    header('Location: ' . $urlRetorno . '&error=tiempo_expirado');
+    exit;
+}
+
 if (!isset($_FILES['archivo_entrega']) || $_FILES['archivo_entrega']['error'] !== UPLOAD_ERR_OK) {
     header('Location: ' . $urlRetorno . '&error=archivo_invalido');
     exit;
@@ -129,7 +164,7 @@ try {
         'archivos_ruta' => $rutaRelativa,
         'activo'        => 1,
     ]);
-    $nuevaEntrega->evaluarRetraso($actividad->fecha_limite);
+    $nuevaEntrega->evaluarRetraso($fechaLimiteEvaluar);
 
     if ($nuevaEntrega->adjuntarArchivo($pdo)) {
         header('Location: ' . $urlRetorno . '&exito=entrega_registrada');

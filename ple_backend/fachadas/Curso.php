@@ -239,6 +239,18 @@ class Curso implements ArrayAccess
     }
 
     /**
+     * Alias semántico para obtener únicamente los cursos activos asignados al docente.
+     *
+     * @param PDO $pdo Conexión activa
+     * @param string $numeroDocente Número identificador del docente en sesión
+     * @return array<int, self>
+     */
+    public static function obtenerCursosActivosPorDocente(PDO $pdo, string $numeroDocente): array
+    {
+        return self::obtenerPorDocente($pdo, $numeroDocente, true);
+    }
+
+    /**
      * Obtiene el curso activo en el que está inscrito un alumno por su matrícula.
      * Conecta `asignaciones_alumno` con `asignaciones_docente` a través de grupo y periodo.
      *

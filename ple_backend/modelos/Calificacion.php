@@ -284,6 +284,7 @@ class Calificacion
                 a.actividad_id,
                 a.titulo AS actividad_titulo,
                 a.ponderacion,
+                a.fecha_limite,
                 t.tema_id,
                 t.titulo AS tema_titulo,
                 t.orden AS tema_orden,

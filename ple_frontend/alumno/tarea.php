@@ -44,6 +44,65 @@ if ($actividad === null || !AlumnoPLE::estaInscritoEnCurso($pdo, $matriculaAlumn
   header('Location: index.php');
   exit;
 }
+
+// Formateo de fecha actual en español y datos del alumno para el Topbar
+$diasSemanaTopbar = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+$mesesTopbar      = ['', 'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+$diaNomTopbar     = $diasSemanaTopbar[(int) date('w')];
+$diaNumTopbar     = date('j');
+$mesNomTopbar     = $mesesTopbar[(int) date('n')];
+$anioTopbar       = date('Y');
+$fechaHoyEspPle   = "{$diaNomTopbar}, {$diaNumTopbar} de {$mesNomTopbar} de {$anioTopbar}";
+
+$partesNombreTopbar = array_filter([
+    $usuarioSesion['nombre'] ?? ($_SESSION['nombre'] ?? ''),
+    $usuarioSesion['apellido_paterno'] ?? ($_SESSION['apellido_paterno'] ?? ''),
+    $usuarioSesion['apellido_materno'] ?? ($_SESSION['apellido_materno'] ?? ''),
+], static fn($p): bool => is_string($p) && trim($p) !== '');
+
+$nombreCompletoRaw = !empty($partesNombreTopbar)
+    ? implode(' ', $partesNombreTopbar)
+    : (string) ($usuarioSesion['nombre_completo'] ?? 'ALUMNO');
+
+$nombreAlumnoTopbar    = mb_strtoupper(trim($nombreCompletoRaw), 'UTF-8');
+$inicialesAlumnoTopbar = (string) ($usuarioSesion['iniciales'] ?? 'AL');
+
+// TAREA 2: Separación de Fecha y Hora de la actividad
+$partesFechaLimite = explode(' ', trim((string) ($actividad['fecha_limite'] ?? '')));
+$fechaLimpia       = $partesFechaLimite[0] ?? '';
+$horaLimpia        = $partesFechaLimite[1] ?? '';
+
+// TAREA 4: Guardián de Bloqueo por Fecha Límite, Entrega Tardía y Extensión Individual
+$id_tarea             = (int) $actividad['actividad_id'];
+$permiteEntregaTardia = (int) ($actividad['permite_entrega_tardia'] ?? 0);
+$tzPle                = new DateTimeZone('America/Mexico_City');
+$fechaActual          = new DateTime('now', $tzPle);
+$fechaLimite          = new DateTime((string) $actividad['fecha_limite'], $tzPle);
+
+$stmtExtensionAlumno = $pdo->prepare(
+    'SELECT nueva_fecha_limite
+       FROM extensiones_tarea
+      WHERE id_tarea = :id_tarea
+        AND matricula_alumno = :matricula
+      LIMIT 1'
+);
+$stmtExtensionAlumno->execute([
+    ':id_tarea'  => $id_tarea,
+    ':matricula' => $matriculaAlumno,
+]);
+$filaExtension = $stmtExtensionAlumno->fetch(PDO::FETCH_ASSOC);
+
+$tieneExtensionActiva = false;
+if ($filaExtension && !empty($filaExtension['nueva_fecha_limite'])) {
+    $fechaLimiteExtension = new DateTime((string) $filaExtension['nueva_fecha_limite'], $tzPle);
+    if ($fechaActual <= $fechaLimiteExtension) {
+        $tieneExtensionActiva = true;
+    }
+}
+
+$entregaBloqueadaPorTiempo = ($fechaActual > $fechaLimite)
+    && ($permiteEntregaTardia === 0)
+    && !$tieneExtensionActiva;
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -63,7 +122,7 @@ if ($actividad === null || !AlumnoPLE::estaInscritoEnCurso($pdo, $matriculaAlumn
     <div class="ple-topbar-left">
       <button type="button" class="ple-menu-btn" aria-label="Alternar menú lateral">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round">
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <line x1="3" y1="12" x2="21" y2="12"></line>
           <line x1="3" y1="6" x2="21" y2="6"></line>
           <line x1="3" y1="18" x2="21" y2="18"></line>
@@ -76,9 +135,29 @@ if ($actividad === null || !AlumnoPLE::estaInscritoEnCurso($pdo, $matriculaAlumn
     </div>
 
     <div class="ple-topbar-right">
-      <div class="ple-avatar"
-        title="<?= htmlspecialchars((string) ($usuarioSesion['nombre_completo'] ?? 'Alumno'), ENT_QUOTES, 'UTF-8') ?>">
-        <?= htmlspecialchars((string) ($usuarioSesion['iniciales'] ?? 'AL'), ENT_QUOTES, 'UTF-8') ?>
+      <div class="ple-user-widget">
+        <!-- 1. Perfil del Alumno (Avatar + Rol + Nombre Completo) -->
+        <div class="ple-user-profile">
+          <div class="ple-avatar" aria-hidden="true">
+            <?= htmlspecialchars($inicialesAlumnoTopbar, ENT_QUOTES, 'UTF-8') ?>
+          </div>
+          <div class="ple-user-info">
+            <span class="ple-user-role">ALUMNO</span>
+            <span class="ple-user-name"><?= htmlspecialchars($nombreAlumnoTopbar, ENT_QUOTES, 'UTF-8') ?></span>
+          </div>
+        </div>
+
+        <!-- 2. Fecha Actual en Español -->
+        <div class="ple-user-date">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+          <span><?= htmlspecialchars($fechaHoyEspPle, ENT_QUOTES, 'UTF-8') ?></span>
+        </div>
       </div>
     </div>
   </header>
@@ -114,9 +193,23 @@ if ($actividad === null || !AlumnoPLE::estaInscritoEnCurso($pdo, $matriculaAlumn
                 Ponderación:
                 <strong><?= number_format((float) $actividad['ponderacion'], 0) ?>%</strong>
               </span>
-              <span class="ple-metrica-item">
-                Fecha límite:
-                <strong><?= htmlspecialchars($actividad['fecha_limite'], ENT_QUOTES, 'UTF-8') ?></strong>
+              <span class="ple-badge" style="gap: 0.35rem;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                  <line x1="16" y1="2" x2="16" y2="6"></line>
+                  <line x1="8" y1="2" x2="8" y2="6"></line>
+                  <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+                Fecha: <?= htmlspecialchars($fechaLimpia, ENT_QUOTES, 'UTF-8') ?>
+              </span>
+              <span class="ple-badge" style="gap: 0.35rem;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+                Hora: <?= htmlspecialchars($horaLimpia, ENT_QUOTES, 'UTF-8') ?>
               </span>
             </div>
 
@@ -142,21 +235,26 @@ if ($actividad === null || !AlumnoPLE::estaInscritoEnCurso($pdo, $matriculaAlumn
               <?php else: ?>
                 <?php foreach ($materiales as $material): ?>
                   <?php
-                  $extRaw = strtolower(trim((string) ($material['tipo_archivo'] ?: pathinfo((string) $material['nombre_archivo'], PATHINFO_EXTENSION))));
-                  $esPdf  = ($extRaw === 'pdf');
+                  $extension = strtolower(trim((string) ($material['tipo_archivo'] ?: pathinfo((string) $material['nombre_archivo'], PATHINFO_EXTENSION))));
+                  $esPdf      = ($extension === 'pdf');
                   $claseIcono = $esPdf ? 'ple-icono-pdf' : 'ple-icono-word';
-                  $etiquetaTipo = match ($extRaw) {
-                    'pdf'         => 'PDF • Descargar recurso',
-                    'doc', 'docx' => 'Documento Word • Descargar recurso',
-                    'ppt', 'pptx' => 'Presentación PPT • Descargar recurso',
-                    'xls', 'xlsx' => 'Hoja de Cálculo • Descargar recurso',
-                    default       => strtoupper($extRaw !== '' ? $extRaw : 'ARCHIVO') . ' • Descargar recurso',
+                  $etiquetaTipo = match ($extension) {
+                    'pdf'                => 'PDF • Previsualizar recurso',
+                    'jpg', 'jpeg', 'png' => 'Imagen • Previsualizar recurso',
+                    'doc', 'docx'        => 'Documento Word • Ver recurso',
+                    'ppt', 'pptx'        => 'Presentación PPT • Ver recurso',
+                    'xls', 'xlsx'        => 'Hoja de Cálculo • Ver recurso',
+                    default              => strtoupper($extension !== '' ? $extension : 'ARCHIVO') . ' • Ver recurso',
                   };
-                  $urlDescarga = '../../' . ltrim((string) $material['ruta'], '/');
+                  $rutaArchivo = !empty($material['ruta'])
+                    ? '../../' . ltrim((string) $material['ruta'], '/')
+                    : '';
                   ?>
-                  <a href="<?= htmlspecialchars($urlDescarga, ENT_QUOTES, 'UTF-8') ?>"
-                    download="<?= htmlspecialchars((string) $material['nombre_archivo'], ENT_QUOTES, 'UTF-8') ?>"
-                    class="ple-material-item ple-material-link">
+                  <a href="#"
+                    class="ple-material-item ple-material-link btn-previsualizar"
+                    data-url="<?= htmlspecialchars($rutaArchivo, ENT_QUOTES, 'UTF-8') ?>"
+                    data-tipo="<?= htmlspecialchars($extension, ENT_QUOTES, 'UTF-8') ?>"
+                    data-nombre="<?= htmlspecialchars((string) $material['nombre_archivo'], ENT_QUOTES, 'UTF-8') ?>">
                     <div class="ple-material-icono <?= $claseIcono ?>" aria-hidden="true">
                       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -195,33 +293,53 @@ if ($actividad === null || !AlumnoPLE::estaInscritoEnCurso($pdo, $matriculaAlumn
             </div>
 
             <?php if (!$yaEntregado): ?>
-              <!-- ESTADO A: "No entregado" (Input file + Botón primario "Marcar como Completado / Entregar") -->
-              <form
-                action="../../ple_backend/controladores/EntregaControlador.php?accion=entregar&amp;id_actividad=<?= (int) $actividad['actividad_id'] ?>"
-                method="POST" enctype="multipart/form-data"
-                style="display: flex; flex-direction: column; gap: 1rem;">
-                <label for="archivo_entrega" class="ple-file-dropzone">
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0284c7"
-                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                    <polyline points="17 8 12 3 7 8"></polyline>
-                    <line x1="12" y1="3" x2="12" y2="15"></line>
-                  </svg>
-                  <span>Adjuntar archivo de tu tarea</span>
-                  <input type="file" id="archivo_entrega" name="archivo_entrega"
-                    accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.png,.jpg,.jpeg,.zip" required
-                    class="ple-file-input">
-                </label>
+              <?php if ($entregaBloqueadaPorTiempo): ?>
+                <!-- Guardián de Bloqueo: Tiempo expirado sin entrega tardía ni extensión activa -->
+                <div class="ple-alert ple-alert-danger">El tiempo de entrega ha expirado y esta actividad no admite entregas fuera de tiempo.</div>
+              <?php else: ?>
+                <!-- ESTADO A: "No entregado" (Input file + Botón primario "Marcar como Completado / Entregar") -->
+                <form id="formEntregarTareaAlumno"
+                  action="../../ple_backend/controladores/EntregaControlador.php?accion=entregar&amp;id_actividad=<?= (int) $actividad['actividad_id'] ?>"
+                  method="POST" enctype="multipart/form-data" novalidate data-validar-ple
+                  style="display: flex; flex-direction: column; gap: 1rem;">
+                  <div class="ple-form-group" style="margin-bottom: 0;">
+                    <label for="archivo_entrega" class="ple-file-dropzone">
+                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0284c7"
+                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="17 8 12 3 7 8"></polyline>
+                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                      </svg>
+                      <span>Adjuntar archivo de tu tarea</span>
+                      <input type="file" id="archivo_entrega" name="archivo_entrega"
+                        accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.png,.jpg,.jpeg,.zip"
+                        data-validar="requerido" class="ple-file-input">
+                    </label>
+                    <div class="ple-error-msg"></div>
+                  </div>
 
-                <button type="submit" class="ple-btn-aula ple-btn-submit"
-                  style="width: 100%; justify-content: center; padding: 0.65rem 1rem;">
-                  Marcar como Completado / Entregar
-                </button>
-              </form>
+                  <button type="submit" class="ple-btn-aula ple-btn-submit"
+                    style="width: 100%; justify-content: center; padding: 0.65rem 1rem;">
+                    Marcar como Completado / Entregar
+                  </button>
+                </form>
+              <?php endif; ?>
             <?php else: ?>
-              <!-- Archivo subido por el alumno -->
-              <div class="ple-material-item">
-                <div class="ple-material-icono ple-icono-word" aria-hidden="true">
+              <?php
+              $nombreEntregaAlumno = (string) ($entrega['nombre_archivo'] ?? 'Archivo entregado');
+              $rutaEntregaAlumno   = !empty($entrega['archivos_ruta'])
+                ? '../../' . ltrim((string) $entrega['archivos_ruta'], '/')
+                : '';
+              $extEntregaAlumno    = strtolower(pathinfo($nombreEntregaAlumno, PATHINFO_EXTENSION));
+              $claseIconoEntrega   = ($extEntregaAlumno === 'pdf') ? 'ple-icono-pdf' : 'ple-icono-word';
+              ?>
+              <!-- Archivo subido por el alumno (con soporte de previsualización en modal) -->
+              <a href="#"
+                class="ple-material-item ple-material-link btn-previsualizar"
+                data-url="<?= htmlspecialchars($rutaEntregaAlumno, ENT_QUOTES, 'UTF-8') ?>"
+                data-tipo="<?= htmlspecialchars($extEntregaAlumno, ENT_QUOTES, 'UTF-8') ?>"
+                data-nombre="<?= htmlspecialchars($nombreEntregaAlumno, ENT_QUOTES, 'UTF-8') ?>">
+                <div class="ple-material-icono <?= $claseIconoEntrega ?>" aria-hidden="true">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
@@ -231,15 +349,15 @@ if ($actividad === null || !AlumnoPLE::estaInscritoEnCurso($pdo, $matriculaAlumn
                 </div>
                 <div class="ple-material-info">
                   <p class="ple-material-nombre"
-                    title="<?= htmlspecialchars((string) ($entrega['nombre_archivo'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
-                    <?= htmlspecialchars((string) ($entrega['nombre_archivo'] ?? 'Archivo entregado'), ENT_QUOTES, 'UTF-8') ?>
+                    title="<?= htmlspecialchars($nombreEntregaAlumno, ENT_QUOTES, 'UTF-8') ?>">
+                    <?= htmlspecialchars($nombreEntregaAlumno, ENT_QUOTES, 'UTF-8') ?>
                   </p>
                   <p class="ple-material-tipo">
                     Enviado:
                     <?= htmlspecialchars((string) ($entrega['fecha_entrega'] ?? ''), ENT_QUOTES, 'UTF-8') ?>
                   </p>
                 </div>
-              </div>
+              </a>
 
               <?php if ($yaCalificado && $calificacion !== null): ?>
                 <!-- ESTADO C: "Calificado" (Reemplaza el botón de "Anular entrega" por la calificación y retroalimentación del docente) -->
@@ -280,6 +398,48 @@ if ($actividad === null || !AlumnoPLE::estaInscritoEnCurso($pdo, $matriculaAlumn
     </main>
   </div>
 
+  <!-- =====================================================================
+       TAREA 3: Modal Global de Previsualización de Archivos (#modalPreviewAlumno)
+       ===================================================================== -->
+  <div class="ple-modal-overlay" id="modalPreviewAlumno" role="dialog" aria-modal="true" aria-labelledby="tituloModalPreview">
+    <div class="ple-modal" style="max-width: 960px; width: 95%; height: 85vh; display: flex; flex-direction: column; padding: 1.25rem;">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding-bottom: 0.85rem; border-bottom: 1px solid #e2e8f0; margin-bottom: 0.85rem;">
+        <h3 id="tituloModalPreview" class="ple-modal-title" style="margin: 0; font-size: 1.05rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+          Previsualización de archivo
+        </h3>
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+          <a id="btnDescargarModalPreview" href="#" download class="ple-btn-primary" style="padding: 0.4rem 0.85rem; text-decoration: none; font-size: 0.9rem; display: flex; align-items: center; gap: 0.3rem;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+            Descargar
+          </a>
+          <button type="button" id="btnCerrarModalPreview" class="ple-btn-secondary" style="padding: 0.4rem 0.85rem;">
+            Cerrar &times;
+          </button>
+        </div>
+      </div>
+
+      <div class="ple-calificar-visor" style="flex: 1; width: 100%; height: 100%; min-height: 0; display: flex; flex-direction: column;">
+        <iframe id="iframePreview" class="ple-preview-iframe" src="about:blank" title="Vista previa del archivo" style="width: 100%; height: 100%; border: none; flex: 1;"></iframe>
+
+        <div id="boxDescargaPreview" class="ple-preview-descarga-box" style="display: none;">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="12" y1="18" x2="12" y2="12"></line>
+            <polyline points="9 15 12 18 15 15"></polyline>
+          </svg>
+          <p id="msgFormatoNoSoportado" style="margin: 0; color: #334155; font-size: 0.95rem; font-weight: 600;">
+            Este formato de archivo no admite vista previa integrada en el navegador.
+          </p>
+          <a id="btnDescargaAlternativaPreview" href="#" download class="ple-btn-aula" style="margin-top: 0.5rem;">
+            Descargar archivo
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     const menuBtn = document.querySelector('.ple-menu-btn');
     const sidebar = document.querySelector('.ple-sidebar');
@@ -301,7 +461,88 @@ if ($actividad === null || !AlumnoPLE::estaInscritoEnCurso($pdo, $matriculaAlumn
         overlay.classList.remove('open');
       });
     }
+
+    // TAREA 3: Lógica Vanilla JS para Previsualización de Archivos (.btn-previsualizar)
+    const modalPreviewAlumno = document.getElementById('modalPreviewAlumno');
+    const iframePreview = document.getElementById('iframePreview');
+    const boxDescargaPreview = document.getElementById('boxDescargaPreview');
+    const btnDescargaAlternativa = document.getElementById('btnDescargaAlternativaPreview');
+    const btnDescargarModalPreview = document.getElementById('btnDescargarModalPreview');
+    const tituloModalPreview = document.getElementById('tituloModalPreview');
+    const btnCerrarModalPreview = document.getElementById('btnCerrarModalPreview');
+    const botonesPrevisualizar = document.querySelectorAll('.btn-previsualizar');
+
+    function cerrarModalPreviewAlumno() {
+      if (!modalPreviewAlumno) return;
+      modalPreviewAlumno.classList.remove('active');
+      if (iframePreview) {
+        iframePreview.src = 'about:blank';
+      }
+      if (btnDescargarModalPreview) {
+        btnDescargarModalPreview.href = '#';
+      }
+    }
+
+    botonesPrevisualizar.forEach((boton) => {
+      boton.addEventListener('click', (e) => {
+        e.preventDefault();
+
+        const url = (boton.getAttribute('data-url') || '').trim();
+        const tipo = (boton.getAttribute('data-tipo') || '').trim().toLowerCase().replace(/^\./, '');
+        const nombre = (boton.getAttribute('data-nombre') || 'Vista previa del archivo').trim();
+
+        if (!url || !modalPreviewAlumno) {
+          return;
+        }
+
+        if (btnDescargarModalPreview) {
+          btnDescargarModalPreview.href = url;
+          btnDescargarModalPreview.setAttribute('download', nombre);
+        }
+
+        if (tituloModalPreview) {
+          tituloModalPreview.textContent = nombre;
+        }
+
+        const formatosPrevisualizables = ['pdf', 'jpg', 'jpeg', 'png'];
+
+        if (formatosPrevisualizables.includes(tipo)) {
+          if (boxDescargaPreview) boxDescargaPreview.style.display = 'none';
+          if (iframePreview) {
+            iframePreview.style.display = 'block';
+            iframePreview.src = url;
+          }
+          modalPreviewAlumno.classList.add('active');
+        } else {
+          if (iframePreview) {
+            iframePreview.src = 'about:blank';
+            iframePreview.style.display = 'none';
+          }
+          if (btnDescargaAlternativa) {
+            btnDescargaAlternativa.href = url;
+            btnDescargaAlternativa.setAttribute('download', nombre);
+          }
+          if (boxDescargaPreview) {
+            boxDescargaPreview.style.display = 'flex';
+          }
+          modalPreviewAlumno.classList.add('active');
+        }
+      });
+    });
+
+    if (btnCerrarModalPreview) {
+      btnCerrarModalPreview.addEventListener('click', cerrarModalPreviewAlumno);
+    }
+
+    if (modalPreviewAlumno) {
+      modalPreviewAlumno.addEventListener('click', (e) => {
+        if (e.target === modalPreviewAlumno) {
+          cerrarModalPreviewAlumno();
+        }
+      });
+    }
   </script>
+  <script src="../assets/js/ple_validaciones.js"></script>
 </body>
 
 </html>

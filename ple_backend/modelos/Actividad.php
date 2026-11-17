@@ -28,7 +28,45 @@ class Actividad implements ArrayAccess
     public float $ponderacion = 0.0;
     public string $fecha_publicacion = '';
     public string $fecha_limite = '';
+    public bool $permite_entrega_tardia = false;
     public bool $activo = true;
+
+    private static bool $esquemaVerificado = false;
+
+    /**
+     * Garantiza de forma idempotente que la columna `permite_entrega_tardia` y la tabla
+     * `extensiones_tarea` existan en la base de datos activa.
+     */
+    public static function asegurarEsquemaExtensiones(PDO $pdo): void
+    {
+        if (self::$esquemaVerificado) {
+            return;
+        }
+        self::$esquemaVerificado = true;
+
+        try {
+            $stmtCol = $pdo->query("SHOW COLUMNS FROM `actividades` LIKE 'permite_entrega_tardia'");
+            if ($stmtCol && $stmtCol->fetch() === false) {
+                $pdo->exec(
+                    "ALTER TABLE `actividades` ADD COLUMN `permite_entrega_tardia` TINYINT(1) NOT NULL DEFAULT 0 AFTER `fecha_limite`"
+                );
+            }
+
+            $pdo->exec("
+                CREATE TABLE IF NOT EXISTS `extensiones_tarea` (
+                    `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+                    `id_tarea` INT UNSIGNED NOT NULL,
+                    `matricula_alumno` VARCHAR(30) COLLATE utf8mb4_unicode_ci NOT NULL,
+                    `nueva_fecha_limite` DATETIME NOT NULL,
+                    PRIMARY KEY (`id`),
+                    UNIQUE KEY `uq_extension_tarea_alumno` (`id_tarea`, `matricula_alumno`),
+                    KEY `idx_extension_matricula` (`matricula_alumno`)
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+            ");
+        } catch (Throwable $e) {
+            error_log('[PLE Actividad::asegurarEsquemaExtensiones] ' . $e->getMessage());
+        }
+    }
 
     /**
      * Constructor con hidratación opcional.
@@ -47,16 +85,17 @@ class Actividad implements ArrayAccess
             ? (int) $datos['actividad_id']
             : null;
 
-        $this->tema_id           = (int) ($datos['tema_id'] ?? 0);
-        $this->titulo            = trim((string) ($datos['titulo'] ?? ''));
-        $this->descripcion       = isset($datos['descripcion'])
+        $this->tema_id                = (int) ($datos['tema_id'] ?? 0);
+        $this->titulo                 = trim((string) ($datos['titulo'] ?? ''));
+        $this->descripcion            = isset($datos['descripcion'])
             ? trim((string) $datos['descripcion'])
             : null;
-        $this->tipo              = trim((string) ($datos['tipo'] ?? ''));
-        $this->ponderacion       = (float) ($datos['ponderacion'] ?? 0.0);
-        $this->fecha_publicacion = (string) ($datos['fecha_publicacion'] ?? '');
-        $this->fecha_limite      = (string) ($datos['fecha_limite'] ?? '');
-        $this->activo            = isset($datos['activo'])
+        $this->tipo                   = trim((string) ($datos['tipo'] ?? ''));
+        $this->ponderacion            = (float) ($datos['ponderacion'] ?? 0.0);
+        $this->fecha_publicacion      = (string) ($datos['fecha_publicacion'] ?? '');
+        $this->fecha_limite           = (string) ($datos['fecha_limite'] ?? '');
+        $this->permite_entrega_tardia = !empty($datos['permite_entrega_tardia']);
+        $this->activo                 = isset($datos['activo'])
             ? (bool) (int) $datos['activo']
             : true;
     }
@@ -75,6 +114,8 @@ class Actividad implements ArrayAccess
      */
     public function guardar(PDO $pdo): bool
     {
+        self::asegurarEsquemaExtensiones($pdo);
+
         if ($this->actividad_id === null) {
             $fechaPublicacion = trim($this->fecha_publicacion) !== ''
                 ? trim($this->fecha_publicacion)
@@ -89,6 +130,7 @@ class Actividad implements ArrayAccess
                     ponderacion,
                     fecha_publicacion,
                     fecha_limite,
+                    permite_entrega_tardia,
                     activo
                 ) VALUES (
                     :tema_id,
@@ -98,20 +140,22 @@ class Actividad implements ArrayAccess
                     :ponderacion,
                     :fecha_publicacion,
                     :fecha_limite,
+                    :permite_entrega_tardia,
                     :activo
                 )
             ";
 
             $stmt = $pdo->prepare($sql);
             $exito = $stmt->execute([
-                ':tema_id'           => $this->tema_id,
-                ':titulo'            => trim($this->titulo),
-                ':descripcion'       => $this->descripcion !== null ? trim($this->descripcion) : null,
-                ':tipo'              => trim($this->tipo),
-                ':ponderacion'       => $this->ponderacion,
-                ':fecha_publicacion' => $fechaPublicacion,
-                ':fecha_limite'      => trim($this->fecha_limite),
-                ':activo'            => $this->activo ? 1 : 0,
+                ':tema_id'                => $this->tema_id,
+                ':titulo'                 => trim($this->titulo),
+                ':descripcion'            => $this->descripcion !== null ? trim($this->descripcion) : null,
+                ':tipo'                   => trim($this->tipo),
+                ':ponderacion'            => $this->ponderacion,
+                ':fecha_publicacion'      => $fechaPublicacion,
+                ':fecha_limite'           => trim($this->fecha_limite),
+                ':permite_entrega_tardia' => $this->permite_entrega_tardia ? 1 : 0,
+                ':activo'                 => $this->activo ? 1 : 0,
             ]);
 
             if ($exito) {
@@ -124,26 +168,28 @@ class Actividad implements ArrayAccess
 
         $sql = "
             UPDATE actividades
-               SET tema_id      = :tema_id,
-                   titulo       = :titulo,
-                   descripcion  = :descripcion,
-                   tipo         = :tipo,
-                   ponderacion  = :ponderacion,
-                   fecha_limite = :fecha_limite,
-                   activo       = :activo
+               SET tema_id                = :tema_id,
+                   titulo                 = :titulo,
+                   descripcion            = :descripcion,
+                   tipo                   = :tipo,
+                   ponderacion            = :ponderacion,
+                   fecha_limite           = :fecha_limite,
+                   permite_entrega_tardia = :permite_entrega_tardia,
+                   activo                 = :activo
              WHERE actividad_id = :actividad_id
         ";
 
         $stmt = $pdo->prepare($sql);
         return $stmt->execute([
-            ':tema_id'      => $this->tema_id,
-            ':titulo'       => trim($this->titulo),
-            ':descripcion'  => $this->descripcion !== null ? trim($this->descripcion) : null,
-            ':tipo'         => trim($this->tipo),
-            ':ponderacion'  => $this->ponderacion,
-            ':fecha_limite' => trim($this->fecha_limite),
-            ':activo'       => $this->activo ? 1 : 0,
-            ':actividad_id' => $this->actividad_id,
+            ':tema_id'                => $this->tema_id,
+            ':titulo'                 => trim($this->titulo),
+            ':descripcion'            => $this->descripcion !== null ? trim($this->descripcion) : null,
+            ':tipo'                   => trim($this->tipo),
+            ':ponderacion'            => $this->ponderacion,
+            ':fecha_limite'           => trim($this->fecha_limite),
+            ':permite_entrega_tardia' => $this->permite_entrega_tardia ? 1 : 0,
+            ':activo'                 => $this->activo ? 1 : 0,
+            ':actividad_id'           => $this->actividad_id,
         ]);
     }
 
@@ -238,6 +284,19 @@ class Actividad implements ArrayAccess
     }
 
     /**
+     * Reactiva una actividad previamente desactivada (`activo = 1`).
+     */
+    public static function reactivarPorId(PDO $pdo, int $actividadId): bool
+    {
+        if ($actividadId <= 0) {
+            return false;
+        }
+
+        $stmt = $pdo->prepare('UPDATE actividades SET activo = 1 WHERE actividad_id = :id');
+        return $stmt->execute([':id' => $actividadId]);
+    }
+
+    /**
      * Actualiza exclusivamente la `fecha_limite` de una actividad existente en la
      * base de datos y sincroniza la propiedad en memoria (`+ habilitarProrroga() : boolean`).
      *
@@ -285,6 +344,8 @@ class Actividad implements ArrayAccess
      */
     public static function obtenerPorTema(PDO $pdo, int $temaId): array
     {
+        self::asegurarEsquemaExtensiones($pdo);
+
         $sql = "
             SELECT 
                 actividad_id,
@@ -295,6 +356,7 @@ class Actividad implements ArrayAccess
                 ponderacion,
                 fecha_publicacion,
                 fecha_limite,
+                permite_entrega_tardia,
                 activo
             FROM actividades
             WHERE tema_id = :tema_id
@@ -322,6 +384,8 @@ class Actividad implements ArrayAccess
      */
     public static function obtenerPorId(PDO $pdo, int $actividadId, bool $soloActiva = true): ?self
     {
+        self::asegurarEsquemaExtensiones($pdo);
+
         $sql = "
             SELECT 
                 actividad_id,
@@ -332,6 +396,7 @@ class Actividad implements ArrayAccess
                 ponderacion,
                 fecha_publicacion,
                 fecha_limite,
+                permite_entrega_tardia,
                 activo
             FROM actividades
             WHERE actividad_id = :actividad_id
@@ -376,6 +441,8 @@ class Actividad implements ArrayAccess
         int $actividadId,
         string|int $alumnoId
     ): array {
+        self::asegurarEsquemaExtensiones($pdo);
+
         $resultado = [
             'actividad'    => null,
             'materiales'   => [],
@@ -401,6 +468,7 @@ class Actividad implements ArrayAccess
                 a.ponderacion,
                 a.fecha_publicacion,
                 a.fecha_limite,
+                a.permite_entrega_tardia,
                 t.id_asignacion_docente AS curso_id,
                 t.titulo AS tema_titulo,
                 m.material_id,
@@ -430,16 +498,17 @@ class Actividad implements ArrayAccess
 
         $primera = $filas[0];
         $resultado['actividad'] = [
-            'actividad_id'      => (int) $primera['actividad_id'],
-            'tema_id'           => (int) $primera['tema_id'],
-            'curso_id'          => (int) $primera['curso_id'],
-            'tema_titulo'       => (string) $primera['tema_titulo'],
-            'titulo'            => (string) $primera['actividad_titulo'],
-            'descripcion'       => (string) ($primera['actividad_descripcion'] ?? ''),
-            'tipo'              => (string) ($primera['actividad_tipo'] ?? 'Tarea'),
-            'ponderacion'       => (float) $primera['ponderacion'],
-            'fecha_publicacion' => (string) $primera['fecha_publicacion'],
-            'fecha_limite'      => (string) $primera['fecha_limite'],
+            'actividad_id'           => (int) $primera['actividad_id'],
+            'tema_id'                => (int) $primera['tema_id'],
+            'curso_id'               => (int) $primera['curso_id'],
+            'tema_titulo'            => (string) $primera['tema_titulo'],
+            'titulo'                 => (string) $primera['actividad_titulo'],
+            'descripcion'            => (string) ($primera['actividad_descripcion'] ?? ''),
+            'tipo'                   => (string) ($primera['actividad_tipo'] ?? 'Tarea'),
+            'ponderacion'            => (float) $primera['ponderacion'],
+            'fecha_publicacion'      => (string) $primera['fecha_publicacion'],
+            'fecha_limite'           => (string) $primera['fecha_limite'],
+            'permite_entrega_tardia' => (int) ($primera['permite_entrega_tardia'] ?? 0),
         ];
 
         foreach ($filas as $fila) {
@@ -532,6 +601,7 @@ class Actividad implements ArrayAccess
             'valor_porcentaje', 'ponderacion'   => $this->ponderacion,
             'fecha_publicacion'                 => $this->fecha_publicacion,
             'fecha_limite'                      => $this->fecha_limite,
+            'permite_entrega_tardia'            => $this->permite_entrega_tardia ? 1 : 0,
             'activo'                            => $this->activo,
             default                             => null,
         };

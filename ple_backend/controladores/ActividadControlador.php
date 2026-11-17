@@ -5,7 +5,8 @@
  *
  * Responsabilidad: Recibir y procesar los formularios POST de los modales de
  * Actividades (`crear`, `editar` y `eliminar` por baja lógica) desde
- * `ple_frontend/docente/aula.php`, validando la sesión del servidor.
+ * `ple_frontend/docente/aula.php`, validando la sesión del servidor y que la
+ * suma de ponderaciones por unidad nunca exceda el 100%.
  */
 
 declare(strict_types=1);
@@ -36,23 +37,54 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ? str_replace('T', ' ', $fechaLimiteRaw) . (strlen($fechaLimiteRaw) === 16 ? ':00' : '')
                 : (new DateTimeImmutable('+7 days', new DateTimeZone('America/Mexico_City')))->format('Y-m-d H:i:s');
 
-            if ($idTema && $idTema > 0 && $titulo !== '') {
+            if ($idTema && $idTema > 0 && $titulo !== '' && $ponderacion > 0) {
                 $temaObj = Tema::obtenerPorId($pdo, $idTema);
 
                 if (
                     $temaObj !== null
                     && Curso::perteneceADocente($pdo, $temaObj->id_asignacion_docente, $numeroDocente)
                 ) {
-                    $actividad = new Actividad([
-                        'tema_id'      => $idTema,
-                        'titulo'       => $titulo,
-                        'descripcion'  => $descripcion !== '' ? $descripcion : null,
-                        'tipo'         => $tipo !== '' ? $tipo : 'Tarea',
-                        'ponderacion'  => $ponderacion,
-                        'fecha_limite' => $fechaLimite,
-                    ]);
-                    $actividad->guardar($pdo);
                     $idCurso = $temaObj->id_asignacion_docente;
+
+                    try {
+                        $pdo->beginTransaction();
+
+                        // TAREA 2: Validación defensiva de suma de ponderación por unidad (<= 100%)
+                        $stmtSuma = $pdo->prepare(
+                            'SELECT COALESCE(SUM(ponderacion), 0) FROM actividades WHERE tema_id = :id_tema AND activo = 1 FOR UPDATE'
+                        );
+                        $stmtSuma->execute([':id_tema' => $idTema]);
+                        $sumaActual = (float) $stmtSuma->fetchColumn();
+
+                        if (($sumaActual + $ponderacion) > 100.0) {
+                            throw new RuntimeException(
+                                sprintf('La ponderación total de la unidad (%.2f%%) excede el límite máximo del 100%%.', $sumaActual + $ponderacion)
+                            );
+                        }
+
+                        $permiteEntregaTardia = isset($_POST['permite_entrega_tardia'])
+                            && (int) $_POST['permite_entrega_tardia'] === 1;
+
+                        $actividad = new Actividad([
+                            'tema_id'                => $idTema,
+                            'titulo'                 => $titulo,
+                            'descripcion'            => $descripcion !== '' ? $descripcion : null,
+                            'tipo'                   => $tipo !== '' ? $tipo : 'Tarea',
+                            'ponderacion'            => $ponderacion,
+                            'fecha_limite'           => $fechaLimite,
+                            'permite_entrega_tardia' => $permiteEntregaTardia,
+                        ]);
+                        $actividad->guardar($pdo);
+
+                        $pdo->commit();
+                    } catch (Throwable $e) {
+                        if ($pdo->inTransaction()) {
+                            $pdo->rollBack();
+                        }
+                        error_log('[PLE ActividadControlador::crear] ' . $e->getMessage());
+                        header('Location: ../../ple_frontend/docente/aula.php?id=' . $idCurso . '&error=ponderacion_excedida');
+                        exit;
+                    }
                 }
             }
             break;
@@ -71,25 +103,59 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $temaObj !== null
                         && Curso::perteneceADocente($pdo, $temaObj->id_asignacion_docente, $numeroDocente)
                     ) {
-                        $tituloNuevo     = trim((string) ($_POST['titulo'] ?? ''));
-                        $descNueva       = trim((string) ($_POST['descripcion'] ?? ''));
+                        $idCurso          = $temaObj->id_asignacion_docente;
+                        $tituloNuevo      = trim((string) ($_POST['titulo'] ?? ''));
+                        $descNueva        = trim((string) ($_POST['descripcion'] ?? ''));
                         $ponderacionNueva = (float) ($_POST['ponderacion'] ?? $actividadObj->ponderacion);
-                        $fechaRaw        = trim((string) ($_POST['fecha_limite'] ?? ''));
+                        $fechaRaw         = trim((string) ($_POST['fecha_limite'] ?? ''));
 
-                        if ($tituloNuevo !== '') {
-                            $actividadObj->titulo      = $tituloNuevo;
-                            $actividadObj->descripcion = $descNueva !== '' ? $descNueva : null;
-                            $actividadObj->ponderacion = $ponderacionNueva;
+                        if ($tituloNuevo !== '' && $ponderacionNueva > 0) {
+                            try {
+                                $pdo->beginTransaction();
 
-                            if ($fechaRaw !== '') {
-                                $actividadObj->fecha_limite = str_replace('T', ' ', $fechaRaw)
-                                    . (strlen($fechaRaw) === 16 ? ':00' : '');
+                                // TAREA 2: Validación defensiva de suma de ponderación excluyendo la tarea actual
+                                $stmtSuma = $pdo->prepare(
+                                    'SELECT COALESCE(SUM(ponderacion), 0)
+                                       FROM actividades
+                                      WHERE tema_id = :id_tema
+                                        AND actividad_id != :id_actividad
+                                        AND activo = 1
+                                      FOR UPDATE'
+                                );
+                                $stmtSuma->execute([
+                                    ':id_tema'      => $actividadObj->tema_id,
+                                    ':id_actividad' => $idActividad,
+                                ]);
+                                $sumaOtros = (float) $stmtSuma->fetchColumn();
+
+                                if (($sumaOtros + $ponderacionNueva) > 100.0) {
+                                    throw new RuntimeException(
+                                        sprintf('La ponderación total de la unidad (%.2f%%) excede el límite máximo del 100%%.', $sumaOtros + $ponderacionNueva)
+                                    );
+                                }
+
+                                $actividadObj->titulo                 = $tituloNuevo;
+                                $actividadObj->descripcion            = $descNueva !== '' ? $descNueva : null;
+                                $actividadObj->ponderacion            = $ponderacionNueva;
+                                $actividadObj->permite_entrega_tardia = isset($_POST['permite_entrega_tardia'])
+                                    && (int) $_POST['permite_entrega_tardia'] === 1;
+
+                                if ($fechaRaw !== '') {
+                                    $actividadObj->fecha_limite = str_replace('T', ' ', $fechaRaw)
+                                        . (strlen($fechaRaw) === 16 ? ':00' : '');
+                                }
+
+                                $actividadObj->editarActividad($pdo);
+                                $pdo->commit();
+                            } catch (Throwable $e) {
+                                if ($pdo->inTransaction()) {
+                                    $pdo->rollBack();
+                                }
+                                error_log('[PLE ActividadControlador::editar] ' . $e->getMessage());
+                                header('Location: ../../ple_frontend/docente/aula.php?id=' . $idCurso . '&error=ponderacion_excedida');
+                                exit;
                             }
-
-                            $actividadObj->editarActividad($pdo);
                         }
-
-                        $idCurso = $temaObj->id_asignacion_docente;
                     }
                 }
             }
@@ -111,6 +177,91 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     ) {
                         $actividadObj->desactivarActividad($pdo, $idActividad);
                         $idCurso = $temaObj->id_asignacion_docente;
+                    }
+                }
+            }
+            break;
+
+        case 'reactivar':
+            $idActividad = filter_input(INPUT_GET, 'id_actividad', FILTER_VALIDATE_INT)
+                ?: filter_input(INPUT_POST, 'id_actividad', FILTER_VALIDATE_INT);
+
+            if ($idActividad && $idActividad > 0) {
+                $actividadObj = Actividad::obtenerPorId($pdo, $idActividad, false);
+
+                if ($actividadObj !== null) {
+                    $temaObj = Tema::obtenerPorId($pdo, $actividadObj->tema_id, false);
+
+                    if (
+                        $temaObj !== null
+                        && Curso::perteneceADocente($pdo, $temaObj->id_asignacion_docente, $numeroDocente)
+                    ) {
+                        $idCurso = $temaObj->id_asignacion_docente;
+
+                        try {
+                            $pdo->beginTransaction();
+
+                            $stmtSuma = $pdo->prepare(
+                                'SELECT COALESCE(SUM(ponderacion), 0) FROM actividades WHERE tema_id = :id_tema AND activo = 1 FOR UPDATE'
+                            );
+                            $stmtSuma->execute([':id_tema' => $actividadObj->tema_id]);
+                            $sumaActual = (float) $stmtSuma->fetchColumn();
+
+                            if (($sumaActual + $actividadObj->ponderacion) > 100.0) {
+                                throw new RuntimeException('Reactivar esta tarea excedería el 100% de ponderación de la unidad.');
+                            }
+
+                            Actividad::reactivarPorId($pdo, $idActividad);
+                            $pdo->commit();
+                        } catch (Throwable $e) {
+                            if ($pdo->inTransaction()) {
+                                $pdo->rollBack();
+                            }
+                            error_log('[PLE ActividadControlador::reactivar] ' . $e->getMessage());
+                            header('Location: ../../ple_frontend/docente/aula.php?id=' . $idCurso . '&error=ponderacion_excedida');
+                            exit;
+                        }
+                    }
+                }
+            }
+            break;
+
+        case 'extender_tiempo':
+        case 'otorgar_extension':
+            Actividad::asegurarEsquemaExtensiones($pdo);
+
+            $idTarea = filter_input(INPUT_GET, 'id_tarea', FILTER_VALIDATE_INT)
+                ?: filter_input(INPUT_POST, 'id_tarea', FILTER_VALIDATE_INT)
+                ?: filter_input(INPUT_GET, 'id_actividad', FILTER_VALIDATE_INT)
+                ?: filter_input(INPUT_POST, 'id_actividad', FILTER_VALIDATE_INT);
+
+            $matriculaAlumno = trim((string) ($_GET['matricula_alumno'] ?? $_POST['matricula_alumno'] ?? $_GET['matricula'] ?? $_POST['matricula'] ?? ''));
+            $nuevaFechaRaw   = trim((string) ($_POST['nueva_fecha_limite'] ?? ''));
+
+            if ($idTarea && $idTarea > 0 && $matriculaAlumno !== '' && $nuevaFechaRaw !== '') {
+                $actividadObj = Actividad::obtenerPorId($pdo, $idTarea);
+
+                if ($actividadObj !== null) {
+                    $temaObj = Tema::obtenerPorId($pdo, $actividadObj->tema_id);
+
+                    if (
+                        $temaObj !== null
+                        && Curso::perteneceADocente($pdo, $temaObj->id_asignacion_docente, $numeroDocente)
+                    ) {
+                        $idCurso = $temaObj->id_asignacion_docente;
+                        $nuevaFechaLimite = str_replace('T', ' ', $nuevaFechaRaw)
+                            . (strlen($nuevaFechaRaw) === 16 ? ':00' : '');
+
+                        $stmtExt = $pdo->prepare(
+                            'INSERT INTO extensiones_tarea (id_tarea, matricula_alumno, nueva_fecha_limite)
+                             VALUES (:id_tarea, :matricula_alumno, :nueva_fecha_limite)
+                             ON DUPLICATE KEY UPDATE nueva_fecha_limite = VALUES(nueva_fecha_limite)'
+                        );
+                        $stmtExt->execute([
+                            ':id_tarea'           => $idTarea,
+                            ':matricula_alumno'   => $matriculaAlumno,
+                            ':nueva_fecha_limite' => $nuevaFechaLimite,
+                        ]);
                     }
                 }
             }

@@ -69,6 +69,55 @@ body.sidebar-collapsed {
   align-items: center;
 }
 
+.ple-user-widget {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.ple-user-profile {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.ple-user-info {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.ple-user-role {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #64748b;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.ple-user-name {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.ple-user-date {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding-left: 1rem;
+  border-left: 1px solid #cbd5e1;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: #475569;
+  white-space: nowrap;
+}
+
+.ple-user-date svg {
+  color: #0284c7;
+  flex-shrink: 0;
+}
+
 .ple-avatar {
   width: 36px;
   height: 36px;
@@ -80,6 +129,13 @@ body.sidebar-collapsed {
   justify-content: center;
   font-size: 0.85rem;
   font-weight: 600;
+  flex-shrink: 0;
+}
+
+@media (max-width: 768px) {
+  .ple-user-date {
+    display: none;
+  }
 }
 
 /* =========================================================================
@@ -137,7 +193,7 @@ body.sidebar-collapsed {
   padding: 0.7rem 0.9rem;
   border-radius: 10px;
   text-decoration: none;
-  font-size: 0.92rem;
+  font-size: 0.95rem;
   font-weight: 500;
   color: #334155;
   overflow: hidden;
@@ -154,6 +210,83 @@ body.sidebar-collapsed {
   background-color: #e0f2fe;
   color: #0284c7;
   font-weight: 600;
+}
+
+/* Puente de Retorno hacia el sistema principal Asistencia-QR */
+.ple-nav-item-return {
+  margin-bottom: 0.35rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+/* Submenú Desplegable (Accordion nativo) de "Mis Grupos" */
+.ple-nav-details {
+  width: 100%;
+}
+
+.ple-nav-details > summary {
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+}
+
+.ple-nav-details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.ple-nav-chevron {
+  margin-left: auto;
+  transition: transform 0.2s ease;
+}
+
+.ple-nav-details[open] > summary .ple-nav-chevron {
+  transform: rotate(180deg);
+}
+
+.ple-nav-sublist {
+  list-style: none;
+  margin: 0.25rem 0 0.25rem 0;
+  padding: 0 0 0 2.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.ple-nav-sublink {
+  display: block;
+  padding: 0.45rem 0.75rem;
+  border-radius: 8px;
+  text-decoration: none;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #334155;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.ple-nav-sublink:hover {
+  background-color: #f1f5f9;
+  color: #0284c7;
+}
+
+.ple-nav-sublink.active {
+  background-color: #e0f2fe;
+  color: #0284c7;
+  font-weight: 600;
+}
+
+.ple-nav-subitem-empty {
+  padding: 0.4rem 0.75rem;
+  font-size: 0.8rem;
+  color: #94a3b8;
+  font-style: italic;
+}
+
+body.sidebar-collapsed .ple-nav-chevron,
+body.sidebar-collapsed .ple-nav-sublist {
+  display: none;
 }
 
 /* Pie del Sidebar: Botón Cerrar Sesión estilo Asistencia-QR adaptado a PLE */
@@ -291,7 +424,16 @@ body.sidebar-collapsed .ple-logout-link span {
   border: 1px solid #bae6fd;
 }
 
-.ple-btn-aula {
+.ple-badge-disabled {
+  background-color: #f1f5f9;
+  color: #64748b;
+  border-color: #cbd5e1;
+  font-size: 0.72rem;
+  padding: 0.18rem 0.55rem;
+}
+
+.ple-btn-aula,
+.ple-btn-primary {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
@@ -307,7 +449,8 @@ body.sidebar-collapsed .ple-logout-link span {
   transition: background-color 0.2s ease;
 }
 
-.ple-btn-aula:hover {
+.ple-btn-aula:hover,
+.ple-btn-primary:hover {
   background-color: #0369a1;
 }
 
@@ -316,7 +459,7 @@ body.sidebar-collapsed .ple-logout-link span {
   border-top: 1px solid #f1f5f9;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   font-size: 0.82rem;
   font-weight: 500;
   color: #64748b;
@@ -591,22 +734,52 @@ body.sidebar-collapsed .ple-logout-link span {
 }
 
 /* Encabezado del Tema (Fondo azul claro, con fila superior .unidad-header-top y descripción debajo) */
-.ple-tema-header {
+.ple-tema-header,
+.ple-summary-unidad {
   background-color: #e0f2fe; /* Azul clarito pastel */
   padding: 1.25rem 1.5rem;
-  border-bottom: 2px solid #bae6fd; /* Borde sutil a juego */
-  border-radius: 11px 11px 0 0;
+  border-radius: 11px;
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.2s ease, border-radius 0.2s ease;
+}
+
+.ple-summary-unidad::-webkit-details-marker {
+  display: none;
+}
+
+.ple-details-unidad[open] > .ple-summary-unidad {
+  border-bottom: 2px solid #bae6fd; /* Borde sutil a juego */
+  border-radius: 11px 11px 0 0;
 }
 
 .unidad-header-top {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: center;
   gap: 1rem;
   width: 100%;
+}
+
+.ple-unidad-titulo-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+.ple-unidad-chevron {
+  flex-shrink: 0;
+  color: #0284c7;
+  transition: transform 0.2s ease;
+}
+
+.ple-details-unidad[open] > .ple-summary-unidad .ple-unidad-chevron {
+  transform: rotate(180deg);
 }
 
 .unidad-header-top h3,
@@ -879,6 +1052,22 @@ body.sidebar-collapsed .ple-logout-link span {
   max-width: 100%;
 }
 
+/* Mensajes de Error Inline personalizados para formularios de la PLE */
+.ple-error-msg {
+  color: #dc2626;
+  font-size: 0.8rem;
+  font-weight: 500;
+  margin-top: 0.25rem;
+  display: none;
+  width: 100%;
+}
+
+.ple-input-invalid,
+.ple-file-dropzone.ple-input-invalid {
+  border: 1px solid #dc2626 !important;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
+}
+
 @media (max-width: 768px) {
   .ple-tarea-row {
     grid-template-columns: 1fr;
@@ -950,6 +1139,27 @@ body.sidebar-collapsed .ple-logout-link span {
   gap: 0.5rem;
   flex-shrink: 0;
   flex-wrap: wrap;
+}
+
+/* Botón subordinado para acciones secundarias en cabecera de Unidad (ej. Tareas desactivadas) */
+.ple-btn-subtle {
+  background: transparent;
+  color: #64748b;
+  border: 1px solid #cbd5e1;
+  font-size: 0.8rem;
+  border-radius: 6px;
+  padding: 0.35rem 0.6rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.ple-btn-subtle:hover {
+  background: #f1f5f9;
+  color: #334155;
 }
 
 /* Encabezado superior de cada Tarea (Título a la izquierda + Editar/Eliminar a la derecha) */
@@ -1633,6 +1843,20 @@ body.sidebar-collapsed .ple-logout-link span {
   color: #b91c1c;
 }
 
+.ple-alert {
+  padding: 0.9rem 1rem;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.ple-alert-danger {
+  background-color: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+}
+
 
 /* =========================================================================
    Acta de Calificaciones Generales (RF7-5) - Tabla corporativa / educativa
@@ -1654,6 +1878,69 @@ body.sidebar-collapsed .ple-logout-link span {
   display: flex;
   gap: 0.6rem;
   flex-wrap: wrap;
+}
+
+/* Guardián de Ponderación (Filtro de Unidades en Acta de Calificaciones) */
+.ple-acta-filtros-box {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 0.9rem 1.25rem;
+  margin-bottom: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.ple-acta-filtros-label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #334155;
+}
+
+.ple-acta-filtros-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.ple-filtro-unidad-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.4rem 0.75rem;
+  border-radius: 8px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  border: 1px solid #cbd5e1;
+  background-color: #f8fafc;
+  color: #1e293b;
+  cursor: pointer;
+  user-select: none;
+}
+
+.ple-filtro-unidad-chip.completa {
+  border-color: #bae6fd;
+  background-color: #f0f9ff;
+}
+
+.ple-filtro-unidad-chip.incompleta {
+  border-color: #fde68a;
+  background-color: #fffbeb;
+  color: #92400e;
+  cursor: not-allowed;
+  opacity: 0.85;
+}
+
+.ple-filtro-tag-ok {
+  color: #0284c7;
+  font-weight: 700;
+}
+
+.ple-filtro-tag-warn {
+  color: #d97706;
+  font-weight: 700;
 }
 
 .ple-acta-leyenda {

@@ -4,8 +4,9 @@
  * Archivo: ple_backend/controladores/TemaControlador.php
  *
  * Responsabilidad: Recibir y procesar las peticiones POST de los formularios modales
- * de Temas (`crear`, `editar`, `eliminar` por baja lógica y `clonar` selección)
- * desde `ple_frontend/docente/aula.php`, validando curso y docente desde la sesión.
+ * de Temas (`crear` con orden autoincremental, `editar`, `eliminar` por baja lógica,
+ * `reactivar` y `clonar` selección) desde `ple_frontend/docente/aula.php`,
+ * validando curso y docente desde la sesión.
  */
 
 declare(strict_types=1);
@@ -31,10 +32,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $descripcionRaw = trim((string) ($_POST['descripcion'] ?? ''));
             $descripcion    = $descripcionRaw !== '' ? $descripcionRaw : null;
 
-            $orden = filter_input(INPUT_POST, 'orden', FILTER_VALIDATE_INT);
-            $orden = ($orden !== false && $orden !== null && $orden > 0) ? $orden : 1;
-
             if ($cursoValido && $titulo !== '') {
+                // TAREA 1: Cálculo dinámico de orden autoincremental para el curso actual
+                $stmtOrden = $pdo->prepare(
+                    'SELECT COALESCE(MAX(orden), 0) + 1 FROM temas WHERE id_asignacion_docente = :curso_id AND activo = 1'
+                );
+                $stmtOrden->execute([':curso_id' => $idCurso]);
+                $orden = (int) $stmtOrden->fetchColumn();
+                if ($orden <= 0) {
+                    $orden = 1;
+                }
+
                 Tema::crear($pdo, $idCurso, $titulo, $descripcion, $orden);
             }
             break;
@@ -85,9 +93,37 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             break;
 
+        case 'reactivar':
+            $idTema = filter_input(INPUT_GET, 'id_tema', FILTER_VALIDATE_INT)
+                ?: filter_input(INPUT_POST, 'id_tema', FILTER_VALIDATE_INT);
+
+            if ($idTema && $idTema > 0) {
+                // Buscar incluso si activo = 0 ($soloActivo = false)
+                $temaObj = Tema::obtenerPorId($pdo, $idTema, false);
+
+                if (
+                    $temaObj !== null
+                    && Curso::perteneceADocente($pdo, $temaObj->id_asignacion_docente, $numeroDocente)
+                ) {
+                    Tema::reactivarTema($pdo, $idTema);
+                    $idCurso = $temaObj->id_asignacion_docente;
+                }
+            }
+            break;
+
         case 'clonar':
             $temasSeleccionados = $_POST['temas_clonar'] ?? [];
             if ($cursoValido && is_array($temasSeleccionados) && !empty($temasSeleccionados)) {
+                // TAREA 3: Blindaje en backend para ignorar temas cuyo título ya exista en el curso destino
+                $stmtExistentes = $pdo->prepare(
+                    'SELECT LOWER(TRIM(titulo)) FROM temas WHERE id_asignacion_docente = :curso_actual AND activo = 1'
+                );
+                $stmtExistentes->execute([':curso_actual' => $idCurso]);
+                $titulosExistentes = array_map(
+                    static fn(mixed $t): string => mb_strtolower(trim((string) $t), 'UTF-8'),
+                    $stmtExistentes->fetchAll(PDO::FETCH_COLUMN)
+                );
+
                 $idsAutorizados = [];
                 foreach ($temasSeleccionados as $idCandidato) {
                     $idTemaOrigen = (int) $idCandidato;
@@ -99,7 +135,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $temaOrigenObj !== null
                         && Curso::perteneceADocente($pdo, $temaOrigenObj->id_asignacion_docente, $numeroDocente)
                     ) {
-                        $idsAutorizados[] = $idTemaOrigen;
+                        $tituloCandidato = mb_strtolower(trim($temaOrigenObj->titulo), 'UTF-8');
+                        if (in_array($tituloCandidato, $titulosExistentes, true)) {
+                            continue;
+                        }
+                        $titulosExistentes[] = $tituloCandidato;
+                        $idsAutorizados[]    = $idTemaOrigen;
                     }
                 }
 

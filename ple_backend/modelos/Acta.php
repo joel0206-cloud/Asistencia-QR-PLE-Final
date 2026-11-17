@@ -4,12 +4,9 @@
  * Archivo: ple_backend/modelos/Acta.php
  *
  * Responsabilidad: Construir el Acta de Calificaciones Generales de un curso (RF7-5).
- * - Extrae con PDO puro unidades, actividades, alumnos inscritos y notas.
+ * - Extrae con PDO puro unidades (con su total_ponderacion), actividades, alumnos inscritos y notas.
  * - Aplica la ponderación: (nota_base_100 / 100) * ponderacion_actividad.
- * - Suma los puntos ponderados para obtener el promedio final del curso.
- *
- * La misma estructura alimenta la vista HTML (calificaciones.php) y la
- * exportación a CSV (exportar_excel.php), evitando duplicar la lógica matemática.
+ * - Solo promedia inicialmente las unidades cuya ponderación total sea exactamente 100%.
  */
 
 declare(strict_types=1);
@@ -25,7 +22,7 @@ final class Acta
      * Arma el acta completa del curso.
      *
      * @return array{
-     *   unidades: array<int, array{tema_id:int, titulo:string, actividades: array<int, array{actividad_id:int, titulo:string, ponderacion:float}>}>,
+     *   unidades: array<int, array{tema_id:int, titulo:string, total_ponderacion:float, completa:bool, actividades: array<int, array{actividad_id:int, titulo:string, ponderacion:float}>}>,
      *   filas: array<int, array{matricula:string, nombre:string, notas: array<int, float|null>, promedio: float, aprobado: bool}>,
      *   ponderacion_total: float
      * }
@@ -36,18 +33,34 @@ final class Acta
         $notas    = self::obtenerNotasPorAlumno($pdo, $cursoId);
         $alumnos  = AlumnoPLE::obtenerAlumnosPorCurso($pdo, $cursoId);
 
-        // Aplanar actividades (id => ponderación) para el cálculo
-        $ponderaciones = [];
-        foreach ($unidades as $unidad) {
-            foreach ($unidad['actividades'] as $act) {
-                $ponderaciones[$act['actividad_id']] = $act['ponderacion'];
-            }
-        }
+        // Filtrar únicamente las unidades válidas/completas (total_ponderacion == 100%)
+        $unidadesValidas = array_values(array_filter(
+            $unidades,
+            static fn(array $u): bool => !empty($u['completa'])
+        ));
+
+        $totalUnidadesValidas = count($unidadesValidas);
 
         $filas = [];
         foreach ($alumnos as $alumno) {
-            $notasAlumno = $notas[$alumno->matricula] ?? [];
-            $promedio    = self::calcularPromedio($notasAlumno, $ponderaciones);
+            $notasAlumno           = $notas[$alumno->matricula] ?? [];
+            $sumaPromediosUnidades = 0.0;
+
+            foreach ($unidadesValidas as $unidad) {
+                $promedioUnidad = 0.0;
+                foreach ($unidad['actividades'] as $act) {
+                    $idAct       = (int) $act['actividad_id'];
+                    $ponderacion = (float) $act['ponderacion'];
+                    $nota        = isset($notasAlumno[$idAct]) ? (float) $notasAlumno[$idAct] : 0.0;
+
+                    $promedioUnidad += $nota * ($ponderacion / 100.0);
+                }
+                $sumaPromediosUnidades += $promedioUnidad;
+            }
+
+            $promedio = $totalUnidadesValidas > 0
+                ? round($sumaPromediosUnidades / $totalUnidadesValidas, 2)
+                : 0.0;
 
             $filas[] = [
                 'matricula' => $alumno->matricula,
@@ -61,7 +74,7 @@ final class Acta
         return [
             'unidades'          => $unidades,
             'filas'             => $filas,
-            'ponderacion_total' => array_sum($ponderaciones),
+            'ponderacion_total' => $totalUnidadesValidas > 0 ? 100.0 : 0.0,
         ];
     }
 
@@ -88,22 +101,31 @@ final class Acta
     }
 
     /**
-     * Unidades activas del curso con sus actividades activas (ordenadas).
+     * Unidades activas del curso con su suma total de ponderación y sus actividades activas.
      *
-     * @return array<int, array{tema_id:int, titulo:string, actividades: array<int, array{actividad_id:int, titulo:string, ponderacion:float}>}>
+     * @return array<int, array{tema_id:int, titulo:string, total_ponderacion:float, completa:bool, actividades: array<int, array{actividad_id:int, titulo:string, ponderacion:float}>}>
      */
     private static function obtenerUnidadesConActividades(PDO $pdo, int $cursoId): array
     {
         $sql = "
-            SELECT t.tema_id, t.titulo AS tema_titulo,
-                   a.actividad_id, a.titulo AS actividad_titulo, a.ponderacion
-            FROM temas t
-            INNER JOIN actividades a
+            SELECT t.tema_id,
+                   t.titulo AS tema_titulo,
+                   (
+                       SELECT COALESCE(SUM(ta.ponderacion), 0)
+                         FROM actividades ta
+                        WHERE ta.tema_id = t.tema_id
+                          AND ta.activo = 1
+                   ) AS total_ponderacion,
+                   a.actividad_id,
+                   a.titulo AS actividad_titulo,
+                   a.ponderacion
+              FROM temas t
+              LEFT JOIN actividades a
                 ON a.tema_id = t.tema_id
                AND a.activo = 1
-            WHERE t.id_asignacion_docente = :curso_id
-              AND t.activo = 1
-            ORDER BY t.orden ASC, t.tema_id ASC, a.fecha_publicacion ASC, a.actividad_id ASC
+             WHERE t.id_asignacion_docente = :curso_id
+               AND t.activo = 1
+             ORDER BY t.orden ASC, t.tema_id ASC, a.fecha_publicacion ASC, a.actividad_id ASC
         ";
 
         $stmt = $pdo->prepare($sql);
@@ -111,21 +133,26 @@ final class Acta
 
         $unidades = [];
         foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $fila) {
-            $temaId = (int) $fila['tema_id'];
+            $temaId           = (int) $fila['tema_id'];
+            $totalPonderacion = round((float) ($fila['total_ponderacion'] ?? 0), 2);
 
             if (!isset($unidades[$temaId])) {
                 $unidades[$temaId] = [
-                    'tema_id'     => $temaId,
-                    'titulo'      => (string) $fila['tema_titulo'],
-                    'actividades' => [],
+                    'tema_id'           => $temaId,
+                    'titulo'            => (string) $fila['tema_titulo'],
+                    'total_ponderacion' => $totalPonderacion,
+                    'completa'          => abs($totalPonderacion - 100.0) < 0.001,
+                    'actividades'       => [],
                 ];
             }
 
-            $unidades[$temaId]['actividades'][] = [
-                'actividad_id' => (int) $fila['actividad_id'],
-                'titulo'       => (string) $fila['actividad_titulo'],
-                'ponderacion'  => (float) $fila['ponderacion'],
-            ];
+            if (!empty($fila['actividad_id'])) {
+                $unidades[$temaId]['actividades'][] = [
+                    'actividad_id' => (int) $fila['actividad_id'],
+                    'titulo'       => (string) $fila['actividad_titulo'],
+                    'ponderacion'  => (float) $fila['ponderacion'],
+                ];
+            }
         }
 
         return array_values($unidades);
@@ -165,4 +192,3 @@ final class Acta
         return $notas;
     }
 }
-
