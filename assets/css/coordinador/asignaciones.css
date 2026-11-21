@@ -425,6 +425,257 @@
   margin-top: 0;
 }
 
+/* Selector de Hora con Flechas de Desplazamiento (Time Spinner) */
+.time-picker-custom {
+  position: relative;
+  width: 100%;
+}
+
+/* Selector de Hora Compacto: Pantalla unificada + 2 flechas a un lado */
+.time-picker-compact {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.time-compact-display {
+  display: inline-flex;
+  align-items: center;
+  background: var(--bg-card, #131c2e);
+  border: 1.5px solid var(--border-color, #23354d);
+  border-radius: 10px;
+  padding: 0.35rem 0.65rem;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  flex: 1;
+  justify-content: center;
+  gap: 0.3rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  user-select: none;
+}
+
+.time-compact-display:focus-within {
+  border-color: #db2777;
+  box-shadow: 0 0 0 3px rgba(219, 39, 119, 0.2);
+}
+
+.time-segment {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 0.25rem;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--text-main, #f1f5f9);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  border: 1px solid transparent;
+}
+
+.time-segment:hover {
+  background: rgba(219, 39, 119, 0.12);
+  color: #db2777;
+}
+
+.time-segment.active {
+  background: rgba(219, 39, 119, 0.22);
+  color: #f472b6;
+  border-color: rgba(219, 39, 119, 0.5);
+  box-shadow: 0 0 0 2px rgba(219, 39, 119, 0.25);
+}
+
+.time-compact-sep {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--text-muted, #94a3b8);
+  margin-top: -2px;
+}
+
+/* Wrapper y Dropdown para AM/PM */
+.time-ampm-wrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  margin-left: 0.2rem;
+}
+
+.btn-ampm-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.25rem 0.55rem;
+  min-width: 42px;
+  height: 30px;
+  background: rgba(219, 39, 119, 0.15);
+  border: 1px solid rgba(219, 39, 119, 0.4);
+  color: #f472b6;
+  border-radius: 6px;
+  font-size: 0.88rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  user-select: none;
+}
+
+.btn-ampm-pill:hover,
+.btn-ampm-pill.is-open {
+  background: #db2777;
+  color: #ffffff;
+  border-color: #db2777;
+  transform: translateY(-1px);
+}
+
+.ampm-dropdown-menu {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--bg-card, #131c2e);
+  border: 1px solid var(--border-color, #23354d);
+  border-radius: 8px;
+  padding: 0.25rem;
+  box-shadow: 0 -8px 25px rgba(0, 0, 0, 0.45);
+  display: none;
+  flex-direction: column;
+  gap: 0.2rem;
+  z-index: 100;
+  min-width: 52px;
+}
+
+.ampm-dropdown-menu.show {
+  display: flex;
+}
+
+.ampm-opt {
+  display: block;
+  width: 100%;
+  padding: 0.35rem 0.5rem;
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  color: var(--text-main, #f1f5f9);
+  font-size: 0.85rem;
+  font-weight: 800;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.12s ease;
+}
+
+.ampm-opt:hover {
+  background: #db2777;
+  color: #ffffff;
+}
+
+.ampm-opt.selected {
+  background: rgba(219, 39, 119, 0.25);
+  color: #f472b6;
+}
+
+/* Solo 2 flechas a un lado (columna) */
+.time-compact-arrows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.btn-arrow-compact {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 20px;
+  border: 1px solid var(--border-color, #23354d);
+  background: rgba(219, 39, 119, 0.12);
+  color: #db2777;
+  border-radius: 6px;
+  font-size: 0.65rem;
+  cursor: pointer;
+  padding: 0;
+  transition: all 0.15s ease;
+  user-select: none;
+}
+
+.btn-arrow-compact:hover {
+  background: #db2777;
+  color: #ffffff;
+  border-color: #db2777;
+  transform: scale(1.08);
+}
+
+.btn-arrow-compact:active {
+  transform: scale(0.95);
+}
+
+/* Ajustes Modo Oscuro */
+html[data-theme="oscuro"] .time-compact-display {
+  background: #0f172a;
+  border-color: #1e293b;
+}
+
+html[data-theme="oscuro"] .ampm-dropdown-menu {
+  background: #0f172a;
+  border-color: #334155;
+}
+
+html[data-theme="oscuro"] .btn-arrow-compact {
+  background: rgba(244, 114, 182, 0.15);
+  border-color: #334155;
+  color: #f472b6;
+}
+
+html[data-theme="oscuro"] .btn-arrow-compact:hover {
+  background: #db2777;
+  color: #ffffff;
+}
+.asig-horario-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 170px;
+}
+
+.asig-horario-dias {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 700;
+  font-size: 0.86rem;
+  color: var(--text-main);
+}
+
+.asig-horario-dias svg {
+  color: #db2777;
+  flex-shrink: 0;
+}
+
+.asig-horario-horas {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.asig-horario-horas svg {
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+html[data-theme="oscuro"] .asig-horario-dias {
+  color: #f1f5f9;
+}
+
+html[data-theme="oscuro"] .asig-horario-dias svg {
+  color: #f472b6;
+}
+
+html[data-theme="oscuro"] .asig-horario-horas {
+  color: #94a3b8;
+}
+
 .docente-info strong {
   display: block;
   color: var(--text-main);

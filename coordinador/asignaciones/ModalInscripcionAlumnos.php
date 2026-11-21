@@ -96,7 +96,6 @@ $origenVista = $origenVista ?? (str_contains($_SERVER['SCRIPT_NAME'] ?? '', '/do
                     <div class="manual-action-bar">
                         <span class="counter-badge" id="contadorSeleccionadosManual">0 seleccionado(s)</span>
                         <button type="button" class="btn-primary btn-inscribir-action" id="btnInscribirManual" disabled>
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
                             Inscribir Alumnos Seleccionados
                         </button>
                     </div>

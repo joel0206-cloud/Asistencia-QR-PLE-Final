@@ -91,7 +91,7 @@ require __DIR__ . '/Cabecera.php';
     </a>
 
     <!-- Tarjeta: Pasar Asistencia -->
-    <a href="grupos/Index.php" class="quick-card card-asistencia">
+    <a href="grupos/Index.php?tab=asistencia" class="quick-card card-asistencia">
       <div class="quick-card-icon blue">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <line x1="8" y1="6" x2="21" y2="6"></line>
@@ -111,7 +111,7 @@ require __DIR__ . '/Cabecera.php';
     </a>
 
     <!-- Tarjeta: Historial -->
-    <a href="grupos/Index.php" class="quick-card card-historial">
+    <a href="historial/Index.php" class="quick-card card-historial">
       <div class="quick-card-icon purple">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
@@ -129,7 +129,7 @@ require __DIR__ . '/Cabecera.php';
     </a>
 
     <!-- Tarjeta: Reportes -->
-    <a href="grupos/Index.php" class="quick-card card-reportes">
+    <a href="historial/Index.php?tab=reportes" class="quick-card card-reportes">
       <div class="quick-card-icon amber">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <line x1="18" y1="20" x2="18" y2="10"></line>
@@ -238,7 +238,7 @@ require __DIR__ . '/Cabecera.php';
             </p>
           </div>
           <div class="class-item-actions">
-            <a href="grupos/DetalleGrupo.php?id=<?= (int) $g['id_asignacion_docente'] ?>" class="btn-class-action" title="Pasar asistencia del grupo <?= htmlspecialchars((string) $g['nombre_grupo'], ENT_QUOTES, 'UTF-8') ?>">
+            <a href="clases/Index.php?id_asignacion=<?= (int) $g['id_asignacion_docente'] ?>" class="btn-class-action" title="Crear clase para pasar asistencia del grupo <?= htmlspecialchars((string) $g['nombre_grupo'], ENT_QUOTES, 'UTF-8') ?>">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
                 <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>

@@ -87,6 +87,20 @@ body {
   gap: 4px;
 }
 
+.alert-close {
+  align-self: flex-end;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.alert-matricula {
+  font-size: 0.8rem;
+}
+
 .form-group {
   margin-bottom: 20px;
 }
@@ -272,6 +286,110 @@ body {
 
 .btn-back-link:focus-visible svg {
   color: var(--primary);
+}
+
+/* --- Navegación Semántica Estandarizada (Portal Estudiantil y Pantallas Públicas) --- */
+.top-nav-bar.student-nav,
+.top-nav-bar.public-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-bottom: 10px;
+}
+
+.student-nav-brand,
+.public-nav-brand {
+  font-size: 0.76rem;
+  color: #a79bb5;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.student-nav-list,
+.public-nav-list {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.student-nav-link {
+  padding: 6px 10px;
+  font-size: 0.8rem;
+}
+
+.student-nav-link:hover {
+  transform: translateY(-1px);
+}
+
+.student-nav-link.active,
+.student-nav-link[aria-current="page"] {
+  background: rgba(236, 72, 153, 0.16);
+  border-color: rgba(236, 72, 153, 0.5);
+  color: #fdf2f8;
+  box-shadow: 0 2px 10px rgba(236, 72, 153, 0.18);
+}
+
+.student-nav-link--qr {
+  color: #34d399;
+  border-color: rgba(16, 185, 129, 0.3);
+}
+
+.student-nav-link--qr:hover,
+.student-nav-link--qr.active,
+.student-nav-link--qr[aria-current="page"] {
+  background: rgba(16, 185, 129, 0.15);
+  border-color: rgba(16, 185, 129, 0.55);
+  color: #6ee7b7;
+  box-shadow: 0 2px 10px rgba(16, 185, 129, 0.2);
+}
+
+.student-nav-link--qr:hover svg,
+.student-nav-link--qr.active svg {
+  color: #34d399;
+}
+
+.student-nav-link--logout {
+  color: #fda4af;
+}
+
+.public-nav-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  min-height: 32px;
+  border-radius: 9px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #9499ad;
+  text-decoration: none;
+  border: 1px solid transparent;
+  transition: all 0.2s ease;
+}
+
+.public-nav-link:hover {
+  color: #f1f5f9;
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.public-nav-link.active,
+.public-nav-link[aria-current="page"] {
+  color: #fdf2f8;
+  background: rgba(236, 72, 153, 0.14);
+  border-color: rgba(236, 72, 153, 0.4);
+}
+
+.public-nav-link:focus-visible {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.3);
 }
 
 .section-heading {

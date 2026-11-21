@@ -46,7 +46,7 @@ $csrfToken = $csrfToken ?? '';
                     <polyline points="22 4 12 14.01 9 11.01"></polyline>
                 </svg>
                 <h2>Docente registrado correctamente</h2>
-                <button type="button" class="ad-alert-close-btn" data-dismiss-alert aria-label="Cerrar mensaje de credenciales" title="Cerrar mensaje">&times;</button>
+                <button type="button" class="ad-alert-close-btn" data-dismiss-alert aria-label="Cerrar mensaje" title="Cerrar mensaje">&times;</button>
             </div>
 
             <dl class="ad-credentials">
@@ -87,9 +87,15 @@ $csrfToken = $csrfToken ?? '';
     <?php endif; ?>
 
     <?php if (isset($errores['general'])): ?>
-        <div class="ad-alert ad-alert-error" role="alert"><?= e($errores['general']) ?></div>
+        <div class="ad-alert ad-alert-error ad-alert-transient" role="alert">
+            <button type="button" class="ad-alert-close-btn" data-dismiss-alert aria-label="Cerrar mensaje">&times;</button>
+            <?= e($errores['general']) ?>
+        </div>
     <?php elseif (!empty($errores)): ?>
-        <div class="ad-alert ad-alert-error" role="alert">Revise los campos marcados para continuar.</div>
+        <div class="ad-alert ad-alert-error ad-alert-transient" role="alert">
+            <button type="button" class="ad-alert-close-btn" data-dismiss-alert aria-label="Cerrar mensaje">&times;</button>
+            Revise los campos marcados para continuar.
+        </div>
     <?php endif; ?>
 
     <section class="ad-form-card" aria-labelledby="tituloFormulario">

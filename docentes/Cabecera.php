@@ -37,6 +37,10 @@ $urlRutaInicio       = $estaEnRaizCabecera ? 'panel_docente.php' : '../panel_doc
     })();
   </script>
   <link rel="stylesheet" href="<?= $urlBaseAssets ?>assets/css/docente/global/panel_docente.css?v=<?= htmlspecialchars(obtenerVersionRecurso($rutaCssDocente), ENT_QUOTES, 'UTF-8') ?>">
+  <link rel="stylesheet" href="<?= $urlBaseAssets ?>assets/css/compartido/menu.css?v=<?= htmlspecialchars(obtenerVersionRecurso(__DIR__ . '/../assets/css/compartido/menu.css'), ENT_QUOTES, 'UTF-8') ?>">
+  <?php if (!empty($cssModuloDocente)): ?>
+  <link rel="stylesheet" href="<?= $urlBaseAssets ?>assets/css/docente/<?= htmlspecialchars(basename($cssModuloDocente), ENT_QUOTES, 'UTF-8') ?>?v=<?= htmlspecialchars(obtenerVersionRecurso($cssModuloDocente), ENT_QUOTES, 'UTF-8') ?>">
+  <?php endif; ?>
   <link rel="stylesheet" href="<?= $urlBaseAssets ?>assets/css/compartido/modo_oscuro.css?v=<?= htmlspecialchars(obtenerVersionRecurso(__DIR__ . '/../assets/css/compartido/modo_oscuro.css'), ENT_QUOTES, 'UTF-8') ?>">
   <link rel="stylesheet" href="<?= $urlBaseAssets ?>assets/css/compartido/validaciones.css?v=<?= htmlspecialchars(obtenerVersionRecurso(__DIR__ . '/../assets/css/compartido/validaciones.css'), ENT_QUOTES, 'UTF-8') ?>">
   <link rel="stylesheet" href="<?= $urlBaseAssets ?>assets/css/compartido/filtros.css?v=<?= htmlspecialchars(obtenerVersionRecurso(__DIR__ . '/../assets/css/compartido/filtros.css'), ENT_QUOTES, 'UTF-8') ?>">
@@ -44,7 +48,7 @@ $urlRutaInicio       = $estaEnRaizCabecera ? 'panel_docente.php' : '../panel_doc
 </head>
 <body class="preload portal-docente">
   <div class="dashboard-wrapper preload" id="dashboardWrapper">
-    <?php require __DIR__ . '/menu.php'; ?>
+    <?php require_once __DIR__ . '/../menu.php'; ?>
     <main class="main-content <?= $sidebarColapsadoDocente ? 'sidebar-collapsed' : '' ?>" id="mainContent">
       <header class="top-header">
         <div class="header-left">

@@ -73,6 +73,7 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCompleto, 0
 
   <!-- Estilos del Sistema -->
   <link rel="stylesheet" href="../../assets/css/coordinador/global/panel_coordinador.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/global/panel_coordinador.css') ?>">
+  <link rel="stylesheet" href="../../assets/css/compartido/menu.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/menu.css') ?>">
   <link rel="stylesheet" href="../../assets/css/compartido/validaciones.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/validaciones.css') ?>">
   <link rel="stylesheet" href="../../assets/css/coordinador/carreras.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/carreras.css') ?>">
   <link rel="stylesheet" href="../../assets/css/compartido/modo_oscuro.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/modo_oscuro.css') ?>">
@@ -84,7 +85,7 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCompleto, 0
   <div class="dashboard-wrapper preload" id="dashboardWrapper">
     <?php
     $seccionActiva = 'carreras';
-    require_once __DIR__ . '/../menu.php';
+    require_once __DIR__ . '/../../menu.php';
     ?>
 
     <!-- ==========================================================================

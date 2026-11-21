@@ -11,6 +11,14 @@ declare(strict_types=1);
  */
 function iniciarSesionSegura(): void {
     if (session_status() === PHP_SESSION_NONE) {
+        if (!headers_sent()) {
+            session_set_cookie_params([
+                'lifetime' => 0,
+                'path'     => '/',
+                'httponly' => true,
+                'samesite' => 'Lax',
+            ]);
+        }
         session_start();
     }
 }
@@ -155,6 +163,45 @@ function obtenerUsuarioSesion(): ?array {
         'correo'               => $correo,
         'iniciales'            => $iniciales,
     ];
+}
+
+/**
+ * Sincroniza la identidad visible de la cuenta autenticada con usuarios.
+ * Mantiene el identificador y rol de la sesión; solo actualiza datos de presentación.
+ */
+function sincronizarIdentidadUsuarioSesion(PDO $pdo, array $usuario): array {
+    $identificador = (string) ($usuario['usuario_id'] ?? '');
+    $rol = (int) ($usuario['id_rol'] ?? 0);
+    if ($identificador === '' || !in_array($rol, [1, 2], true)) {
+        return $usuario;
+    }
+
+    try {
+        $stmt = $pdo->prepare('SELECT nombre, apellido_paterno, apellido_materno, correo_institucional, estado FROM usuarios WHERE numero_identificador = :identificador AND id_rol = :rol LIMIT 1');
+        $stmt->execute([':identificador' => $identificador, ':rol' => $rol]);
+        $actual = $stmt->fetch(PDO::FETCH_ASSOC);
+        if (!is_array($actual)) {
+            return $usuario;
+        }
+
+        if (isset($actual['estado']) && strtolower((string) $actual['estado']) !== 'activo') {
+            $_SESSION = [];
+            if (session_status() === PHP_SESSION_ACTIVE) {
+                session_destroy();
+            }
+            redirigirLogin();
+        }
+
+        $_SESSION['nombre'] = (string) $actual['nombre'];
+        $_SESSION['apellido_paterno'] = (string) $actual['apellido_paterno'];
+        $_SESSION['apellido_materno'] = (string) ($actual['apellido_materno'] ?? '');
+        $_SESSION['correo'] = (string) $actual['correo_institucional'];
+
+        return obtenerUsuarioSesion() ?? $usuario;
+    } catch (PDOException $e) {
+        error_log('[BD Error] No se pudo sincronizar la identidad de la sesión: ' . $e->getMessage());
+        return $usuario;
+    }
 }
 
 /**

@@ -84,7 +84,8 @@ function obtenerAsignaciones(
     ?int $limite = null,
     int $desplazamiento = 0
 ): array {
-    $sql = 'SELECT ad.id_asignacion_docente, ad.numero_docente, ad.id_grupo, ad.id_periodo, ad.estado, ad.fecha_asignacion,
+    $sql = 'SELECT ad.id_asignacion_docente, ad.numero_docente, ad.id_grupo, ad.id_periodo,
+                   ad.dias_semana, ad.hora_inicio, ad.hora_fin, ad.estado, ad.fecha_asignacion,
                    p.nombre AS nombre_periodo, p.fecha_inicio, p.fecha_fin, p.estado AS estado_periodo,
                    g.nombre_grupo, g.estado AS estado_grupo, n.id_nivel, n.nombre_level,
                    CONCAT(u.nombre, " ", u.apellido_paterno, IFNULL(CONCAT(" ", u.apellido_materno), "")) AS docente_nombre,

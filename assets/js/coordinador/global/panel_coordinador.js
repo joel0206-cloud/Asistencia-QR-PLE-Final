@@ -4,17 +4,9 @@
  */
 
 document.addEventListener('DOMContentLoaded', () => {
-  // Elementos DOM principales
-  const sidebar = document.getElementById('sidebar');
-  const mainContent = document.getElementById('mainContent');
-  const openSidebarBtn = document.getElementById('openSidebarBtn');
-  const closeSidebarBtn = document.getElementById('closeSidebarBtn');
-  const collapseSidebarBtn = document.getElementById('collapseSidebarBtn');
-  const sidebarOverlay = document.getElementById('sidebarOverlay');
+  // Elementos DOM principales del panel
   const toastNotification = document.getElementById('actionToast');
   const currentDateElement = document.getElementById('currentDate');
-
-  const STORAGE_KEY_COLLAPSED = 'asistencia_qr_sidebar_collapsed';
 
   // Retirar la clase .preload tras la carga inicial para permitir transiciones suaves en acciones del usuario
   requestAnimationFrame(() => {
@@ -24,6 +16,11 @@ document.addEventListener('DOMContentLoaded', () => {
       if (wrapper) wrapper.classList.remove('preload');
     });
   });
+
+  // Delegar control del sidebar al controlador único global si aún no se ha inicializado
+  if (window.AsistenciaQRMenuGlobal && typeof window.AsistenciaQRMenuGlobal.init === 'function') {
+    window.AsistenciaQRMenuGlobal.init();
+  }
 
   /**
    * 1. Notificación Toast Flotante
@@ -49,241 +46,7 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   /**
-   * 2. Menú Lateral Colapsable en Escritorio (Persistencia sincronizada Servidor/Cliente)
-   */
-  const saveSidebarState = (shouldCollapse) => {
-    try {
-      localStorage.setItem(STORAGE_KEY_COLLAPSED, shouldCollapse ? 'true' : 'false');
-    } catch (e) {}
-    try {
-      document.cookie = `${STORAGE_KEY_COLLAPSED}=${shouldCollapse ? 'true' : 'false'}; path=/; max-age=31536000; SameSite=Lax`;
-    } catch (e) {}
-  };
-
-  const applySidebarState = (shouldCollapse) => {
-    if (!sidebar) return;
-
-    if (shouldCollapse) {
-      sidebar.classList.add('collapsed');
-      if (mainContent) mainContent.classList.add('sidebar-collapsed');
-      if (collapseSidebarBtn) {
-        collapseSidebarBtn.setAttribute('aria-expanded', 'false');
-        collapseSidebarBtn.setAttribute('aria-label', 'Expandir menú lateral');
-        collapseSidebarBtn.setAttribute('title', 'Expandir menú lateral');
-        collapseSidebarBtn.setAttribute('data-tooltip', 'Expandir menú lateral');
-      }
-    } else {
-      sidebar.classList.remove('collapsed');
-      if (mainContent) mainContent.classList.remove('sidebar-collapsed');
-      if (collapseSidebarBtn) {
-        collapseSidebarBtn.setAttribute('aria-expanded', 'true');
-        collapseSidebarBtn.setAttribute('aria-label', 'Contraer menú lateral');
-        collapseSidebarBtn.setAttribute('title', 'Contraer menú lateral');
-        collapseSidebarBtn.setAttribute('data-tooltip', 'Contraer menú lateral');
-      }
-    }
-    hideFloatingTooltip();
-  };
-
-  // Restaurar y sincronizar preferencia almacenada si es pantalla de escritorio
-  const restoreSidebarPreference = () => {
-    if (window.innerWidth > 860) {
-      // Priorizar el estado que ya vino renderizado por PHP para evitar saltos
-      const serverRenderedCollapsed = sidebar ? sidebar.classList.contains('collapsed') : false;
-      const isSavedCollapsed = localStorage.getItem(STORAGE_KEY_COLLAPSED);
-
-      if (isSavedCollapsed !== null) {
-        const shouldCollapse = isSavedCollapsed === 'true';
-        if (shouldCollapse !== serverRenderedCollapsed) {
-          applySidebarState(shouldCollapse);
-        }
-        // Asegurar que la cookie esté alineada
-        saveSidebarState(shouldCollapse);
-      } else {
-        // Primera visita: guardar la configuración actual en storage y cookie
-        saveSidebarState(serverRenderedCollapsed);
-      }
-    } else {
-      // En móvil siempre inicia oculto (modo drawer)
-      applySidebarState(false);
-    }
-  };
-
-  /**
-   * 2.1 Tooltips flotantes universales para el menú colapsado (Inmunes a overflow)
-   */
-  let floatingTooltip = null;
-
-  const getFloatingTooltip = () => {
-    if (!floatingTooltip) {
-      floatingTooltip = document.getElementById('sidebarFloatingTooltip');
-      if (!floatingTooltip) {
-        floatingTooltip = document.createElement('div');
-        floatingTooltip.id = 'sidebarFloatingTooltip';
-        floatingTooltip.className = 'sidebar-floating-tooltip';
-        floatingTooltip.setAttribute('role', 'tooltip');
-        floatingTooltip.setAttribute('aria-hidden', 'true');
-        document.body.appendChild(floatingTooltip);
-      }
-    }
-    return floatingTooltip;
-  };
-
-  const showFloatingTooltip = (targetEl) => {
-    if (!sidebar || !sidebar.classList.contains('collapsed') || window.innerWidth <= 860) {
-      hideFloatingTooltip();
-      return;
-    }
-
-    const tooltipText = targetEl.getAttribute('data-tooltip') || targetEl.getAttribute('title');
-    if (!tooltipText) return;
-
-    const tooltip = getFloatingTooltip();
-    tooltip.textContent = tooltipText;
-
-    const rect = targetEl.getBoundingClientRect();
-    const tooltipLeft = rect.right + 10;
-    const tooltipTop = rect.top + (rect.height / 2);
-
-    tooltip.style.left = `${tooltipLeft}px`;
-    tooltip.style.top = `${tooltipTop}px`;
-    tooltip.classList.add('visible');
-    tooltip.setAttribute('aria-hidden', 'false');
-  };
-
-  const hideFloatingTooltip = () => {
-    if (floatingTooltip) {
-      floatingTooltip.classList.remove('visible');
-      floatingTooltip.setAttribute('aria-hidden', 'true');
-    }
-  };
-
-  // Asignar listeners de tooltips accesibles (hover + foco de teclado)
-  const tooltipElements = sidebar ? sidebar.querySelectorAll('.nav-link-item, .logout-link, #collapseSidebarBtn') : [];
-  tooltipElements.forEach((el) => {
-    el.addEventListener('mouseenter', () => showFloatingTooltip(el));
-    el.addEventListener('mouseleave', hideFloatingTooltip);
-    el.addEventListener('focusin', () => showFloatingTooltip(el));
-    el.addEventListener('focusout', hideFloatingTooltip);
-  });
-
-  restoreSidebarPreference();
-
-  const toggleSidebarCollapse = () => {
-    if (!sidebar) return;
-    if (window.innerWidth <= 860) {
-      if (sidebar.classList.contains('open')) {
-        closeSidebar();
-      } else {
-        openSidebar();
-      }
-      return;
-    }
-    const isCurrentlyCollapsed = sidebar.classList.contains('collapsed');
-    const newState = !isCurrentlyCollapsed;
-    applySidebarState(newState);
-    saveSidebarState(newState);
-  };
-
-  if (collapseSidebarBtn) {
-    collapseSidebarBtn.addEventListener('click', toggleSidebarCollapse);
-  }
-
-  /**
-   * 3. Control del Menú Lateral en Dispositivos Móviles y Botón Superior
-   */
-  let tiempoUltimaApertura = 0;
-
-  const openSidebar = () => {
-    tiempoUltimaApertura = Date.now();
-    if (sidebar) sidebar.classList.add('open');
-    if (sidebarOverlay) sidebarOverlay.classList.add('active');
-    document.body.style.overflow = 'hidden';
-  };
-
-  const closeSidebar = () => {
-    // Protección contra cierre instantáneo provocado por clics sintéticos retrasados en pantallas táctiles
-    if (Date.now() - tiempoUltimaApertura < 450) {
-      return;
-    }
-    if (sidebar) sidebar.classList.remove('open');
-    if (sidebarOverlay) sidebarOverlay.classList.remove('active');
-    document.body.style.overflow = '';
-  };
-
-  const manejarAperturaMenu = (evento) => {
-    if (evento) {
-      evento.preventDefault();
-      evento.stopPropagation();
-    }
-    if (window.innerWidth <= 860) {
-      if (sidebar && sidebar.classList.contains('open')) {
-        closeSidebar();
-      } else {
-        openSidebar();
-      }
-    } else {
-      // En escritorio alterna el colapso del sidebar
-      toggleSidebarCollapse();
-    }
-  };
-
-  if (openSidebarBtn) {
-    openSidebarBtn.addEventListener('click', manejarAperturaMenu);
-  }
-
-  // Delegación de apertura para botones adicionales en móvil (por ejemplo en barra inferior de navegación)
-  document.addEventListener('click', (evento) => {
-    const trigger = evento.target.closest('[data-action="open-sidebar"], #btnBottomOpenSidebar');
-    if (trigger) {
-      evento.preventDefault();
-      evento.stopPropagation();
-      openSidebar();
-    }
-  });
-
-  if (closeSidebarBtn) {
-    closeSidebarBtn.addEventListener('click', (e) => {
-      e.preventDefault();
-      closeSidebar();
-    });
-  }
-
-  if (sidebarOverlay) {
-    sidebarOverlay.addEventListener('click', (e) => {
-      if (Date.now() - tiempoUltimaApertura < 450) return;
-      closeSidebar();
-    });
-  }
-
-  // Cerrar sidebar al presionar tecla Escape y ocultar tooltips flotantes
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') {
-      hideFloatingTooltip();
-      if (sidebar && sidebar.classList.contains('open')) {
-        closeSidebar();
-      }
-    }
-  });
-
-  // Ajustar comportamiento al redimensionar la ventana
-  window.addEventListener('resize', () => {
-    hideFloatingTooltip();
-    if (window.innerWidth > 860) {
-      closeSidebar();
-      restoreSidebarPreference();
-    } else {
-      if (sidebar && sidebar.classList.contains('collapsed')) {
-        sidebar.classList.remove('collapsed');
-      }
-      if (mainContent && mainContent.classList.contains('sidebar-collapsed')) {
-        mainContent.classList.remove('sidebar-collapsed');
-      }
-    }
-  });
-
-  /**
-   * 4. Fecha Dinámica en Encabezado
+   * 2. Fecha Dinámica en Encabezado
    */
   const updateCurrentDate = () => {
     if (!currentDateElement) return;
@@ -301,7 +64,7 @@ document.addEventListener('DOMContentLoaded', () => {
   updateCurrentDate();
 
   /**
-   * 5. Tarjetas de Estadísticas Interactivas (Accesos Directos)
+   * 3. Tarjetas de Estadísticas Interactivas (Accesos Directos)
    * Las tarjetas pendientes muestran una notificación amigable sin simular funcionalidad ni abrir páginas vacías.
    */
   const pendingStatCards = document.querySelectorAll('.interactive-card.is-pending');
@@ -310,48 +73,6 @@ document.addEventListener('DOMContentLoaded', () => {
       event.preventDefault();
       const moduleName = card.getAttribute('data-module-name') || 'Módulo';
       showToast(`Módulo "${moduleName}" en preparación. Próximamente disponible.`);
-    });
-  });
-
-  /**
-   * 6. Manejo de Opciones de Menú y Módulos Pendientes
-   */
-  const menuLinks = document.querySelectorAll('.nav-link-item');
-  menuLinks.forEach((link) => {
-    link.addEventListener('click', (event) => {
-      if (link.hasAttribute('data-open-ajustes')) {
-        if (window.innerWidth <= 860) {
-          closeSidebar();
-        }
-        return;
-      }
-      const href = link.getAttribute('href');
-      if (!href || href === '#' || href === 'javascript:void(0);') {
-        event.preventDefault();
-        const sectionName = link.querySelector('span')?.textContent?.trim() || 'Opción';
-        showToast(`Módulo "${sectionName}" en preparación. Próximamente disponible.`);
-
-        if (window.innerWidth <= 860) {
-          closeSidebar();
-        }
-        return;
-      }
-
-      // Los enlaces con una ruta real siempre conservan la navegación nativa.
-      // En móvil se cierra el drawer para que el cambio de vista no deje el
-      // menú superpuesto durante la carga de la siguiente página.
-      if (window.innerWidth <= 860) {
-        closeSidebar();
-      }
-    });
-  });
-
-  // Elementos pendientes en la vista general
-  const pendingFeatureItems = document.querySelectorAll('.feature-item-pending');
-  pendingFeatureItems.forEach((item) => {
-    item.addEventListener('click', () => {
-      const featureTitle = item.querySelector('h4')?.textContent?.trim() || 'Módulo';
-      showToast(`Módulo "${featureTitle}" en preparación.`);
     });
   });
 
@@ -404,7 +125,7 @@ document.addEventListener('DOMContentLoaded', () => {
         ${htmlTitulo}
         ${htmlTexto}
       </div>
-      <button type="button" class="toast-popup-close" aria-label="Cerrar notificación">
+      <button type="button" class="toast-popup-close" data-dismiss-alert aria-label="Cerrar mensaje">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
           <line x1="18" y1="6" x2="6" y2="18"></line>
           <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -446,6 +167,18 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     if (closeBtn) closeBtn.addEventListener('click', cerrar);
     setTimeout(cerrar, 4500);
+  });
+
+  const limpiarNotificacionesEfimeras = () => {
+    document.querySelectorAll('#globalToastContainer .toast-popup').forEach((toast) => toast.remove());
+    toastNotification?.classList.remove('show');
+  };
+  window.addEventListener('pagehide', limpiarNotificacionesEfimeras);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) limpiarNotificacionesEfimeras();
+  });
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) limpiarNotificacionesEfimeras();
   });
 
   /* ==========================================================================
@@ -531,22 +264,22 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   // Delegación de eventos para capturar elementos de acción en tablas y formularios (.btn-table-action, .btn-action-sm, [data-tooltip])
-  // Se excluyen expresamente los enlaces y elementos de la barra lateral (.sidebar, .nav-link-item, #btnToggleSidebar) para evitar tooltips duplicados en el menú
+  // Se excluyen expresamente los enlaces y elementos de la barra lateral (.sidebar, .nav-link-item) para evitar tooltips duplicados en el menú
   document.addEventListener('pointerenter', (e) => {
-    const target = e.target.closest && e.target.closest('.btn-table-action, .btn-action-sm, [data-tooltip]:not(.nav-link-item):not(.sidebar *):not(#btnToggleSidebar)');
+    const target = e.target.closest && e.target.closest('.btn-table-action, .btn-action-sm, [data-tooltip]:not(.nav-link-item):not(.sidebar *)');
     if (target) {
       mostrarTooltip(target);
     }
   }, true);
 
   document.addEventListener('pointerleave', (e) => {
-    if (tooltipTargetActual && (!e.target.closest || !e.target.closest('.btn-table-action, .btn-action-sm, [data-tooltip]:not(.nav-link-item):not(.sidebar *):not(#btnToggleSidebar)'))) {
+    if (tooltipTargetActual && (!e.target.closest || !e.target.closest('.btn-table-action, .btn-action-sm, [data-tooltip]:not(.nav-link-item):not(.sidebar *)'))) {
       ocultarTooltip();
     }
   }, true);
 
   document.addEventListener('focusin', (e) => {
-    const target = e.target.closest && e.target.closest('.btn-table-action, .btn-action-sm, [data-tooltip]:not(.nav-link-item):not(.sidebar *):not(#btnToggleSidebar)');
+    const target = e.target.closest && e.target.closest('.btn-table-action, .btn-action-sm, [data-tooltip]:not(.nav-link-item):not(.sidebar *)');
     if (target) {
       mostrarTooltip(target);
     }

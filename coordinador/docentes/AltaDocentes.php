@@ -186,8 +186,14 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     }
 }
 
-// Recuperación de vista previa de importación (Etapa 1)
-$vistaPreviaDocentes = $_SESSION['docentes_importacion_previa'] ?? null;
+// Mostrar la vista previa una vez tras el PRG y descartar resultados antiguos.
+$vistaPreviaDocentes = !empty($_SESSION['docentes_importacion_previa_pendiente'])
+    ? ($_SESSION['docentes_importacion_previa'] ?? null)
+    : null;
+unset($_SESSION['docentes_importacion_previa'], $_SESSION['docentes_importacion_previa_pendiente']);
+if ($vistaPreviaDocentes === null) {
+    unset($_SESSION['docentes_importacion_confirmacion']);
+}
 
 // Determinación de la pestaña activa inicial (Filtrar y Descargar Información va primero por defecto)
 $tabParam = trim((string) ($_GET['tab'] ?? ''));
@@ -280,6 +286,7 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCompleto, 0
       })();
     </script>
     <link rel="stylesheet" href="../../assets/css/coordinador/global/panel_coordinador.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/global/panel_coordinador.css') ?>">
+    <link rel="stylesheet" href="../../assets/css/compartido/menu.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/menu.css') ?>">
     <link rel="stylesheet" href="../../assets/css/compartido/validaciones.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/validaciones.css') ?>">
     <link rel="stylesheet" href="../../assets/css/coordinador/alta_docentes.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/alta_docentes.css') ?>">
     <link rel="stylesheet" href="../../assets/css/coordinador/asignaciones.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/asignaciones.css') ?>">
@@ -293,7 +300,7 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCompleto, 0
     <div class="dashboard-wrapper preload" id="dashboardWrapper">
         <?php
         $seccionActiva = ($tabActivo === 'asignaciones') ? 'asignaciones' : 'docentes';
-        require_once __DIR__ . '/../menu.php';
+        require_once __DIR__ . '/../../menu.php';
         ?>
 
         <!-- ==================================================================

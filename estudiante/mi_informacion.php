@@ -92,24 +92,15 @@ $nombreCompleto = trim($alumnoActual['nombre'] . ' ' . $alumnoActual['apellido_p
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../assets/css/compartido/global/login.css">
-  <link rel="stylesheet" href="../assets/css/compartido/mobile.css">
+  <link rel="stylesheet" href="../assets/css/compartido/global/login.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../assets/css/compartido/global/login.css') ?>">
+  <link rel="stylesheet" href="../assets/css/compartido/mobile.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../assets/css/compartido/mobile.css') ?>">
 </head>
 
 <body>
 
   <div class="login-container" style="max-width: 520px;">
-    <div class="top-nav-bar" style="justify-content: space-between; align-items: center;">
-      <span style="font-size: 0.8rem; color: #a79bb5; font-weight: 600;">PORTAL ESTUDIANTIL</span>
-      <a href="../config/logout.php" class="btn-back-link" style="color: #fda4af;">
-        <span>Cerrar sesión</span>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-          <polyline points="16 17 21 12 16 7"></polyline>
-          <line x1="21" y1="12" x2="9" y2="12"></line>
-        </svg>
-      </a>
-    </div>
+    <?= renderizarContenedorNotificaciones() ?>
+    <?php require_once __DIR__ . '/menu.php'; ?>
 
     <div class="brand-header" style="margin-top: 10px;">
       <div class="brand-icon">
@@ -124,6 +115,22 @@ $nombreCompleto = trim($alumnoActual['nombre'] . ' ' . $alumnoActual['apellido_p
 
     <div class="student-status-badge">
       <span>• Alumno activo</span>
+    </div>
+
+    <!-- Acceso directo a Asistencia QR -->
+    <div style="margin: 1.15rem 0 1.35rem;">
+      <a href="asistencia.php" style="display: flex; align-items: center; justify-content: space-between; padding: 0.95rem 1.15rem; border-radius: 14px; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.35); text-decoration: none; color: #34d399; font-weight: 700; transition: all 0.2s ease;">
+        <div style="display: flex; align-items: center; gap: 0.75rem;">
+          <div style="width: 38px; height: 38px; border-radius: 10px; background: #087a3d; color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+          </div>
+          <div>
+            <div style="font-size: 0.95rem; color: #f1f5f9;">Pasar Asistencia con QR</div>
+            <div style="font-size: 0.8rem; color: #9499ad; font-weight: 500;">Abre tu cámara y registra tu presencia en clase</div>
+          </div>
+        </div>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+      </a>
     </div>
 
     <div class="section-heading" style="margin-bottom: 14px;">
@@ -173,6 +180,7 @@ $nombreCompleto = trim($alumnoActual['nombre'] . ' ' . $alumnoActual['apellido_p
     </div>
   </div>
 
+  <script src="../assets/js/compartido/mensajes_efimeros.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../assets/js/compartido/mensajes_efimeros.js') ?>"></script>
 </body>
 
 </html>

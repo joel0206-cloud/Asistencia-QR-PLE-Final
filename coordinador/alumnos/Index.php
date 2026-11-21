@@ -133,6 +133,7 @@ function abreviarCarreraAlumno(string $carrera): string
 
   <!-- Estilos Globales del Panel y Específicos del Módulo Alumnos -->
   <link rel="stylesheet" href="../../assets/css/coordinador/global/panel_coordinador.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/global/panel_coordinador.css') ?>">
+  <link rel="stylesheet" href="../../assets/css/compartido/menu.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/menu.css') ?>">
   <link rel="stylesheet" href="../../assets/css/compartido/validaciones.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/validaciones.css') ?>">
   <link rel="stylesheet" href="../../assets/css/coordinador/alumnos.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/alumnos.css') ?>">
   <link rel="stylesheet" href="../../assets/css/compartido/modo_oscuro.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/modo_oscuro.css') ?>">
@@ -147,7 +148,7 @@ function abreviarCarreraAlumno(string $carrera): string
   <div class="dashboard-wrapper preload" id="dashboardWrapper">
     <?php
     $seccionActiva = 'alumnos';
-    require_once __DIR__ . '/../menu.php';
+    require_once __DIR__ . '/../../menu.php';
     ?>
 
     <!-- Contenido Principal -->

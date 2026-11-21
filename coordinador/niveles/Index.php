@@ -97,6 +97,7 @@ $queryExportBase = !empty($paramsExport) ? '&' . http_build_query($paramsExport)
 
   <!-- Estilos del Sistema -->
   <link rel="stylesheet" href="../../assets/css/coordinador/global/panel_coordinador.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/global/panel_coordinador.css') ?>">
+  <link rel="stylesheet" href="../../assets/css/compartido/menu.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/menu.css') ?>">
   <link rel="stylesheet" href="../../assets/css/compartido/validaciones.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/validaciones.css') ?>">
   <link rel="stylesheet" href="../../assets/css/coordinador/niveles.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/niveles.css') ?>">
   <link rel="stylesheet" href="../../assets/css/compartido/modo_oscuro.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/modo_oscuro.css') ?>">
@@ -108,7 +109,7 @@ $queryExportBase = !empty($paramsExport) ? '&' . http_build_query($paramsExport)
   <div class="dashboard-wrapper preload" id="dashboardWrapper">
     <?php
     $seccionActiva = 'niveles';
-    require_once __DIR__ . '/../menu.php';
+    require_once __DIR__ . '/../../menu.php';
     ?>
 
     <!-- ==========================================================================

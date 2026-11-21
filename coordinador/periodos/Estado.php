@@ -50,7 +50,7 @@ $busqueda = $busqueda ?? '';
 $filtroEstado = $filtroEstado ?? '';
 ?>
 <!-- ==========================================================================
-     Modal Accesible: Confirmar Activación / Desactivación de Periodo
+     Modal Accesible: Confirmar Término Definitivo de Periodo
      ========================================================================== -->
 <div class="modal-backdrop" id="modalToggleEstadoPeriodo" role="dialog" aria-modal="true" aria-labelledby="tituloModalToggle" aria-hidden="true">
   <div class="modal-content">
@@ -61,7 +61,7 @@ $filtroEstado = $filtroEstado ?? '';
           <line x1="12" y1="8" x2="12" y2="12"></line>
           <line x1="12" y1="16" x2="12.01" y2="16"></line>
         </svg>
-        <span id="tituloModalToggleTexto">Confirmar Cambio de Estado</span>
+        <span id="tituloModalToggleTexto">Terminar Periodo Escolar</span>
       </h3>
       <button type="button" class="modal-close-btn" id="btnCerrarTogglePeriodo" data-close-modal aria-label="Cerrar ventana">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -80,26 +80,22 @@ $filtroEstado = $filtroEstado ?? '';
 
       <div class="modal-body">
         <p id="togglePeriodoMensaje" class="confirmar-pregunta">
-          ¿Está seguro de que desea cambiar el estado del periodo escolar <strong id="togglePeriodoNombre"></strong>?
+          ¿Está seguro de que desea terminar definitivamente el periodo escolar <strong id="togglePeriodoNombre"></strong>?
         </p>
 
-        <!-- Advertencia de Asignaciones al Desactivar / Cerrar (Estilo Carreras) -->
-        <div class="confirmar-detalle-box warning-info" id="toggleInfoAsignaciones" style="display: none;">
+        <!-- Advertencia Institucional de Cierre Definitivo -->
+        <div class="confirmar-detalle-box warning-info" id="toggleInfoAsignaciones">
           <p id="toggleInfoAsignacionesTexto" class="confirmar-detalle-texto"></p>
         </div>
 
-        <!-- Checkbox de Confirmación Expresa Obligatorio solo al Reabrir / Activar -->
-        <div class="confirmar-detalle-box success-info" id="contenedorConfirmarReapertura" style="display: none; margin-top: 0.85rem;">
-          <label style="display: flex; align-items: flex-start; gap: 0.6rem; font-size: 0.88rem; color: inherit; cursor: pointer;">
-            <input type="checkbox" id="checkConfirmarReapertura" name="confirmar_reapertura" value="1" style="margin-top: 0.2rem; width: 16px; height: 16px;">
-            <span><strong>Confirmación expresa:</strong> Confirmo que requiero activar este periodo escolar y entiendo que se habilitará la toma y edición de asistencias para este ciclo.</span>
-          </label>
+        <div class="confirmar-detalle-box" style="margin-top: 0.85rem; background: #fef2f2; border: 1px solid #fee2e2; color: #991b1b; padding: 0.75rem 0.9rem; border-radius: 6px; font-size: 0.86rem; line-height: 1.4;">
+          <strong>Nota institucional:</strong> Esta acción es definitiva. Al terminar el periodo, las asignaciones docentes se desactivan y las inscripciones de alumnos se dan por concluidas, archivando el ciclo en el Historial para su consulta permanente.
         </div>
       </div>
 
       <div class="modal-footer">
         <button type="button" class="btn-secondary" id="btnCancelarTogglePeriodo" data-close-modal>Cancelar</button>
-        <button type="submit" class="btn-danger" id="btnConfirmarToggle">Sí, Desactivar Periodo</button>
+        <button type="submit" class="btn-danger" id="btnConfirmarToggle">Sí, Terminar Periodo</button>
       </div>
     </form>
   </div>

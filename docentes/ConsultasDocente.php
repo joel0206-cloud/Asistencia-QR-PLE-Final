@@ -44,7 +44,8 @@ function obtenerResumenDocente(PDO $pdo, string $numeroDocente): array
         $stmtHoy = $pdo->prepare(
             "SELECT a.estado_asistencia, COUNT(*) AS total
                FROM asistencias a
-               INNER JOIN asignaciones_docente ad ON ad.id_asignacion_docente = a.id_asignacion_docente
+               INNER JOIN sesiones_asistencia s ON s.id_sesion = a.id_sesion
+               INNER JOIN asignaciones_docente ad ON ad.id_asignacion_docente = s.id_asignacion_docente
               WHERE ad.numero_docente = :docente
                 AND DATE(a.fecha_registro) = CURDATE()
               GROUP BY a.estado_asistencia"
@@ -59,7 +60,7 @@ function obtenerResumenDocente(PDO $pdo, string $numeroDocente): array
                 $asistenciasHoy += $cant;
             } elseif ($est === 'falta') {
                 $faltasHoy += $cant;
-            } elseif ($est === 'justificado' || $est === 'justificante' || $est === 'retardo') {
+            } elseif ($est === 'justificado' || $est === 'justificante' || $est === 'retardo' || $est === 'permiso') {
                 $justificacionesHoy += $cant;
             }
         }
@@ -109,11 +110,14 @@ function contarGruposDocente(PDO $pdo, string $numeroDocente, string $busqueda =
 
 function obtenerGruposDocente(PDO $pdo, string $numeroDocente, string $busqueda, int $periodo, int $nivel, int $limite, int $desplazamiento): array
 {
-    $sql = "SELECT ad.id_asignacion_docente, ad.id_grupo, ad.id_periodo, ad.fecha_asignacion,
+    $sql = "SELECT ad.id_asignacion_docente, ad.id_grupo, ad.id_periodo, ad.dias_semana, ad.hora_inicio, ad.hora_fin, ad.fecha_asignacion,
                    g.nombre_grupo, g.estado AS estado_grupo,
                    n.nombre_level,
                    p.nombre AS nombre_periodo, p.fecha_inicio, p.fecha_fin, p.estado AS estado_periodo,
-                   COUNT(aa.id_asignacion_alumno) AS total_alumnos
+                   COUNT(aa.id_asignacion_alumno) AS total_alumnos,
+                   (SELECT s.id_sesion FROM sesiones_asistencia s 
+                     WHERE s.id_asignacion_docente = ad.id_asignacion_docente AND s.estado = 'Iniciada' 
+                     LIMIT 1) AS id_sesion_activa
               FROM asignaciones_docente ad
               INNER JOIN grupos g ON g.id_grupo = ad.id_grupo
               INNER JOIN niveles n ON n.id_nivel = g.id_nivel
@@ -189,6 +193,7 @@ function obtenerGrupoDocente(PDO $pdo, string $numeroDocente, int $idAsignacion)
 
     $stmt = $pdo->prepare(
         "SELECT ad.id_asignacion_docente, ad.id_grupo, ad.id_periodo, ad.fecha_asignacion,
+                ad.dias_semana, ad.hora_inicio, ad.hora_fin,
                 g.nombre_grupo, g.estado AS estado_grupo, n.nombre_level,
                 p.nombre AS nombre_periodo, p.fecha_inicio, p.fecha_fin, p.estado AS estado_periodo
            FROM asignaciones_docente ad

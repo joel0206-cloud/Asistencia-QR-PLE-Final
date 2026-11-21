@@ -335,6 +335,8 @@
   transition: opacity 0.2s, background 0.2s, transform 0.15s;
 }
 
+.ad-alert-transient .ad-alert-close-btn { float: right; }
+
 .ad-alert-close-btn:hover {
   opacity: 1;
   background: rgba(0, 0, 0, 0.06);

@@ -65,7 +65,7 @@ $csrfToken = $csrfToken ?? '';
                     </svg>
                 <?php endif; ?>
                 <h2><?= e($presentacionResultado['titulo']) ?></h2>
-                <button type="button" class="ad-alert-close-btn" data-dismiss-alert aria-label="Cerrar resultado de importación" title="Cerrar mensaje">&times;</button>
+                <button type="button" class="ad-alert-close-btn" data-dismiss-alert aria-label="Cerrar mensaje" title="Cerrar mensaje">&times;</button>
             </div>
 
             <p><?= e((string) ($resultadoImportacion['mensaje'] ?? 'No fue posible determinar el resultado de la importación.')) ?></p>
@@ -148,6 +148,7 @@ $csrfToken = $csrfToken ?? '';
                     <line x1="12" y1="17" x2="12.01" y2="17"></line>
                 </svg>
                 <h2>Etapa de Vista Previa: <?= e($nombreArch) ?></h2>
+                <button type="button" class="ad-alert-close-btn" data-dismiss-alert aria-label="Cerrar mensaje" title="Cerrar mensaje">&times;</button>
             </div>
             <p>Revise el balance de docentes antes de guardar en la base de datos. <strong>Ningún dato ha sido insertado aún.</strong></p>
 

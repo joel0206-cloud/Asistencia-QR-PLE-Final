@@ -1,13 +1,11 @@
 /**
- * ASISTENCIA QR - Lógica de Activación de Cuenta y Temporizador
+ * ASISTENCIA QR - Lógica de Activación de Cuenta
  * Archivo: assets/js/compartido/activacion_cuenta.js
  */
 document.addEventListener('DOMContentLoaded', function () {
-  const timerElement = document.getElementById('countdownTimer');
   const formActivacion = document.getElementById('formActivacion');
   const inputPass = document.getElementById('contrasena_nueva');
   const inputConfirm = document.getElementById('confirmar_contrasena');
-  const btnSubmit = document.getElementById('btnSubmitActivacion');
   const feedbackMatch = document.getElementById('feedbackPasswordMatch');
 
   // Limpiar campos de contraseña al salir de la página (anti-caché por navegación hacia atrás)
@@ -16,43 +14,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (inputConfirm) inputConfirm.value = '';
   });
 
-  // 1. Temporizador de 30 segundos (medio minuto para pruebas)
-  if (timerElement) {
-    let segundosRestantes = parseInt(timerElement.getAttribute('data-segundos-restantes') || '30', 10);
-    if (isNaN(segundosRestantes) || segundosRestantes < 0) {
-      segundosRestantes = 0;
-    }
-
-    const formatearTiempo = function (segundos) {
-      const m = Math.floor(segundos / 60);
-      const s = segundos % 60;
-      return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
-    };
-
-    timerElement.textContent = formatearTiempo(segundosRestantes);
-
-    const intervalo = setInterval(function () {
-      segundosRestantes--;
-
-      if (segundosRestantes <= 0) {
-        clearInterval(intervalo);
-        timerElement.textContent = '00:00';
-        if (btnSubmit) {
-          btnSubmit.disabled = true;
-          btnSubmit.textContent = 'Tiempo expirado. Redirigiendo...';
-        }
-        // Redirigir a matricula.php al agotarse el plazo
-        window.location.href = 'matricula.php?expirado=1';
-      } else {
-        timerElement.textContent = formatearTiempo(segundosRestantes);
-        if (segundosRestantes <= 10) {
-          timerElement.style.color = '#ef4444'; // Alerta roja últimos 10 segundos
-        }
-      }
-    }, 1000);
-  }
-
-  // 2. Validación en tiempo real de longitud (máx 72 bytes para BCRYPT) y coincidencia
+  // Validación en tiempo real de longitud (máx 72 bytes para BCRYPT) y coincidencia
   const calcularBytesUtf8 = function (str) {
     return new TextEncoder().encode(str).length;
   };

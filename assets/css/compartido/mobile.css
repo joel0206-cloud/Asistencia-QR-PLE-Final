@@ -16,12 +16,49 @@
    ========================================================================== */
 @media (max-width: 767px) {
 
+  .cambiar-contrasena-container { padding: 1rem !important; }
+  .cambiar-contrasena-card { padding: 1.25rem !important; }
+  .cambiar-contrasena-actions { flex-direction: column-reverse; align-items: stretch; }
+  .cambiar-contrasena-actions > * { width: 100%; box-sizing: border-box; }
+
+  .portal-docente .teacher-page-heading,
+  .portal-docente .teacher-detail-hero { padding: 0.9rem 1rem !important; width: 100% !important; max-width: 100% !important; min-width: 0 !important; box-sizing: border-box !important; }
+  .portal-docente .teacher-list-card,
+  .portal-docente .teacher-filter-card { min-width: 0 !important; width: 100% !important; max-width: 100% !important; box-sizing: border-box !important; overflow: hidden !important; }
+  .portal-docente .teacher-classes-page,
+  .portal-docente .teacher-history-page,
+  .portal-docente .teacher-groups-module { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; width: 100% !important; max-width: 100% !important; min-width: 0 !important; box-sizing: border-box !important; }
+  .portal-docente .teacher-classes-page > *,
+  .portal-docente .teacher-history-page > *,
+  .portal-docente .teacher-groups-module > *,
+  .portal-docente [role="tabpanel"] { min-width: 0 !important; width: 100% !important; max-width: 100% !important; box-sizing: border-box !important; }
+  .portal-docente .teacher-class-create { padding: 1rem; }
+  .portal-docente .teacher-list-header { padding: 0.9rem 1rem !important; }
+  .portal-docente .teacher-table-scroll { display: block !important; width: 100% !important; max-width: 100% !important; overflow-x: auto !important; -webkit-overflow-scrolling: touch !important; touch-action: pan-x pan-y !important; }
+  .portal-docente .teacher-data-table { min-width: 680px; }
+  .portal-docente .teacher-classes-table { min-width: 930px !important; }
+  .portal-docente .teacher-attendance-table { min-width: 900px !important; }
+  .portal-docente .teacher-history-table { min-width: 960px !important; }
+  .portal-docente .teacher-data-table th,
+  .portal-docente .teacher-data-table td { padding: 0.7rem 0.65rem; }
+  .portal-docente .teacher-actions-column { text-align: center; }
+  .portal-docente .teacher-top-nav-tabs { width: 100% !important; max-width: 100% !important; gap: 0.25rem !important; }
+  .portal-docente .teacher-top-nav-btn { flex: 1 1 0% !important; min-width: 0 !important; padding: 0.55rem 0.4rem !important; font-size: 0.78rem !important; justify-content: center !important; }
+  .portal-docente .attendance-grid { grid-template-columns: 1fr !important; padding: 0.5rem 0; }
+  .portal-docente .session-mode-nav { width: 100%; display: flex; }
+  .portal-docente .session-mode-btn { flex: 1; justify-content: center; padding: 0.5rem 0.35rem; font-size: 0.76rem; }
+  .portal-docente .attendance-quick-bar { flex-direction: column; align-items: stretch; gap: 0.65rem; }
+  .portal-docente .quick-search-box { max-width: 100%; width: 100%; }
+  .portal-docente .attendance-save-bar { flex-direction: column; align-items: stretch; }
+  .portal-docente .attendance-save-bar .btn-save-attendance { width: 100%; justify-content: center; }
+  .teacher-class-dialog { width: min(94vw, 420px) !important; padding: 1.25rem !important; }
+
   /* ------------------------------------------------------------------------
      1.1 Contenedor General y Área Segura
      ------------------------------------------------------------------------ */
   body {
     padding-bottom: 1.5rem !important;
-    overflow-x: hidden !important;
+    overflow-x: clip !important;
     /* Las pantallas públicas (index, acceso y activación) usan --bg oscuro.
        Los paneles conservan su --bg-body institucional claro u oscuro. */
     background-color: var(--bg-body, var(--bg, #fdf4f8));
@@ -30,7 +67,7 @@
   .dashboard-wrapper {
     flex-direction: column;
     min-height: 100vh;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   .main-content,
@@ -51,10 +88,6 @@
     align-items: center !important;
     justify-content: center !important;
     cursor: pointer !important;
-  }
-
-  .brand-icon-mobile {
-    display: none !important;
   }
 
   /* Ocultar la X en el menu lateral; la accion de cierre se delega al boton rosado de marca */
@@ -89,12 +122,6 @@
   .sidebar.collapsed .brand {
     justify-content: flex-start !important;
     gap: 0.75rem !important;
-  }
-
-  .sidebar.collapsed .coordinator-profile {
-    display: flex !important;
-    justify-content: flex-start !important;
-    padding: 0.9rem !important;
   }
 
   .sidebar.collapsed .profile-avatar {
@@ -655,9 +682,22 @@
   .toolbar-actions,
   .export-actions {
     width: 100% !important;
-    flex-direction: column !important;
-    align-items: stretch !important;
-    gap: 0.65rem !important;
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 0.45rem !important;
+  }
+
+  .export-actions .export-label {
+    width: 100% !important;
+    flex-basis: 100% !important;
+    margin: 0 0 0.15rem 0 !important;
+    font-size: 0.68rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.05em !important;
+    text-transform: uppercase !important;
+    color: var(--text-muted) !important;
   }
 
   .export-btn-group,
@@ -669,25 +709,32 @@
   }
 
   .btn-export,
-  .ad-btn-export {
-    min-height: 42px !important;
-    height: 42px !important;
-    padding: 0 0.5rem !important;
+  .ad-btn-export,
+  .export-actions .btn-export {
+    flex: 1 1 calc(33.333% - 0.35rem) !important;
+    width: calc(33.333% - 0.35rem) !important;
+    min-width: 0 !important;
+    min-height: 36px !important;
+    height: 36px !important;
+    padding: 0 0.35rem !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
-    font-size: 0.8rem !important;
+    font-size: 0.78rem !important;
     font-weight: 600 !important;
-    border-radius: 10px !important;
+    border-radius: 8px !important;
     touch-action: manipulation !important;
     text-align: center !important;
+    box-sizing: border-box !important;
   }
 
   .btn-export svg,
-  .ad-btn-export svg {
-    margin-right: 0.3rem !important;
-    width: 15px !important;
-    height: 15px !important;
+  .ad-btn-export svg,
+  .export-actions .btn-export svg {
+    margin-right: 0.25rem !important;
+    width: 14px !important;
+    height: 14px !important;
+    flex-shrink: 0 !important;
   }
 
   /* ------------------------------------------------------------------------
@@ -1030,42 +1077,45 @@
 
   .alumnos-container .metricas-directorio {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 0.7rem !important;
-    margin-bottom: 1.15rem !important;
+    gap: 0.5rem !important;
+    margin-bottom: 0.85rem !important;
   }
 
   .alumnos-container .tarjeta-metrica {
-    min-height: 92px !important;
-    padding: 0.7rem !important;
-    gap: 0.55rem !important;
+    min-height: 68px !important;
+    padding: 0.55rem 0.65rem !important;
+    gap: 0.5rem !important;
+    border-radius: 12px !important;
     align-items: center !important;
   }
 
   .alumnos-container .metrica-icono {
-    width: 36px !important;
-    height: 36px !important;
-    min-width: 36px !important;
-    border-radius: 11px !important;
+    width: 32px !important;
+    height: 32px !important;
+    min-width: 32px !important;
+    border-radius: 9px !important;
   }
 
   .alumnos-container .metrica-icono svg {
-    width: 18px !important;
-    height: 18px !important;
+    width: 16px !important;
+    height: 16px !important;
   }
 
   .alumnos-container .metrica-datos {
-    gap: 0.15rem !important;
+    gap: 0.1rem !important;
   }
 
   .alumnos-container .metrica-etiqueta {
     order: -1 !important;
     margin: 0 !important;
-    font-size: 0.7rem !important;
-    line-height: 1.25 !important;
+    font-size: 0.66rem !important;
+    line-height: 1.2 !important;
+    font-weight: 600 !important;
   }
 
   .alumnos-container .metrica-numero {
-    font-size: 1.2rem !important;
+    font-size: 1.25rem !important;
+    font-weight: 700 !important;
     line-height: 1 !important;
   }
 
@@ -1311,6 +1361,19 @@
    ========================================================================== */
 @media (min-width: 768px) and (max-width: 1023px) {
 
+  .cambiar-contrasena-container { padding: 1.5rem !important; }
+  .cambiar-contrasena-card { max-width: 560px; }
+  .portal-docente .teacher-list-card,
+  .portal-docente .teacher-filter-card { min-width: 0; max-width: 100%; overflow: hidden; }
+  .portal-docente .teacher-classes-page,
+  .portal-docente .teacher-history-page,
+  .portal-docente .teacher-groups-module { grid-template-columns: minmax(0, 1fr) !important; min-width: 0; max-width: 100%; }
+  .portal-docente [role="tabpanel"] { min-width: 0; max-width: 100%; }
+  .portal-docente .teacher-table-scroll { width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .portal-docente .teacher-data-table { min-width: 720px; }
+  .portal-docente .teacher-classes-table { min-width: 930px !important; }
+  .portal-docente .teacher-attendance-table { min-width: 900px !important; }
+
   body {
     padding-bottom: 0 !important;
   }
@@ -1472,13 +1535,13 @@ tbody.busqueda-cargando {
 
 
 
-/* Barras de filtros compartidas: escritorio compacto y controles t?ctiles. */
+/* Barras de filtros compartidas: escritorio compacto y controles táctiles. */
 @media (max-width: 1023px) {
   .filter-toolbar {
     padding: 0.95rem !important;
     gap: 0.75rem !important;
   }
-  .filter-toolbar :is(.toolbar-form, .teacher-filter-form, .teacher-detail-search),
+  .filter-toolbar :is(.toolbar-form, .teacher-filter-form, .teacher-history-filter-form, .filter-inputs-grid, .teacher-detail-search),
   .filter-toolbar #formDirectorioDocentes,
   .filter-toolbar .filtros-formulario {
     display: flex !important;
@@ -1505,26 +1568,320 @@ tbody.busqueda-cargando {
   .filter-toolbar {
     flex-direction: column !important;
     align-items: stretch !important;
+    padding: 0.75rem !important;
+    gap: 0.55rem !important;
+    border-radius: 14px !important;
   }
-  .filter-toolbar :is(.toolbar-form, .teacher-filter-form, .teacher-detail-search, .filtros-formulario),
+  .filter-toolbar :is(.toolbar-form, .teacher-filter-form, .teacher-history-filter-form, .filter-inputs-grid, .teacher-detail-search, .filtros-formulario),
   .filter-toolbar #formDirectorioDocentes {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 0.45rem !important;
     flex: none !important;
     width: 100% !important;
   }
-  .filter-toolbar :is(.search-box, .search-wrapper, .search-input-wrapper, .ad-search-box, .campo-busqueda, .teacher-search-field, .search-input-wrap, .campo-filtro, .teacher-filter-form > label, select) {
+  /* Buscador principal: ocupa ancho completo */
+  .filter-toolbar :is(.search-box, .search-wrapper, .search-input-wrapper, .ad-search-box, .campo-busqueda, .search-input-wrap, .filter-field-search, .teacher-search-field) {
     flex: 1 1 100% !important;
     width: 100% !important;
     min-width: 0 !important;
     max-width: 100% !important;
   }
-  .filter-toolbar :is(.export-actions, .toolbar-actions, .manual-action-bar) {
+  .filter-toolbar :is(.search-box, .search-wrapper, .search-input-wrapper, .ad-search-box, .campo-busqueda, .search-input-wrap, .filter-field-search, .teacher-search-field) input {
     width: 100% !important;
+    min-height: 36px !important;
+    height: 36px !important;
+    font-size: 0.84rem !important;
+    border-radius: 8px !important;
+    padding: 0.4rem 0.65rem 0.4rem 2.15rem !important;
+    box-sizing: border-box !important;
+  }
+  /* Desplegables de filtros: cuadrícula compacta 2x2 */
+  .filter-toolbar :is(.campo-filtro, .filter-field-select, .teacher-filter-form > label) {
+    flex: 1 1 calc(50% - 0.25rem) !important;
+    width: calc(50% - 0.25rem) !important;
+    min-width: 0 !important;
+    max-width: calc(50% - 0.25rem) !important;
+    box-sizing: border-box !important;
+  }
+  .filter-toolbar select {
+    width: 100% !important;
+    min-height: 34px !important;
+    height: 34px !important;
+    font-size: 0.78rem !important;
+    padding: 0.25rem 1.6rem 0.25rem 0.5rem !important;
+    border-radius: 7px !important;
+    text-overflow: ellipsis !important;
+    box-sizing: border-box !important;
+  }
+  /* Botones de acción y limpieza compactos */
+  .filter-toolbar :is(.filter-buttons-row, .toolbar-buttons) {
+    flex: 1 1 100% !important;
+    width: 100% !important;
+    display: flex !important;
+    flex-direction: row !important;
+    gap: 0.4rem !important;
+    margin-left: 0 !important;
   }
   .filter-toolbar :is(.btn-limpiar, .btn-filter-reset, .btn-reset, .teacher-secondary-link, .teacher-primary-button) {
+    flex: 1 1 100% !important;
     width: 100% !important;
+    min-height: 32px !important;
+    height: 32px !important;
+    font-size: 0.78rem !important;
+    border-radius: 7px !important;
+    display: inline-flex !important;
+    align-items: center !important;
     justify-content: center !important;
+    margin-top: 0.05rem !important;
+    padding: 0.25rem 0.6rem !important;
+    text-decoration: none !important;
+    box-sizing: border-box !important;
   }
-  .filter-toolbar .export-label {
-    flex-basis: 100%;
+  .filter-toolbar .filter-buttons-row .teacher-primary-button,
+  .filter-toolbar .filter-buttons-row .teacher-secondary-link {
+    flex: 1 1 calc(50% - 0.2rem) !important;
+    width: calc(50% - 0.2rem) !important;
+    max-width: calc(50% - 0.2rem) !important;
+  }
+  /* Barra de exportaciones: horizontal compacta en 1 sola fila */
+  .filter-toolbar .export-actions,
+  .filter-toolbar .toolbar-actions,
+  .filter-toolbar .manual-action-bar,
+  .teacher-list-header .export-actions {
+    width: 100% !important;
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 0.35rem !important;
+    margin-top: 0.2rem !important;
+    padding-top: 0.45rem !important;
+    border-top: 1px dashed var(--border-color, rgba(255, 255, 255, 0.08)) !important;
+    box-sizing: border-box !important;
+  }
+  .filter-toolbar .export-label,
+  .teacher-list-header .export-label {
+    font-size: 0.66rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.04em !important;
+    text-transform: uppercase !important;
+    margin: 0 0.15rem 0 0 !important;
+    color: var(--text-muted) !important;
+    flex: 0 0 auto !important;
+    width: auto !important;
+  }
+  .filter-toolbar .export-actions .btn-export,
+  .filter-toolbar .toolbar-actions .btn-export,
+  .teacher-list-header .export-actions .btn-export,
+  .export-actions .btn-export {
+    flex: 1 1 0% !important;
+    width: auto !important;
+    min-width: 0 !important;
+    min-height: 32px !important;
+    height: 32px !important;
+    font-size: 0.75rem !important;
+    font-weight: 600 !important;
+    border-radius: 7px !important;
+    padding: 0 0.3rem !important;
+    gap: 0.25rem !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    box-sizing: border-box !important;
+  }
+  .filter-toolbar .export-actions .btn-export svg,
+  .filter-toolbar .toolbar-actions .btn-export svg,
+  .teacher-list-header .export-actions .btn-export svg,
+  .export-actions .btn-export svg {
+    margin-right: 0 !important;
+    width: 13px !important;
+    height: 13px !important;
+    flex-shrink: 0 !important;
+  }
+  .filter-toolbar .export-actions .btn-export span,
+  .filter-toolbar .toolbar-actions .btn-export span,
+  .teacher-list-header .export-actions .btn-export span,
+  .export-actions .btn-export span {
+    color: inherit !important;
+    display: inline !important;
+    font-size: inherit !important;
+  }
+
+  /* Cabecera de listados y tarjetas KPI en portal docente */
+  .portal-docente .teacher-list-header {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 0.5rem !important;
+    padding: 0.85rem 0.95rem !important;
+  }
+  .portal-docente .history-quick-stats {
+    display: none !important;
+  }
+  .portal-docente .academic-report-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0.55rem !important;
+  }
+  .portal-docente .academic-kpi-card {
+    padding: 0.7rem 0.8rem !important;
+    gap: 0.6rem !important;
+  }
+  .portal-docente .academic-kpi-icon {
+    width: 34px !important;
+    height: 34px !important;
+  }
+  .portal-docente .academic-kpi-value {
+    font-size: 1.15rem !important;
+  }
+  .portal-docente .academic-kpi-label {
+    font-size: 0.68rem !important;
+  }
+
+  /* Resumen del Día en Portal Docente: 2 columnas centradas sin desbordamiento */
+  .portal-docente .summary-wrapper-card {
+    width: 100% !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+    margin: 0 !important;
+  }
+  .portal-docente .summary-columns-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0.75rem !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    padding: 0.5rem 0 !important;
+  }
+  .portal-docente .summary-col {
+    padding: 0.85rem 0.5rem !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    min-width: 0 !important;
+  }
+  .portal-docente .summary-col::after {
+    display: none !important;
+  }
+  .portal-docente .summary-count {
+    font-size: 1.55rem !important;
+  }
+  .portal-docente .summary-caption {
+    font-size: 0.76rem !important;
+    word-break: break-word !important;
+  }
+
+  /* Alineación y centrado del Panel Docente en móvil */
+  .portal-docente .dashboard-body {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    margin: 0 auto !important;
+    padding: 0.85rem !important;
+  }
+  .portal-docente .teacher-welcome-container,
+  .portal-docente .teacher-quick-access-section,
+  .portal-docente .teacher-daily-summary-section,
+  .portal-docente .teacher-classes-section {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+
+  /* Colores de exportación con alto contraste en tema oscuro */
+  html[data-theme="oscuro"] .btn-export:is(.excel, .btn-xlsx) {
+    background: rgba(16, 185, 129, 0.16) !important;
+    color: #34d399 !important;
+    border: 1px solid rgba(52, 211, 153, 0.35) !important;
+  }
+  html[data-theme="oscuro"] .btn-export:is(.excel, .btn-xlsx) svg {
+    stroke: #34d399 !important;
+  }
+  html[data-theme="oscuro"] .btn-export:is(.pdf, .btn-pdf) {
+    background: rgba(239, 68, 68, 0.16) !important;
+    color: #f87171 !important;
+    border: 1px solid rgba(248, 113, 113, 0.35) !important;
+  }
+  html[data-theme="oscuro"] .btn-export:is(.pdf, .btn-pdf) svg {
+    stroke: #f87171 !important;
+  }
+  html[data-theme="oscuro"] .btn-export:is(.csv, .btn-csv) {
+    background: rgba(148, 163, 184, 0.16) !important;
+    color: #e2e8f0 !important;
+    border: 1px solid rgba(148, 163, 184, 0.35) !important;
+  }
+  html[data-theme="oscuro"] .btn-export:is(.csv, .btn-csv) svg {
+    stroke: #e2e8f0 !important;
+  }
+
+  /* Colores de exportación en tema claro */
+  html:not([data-theme="oscuro"]) .btn-export:is(.excel, .btn-xlsx) {
+    background: #f0fdf4 !important;
+    color: #15803d !important;
+    border: 1px solid #bbf7d0 !important;
+  }
+  html:not([data-theme="oscuro"]) .btn-export:is(.excel, .btn-xlsx) svg {
+    stroke: #15803d !important;
+  }
+  html:not([data-theme="oscuro"]) .btn-export:is(.pdf, .btn-pdf) {
+    background: #fef2f2 !important;
+    color: #b91c1c !important;
+    border: 1px solid #fecaca !important;
+  }
+  html:not([data-theme="oscuro"]) .btn-export:is(.pdf, .btn-pdf) svg {
+    stroke: #b91c1c !important;
+  }
+  html:not([data-theme="oscuro"]) .btn-export:is(.csv, .btn-csv) {
+    background: #f1f5f9 !important;
+    color: #475569 !important;
+    border: 1px solid #cbd5e1 !important;
+  }
+  html:not([data-theme="oscuro"]) .btn-export:is(.csv, .btn-csv) svg {
+    stroke: #475569 !important;
+  }
+}
+
+/* Vista previa de importación de alumnos: lectura completa en escritorio y
+   desplazamiento dentro de la tabla únicamente en pantallas pequeñas. */
+@media (max-width: 1023px) {
+  .ia-importar-container,
+  .ia-importar-container--preview {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .ia-preview-table-wrap {
+    overflow-x: auto;
+  }
+
+  .ia-preview-table {
+    width: max(100%, 900px);
+    min-width: 580px;
+  }
+
+  .ia-preview-table th,
+  .ia-preview-table td {
+    padding: 0.65rem 0.5rem;
+  }
+}
+
+@media (max-width: 767px) {
+  .ia-importar-container .ia-card {
+    padding: 1rem;
+  }
+
+  .ia-importar-container .ia-actions,
+  .ia-importar-container .ia-actions form {
+    flex-wrap: wrap;
+    width: 100%;
+  }
+
+  .ia-importar-container .ia-actions button {
+    justify-content: center;
+    width: 100%;
   }
 }

@@ -41,6 +41,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (alertaAlta) {
         alertaAlta.remove();
       }
+      document.querySelectorAll('#panelIndividual .ad-alert-transient').forEach((alerta) => alerta.remove());
     }
 
     // Si el usuario sale de la pestaña de importación masiva, remover el resultado previo
@@ -49,6 +50,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (alertaImport) {
         alertaImport.remove();
       }
+      document.getElementById('alertaPreviaDocentes')?.remove();
     }
 
     // Resetear estados
@@ -628,13 +630,20 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
+  const limpiarResultadosDocentes = () => {
+    document.getElementById('alertaAltaExitosaDocente')?.remove();
+    document.getElementById('alertaImportacionDocentes')?.remove();
+    document.getElementById('alertaPreviaDocentes')?.remove();
+    document.querySelectorAll('#panelIndividual .ad-alert-transient').forEach((alerta) => alerta.remove());
+  };
+
+  window.addEventListener('pagehide', limpiarResultadosDocentes);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) limpiarResultadosDocentes();
+  });
+
   // Limpieza preventiva ante navegación en el historial (bfcache / back-forward cache)
   window.addEventListener('pageshow', (event) => {
-    if (event.persisted) {
-      const alertaAlta = document.getElementById('alertaAltaExitosaDocente');
-      if (alertaAlta) alertaAlta.remove();
-      const alertaImport = document.getElementById('alertaImportacionDocentes');
-      if (alertaImport) alertaImport.remove();
-    }
+    if (event.persisted) limpiarResultadosDocentes();
   });
 });

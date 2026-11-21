@@ -829,6 +829,9 @@ html[data-theme="oscuro"] .alumnos-group-summary {
   border-radius: 18px;
   width: 100%;
   max-width: 520px;
+  max-height: calc(100dvh - 2rem);
+  display: flex;
+  flex-direction: column;
   box-shadow: 0 22px 45px -10px rgba(0, 0, 0, 0.32);
   overflow: hidden;
   transform: scale(0.96) translateY(8px);
@@ -840,6 +843,7 @@ html[data-theme="oscuro"] .alumnos-group-summary {
 }
 
 .ajustes-modal-header {
+  flex: 0 0 auto;
   padding: 1.25rem 1.5rem;
   border-bottom: 1px solid var(--border-color, #e2e8f0);
   display: flex;
@@ -907,7 +911,9 @@ html[data-theme="oscuro"] .alumnos-group-summary {
 }
 
 .ajustes-modal-body {
+  min-height: 0;
   padding: 1.5rem;
+  overflow-y: auto;
 }
 
 .ajustes-section-label {
@@ -1041,6 +1047,7 @@ html[data-theme="oscuro"] .alumnos-group-summary {
 }
 
 .ajustes-modal-footer {
+  flex: 0 0 auto;
   padding: 1rem 1.5rem;
   background: var(--bg-body);
   border-top: 1px solid var(--border-color);
@@ -1050,6 +1057,32 @@ html[data-theme="oscuro"] .alumnos-group-summary {
   gap: 0.75rem;
   flex-wrap: wrap;
 }
+
+.ajustes-seguridad-card {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-height: 72px;
+  margin-top: 1rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  background: var(--bg-body);
+  color: var(--text-main);
+  text-decoration: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.ajustes-seguridad-card:hover {
+  border-color: var(--primary);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1);
+  transform: translateY(-2px);
+}
+
+.ajustes-seguridad-card:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.ajustes-seguridad-icon { display: grid; place-items: center; width: 42px; height: 42px; flex: 0 0 42px; border: 1px solid var(--primary-border); border-radius: 11px; background: var(--primary-light); color: var(--primary); }
+.ajustes-seguridad-title { flex: 1; font-size: 0.92rem; font-weight: 700; }
+.ajustes-seguridad-arrow { flex: 0 0 auto; color: var(--primary); }
 
 .btn-cerrar-ajustes {
   display: inline-flex;

@@ -36,27 +36,16 @@ if (empty($_SESSION['activacion_alumno']) || !is_array($_SESSION['activacion_alu
 }
 
 $matriculaSesion = (string) ($_SESSION['activacion_alumno']['matricula'] ?? '');
-$inicioSesion    = (int) ($_SESSION['activacion_alumno']['iniciado_en'] ?? 0);
-$tiempoActual    = time();
-
-// 2. Control estricto del límite de 30 segundos (medio minuto para pruebas) en el servidor
-// A los 30 segundos exactos ya venció: tiempo >= inicio + 30
-if ($inicioSesion <= 0 || $tiempoActual >= ($inicioSesion + 30)) {
-    unset($_SESSION['activacion_alumno']);
-    notificarError('El tiempo límite de 30 segundos para activar la cuenta ha expirado. Por favor, consulta tu matrícula nuevamente.');
-    redirigirPRG('matricula.php');
-}
-
-$segundosRestantes = max(0, ($inicioSesion + 30) - $tiempoActual);
 
 require_once __DIR__ . '/config/conexion.php';
 if (!isset($pdo) || !($pdo instanceof PDO)) {
     die('Error de servicio: No se pudo conectar con la base de datos.');
 }
 
-$errores = [];
+$errores = $_SERVER['REQUEST_METHOD'] === 'GET' ? (array) ($_SESSION['activacion_errores'] ?? []) : [];
+unset($_SESSION['activacion_errores']);
 
-// 3. Procesamiento POST: Creación de Contraseña
+// Procesamiento POST: Creación de Contraseña
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Validar token CSRF
     $tokenRecibido = (string) ($_POST['csrf_token'] ?? '');
@@ -65,13 +54,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         $passNueva   = (string) ($_POST['contrasena_nueva'] ?? '');
         $passConfirm = (string) ($_POST['confirmar_contrasena'] ?? '');
-
-        // Validación de tiempo transcurrido (30 segundos para pruebas)
-        if (time() >= ($inicioSesion + 30)) {
-            unset($_SESSION['activacion_alumno']);
-            notificarError('El tiempo límite de 30 segundos ha expirado al momento de enviar el formulario. La cuenta no fue creada.');
-            redirigirPRG('matricula.php');
-        }
 
         // Validaciones de contraseña
         $bytesPass = strlen($passNueva);
@@ -141,15 +123,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     redirigirPRG('login.php');
                 }
 
-                // 4. Comprobar otra vez el plazo justo antes de la inserción
-                if (time() >= ($inicioSesion + 30)) {
-                    $pdo->rollBack();
-                    unset($_SESSION['activacion_alumno']);
-                    notificarError('El plazo de 30 segundos expiró antes de guardar. Operación cancelada.');
-                    redirigirPRG('matricula.php');
-                }
-
-                // 5. Insertar cuenta en usuarios
+                // 4. Insertar cuenta en usuarios
                 $hash = password_hash($passNueva, PASSWORD_BCRYPT);
                 $stmtInsert = $pdo->prepare('INSERT INTO usuarios (
                     numero_identificador,
@@ -207,9 +181,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
     }
+    if (!empty($errores)) {
+        $_SESSION['activacion_errores'] = $errores;
+        redirigirPRG('activar_cuenta.php');
+    }
 }
 
-// 4. Obtener información académica del alumno para la ficha
+// Obtener información académica del alumno para la ficha
 try {
     $stmtFicha = $pdo->prepare('SELECT a.matricula, a.nombre, a.apellido_paterno, a.apellido_materno,
                                        a.correo_institucional, a.telefono, a.semestre_actual,
@@ -339,21 +317,15 @@ $nombreCompleto = trim($alumnoInfo['nombre'] . ' ' . $alumnoInfo['apellido_pater
     <!-- Tarjeta 2: Creación de Contraseña -->
     <div class="activation-card activation-card-form">
       <div id="seccionCrearPass" class="section-heading">
-        <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
-          <h2>Crea tu contraseña</h2>
-          <div class="countdown-badge">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="10"></circle>
-              <polyline points="12 6 12 12 16 14"></polyline>
-            </svg>
-            <span id="countdownTimer" data-segundos-restantes="<?= (int) $segundosRestantes ?>">00:30</span>
-          </div>
-        </div>
+        <h2>Crea tu contraseña</h2>
         <p>Con ella podrás ingresar a tu cuenta de estudiante.</p>
       </div>
 
+      <?= renderizarContenedorNotificaciones() ?>
+
       <?php if (!empty($errores)): ?>
         <div class="alert" role="alert">
+          <button type="button" class="alert-close" data-dismiss-alert aria-label="Cerrar mensaje">&times;</button>
           <?php foreach ($errores as $error): ?>
             <span>• <?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></span>
           <?php endforeach; ?>
@@ -391,6 +363,7 @@ $nombreCompleto = trim($alumnoInfo['nombre'] . ' ' . $alumnoInfo['apellido_pater
 
   <script src="assets/js/compartido/validaciones.js?v=<?= obtenerVersionRecurso(__DIR__ . '/assets/js/compartido/validaciones.js') ?>"></script>
   <script src="assets/js/compartido/activacion_cuenta.js?v=<?= obtenerVersionRecurso(__DIR__ . '/assets/js/compartido/activacion_cuenta.js') ?>"></script>
+  <script src="assets/js/compartido/mensajes_efimeros.js?v=<?= obtenerVersionRecurso(__DIR__ . '/assets/js/compartido/mensajes_efimeros.js') ?>"></script>
 </body>
 
 </html>

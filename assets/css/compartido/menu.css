@@ -1,0 +1,618 @@
+/* ==========================================================================
+   Sistema Global de Navegación Centralizada RBAC - ASISTENCIA QR
+   Archivo: assets/css/compartido/menu.css
+   Responsabilidad:
+   - Estilos estructurales compartidos del menú lateral (.sidebar), overlay móvil
+     (.sidebar-overlay) y tooltip flotante (.sidebar-floating-tooltip).
+   - Variantes visuales fieles a las paletas originales por rol:
+       * Rol 1 (Coordinador): Rosa / Magenta / Vino (#db2777, #ec4899, #1b0a1f -> #260d2b, #be185d).
+       * Rol 2 (Docente): Verde Institucional (#087A3D, #10b981, #073B25 -> #05291A, #149447).
+   - Compatibilidad unificada para enlaces (.nav-item a) y botones (.nav-link-item).
+   - Selectores estrictamente delimitados para no alterar tablas, formularios,
+     modales ajenos, tarjetas, paginación ni botones CRUD.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Variables de Alcance por Rol en el Componente Sidebar
+   -------------------------------------------------------------------------- */
+.sidebar,
+.sidebar.sidebar--role-coordinador,
+.sidebar[data-role="1"] {
+  --menu-width: var(--sidebar-width, 270px);
+  --menu-collapsed-width: var(--sidebar-collapsed-width, 76px);
+  --menu-transition: var(--transition, all 0.25s cubic-bezier(0.4, 0, 0.2, 1));
+
+  /* Paleta Original Coordinador (Rosa / Magenta / Vino) */
+  --menu-primary: #db2777;
+  --menu-primary-hover: #be185d;
+  --menu-primary-active: #be185d;
+  --menu-bg-start: #1b0a1f;
+  --menu-bg-end: #260d2b;
+  --menu-hover-bg: #2d1434;
+  --menu-text: #e9d5ff;
+  --menu-link-color: #f5d0fe;
+  --menu-text-bright: #ffffff;
+  --menu-border: rgba(244, 63, 94, 0.15);
+  --menu-divider: rgba(251, 207, 232, 0.12);
+  --menu-shadow: 4px 0 20px rgba(33, 11, 38, 0.25);
+
+  --menu-brand-bg: linear-gradient(135deg, #f43f5e, #be185d);
+  --menu-brand-hover-bg: linear-gradient(135deg, #fb7185, #db2777);
+  --menu-brand-shadow: 0 4px 10px rgba(225, 29, 72, 0.35);
+  --menu-brand-hover-shadow: 0 6px 14px rgba(225, 29, 72, 0.5);
+  --menu-brand-sub: #f9a8d4;
+  --menu-focus-ring: #fbcfe8;
+  --menu-close-color: #fbcfe8;
+
+  --menu-section-title: #f472b6;
+  --menu-icon-hover: #f472b6;
+  --menu-active-bg: linear-gradient(135deg, #db2777 0%, #be185d 100%);
+  --menu-active-shadow: 0 4px 12px rgba(219, 39, 119, 0.4);
+  --menu-scrollbar-thumb: rgba(244, 114, 182, 0.25);
+  --menu-scrollbar-color: rgba(244, 114, 182, 0.3) transparent;
+
+  --menu-profile-border: rgba(244, 114, 182, 0.2);
+  --menu-avatar-bg: linear-gradient(135deg, #f43f5e, #a21caf);
+  --menu-avatar-ring: rgba(244, 114, 182, 0.4);
+  --menu-role-color: #fbcfe8;
+  --menu-role-bg: rgba(244, 114, 182, 0.18);
+
+  --menu-logout-color: #fda4af;
+  --menu-logout-hover-bg: rgba(244, 63, 94, 0.15);
+}
+
+html[data-theme="oscuro"] .sidebar.sidebar--role-coordinador,
+html[data-theme="oscuro"] .sidebar[data-role="1"] {
+  --menu-primary: #ec4899;
+  --menu-primary-hover: #db2777;
+}
+
+/* Paleta Original Docente (Verde Institucional) */
+.sidebar.sidebar--role-docente,
+.sidebar[data-role="2"] {
+  --menu-primary: #087A3D;
+  --menu-primary-hover: #066331;
+  --menu-primary-active: #149447;
+  --menu-bg-start: #073B25;
+  --menu-bg-end: #05291A;
+  --menu-hover-bg: #0C4D32;
+  --menu-text: #D9F5E4;
+  --menu-link-color: #D9F5E4;
+  --menu-text-bright: #FFFFFF;
+  --menu-border: rgba(187, 247, 208, 0.16);
+  --menu-divider: rgba(187, 247, 208, 0.16);
+  --menu-shadow: 4px 0 20px rgba(5, 41, 26, 0.25);
+
+  --menu-brand-bg: linear-gradient(135deg, #087A3D, #149447);
+  --menu-brand-hover-bg: linear-gradient(135deg, #20B95A, #087A3D);
+  --menu-brand-shadow: 0 4px 10px rgba(8, 122, 61, 0.35);
+  --menu-brand-hover-shadow: 0 6px 14px rgba(8, 122, 61, 0.5);
+  --menu-brand-sub: #86EFAC;
+  --menu-focus-ring: #BCE8CB;
+  --menu-close-color: #BCE8CB;
+
+  --menu-section-title: #86EFAC;
+  --menu-icon-hover: #86EFAC;
+  --menu-active-bg: linear-gradient(135deg, #087A3D 0%, #149447 100%);
+  --menu-active-shadow: 0 4px 12px rgba(8, 122, 61, 0.4);
+  --menu-scrollbar-thumb: rgba(32, 185, 90, 0.25);
+  --menu-scrollbar-color: rgba(32, 185, 90, 0.3) transparent;
+
+  --menu-profile-border: rgba(187, 247, 208, 0.2);
+  --menu-avatar-bg: linear-gradient(135deg, #087A3D, #05291A);
+  --menu-avatar-ring: rgba(32, 185, 90, 0.35);
+  --menu-role-color: #D1FAE5;
+  --menu-role-bg: rgba(32, 185, 90, 0.18);
+
+  --menu-logout-color: #FDA4AF;
+  --menu-logout-hover-bg: rgba(220, 38, 38, 0.15);
+}
+
+html[data-theme="oscuro"] .sidebar.sidebar--role-docente,
+html[data-theme="oscuro"] .sidebar[data-role="2"] {
+  --menu-primary: #10b981;
+  --menu-primary-hover: #059669;
+  --menu-primary-active: #10b981;
+}
+
+/* --------------------------------------------------------------------------
+   2. Estructura Base del Sidebar y Cabecera de Marca
+   -------------------------------------------------------------------------- */
+.sidebar {
+  width: var(--menu-width);
+  background: linear-gradient(180deg, var(--menu-bg-start) 0%, var(--menu-bg-end) 100%);
+  color: var(--menu-text);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1000;
+  transition: var(--menu-transition);
+  box-shadow: var(--menu-shadow);
+  border-right: 1px solid var(--menu-border);
+  overflow-x: hidden;
+}
+
+.sidebar .sidebar-header {
+  padding: 1.5rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--menu-divider);
+  gap: 0.5rem;
+  transition: var(--menu-transition);
+}
+
+.sidebar .brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  transition: var(--menu-transition);
+}
+
+.sidebar .brand-icon,
+.sidebar .brand-icon-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--menu-brand-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  flex-shrink: 0;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  box-shadow: var(--menu-brand-shadow);
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s ease, background 0.25s ease;
+}
+
+.sidebar .brand-icon-btn:hover {
+  transform: scale(1.06);
+  box-shadow: var(--menu-brand-hover-shadow);
+  background: var(--menu-brand-hover-bg);
+}
+
+.sidebar .brand-icon-btn:focus-visible {
+  outline: 2px solid var(--menu-focus-ring);
+  outline-offset: 2px;
+}
+
+.sidebar .brand-text {
+  transition: opacity 0.2s ease;
+  overflow: hidden;
+}
+
+.sidebar .brand-text h2 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--menu-text-bright);
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  white-space: nowrap;
+  margin: 0;
+}
+
+.sidebar .brand-text span {
+  font-size: 0.75rem;
+  color: var(--menu-brand-sub);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.sidebar .close-sidebar-btn {
+  background: transparent;
+  border: none;
+  color: var(--menu-close-color);
+  cursor: pointer;
+  display: none;
+  padding: 0.25rem;
+  border-radius: 6px;
+  transition: var(--menu-transition);
+}
+
+.sidebar .close-sidebar-btn:hover {
+  background-color: var(--menu-hover-bg);
+  color: #ffffff;
+}
+
+.sidebar .close-sidebar-btn:focus-visible {
+  outline: 2px solid var(--menu-focus-ring);
+  outline-offset: 2px;
+}
+
+/* --------------------------------------------------------------------------
+   3. Tarjeta de Perfil en Sidebar (Utilizada en Portal Docente)
+   -------------------------------------------------------------------------- */
+.sidebar .teacher-profile {
+  padding: 1.25rem;
+  margin: 1.25rem 1rem 0.5rem 1rem;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--menu-profile-border);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  backdrop-filter: blur(8px);
+}
+
+.sidebar .profile-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--menu-avatar-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 1rem;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 2px var(--menu-avatar-ring);
+}
+
+.sidebar .profile-info {
+  overflow: hidden;
+}
+
+.sidebar .profile-name {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--menu-text-bright);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin: 0;
+}
+
+.sidebar .profile-role {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: var(--menu-role-color);
+  background: var(--menu-role-bg);
+  padding: 0.15rem 0.5rem;
+  border-radius: 4px;
+  margin-top: 0.2rem;
+}
+
+/* --------------------------------------------------------------------------
+   4. Navegación Principal, Enlaces y Botones (.nav-link-item y .nav-item a)
+   -------------------------------------------------------------------------- */
+.sidebar .sidebar-nav {
+  flex: 1;
+  padding: 1rem;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: var(--menu-scrollbar-color);
+}
+
+.sidebar .sidebar-nav::-webkit-scrollbar {
+  width: 5px;
+  height: 0;
+}
+
+.sidebar .sidebar-nav::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sidebar .sidebar-nav::-webkit-scrollbar-thumb {
+  background: var(--menu-scrollbar-thumb);
+  border-radius: 4px;
+}
+
+.sidebar .nav-section-title {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--menu-section-title);
+  opacity: 0.85;
+  margin: 1.2rem 0 0.5rem 0.75rem;
+}
+
+.sidebar .nav-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+}
+
+/* Soporte dual idéntico para <a> y <button> dentro de .nav-item */
+.sidebar .nav-link-item,
+.sidebar .nav-item > a {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 0.85rem;
+  border-radius: 10px;
+  color: var(--menu-link-color);
+  text-decoration: none;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: var(--menu-transition);
+  position: relative;
+  background: transparent;
+  border: none;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.sidebar .nav-link-item svg,
+.sidebar .nav-item > a svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  opacity: 0.85;
+  transition: var(--menu-transition);
+}
+
+.sidebar .nav-link-item:hover,
+.sidebar .nav-item > a:hover {
+  background-color: var(--menu-hover-bg);
+  color: var(--menu-text-bright);
+}
+
+.sidebar .nav-link-item:hover svg,
+.sidebar .nav-item > a:hover svg {
+  opacity: 1;
+  color: var(--menu-icon-hover);
+}
+
+.sidebar .nav-item.active .nav-link-item,
+.sidebar .nav-item.active > a {
+  background: var(--menu-active-bg);
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: var(--menu-active-shadow);
+}
+
+.sidebar .nav-item.active .nav-link-item svg,
+.sidebar .nav-item.active > a svg {
+  opacity: 1;
+  color: #ffffff;
+}
+
+.sidebar .nav-link-item:focus-visible,
+.sidebar .nav-item > a:focus-visible {
+  outline: 2px solid var(--menu-focus-ring);
+  outline-offset: 2px;
+}
+
+/* Elementos del menú pendientes / próximamente */
+.sidebar .nav-link-pending {
+  color: #A7C9B4;
+  cursor: pointer;
+}
+
+.sidebar .nav-link-pending:hover {
+  background-color: var(--menu-hover-bg);
+  color: var(--menu-text-bright);
+}
+
+.sidebar .nav-tag {
+  margin-left: auto;
+  font-size: 0.65rem;
+  padding: 0.15rem 0.45rem;
+  border-radius: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  background: rgba(244, 114, 182, 0.2);
+  color: #fbcfe8;
+}
+
+.sidebar .nav-tag.pending {
+  background: rgba(245, 158, 11, 0.18);
+  color: #FDE68A;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+}
+
+/* --------------------------------------------------------------------------
+   5. Pie del Sidebar y Cierre de Sesión
+   -------------------------------------------------------------------------- */
+.sidebar .sidebar-footer {
+  padding: 1rem;
+  border-top: 1px solid var(--menu-divider);
+}
+
+.sidebar .logout-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 0.85rem;
+  border-radius: 10px;
+  color: var(--menu-logout-color);
+  text-decoration: none;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: var(--menu-transition);
+}
+
+.sidebar .logout-link svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.sidebar .logout-link:hover {
+  background: var(--menu-logout-hover-bg);
+  color: #ffffff;
+}
+
+.sidebar .logout-link:focus-visible {
+  outline: 2px solid var(--menu-logout-color);
+  outline-offset: 2px;
+}
+
+/* --------------------------------------------------------------------------
+   6. Estado Colapsado en Escritorio (>= 861px)
+   -------------------------------------------------------------------------- */
+@media (min-width: 861px) {
+  .sidebar.collapsed {
+    width: var(--menu-collapsed-width, 76px) !important;
+    overflow-x: hidden !important;
+  }
+
+  .sidebar.collapsed .sidebar-nav,
+  .sidebar.collapsed .sidebar-footer {
+    padding: 0.75rem 0.35rem !important;
+    overflow-x: hidden !important;
+  }
+
+  .sidebar.collapsed .brand-text,
+  .sidebar.collapsed .profile-info,
+  .sidebar.collapsed .nav-section-title,
+  .sidebar.collapsed .nav-link-item span,
+  .sidebar.collapsed .nav-item > a span,
+  .sidebar.collapsed .sidebar-footer span,
+  .sidebar.collapsed .nav-tag {
+    display: none !important;
+  }
+
+  .sidebar.collapsed .sidebar-header {
+    justify-content: center;
+    padding: 1.25rem 0.5rem;
+  }
+
+  .sidebar.collapsed .brand {
+    justify-content: center;
+    gap: 0;
+  }
+
+  .sidebar.collapsed .teacher-profile {
+    justify-content: center;
+    padding: 0.75rem 0.5rem;
+    margin: 1rem 0.5rem;
+  }
+
+  .sidebar.collapsed .profile-avatar {
+    margin: 0 auto;
+    width: 38px;
+    height: 38px;
+    font-size: 0.85rem;
+  }
+
+  .sidebar.collapsed .nav-link-item,
+  .sidebar.collapsed .nav-item > a,
+  .sidebar.collapsed .sidebar-footer .logout-link {
+    justify-content: center;
+    padding: 0.85rem 0.5rem;
+    position: relative;
+  }
+
+  .sidebar.collapsed .nav-link-item::after,
+  .sidebar.collapsed .nav-link-item::before,
+  .sidebar.collapsed .nav-item > a::after,
+  .sidebar.collapsed .nav-item > a::before,
+  .sidebar.collapsed .logout-link::after,
+  .sidebar.collapsed .logout-link::before {
+    display: none !important;
+  }
+
+  .main-content.sidebar-collapsed {
+    margin-left: var(--menu-collapsed-width, 76px);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   7. Tooltip Flotante Universal del Menú Colapsado (Inmune a Overflow)
+   -------------------------------------------------------------------------- */
+.sidebar-floating-tooltip {
+  position: fixed;
+  z-index: 99999;
+  background: #1b0a1f;
+  color: #ffffff;
+  padding: 0.45rem 0.85rem;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-50%) translateX(-6px);
+  transition: opacity 0.18s cubic-bezier(0.4, 0, 0.2, 1), transform 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(244, 63, 94, 0.35);
+}
+
+.sidebar-floating-tooltip[data-role="2"] {
+  background: #05291A;
+  border-color: rgba(32, 185, 90, 0.35);
+}
+
+.sidebar-floating-tooltip.visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(-50%) translateX(0);
+}
+
+.sidebar-floating-tooltip::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: -5px;
+  transform: translateY(-50%);
+  width: 0;
+  height: 0;
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+  border-right: 5px solid #1b0a1f;
+}
+
+.sidebar-floating-tooltip[data-role="2"]::before {
+  border-right-color: #05291A;
+}
+
+/* --------------------------------------------------------------------------
+   8. Overlay y Comportamiento Drawer Responsivo (<= 860px)
+   -------------------------------------------------------------------------- */
+.sidebar-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(2px);
+  z-index: 950;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.25s ease, visibility 0.25s ease;
+}
+
+.sidebar-overlay.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+@media (max-width: 860px) {
+  .sidebar,
+  .sidebar.collapsed {
+    transform: translateX(-100%);
+    width: var(--menu-width, 270px) !important;
+  }
+
+  .sidebar.open,
+  .sidebar.collapsed.open {
+    transform: translateX(0);
+  }
+}
+
+/* Respeto a preferencia de reducción de movimiento */
+@media (prefers-reduced-motion: reduce) {
+  .sidebar,
+  .sidebar *,
+  .sidebar-overlay,
+  .sidebar-floating-tooltip {
+    transition: none !important;
+    animation: none !important;
+  }
+}

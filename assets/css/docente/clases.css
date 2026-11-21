@@ -1,0 +1,832 @@
+.teacher-classes-page,
+.teacher-groups-module {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.teacher-classes-page > *,
+.teacher-groups-module > * {
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  box-sizing: border-box;
+}
+.teacher-attendance-heading { padding: 1.4rem 1.6rem; }
+.teacher-attendance-heading-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  width: 100%;
+}
+.teacher-attendance-heading-content p { margin: 0.35rem 0 0; color: var(--text-muted); font-size: 0.95rem; }
+
+.btn-ver-grupos {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  padding: 0.65rem 1.25rem;
+  border: 1px solid var(--primary);
+  border-radius: 10px;
+  background: var(--primary);
+  color: #ffffff !important;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 0.92rem;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.28);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-ver-grupos svg {
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.btn-ver-grupos:hover {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+  box-shadow: 0 6px 18px rgba(16, 185, 129, 0.4);
+  transform: translateY(-2px);
+}
+
+.btn-ver-grupos:hover svg {
+  transform: scale(1.1);
+}
+
+.btn-ver-grupos:active {
+  transform: translateY(0);
+}
+
+.btn-ver-grupos:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+html[data-theme="oscuro"] .btn-ver-grupos {
+  background: #10b981;
+  border-color: #34d399;
+  color: #064e3b !important;
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+  font-weight: 800;
+}
+
+html[data-theme="oscuro"] .btn-ver-grupos:hover {
+  background: #34d399;
+  border-color: #6ee7b7;
+  color: #064e3b !important;
+  box-shadow: 0 6px 20px rgba(52, 211, 153, 0.5);
+}
+.teacher-class-create { display: grid; gap: 0.9rem; padding: 1.4rem; border: 1px solid var(--border-color); border-radius: 16px; background: var(--bg-card); box-shadow: var(--shadow-sm); }
+.teacher-class-create h3 { margin: 0 0 0.3rem; color: var(--text-main); font-weight: 800; }
+.teacher-class-create p { margin: 0; color: var(--text-muted); }
+.teacher-class-create-form { display: flex; flex-wrap: wrap; align-items: end; gap: 0.75rem; }
+.teacher-class-create-form label { flex: 0 0 100%; font-weight: 700; color: var(--text-main); }
+.teacher-class-create-form select,
+.teacher-classes-filter-form select,
+.teacher-classes-filter-form input { min-height: 44px; padding: 0.6rem 0.75rem; border: 1px solid var(--border-subtle); border-radius: 8px; background: var(--bg-input, var(--bg-card)); color: var(--text-main); font: inherit; }
+.teacher-class-create-form select { flex: 1 1 320px; min-width: 0; }
+.teacher-class-create-form button { min-height: 44px; }
+.teacher-class-help { padding: 0.8rem; border: 1px solid var(--primary-border); border-radius: 8px; }
+.teacher-classes-filter-form { display: flex; flex-wrap: wrap; align-items: center; gap: 0.7rem; width: 100%; }
+.teacher-classes-filter-form .teacher-search-field { min-width: 180px; }
+.teacher-classes-filter-form input { width: 100%; }
+.teacher-classes-filter-form label:not(.teacher-search-field) { font-weight: 700; color: var(--text-main); }
+.teacher-classes-filter-form .teacher-secondary-link { min-height: 44px; padding: 0.6rem 0.9rem; border: 1px solid var(--border-subtle); border-radius: 8px; background: var(--bg-card); }
+.teacher-classes-table { min-width: 930px !important; }
+.teacher-class-status { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.25rem 0.55rem; border: 1px solid currentColor; border-radius: 99px; background: transparent; font-size: 0.78rem; font-weight: 700; }
+.teacher-class-status.is-open { color: var(--primary); }
+.teacher-class-status.is-closed { color: var(--text-muted); }
+.teacher-class-status.is-closed .teacher-status-dot { background: var(--text-muted); }
+.teacher-class-finish { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; min-height: 44px; padding: 0.5rem 0.8rem; border: 1px solid #dc2626; border-radius: 8px; background: rgba(220, 38, 38, 0.1); color: #b91c1c; font: inherit; font-weight: 700; cursor: pointer; }
+.teacher-class-finish:hover { background: rgba(220, 38, 38, 0.18); }
+html[data-theme="oscuro"] .teacher-class-finish { color: #f87171; border-color: #f87171; }
+.teacher-class-done { color: var(--text-muted); font-weight: 700; }
+.teacher-class-unavailable { margin: 0 0 0.75rem; padding: 0.7rem 0.85rem; border: 1px solid #b45309; border-radius: 8px; background: rgba(180, 83, 9, 0.1); color: var(--text-main); font-size: 0.84rem; line-height: 1.45; }
+.teacher-session-heading { display: grid; justify-items: start; gap: 0.45rem; }
+.teacher-session-heading p { margin: 0; }
+.teacher-qr-controls,
+.teacher-qr-form,
+.teacher-attendance-form { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem; }
+.teacher-qr-controls .teacher-secondary-link { min-height: 44px; padding: 0.65rem 0.9rem; border: 1px solid var(--border-subtle); border-radius: 8px; }
+.teacher-qr-video { width: min(100%, 480px); aspect-ratio: 4 / 3; object-fit: cover; border: 1px solid var(--border-color); border-radius: 12px; background: #101a16; }
+.teacher-qr-form label { flex: 0 0 100%; font-weight: 700; }
+.teacher-qr-form input,
+.teacher-attendance-form select { min-height: 44px; padding: 0.6rem 0.75rem; border: 1px solid var(--border-subtle); border-radius: 8px; background: var(--bg-input, var(--bg-card)); color: var(--text-main); font: inherit; }
+.teacher-qr-form input { flex: 1 1 200px; min-width: 0; }
+.teacher-attendance-form { justify-content: center; }
+.teacher-attendance-form .teacher-table-action { cursor: pointer; font: inherit; }
+.teacher-classes-table .teacher-table-action {
+  min-height: 32px !important;
+  height: 32px !important;
+  padding: 0 0.75rem !important;
+  font-size: 0.8rem !important;
+  font-weight: 700 !important;
+  border-radius: 6px !important;
+  gap: 0.35rem !important;
+}
+.teacher-attendance-table { min-width: 900px !important; }
+.teacher-attendance-status { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.25rem 0.55rem; border: 1px solid currentColor; border-radius: 99px; background: transparent; font-size: 0.78rem; font-weight: 700; }
+.teacher-attendance-status.status-asistencia { color: #047857; }
+.teacher-attendance-status.status-retardo { color: #b45309; }
+.teacher-attendance-status.status-falta { color: #dc2626; }
+.teacher-attendance-status.status-permiso { color: #7e22ce; }
+.teacher-attendance-status.status-pendiente { color: var(--text-muted); }
+.teacher-attendance-status .teacher-status-dot { background: currentColor; }
+html[data-theme="oscuro"] .teacher-attendance-status.status-asistencia { color: #34d399; }
+html[data-theme="oscuro"] .teacher-attendance-status.status-retardo { color: #fbbf24; }
+html[data-theme="oscuro"] .teacher-attendance-status.status-falta { color: #f87171; }
+html[data-theme="oscuro"] .teacher-attendance-status.status-permiso { color: #c084fc; }
+.teacher-class-dialog {
+  width: min(92vw, 460px);
+  padding: 1.5rem;
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  background: var(--bg-card);
+  color: var(--text-main);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+  position: fixed !important;
+  top: 50% !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  margin: 0 !important;
+  z-index: 99999;
+}
+
+.teacher-class-dialog:not([open]) {
+  display: none !important;
+}
+
+.teacher-class-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(2px);
+}
+
+.teacher-class-dialog h3 { margin: 0 0 0.75rem; font-weight: 800; color: var(--text-main); }
+.teacher-class-dialog p { line-height: 1.5; color: var(--text-muted); }
+.teacher-class-dialog-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.5rem; }
+.teacher-class-dialog-actions button { min-height: 44px; padding: 0.6rem 0.9rem; border-radius: 8px; font: inherit; font-weight: 700; cursor: pointer; }
+.teacher-class-dialog-actions .teacher-secondary-link { border: 1px solid var(--border-subtle); background: var(--bg-card); color: var(--text-main); }
+.teacher-class-confirm { border: 1px solid #dc2626; background: #dc2626; color: #fff; }
+.teacher-class-confirm:hover { background: #b91c1c; }
+
+html[data-theme="oscuro"] .teacher-class-dialog {
+  background: #142820;
+  border-color: rgba(52, 211, 153, 0.35);
+  color: #f1f5f9;
+  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.7);
+}
+
+html[data-theme="oscuro"] .teacher-class-dialog h3 {
+  color: #f1f5f9;
+}
+
+html[data-theme="oscuro"] .teacher-class-dialog p {
+  color: #cbd5e1;
+}
+
+html[data-theme="oscuro"] .teacher-class-dialog .teacher-secondary-link {
+  background: #1b382c;
+  border-color: rgba(52, 211, 153, 0.3);
+  color: #e2e8f0;
+}
+.teacher-classes-page :is(button, select, input, a):focus-visible,
+.teacher-class-dialog button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.export-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.export-label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-right: 0.25rem;
+}
+
+.btn-export {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  height: 36px;
+  padding: 0 0.85rem;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-export svg {
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.btn-export:hover svg {
+  transform: scale(1.1);
+}
+
+.btn-export:is(.excel, .btn-xlsx) {
+  background: rgba(16, 185, 129, 0.12);
+  color: #059669;
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.btn-export:is(.excel, .btn-xlsx):hover {
+  background: #059669;
+  color: #ffffff !important;
+  border-color: #059669;
+  box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25);
+}
+
+.btn-export:is(.pdf, .btn-pdf) {
+  background: rgba(239, 68, 68, 0.12);
+  color: #dc2626;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.btn-export:is(.pdf, .btn-pdf):hover {
+  background: #dc2626;
+  color: #ffffff !important;
+  border-color: #dc2626;
+  box-shadow: 0 4px 12px rgba(220, 38, 38, 0.25);
+}
+
+.btn-export:is(.csv, .btn-csv) {
+  background: rgba(148, 163, 184, 0.12);
+  color: #475569;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+}
+
+.btn-export:is(.csv, .btn-csv):hover {
+  background: #475569;
+  color: #ffffff !important;
+  border-color: #475569;
+  box-shadow: 0 4px 12px rgba(71, 85, 105, 0.25);
+}
+
+html[data-theme="oscuro"] .btn-export:is(.excel, .btn-xlsx) {
+  background: rgba(16, 185, 129, 0.16) !important;
+  color: #34d399 !important;
+  border-color: rgba(52, 211, 153, 0.35) !important;
+}
+
+html[data-theme="oscuro"] .btn-export:is(.excel, .btn-xlsx):hover {
+  background: #059669 !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="oscuro"] .btn-export:is(.pdf, .btn-pdf) {
+  background: rgba(239, 68, 68, 0.16) !important;
+  color: #f87171 !important;
+  border-color: rgba(248, 113, 113, 0.35) !important;
+}
+
+html[data-theme="oscuro"] .btn-export:is(.pdf, .btn-pdf):hover {
+  background: #dc2626 !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="oscuro"] .btn-export:is(.csv, .btn-csv) {
+  background: rgba(148, 163, 184, 0.16) !important;
+  color: #e2e8f0 !important;
+  border-color: rgba(148, 163, 184, 0.35) !important;
+}
+
+html[data-theme="oscuro"] .btn-export:is(.csv, .btn-csv):hover {
+  background: #475569 !important;
+  color: #ffffff !important;
+}
+
+@media (max-width: 767px) {
+  .teacher-class-create-form select,
+  .teacher-class-create-form button,
+  .teacher-classes-filter-form > * { flex: 1 1 100%; width: 100%; }
+  .teacher-classes-filter-form .teacher-secondary-link { justify-content: center; }
+  .teacher-qr-form > input:not([type="hidden"]),
+  .teacher-qr-form > button { width: 100%; }
+}
+
+/* ==========================================================================
+   Pestañas Principales del Portal Docente (Directorio vs Pasar Asistencia)
+   ========================================================================== */
+.teacher-top-nav-tabs {
+  display: flex;
+  gap: 0.5rem;
+  border-bottom: 2px solid var(--border-color);
+  margin-bottom: 1.5rem;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.teacher-top-nav-tabs::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.teacher-top-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.25rem;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  background: transparent;
+  border: none;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -2px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.teacher-top-nav-btn:hover {
+  color: var(--primary);
+  background: rgba(16, 185, 129, 0.08);
+  border-radius: 8px 8px 0 0;
+}
+
+.teacher-top-nav-btn.active {
+  color: var(--primary);
+  border-bottom-color: var(--primary);
+  background: transparent;
+}
+
+.teacher-tab-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem 0.5rem;
+  border-radius: 99px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  background: rgba(16, 185, 129, 0.15);
+  color: var(--primary);
+}
+
+.teacher-tab-badge.badge-live {
+  background: rgba(16, 185, 129, 0.2);
+  color: #059669;
+  border: 1px solid rgba(16, 185, 129, 0.4);
+}
+
+html[data-theme="oscuro"] .teacher-top-nav-btn.active {
+  color: #34d399;
+  border-bottom-color: #34d399;
+}
+
+html[data-theme="oscuro"] .teacher-top-nav-btn:hover {
+  color: #34d399;
+  background: rgba(52, 211, 153, 0.1);
+}
+
+/* ==========================================================================
+   Tarjetas de Grupos para Pase de Asistencia
+   ========================================================================== */
+.attendance-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 1.25rem;
+  padding: 1.25rem;
+}
+
+.attendance-card {
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  background: var(--bg-card);
+  padding: 1.35rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.attendance-card:hover {
+  border-color: rgba(16, 185, 129, 0.4);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+.attendance-card.card-active-session {
+  border-color: rgba(16, 185, 129, 0.6);
+  background: linear-gradient(180deg, rgba(16, 185, 129, 0.04) 0%, var(--bg-card) 100%);
+}
+
+.attendance-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 0.6rem;
+}
+
+.attendance-card-title {
+  margin: 0.25rem 0 0.2rem;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--text-color);
+}
+
+.attendance-card-period {
+  margin: 0 0 0.85rem;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+.attendance-card-schedule {
+  background: var(--bg-body);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 0.75rem 0.9rem;
+  margin-bottom: 1rem;
+  font-size: 0.84rem;
+}
+
+.attendance-card-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+}
+
+.attendance-btn-group {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.btn-mode-qr {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 40px;
+  padding: 0.5rem 0.85rem;
+  border-radius: 9px;
+  background: #087a3d;
+  color: #ffffff !important;
+  font-weight: 700;
+  font-size: 0.84rem;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid #087a3d;
+  transition: all 0.2s ease;
+}
+
+.btn-mode-qr:hover {
+  background: #065e2e;
+  border-color: #065e2e;
+  box-shadow: 0 4px 12px rgba(8, 122, 61, 0.3);
+}
+
+.btn-mode-manual {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 40px;
+  padding: 0.5rem 0.85rem;
+  border-radius: 9px;
+  background: var(--bg-card);
+  color: var(--text-color) !important;
+  font-weight: 700;
+  font-size: 0.84rem;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid var(--border-color);
+  transition: all 0.2s ease;
+}
+
+.btn-mode-manual:hover {
+  background: var(--bg-hover, rgba(100, 116, 139, 0.08));
+  border-color: var(--primary);
+  color: var(--primary) !important;
+}
+
+html[data-theme="oscuro"] .btn-mode-qr {
+  background: #10b981;
+  color: #064e3b !important;
+  border-color: #34d399;
+}
+
+html[data-theme="oscuro"] .btn-mode-qr:hover {
+  background: #34d399;
+}
+
+/* ==========================================================================
+   Switcher de Modalidad en Sesión (QR vs Manual)
+   ========================================================================== */
+.session-mode-nav {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.35rem;
+  background: var(--bg-body);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  margin: 1rem 0;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.session-mode-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.6rem 1.15rem;
+  border-radius: 9px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-decoration: none;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.session-mode-btn:hover {
+  color: var(--primary);
+  background: rgba(16, 185, 129, 0.08);
+}
+
+.session-mode-btn.active {
+  background: var(--primary);
+  color: #ffffff !important;
+  box-shadow: 0 2px 8px rgba(8, 122, 61, 0.25);
+}
+
+html[data-theme="oscuro"] .session-mode-btn.active {
+  background: #10b981;
+  color: #064e3b !important;
+}
+
+/* Barra de Acciones Rápidas para Modo Manual */
+.attendance-quick-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 0.85rem 1.15rem;
+  background: var(--bg-body);
+  border-bottom: 1px solid var(--border-color);
+  border-radius: 12px 12px 0 0;
+}
+
+.attendance-quick-buttons {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.btn-quick-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.4rem 0.75rem;
+  border-radius: 7px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid var(--border-color);
+  background: var(--bg-card);
+  color: var(--text-color);
+  transition: all 0.2s ease;
+}
+
+.btn-quick-mark:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.select-asistencia-lote {
+  height: 34px;
+  padding: 0 0.65rem;
+  border-radius: 7px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-card);
+  color: var(--text-color);
+  font-weight: 700;
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.select-asistencia-lote.status-select-asistencia {
+  color: #059669;
+  border-color: rgba(16, 185, 129, 0.45);
+  background: rgba(16, 185, 129, 0.08);
+}
+
+.select-asistencia-lote.status-select-falta {
+  color: #dc2626;
+  border-color: rgba(220, 38, 38, 0.45);
+  background: rgba(220, 38, 38, 0.08);
+}
+
+.select-asistencia-lote.status-select-retardo {
+  color: #d97706;
+  border-color: rgba(217, 119, 6, 0.45);
+  background: rgba(217, 119, 6, 0.08);
+}
+
+.select-asistencia-lote.status-select-permiso {
+  color: #7c3aed;
+  border-color: rgba(124, 58, 237, 0.45);
+  background: rgba(124, 58, 237, 0.08);
+}
+
+html[data-theme="oscuro"] .select-asistencia-lote.status-select-asistencia {
+  color: #34d399;
+  border-color: rgba(52, 211, 153, 0.5);
+  background: rgba(52, 211, 153, 0.12);
+}
+
+html[data-theme="oscuro"] .select-asistencia-lote.status-select-falta {
+  color: #f87171;
+  border-color: rgba(248, 113, 113, 0.5);
+  background: rgba(248, 113, 113, 0.12);
+}
+
+html[data-theme="oscuro"] .select-asistencia-lote.status-select-retardo {
+  color: #fbbf24;
+  border-color: rgba(251, 191, 36, 0.5);
+  background: rgba(251, 191, 36, 0.12);
+}
+
+html[data-theme="oscuro"] .select-asistencia-lote.status-select-permiso {
+  color: #c084fc;
+  border-color: rgba(192, 132, 252, 0.5);
+  background: rgba(192, 132, 252, 0.12);
+}
+
+.quick-search-box {
+  position: relative;
+  min-width: 200px;
+  max-width: 280px;
+  flex: 1 1 200px;
+}
+
+.quick-search-box input {
+  width: 100%;
+  height: 34px;
+  padding: 0 0.75rem 0 2rem;
+  border-radius: 7px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-card);
+  color: var(--text-color);
+  font-size: 0.82rem;
+  font-family: inherit;
+}
+
+.quick-search-box svg {
+  position: absolute;
+  left: 0.65rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.attendance-save-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 1.1rem 1.4rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  margin-top: 1.25rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.attendance-save-bar .btn-save-attendance {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.65rem 1.4rem;
+  border-radius: 10px;
+  background: var(--primary);
+  color: #ffffff !important;
+  font-weight: 700;
+  font-size: 0.92rem;
+  border: 1px solid var(--primary);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.attendance-save-bar .btn-save-attendance:hover {
+  background: var(--primary-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
+}
+
+html[data-theme="oscuro"] .attendance-save-bar .btn-save-attendance {
+  background: #10b981;
+  color: #064e3b !important;
+  border-color: #34d399;
+}
+
+.session-stats-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.stat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.28rem 0.65rem;
+  border-radius: 99px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  border: 1px solid currentColor;
+}
+
+.stat-pill.is-asistencia { color: #059669; background: rgba(16, 185, 129, 0.12); }
+.stat-pill.is-falta { color: #dc2626; background: rgba(220, 38, 38, 0.12); }
+.stat-pill.is-retardo { color: #d97706; background: rgba(217, 119, 6, 0.12); }
+.stat-pill.is-permiso { color: #7c3aed; background: rgba(124, 58, 237, 0.12); }
+.stat-pill.is-pendiente { color: var(--text-muted); background: var(--bg-body); border-color: var(--border-color); }
+
+html[data-theme="oscuro"] .stat-pill.is-asistencia { color: #34d399; }
+html[data-theme="oscuro"] .stat-pill.is-falta { color: #f87171; }
+html[data-theme="oscuro"] .stat-pill.is-retardo { color: #fbbf24; }
+html[data-theme="oscuro"] .stat-pill.is-permiso { color: #c084fc; }
+
+/* ==========================================================================
+   Observaciones por Alumno (Asistencias e incidencias)
+   ========================================================================== */
+.input-observacion-lote {
+  width: 100%;
+  min-width: 190px;
+  height: 34px;
+  padding: 0 0.65rem;
+  border-radius: 7px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-card);
+  color: var(--text-color);
+  font-size: 0.82rem;
+  font-family: inherit;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.input-observacion-lote:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
+}
+
+.input-observacion-lote::placeholder {
+  color: var(--text-muted);
+  opacity: 0.7;
+}
+
+.session-obs-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  max-width: 240px;
+  padding: 0.25rem 0.55rem;
+  border-radius: 6px;
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  color: #b45309;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+html[data-theme="oscuro"] .session-obs-tag {
+  background: rgba(245, 158, 11, 0.2);
+  color: #fbbf24;
+  border-color: rgba(245, 158, 11, 0.45);
+}

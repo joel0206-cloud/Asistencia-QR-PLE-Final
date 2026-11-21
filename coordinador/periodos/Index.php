@@ -38,12 +38,9 @@ $valoresFormCrear = [
 
 // 4. Carga de parámetros de búsqueda y filtros iniciales
 $busqueda = trim((string) ($_GET['busqueda'] ?? ''));
-$filtroEstado = trim((string) ($_GET['estado'] ?? ''));
-if (!in_array($filtroEstado, ['Activo', 'Cerrado'], true)) {
-    $filtroEstado = '';
-}
+$filtroEstado = 'Activo';
 
-// 6. Carga de datos para la vista con paginación SQL
+// 6. Carga de datos para la vista con paginación SQL (solo periodos activos vigentes)
 $pagina = max(1, (int) ($_GET['pagina'] ?? 1));
 $totalPeriodosFiltrados = contarPeriodos($pdo, $busqueda, $filtroEstado);
 $paginacionPer = calcularParametrosPaginacion($totalPeriodosFiltrados, $pagina, 15);
@@ -92,6 +89,7 @@ $queryExportBase = !empty($paramsExport) ? '&' . http_build_query($paramsExport)
 
   <!-- Estilos Globales del Panel y Específicos del Módulo Periodos -->
   <link rel="stylesheet" href="../../assets/css/coordinador/global/panel_coordinador.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/global/panel_coordinador.css') ?>">
+  <link rel="stylesheet" href="../../assets/css/compartido/menu.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/menu.css') ?>">
   <link rel="stylesheet" href="../../assets/css/compartido/validaciones.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/validaciones.css') ?>">
   <link rel="stylesheet" href="../../assets/css/coordinador/periodos.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/periodos.css') ?>">
   <link rel="stylesheet" href="../../assets/css/compartido/modo_oscuro.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/modo_oscuro.css') ?>">
@@ -106,7 +104,7 @@ $queryExportBase = !empty($paramsExport) ? '&' . http_build_query($paramsExport)
   <div class="dashboard-wrapper preload" id="dashboardWrapper">
     <?php
     $seccionActiva = 'periodos';
-    require_once __DIR__ . '/../menu.php';
+    require_once __DIR__ . '/../../menu.php';
     ?>
 
     <!-- Contenido Principal -->
@@ -268,11 +266,14 @@ $queryExportBase = !empty($paramsExport) ? '&' . http_build_query($paramsExport)
                   aria-label="Buscar periodos escolares" autocomplete="off">
               </div>
 
-              <select name="estado" id="filtroEstadoSelect" class="filter-select" aria-label="Filtrar por estado">
-                <option value="" <?= $filtroEstado === '' ? 'selected' : '' ?>>Todos los estados</option>
-                <option value="Activo" <?= $filtroEstado === 'Activo' ? 'selected' : '' ?>>Solo Activos</option>
-                <option value="Cerrado" <?= $filtroEstado === 'Cerrado' ? 'selected' : '' ?>>Solo Cerrados</option>
-              </select>
+              <!-- Enlace rápido a Historial para periodos archivados -->
+              <a href="../historial/Index.php" class="btn-filter-reset" style="text-decoration: none; display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.5rem 0.85rem; background: var(--bg-card, #ffffff); border: 1px solid var(--border-color, #e5e7eb); border-radius: 6px; font-size: 0.86rem; color: var(--text-primary, #374151); font-weight: 500;" title="Ver periodos archivados en Historial">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <polyline points="12 6 12 12 14 14"></polyline>
+                </svg>
+                <span>Ver Historial (<?= number_format($stats['cerrados']) ?>)</span>
+              </a>
 
               <a href="Index.php" class="btn-filter-reset" id="btnLimpiarPeriodos" title="Restablecer filtros">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
@@ -399,7 +400,7 @@ $queryExportBase = !empty($paramsExport) ? '&' . http_build_query($paramsExport)
                             </svg>
                           </button>
 
-                          <!-- Botón Cerrar / Activar (Toggle Estado) -->
+                          <!-- Botón Terminar Periodo -->
                           <?php if ($p['estado'] === 'Activo'): ?>
                             <button type="button" class="btn-table-action toggle-deactivate btn-toggle-estado"
                               data-id="<?= (int) $p['id_periodo'] ?>"
@@ -408,26 +409,11 @@ $queryExportBase = !empty($paramsExport) ? '&' . http_build_query($paramsExport)
                               data-docentes="<?= (int) ($p['total_docentes'] ?? 0) ?>"
                               data-alumnos="<?= (int) ($p['total_alumnos'] ?? 0) ?>"
                               data-alumnos-activos="<?= (int) ($p['total_alumnos_activos'] ?? 0) ?>"
-                              title="Desactivar periodo: <?= htmlspecialchars($p['nombre'], ENT_QUOTES, 'UTF-8') ?>"
-                              aria-label="Desactivar periodo <?= htmlspecialchars($p['nombre'], ENT_QUOTES, 'UTF-8') ?>">
+                              title="Terminar periodo: <?= htmlspecialchars($p['nombre'], ENT_QUOTES, 'UTF-8') ?>"
+                              aria-label="Terminar periodo <?= htmlspecialchars($p['nombre'], ENT_QUOTES, 'UTF-8') ?>">
                               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <circle cx="12" cy="12" r="10"></circle>
-                                <line x1="8" y1="12" x2="16" y2="12"></line>
-                              </svg>
-                            </button>
-                          <?php else: ?>
-                            <button type="button" class="btn-table-action toggle-activate btn-toggle-estado"
-                              data-id="<?= (int) $p['id_periodo'] ?>"
-                              data-nombre="<?= htmlspecialchars($p['nombre'], ENT_QUOTES, 'UTF-8') ?>"
-                              data-estado="Cerrado"
-                              data-docentes="<?= (int) ($p['total_docentes'] ?? 0) ?>"
-                              data-alumnos="<?= (int) ($p['total_alumnos'] ?? 0) ?>"
-                              data-alumnos-activos="<?= (int) ($p['total_alumnos_activos'] ?? 0) ?>"
-                              title="Activar periodo: <?= htmlspecialchars($p['nombre'], ENT_QUOTES, 'UTF-8') ?>"
-                              aria-label="Activar periodo <?= htmlspecialchars($p['nombre'], ENT_QUOTES, 'UTF-8') ?>">
-                              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-                                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                                <rect x="9" y="9" width="6" height="6"></rect>
                               </svg>
                             </button>
                           <?php endif; ?>

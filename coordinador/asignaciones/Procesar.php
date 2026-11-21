@@ -79,16 +79,22 @@ switch ($accion) {
         break;
 
     case 'crear_docente':
-        $periodo = (int) ($_POST['id_periodo'] ?? 0);
-        $grupo   = (int) ($_POST['id_grupo'] ?? 0);
-        $docente = trim((string) ($_POST['numero_docente'] ?? ''));
-        $r = crearAsignacionDocente($pdo, $periodo, $grupo, $docente);
+        $periodo    = (int) ($_POST['id_periodo'] ?? 0);
+        $grupo      = (int) ($_POST['id_grupo'] ?? 0);
+        $docente    = trim((string) ($_POST['numero_docente'] ?? ''));
+        $diasSemana = trim((string) ($_POST['dias_semana'] ?? ''));
+        $horaInicio = trim((string) ($_POST['hora_inicio'] ?? ''));
+        $horaFin    = trim((string) ($_POST['hora_fin'] ?? ''));
+        $r = crearAsignacionDocente($pdo, $periodo, $grupo, $docente, $diasSemana, $horaInicio, $horaFin);
         break;
 
     case 'reasignar_docente':
         $idAsignacion = (int) ($_POST['id_asignacion_docente'] ?? 0);
         $docente      = trim((string) ($_POST['numero_docente'] ?? ''));
-        $r = reasignarDocente($pdo, $idAsignacion, $docente);
+        $diasSemana   = trim((string) ($_POST['dias_semana'] ?? ''));
+        $horaInicio   = trim((string) ($_POST['hora_inicio'] ?? ''));
+        $horaFin      = trim((string) ($_POST['hora_fin'] ?? ''));
+        $r = reasignarDocente($pdo, $idAsignacion, $docente, $diasSemana, $horaInicio, $horaFin);
         break;
 
     case 'toggle_docente':

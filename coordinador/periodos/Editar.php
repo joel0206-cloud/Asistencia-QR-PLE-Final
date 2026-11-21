@@ -97,12 +97,8 @@ $filtroEstado = $filtroEstado ?? '';
           </div>
         </div>
 
-        <div class="form-group">
-          <label for="edit_estado" class="form-label">Estado del Periodo *</label>
-          <select id="edit_estado" name="estado" class="form-input">
-            <option value="Activo">Activo</option>
-            <option value="Cerrado">Cerrado</option>
-          </select>
+        <div class="form-group" style="display: none;">
+          <input type="hidden" id="edit_estado" name="estado" value="Activo">
         </div>
       </div>
 

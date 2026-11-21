@@ -35,11 +35,55 @@ $filtrosUrl = array_filter(['id' => $idAsignacion, 'busqueda' => $busqueda], sta
 
 require __DIR__ . '/../Cabecera.php';
 ?>
+<?php
+$horarioTexto = 'Horario libre / por acordar';
+if (!empty($grupo['hora_inicio']) && !empty($grupo['hora_fin'])) {
+    $horarioTexto = substr((string) $grupo['hora_inicio'], 0, 5) . ' a ' . substr((string) $grupo['hora_fin'], 0, 5) . ' hrs';
+}
+$diasTexto = !empty($grupo['dias_semana']) ? (string) $grupo['dias_semana'] : 'Días no especificados';
+?>
 <section class="teacher-detail-hero">
-  <a class="teacher-back-link" href="Index.php">← Mis grupos</a>
-  <span class="section-title-tag"><?= htmlspecialchars((string) $grupo['nombre_level'], ENT_QUOTES, 'UTF-8') ?></span>
-  <h2><?= htmlspecialchars((string) $grupo['nombre_grupo'], ENT_QUOTES, 'UTF-8') ?></h2>
-  <p><?= htmlspecialchars((string) $grupo['nombre_periodo'], ENT_QUOTES, 'UTF-8') ?></p>
+  <div class="teacher-detail-topbar">
+    <a class="teacher-back-link" href="Index.php">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m15 18-6-6 6-6"></path>
+      </svg>
+      <span>Mis grupos</span>
+    </a>
+  </div>
+
+  <div class="teacher-detail-main">
+    <div class="teacher-detail-info">
+      <h2 class="teacher-detail-title"><?= htmlspecialchars((string) $grupo['nombre_grupo'], ENT_QUOTES, 'UTF-8') ?></h2>
+      <p class="teacher-detail-periodo">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+        <span><?= htmlspecialchars((string) $grupo['nombre_periodo'], ENT_QUOTES, 'UTF-8') ?></span>
+      </p>
+    </div>
+
+    <!-- Tarjetas de Metadatos Rápidos del Grupo -->
+    <div class="teacher-detail-stats">
+      <div class="detail-stat-pill">
+        <div class="stat-pill-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+        </div>
+        <div class="stat-pill-content">
+          <span class="stat-pill-label">Alumnos inscritos</span>
+          <strong class="stat-pill-val"><?= number_format($total) ?></strong>
+        </div>
+      </div>
+
+      <div class="detail-stat-pill">
+        <div class="stat-pill-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+        </div>
+        <div class="stat-pill-content">
+          <span class="stat-pill-label"><?= htmlspecialchars($diasTexto, ENT_QUOTES, 'UTF-8') ?></span>
+          <strong class="stat-pill-val stat-pill-horario"><?= htmlspecialchars($horarioTexto, ENT_QUOTES, 'UTF-8') ?></strong>
+        </div>
+      </div>
+    </div>
+  </div>
 </section>
 
 <section class="teacher-filter-card filter-toolbar">
@@ -71,6 +115,7 @@ require __DIR__ . '/../Cabecera.php';
       <table class="teacher-data-table">
         <thead>
           <tr>
+            <th scope="col" class="teacher-number-column">#</th>
             <th>Matrícula</th>
             <th>Nombre</th>
             <th>Carrera</th>
@@ -79,11 +124,12 @@ require __DIR__ . '/../Cabecera.php';
           </tr>
         </thead>
         <tbody>
-          <?php foreach ($alumnos as $alumno): ?>
+          <?php foreach ($alumnos as $indice => $alumno): ?>
             <tr>
-              <td><?= htmlspecialchars((string) $alumno['matricula'], ENT_QUOTES, 'UTF-8') ?></td>
+              <td class="teacher-row-number">#<?= $paginacion['desplazamiento'] + $indice + 1 ?></td>
+              <td><span class="teacher-data-tag teacher-data-tag-primary"><?= htmlspecialchars((string) $alumno['matricula'], ENT_QUOTES, 'UTF-8') ?></span></td>
               <td><strong><?= htmlspecialchars((string) $alumno['nombre_completo'], ENT_QUOTES, 'UTF-8') ?></strong></td>
-              <td><?= htmlspecialchars((string) ($alumno['nombre_carrera'] ?? 'Sin carrera'), ENT_QUOTES, 'UTF-8') ?></td>
+              <td><span class="teacher-data-tag teacher-data-tag-info"><?= htmlspecialchars((string) ($alumno['nombre_carrera'] ?? 'Sin carrera'), ENT_QUOTES, 'UTF-8') ?></span></td>
               <td><?= htmlspecialchars((string) $alumno['semestre_actual'], ENT_QUOTES, 'UTF-8') ?></td>
               <td><?= htmlspecialchars((string) $alumno['grupo_academico'], ENT_QUOTES, 'UTF-8') ?></td>
             </tr>

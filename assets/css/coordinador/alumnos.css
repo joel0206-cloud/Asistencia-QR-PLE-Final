@@ -824,7 +824,7 @@ html[data-theme="oscuro"] .grupo-ingles-sin-inscribir {
   color: #1e293b;
   border: 1px solid #cbd5e1;
   max-width: none;
-  cursor: help;
+  cursor: default;
 }
 
 .texto-tenue {
