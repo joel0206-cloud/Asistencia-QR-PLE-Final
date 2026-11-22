@@ -24,57 +24,95 @@ if (!$resumen) {
     redirigirPRG('Index.php');
 }
 
-$tab = trim((string) ($_GET['tab'] ?? 'docentes'));
-if (!in_array($tab, ['docentes', 'alumnos'], true)) {
-    $tab = 'docentes';
-}
-
-$busqueda = trim((string) ($_GET['busqueda'] ?? ''));
-$filtroNivel = trim((string) ($_GET['nivel'] ?? ''));
-$filtroCarrera = trim((string) ($_GET['carrera'] ?? ''));
-$filtroGrupo = trim((string) ($_GET['grupo'] ?? ''));
-$pagina = max(1, (int) ($_GET['pagina'] ?? 1));
-
 // Exportaciones XLSX, PDF y CSV
 if (isset($_GET['exportar'])) {
     $tipoExp = (string) $_GET['exportar'];
+    $seccionExp = (string) ($_GET['seccion'] ?? 'sesiones');
 
     if ($tipoExp === 'xlsx') {
-        if ($tab === 'docentes') {
-            exportarDocentesHistorialXlsx($pdo, $idPeriodo, $busqueda, $filtroNivel, $resumen['nombre'], $filtroGrupo);
+        if ($seccionExp === 'docentes') {
+            exportarDocentesHistorialXlsx($pdo, $idPeriodo, '', '', $resumen['nombre'], '');
+        } elseif ($seccionExp === 'alumnos') {
+            exportarAlumnosHistorialXlsx($pdo, $idPeriodo, '', '', '', $resumen['nombre'], '');
         } else {
-            exportarAlumnosHistorialXlsx($pdo, $idPeriodo, $busqueda, $filtroNivel, $filtroCarrera, $resumen['nombre'], $filtroGrupo);
+            exportarSesionesHistorialCoordinadorXlsx($pdo, 'Cerrado', $idPeriodo, '', '', 0, '');
         }
     } elseif ($tipoExp === 'csv') {
-        if ($tab === 'docentes') {
-            exportarDocentesHistorialCsv($pdo, $idPeriodo, $busqueda, $filtroNivel, $resumen['nombre'], $filtroGrupo);
+        if ($seccionExp === 'docentes') {
+            exportarDocentesHistorialCsv($pdo, $idPeriodo, '', '', $resumen['nombre'], '');
+        } elseif ($seccionExp === 'alumnos') {
+            exportarAlumnosHistorialCsv($pdo, $idPeriodo, '', '', '', $resumen['nombre'], '');
         } else {
-            exportarAlumnosHistorialCsv($pdo, $idPeriodo, $busqueda, $filtroNivel, $filtroCarrera, $resumen['nombre'], $filtroGrupo);
+            exportarSesionesHistorialCoordinadorCsv($pdo, 'Cerrado', $idPeriodo, '', '', 0, '');
         }
+    } elseif ($tipoExp === 'pdf') {
+        exportarSesionesHistorialCoordinadorPdf($pdo, 'Cerrado', $idPeriodo, '', '', 0, '');
     }
 }
 
-// Cargar datos según pestaña con paginación estándar de 5 registros
-if ($tab === 'docentes') {
-    $totalRegistros = contarDocentesPeriodoHistorial($pdo, $idPeriodo, $busqueda, $filtroNivel, $filtroGrupo);
-    $paginacion = calcularParametrosPaginacion($totalRegistros, $pagina, 5);
-    $registros = obtenerDocentesPeriodoHistorial($pdo, $idPeriodo, $busqueda, $filtroNivel, $filtroGrupo, $paginacion['por_pagina'], $paginacion['desplazamiento']);
-} else {
-    $totalRegistros = contarAlumnosPeriodoHistorial($pdo, $idPeriodo, $busqueda, $filtroNivel, $filtroCarrera, $filtroGrupo);
-    $paginacion = calcularParametrosPaginacion($totalRegistros, $pagina, 5);
-    $registros = obtenerAlumnosPeriodoHistorial($pdo, $idPeriodo, $busqueda, $filtroNivel, $filtroCarrera, $filtroGrupo, $paginacion['por_pagina'], $paginacion['desplazamiento']);
+// Paginación independiente de 5 en 5 registros para cada tabla
+$paginaSes = max(1, (int) ($_GET['p_ses'] ?? 1));
+$totalSesiones = contarSesionesHistorialCoordinador($pdo, 'Cerrado', $idPeriodo);
+$paginacionSes = calcularParametrosPaginacion($totalSesiones, $paginaSes, 5);
+$sesiones = obtenerSesionesHistorialCoordinador(
+    $pdo,
+    'Cerrado',
+    $idPeriodo,
+    '',
+    '',
+    0,
+    '',
+    $paginacionSes['por_pagina'],
+    $paginacionSes['desplazamiento']
+);
+
+$paginaDoc = max(1, (int) ($_GET['p_doc'] ?? 1));
+$totalDocentes = contarDocentesPeriodoHistorial($pdo, $idPeriodo);
+$paginacionDoc = calcularParametrosPaginacion($totalDocentes, $paginaDoc, 5);
+$docentes = obtenerDocentesPeriodoHistorial(
+    $pdo,
+    $idPeriodo,
+    '',
+    '',
+    '',
+    $paginacionDoc['por_pagina'],
+    $paginacionDoc['desplazamiento']
+);
+
+$paginaAlu = max(1, (int) ($_GET['p_alu'] ?? 1));
+$totalAlumnos = contarAlumnosPeriodoHistorial($pdo, $idPeriodo);
+$paginacionAlu = calcularParametrosPaginacion($totalAlumnos, $paginaAlu, 5);
+$alumnos = obtenerAlumnosPeriodoHistorial(
+    $pdo,
+    $idPeriodo,
+    '',
+    '',
+    '',
+    '',
+    $paginacionAlu['por_pagina'],
+    $paginacionAlu['desplazamiento']
+);
+
+// Parámetros de URL base para que cada paginador preserve el estado de las otras tablas
+$paramsBase = ['id' => $idPeriodo];
+if ($paginacionSes['pagina_actual'] > 1) {
+    $paramsBase['p_ses'] = $paginacionSes['pagina_actual'];
+}
+if ($paginacionDoc['pagina_actual'] > 1) {
+    $paramsBase['p_doc'] = $paginacionDoc['pagina_actual'];
+}
+if ($paginacionAlu['pagina_actual'] > 1) {
+    $paramsBase['p_alu'] = $paginacionAlu['pagina_actual'];
 }
 
-// Grupos disponibles en el periodo para el selector de filtros
-$gruposDisponibles = obtenerGruposPeriodoHistorial($pdo, $idPeriodo);
+$paramsSes = $paramsBase;
+unset($paramsSes['p_ses']);
 
-// Niveles para filtro
-$stmtNiveles = $pdo->query("SELECT nombre_level FROM niveles ORDER BY id_nivel ASC");
-$nivelesDisponibles = $stmtNiveles->fetchAll(PDO::FETCH_COLUMN);
+$paramsDoc = $paramsBase;
+unset($paramsDoc['p_doc']);
 
-// Carreras para filtro (si pestaña alumnos)
-$stmtCarreras = $pdo->query("SELECT nombre FROM carreras ORDER BY nombre ASC");
-$carrerasDisponibles = $stmtCarreras->fetchAll(PDO::FETCH_COLUMN);
+$paramsAlu = $paramsBase;
+unset($paramsAlu['p_alu']);
 
 // Datos del usuario en sesión
 $nombreCoordinador = $usuarioSesion['nombre_completo'] ?? ($_SESSION['usuario_nombre'] ?? 'Coordinador');
@@ -110,34 +148,6 @@ $tituloPagina = 'Detalle de Historial: ' . $resumen['nombre'] . ' | ASISTENCIA Q
   <link rel="stylesheet" href="../../assets/css/compartido/filtros.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/filtros.css') ?>">
   <link rel="stylesheet" href="../../assets/css/compartido/mobile.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/mobile.css') ?>">
   <style>
-    .historial-tabs {
-      display: flex;
-      gap: 0.5rem;
-      margin-bottom: 1.25rem;
-      border-bottom: 1px solid var(--border-color, #e5e7eb);
-      padding-bottom: 0.5rem;
-    }
-    .historial-tab-btn {
-      padding: 0.6rem 1.2rem;
-      border-radius: 6px;
-      font-size: 0.9rem;
-      font-weight: 500;
-      text-decoration: none;
-      color: var(--text-muted, #865d86);
-      background: transparent;
-      transition: all 0.2s ease;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-    .historial-tab-btn.active {
-      color: #ffffff;
-      background: var(--color-primary, #db2777);
-    }
-    .historial-tab-btn:hover:not(.active) {
-      background: var(--bg-hover, rgba(255, 255, 255, 0.06));
-      color: var(--text-main, #27102a);
-    }
     .badge-nivel {
       display: inline-block;
       padding: 0.2rem 0.5rem;
@@ -340,249 +350,296 @@ $tituloPagina = 'Detalle de Historial: ' . $resumen['nombre'] . ' | ASISTENCIA Q
           </div>
         </div>
 
-        <!-- Pestañas de Consulta -->
-        <div class="historial-tabs">
-          <a href="Detalle.php?id=<?= $idPeriodo ?>&tab=docentes" class="historial-tab-btn <?= $tab === 'docentes' ? 'active' : '' ?>">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-              <circle cx="12" cy="7" r="4"></circle>
-            </svg>
-            <span>Docentes y Grupos (<?= (int) $resumen['total_docentes'] ?>)</span>
-          </a>
-          <a href="Detalle.php?id=<?= $idPeriodo ?>&tab=alumnos" class="historial-tab-btn <?= $tab === 'alumnos' ? 'active' : '' ?>">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-              <circle cx="9" cy="7" r="4"></circle>
-            </svg>
-            <span>Alumnos Inscritos (<?= (int) $resumen['total_alumnos'] ?>)</span>
-          </a>
-        </div>
-
-        <!-- Barra de Filtros Contextual por Pestaña -->
-        <div class="toolbar-card filter-toolbar">
-          <form method="get" action="Detalle.php" class="toolbar-form">
-            <input type="hidden" name="id" value="<?= $idPeriodo ?>">
-            <input type="hidden" name="tab" value="<?= $tab ?>">
-
-            <div class="toolbar-search-group">
-              <div class="search-input-wrapper">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <circle cx="11" cy="11" r="8"></circle>
-                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        <!-- =================================================================
+             SECCIÓN 1: PASES DE LISTA Y SESIONES DE ASISTENCIA
+             ================================================================= -->
+        <div class="table-card" style="margin-bottom: 2rem;">
+          <div class="table-header-box" style="display: flex; justify-content: space-between; align-items: center; padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border-color); flex-wrap: wrap; gap: 1rem;">
+            <div>
+              <h3 style="font-size: 1.15rem; font-weight: 700; margin: 0; color: var(--text-main); display: flex; align-items: center; gap: 0.5rem;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--color-primary, #db2777);">
+                  <polyline points="9 11 12 14 22 4"></polyline>
+                  <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
                 </svg>
-                <input type="text" name="busqueda" class="search-input"
-                  placeholder="<?= $tab === 'docentes' ? 'Buscar docente o grupo...' : 'Buscar alumno o matrícula...' ?>" 
-                  value="<?= htmlspecialchars($busqueda, ENT_QUOTES, 'UTF-8') ?>" autocomplete="off">
-              </div>
-
-              <?php if (!empty($nivelesDisponibles)): ?>
-              <select name="nivel" class="filter-select" onchange="this.form.submit()">
-                <option value="">Todos los niveles</option>
-                <?php foreach ($nivelesDisponibles as $niv): ?>
-                  <option value="<?= $niv ?>" <?= $filtroNivel === $niv ? 'selected' : '' ?>><?= $niv ?></option>
-                <?php endforeach; ?>
-              </select>
-              <?php endif; ?>
-
-              <?php if (!empty($gruposDisponibles)): ?>
-              <select name="grupo" class="filter-select" onchange="this.form.submit()">
-                <option value="">Todos los grupos</option>
-                <?php foreach ($gruposDisponibles as $grp): ?>
-                  <option value="<?= htmlspecialchars($grp['nombre_grupo'], ENT_QUOTES, 'UTF-8') ?>" <?= $filtroGrupo === $grp['nombre_grupo'] ? 'selected' : '' ?>>
-                    <?= htmlspecialchars($grp['nombre_grupo'], ENT_QUOTES, 'UTF-8') ?>
-                  </option>
-                <?php endforeach; ?>
-              </select>
-              <?php endif; ?>
-
-              <?php if ($tab === 'alumnos' && !empty($carrerasDisponibles)): ?>
-              <select name="carrera" class="filter-select" onchange="this.form.submit()">
-                <option value="">Todas las carreras</option>
-                <?php foreach ($carrerasDisponibles as $car): ?>
-                  <option value="<?= $car ?>" <?= $filtroCarrera === $car ? 'selected' : '' ?>><?= $car ?></option>
-                <?php endforeach; ?>
-              </select>
-              <?php endif; ?>
-
-              <?php if ($busqueda !== '' || $filtroNivel !== '' || $filtroCarrera !== '' || $filtroGrupo !== ''): ?>
-              <a href="Detalle.php?id=<?= $idPeriodo ?>&tab=<?= $tab ?>" class="btn-filter-reset" title="Restablecer filtros">
-                Limpiar
-              </a>
-              <?php endif; ?>
+                <span>Pases de Lista y Asistencias</span>
+                <span class="badge-count" style="margin-left: 0.35rem;"><?= $totalSesiones ?></span>
+              </h3>
+              <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0.2rem 0 0 0;">Sesiones de asistencia emitidas por los docentes durante este ciclo escolar</p>
             </div>
-
-            <div class="toolbar-actions">
-              <span class="export-label">Exportar:</span>
-              <a href="Detalle.php?id=<?= $idPeriodo ?>&tab=<?= $tab ?>&exportar=xlsx&busqueda=<?= urlencode($busqueda) ?>&nivel=<?= urlencode($filtroNivel) ?>&carrera=<?= urlencode($filtroCarrera) ?>&grupo=<?= urlencode($filtroGrupo) ?>" 
-                class="btn-export excel" title="Exportar pestaña actual a Excel (.xlsx)">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                  <polyline points="14 2 14 8 20 8"></polyline>
-                  <line x1="8" y1="13" x2="16" y2="13"></line>
-                  <line x1="8" y1="17" x2="16" y2="17"></line>
-                  <polyline points="10 9 9 9 8 9"></polyline>
-                </svg>
+            <div class="toolbar-actions" style="display: flex; align-items: center; gap: 0.5rem;">
+              <span class="export-label" style="font-size: 0.82rem; color: var(--text-muted); font-weight: 600;">Exportar:</span>
+              <a href="Detalle.php?id=<?= $idPeriodo ?>&seccion=sesiones&exportar=xlsx" class="btn-export excel" title="Exportar pases de lista a Excel (.xlsx)">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="16" y2="17"></line></svg>
                 <span>Excel</span>
               </a>
-
-              <a href="Detalle.php?id=<?= $idPeriodo ?>&tab=<?= $tab ?>&exportar=csv&busqueda=<?= urlencode($busqueda) ?>&nivel=<?= urlencode($filtroNivel) ?>&carrera=<?= urlencode($filtroCarrera) ?>&grupo=<?= urlencode($filtroGrupo) ?>" 
-                class="btn-export csv" title="Exportar pestaña actual a CSV (.csv)">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                  <polyline points="14 2 14 8 20 8"></polyline>
-                </svg>
+              <a href="Detalle.php?id=<?= $idPeriodo ?>&seccion=sesiones&exportar=pdf" class="btn-export pdf" title="Exportar pases de lista a PDF (.pdf)">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><path d="M9 15h6"></path><path d="M9 11h6"></path></svg>
+                <span>PDF</span>
+              </a>
+              <a href="Detalle.php?id=<?= $idPeriodo ?>&seccion=sesiones&exportar=csv" class="btn-export csv" title="Exportar pases de lista a CSV (.csv)">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
                 <span>CSV</span>
               </a>
             </div>
-          </form>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width: 50px;">#</th>
+                  <th>Fecha de Emisión</th>
+                  <th>Docente</th>
+                  <th>Grupo y Nivel</th>
+                  <th style="text-align: center;">Total Alumnos</th>
+                  <th>Asistencias</th>
+                  <th>Estado</th>
+                  <th style="text-align: center; width: 110px;">Acciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                <?php if (empty($sesiones)): ?>
+                  <tr>
+                    <td colspan="8" style="text-align: center; padding: 2.5rem 1.5rem;">
+                      <p style="font-size: 0.95rem; color: var(--text-muted); margin: 0;">No se registraron pases de lista en este ciclo escolar.</p>
+                    </td>
+                  </tr>
+                <?php else: ?>
+                  <?php $iSes = $paginacionSes['desplazamiento'] + 1; foreach ($sesiones as $s): ?>
+                    <tr>
+                      <td class="cell-numero"><?= $iSes++ ?></td>
+                      <td>
+                        <strong><?= htmlspecialchars(date('d/m/Y', strtotime((string) $s['fecha_hora_inicio'])), ENT_QUOTES, 'UTF-8') ?></strong><br>
+                        <small style="color: var(--text-muted);"><?= htmlspecialchars(date('H:i', strtotime((string) $s['fecha_hora_inicio'])), ENT_QUOTES, 'UTF-8') ?> hrs</small>
+                      </td>
+                      <td>
+                        <strong><?= htmlspecialchars((string) $s['nombre_docente'], ENT_QUOTES, 'UTF-8') ?></strong><br>
+                        <small style="color: var(--text-muted);"><?= htmlspecialchars((string) $s['numero_docente'], ENT_QUOTES, 'UTF-8') ?></small>
+                      </td>
+                      <td>
+                        <span class="badge-nivel"><?= htmlspecialchars((string) $s['nombre_level'], ENT_QUOTES, 'UTF-8') ?></span>
+                        <strong><?= htmlspecialchars((string) $s['nombre_grupo'], ENT_QUOTES, 'UTF-8') ?></strong>
+                      </td>
+                      <td style="text-align: center;"><span class="badge-count"><?= (int) $s['total_alumnos'] ?></span></td>
+                      <td>
+                        <div class="asist-badges-row">
+                          <span class="asist-mini-badge presente" title="Presentes">&check; <?= (int) $s['total_presentes'] ?></span>
+                          <a href="DetalleSesion.php?id=<?= (int) $s['id_sesion'] ?>&tab=general&periodo=<?= $idPeriodo ?>&filtro=Inasistencia" class="asist-mini-badge inasistencia" style="text-decoration: none;" title="Ver alumnos que faltaron">&cross; <?= (int) $s['total_inasistencias'] ?></a>
+                          <span class="asist-mini-badge retardo" title="Retardos">&#9201; <?= (int) $s['total_retardos'] ?></span>
+                          <span class="asist-mini-badge justificado" title="Justificados">&#8505; <?= (int) $s['total_justificados'] ?></span>
+                        </div>
+                      </td>
+                      <td>
+                        <span class="status-badge <?= $s['estado'] === 'Finalizada' ? 'status-badge-inactive' : 'status-badge-active' ?>">
+                          <span class="status-dot"></span>
+                          <?= htmlspecialchars((string) $s['estado'], ENT_QUOTES, 'UTF-8') ?>
+                        </span>
+                      </td>
+                      <td style="text-align: center;">
+                        <div class="table-actions-cell" style="justify-content: center;">
+                          <a href="DetalleSesion.php?id=<?= (int) $s['id_sesion'] ?>&tab=general&periodo=<?= $idPeriodo ?>" class="btn-table-action view" title="Ver pase de lista completo" aria-label="Ver pase de lista completo">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                              <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                          </a>
+                        </div>
+                      </td>
+                    </tr>
+                  <?php endforeach; ?>
+                <?php endif; ?>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-footer" style="padding: 0.75rem 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+            <div class="table-footer-info">
+              Mostrando <strong><?= count($sesiones) ?></strong> de <strong><?= $totalSesiones ?></strong> pase(s) de lista
+            </div>
+            <?= renderizarPaginacion($paginacionSes['pagina_actual'], $paginacionSes['total_paginas'], $paramsSes, 'p_ses') ?>
+            <span style="font-size: 0.82rem; color: var(--text-muted);">ASISTENCIA QR &bull; Pases de Lista</span>
+          </div>
         </div>
 
-        <!-- Tabla de Datos Según Pestaña -->
-        <div class="table-card">
-          <div class="table-responsive">
-            <?php if ($tab === 'docentes'): ?>
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th style="width: 50px;">#</th>
-                    <th>Nivel</th>
-                    <th>Grupo</th>
-                    <th>Docente</th>
-                    <th>No. Identificador</th>
-                    <th>Correo Institucional</th>
-                    <th style="text-align: center;">Alumnos</th>
-                    <th style="text-align: center;">Sesiones</th>
-                    <th>Estado al Cierre</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <?php if (empty($registros)): ?>
-                    <tr>
-                      <td colspan="9" style="text-align: center; padding: 3rem 1.5rem;">
-                        <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; margin: 0 auto; max-width: 480px;">
-                          <div style="width: 52px; height: 52px; border-radius: 50%; background: rgba(219, 39, 119, 0.15); color: var(--color-primary, #db2777); display: flex; align-items: center; justify-content: center; margin-bottom: 0.85rem;">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                              <circle cx="12" cy="12" r="10"></circle>
-                              <line x1="12" y1="8" x2="12" y2="12"></line>
-                              <line x1="12" y1="16" x2="12.01" y2="16"></line>
-                            </svg>
-                          </div>
-                          <h3 style="font-size: 1.15rem; font-weight: 700; color: var(--text-main, #ffffff); margin: 0 0 0.4rem 0;">Sin docentes ni grupos registrados</h3>
-                          <p style="font-size: 0.92rem; color: var(--text-muted, #9ca3af); line-height: 1.5; margin: 0;">No se encontraron docentes ni grupos asignados con los filtros seleccionados.</p>
-                        </div>
-                      </td>
-                    </tr>
-                  <?php else: ?>
-                    <?php $i = $paginacion['desplazamiento'] + 1; foreach ($registros as $r): ?>
-                      <tr>
-                        <td class="cell-numero"><?= $i++ ?></td>
-                        <td><span class="badge-nivel"><?= htmlspecialchars($r['nombre_nivel'] ?? 'Sin nivel', ENT_QUOTES, 'UTF-8') ?></span></td>
-                        <td><strong><?= htmlspecialchars($r['nombre_grupo'], ENT_QUOTES, 'UTF-8') ?></strong></td>
-                        <td><?= htmlspecialchars($r['docente_nombre'], ENT_QUOTES, 'UTF-8') ?></td>
-                        <td><code><?= htmlspecialchars($r['numero_identificador'], ENT_QUOTES, 'UTF-8') ?></code></td>
-                        <td><?= htmlspecialchars($r['docente_correo'], ENT_QUOTES, 'UTF-8') ?></td>
-                        <td style="text-align: center;"><span class="badge-count"><?= (int) $r['alumnos_inscritos'] ?></span></td>
-                        <td style="text-align: center;">
-                          <span class="badge-count" title="Total de sesiones finalizadas en este grupo"><?= (int) ($r['total_sesiones'] ?? 0) ?></span>
-                        </td>
-                        <td>
-                          <span class="status-badge status-badge-inactive">
-                            <span class="status-dot"></span>
-                            <?= htmlspecialchars($r['estado_asignacion'], ENT_QUOTES, 'UTF-8') ?>
-                          </span>
-                        </td>
-                      </tr>
-                    <?php endforeach; ?>
-                  <?php endif; ?>
-                </tbody>
-              </table>
-            <?php else: ?>
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th style="width: 50px;">#</th>
-                    <th>Matrícula</th>
-                    <th>Alumno</th>
-                    <th>Carrera</th>
-                    <th>Semestre</th>
-                    <th>Nivel Inglés</th>
-                    <th>Grupo Inglés</th>
-                    <th>Docente</th>
-                    <th style="text-align: center;">Sesiones Grupo</th>
-                    <th style="text-align: center;">Asistencias</th>
-                    <th>Vigencia Inscripción</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <?php if (empty($registros)): ?>
-                    <tr>
-                      <td colspan="11" style="text-align: center; padding: 3rem 1.5rem;">
-                        <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; margin: 0 auto; max-width: 480px;">
-                          <div style="width: 52px; height: 52px; border-radius: 50%; background: rgba(219, 39, 119, 0.15); color: var(--color-primary, #db2777); display: flex; align-items: center; justify-content: center; margin-bottom: 0.85rem;">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                              <circle cx="12" cy="12" r="10"></circle>
-                              <line x1="12" y1="8" x2="12" y2="12"></line>
-                              <line x1="12" y1="16" x2="12.01" y2="16"></line>
-                            </svg>
-                          </div>
-                          <h3 style="font-size: 1.15rem; font-weight: 700; color: var(--text-main, #ffffff); margin: 0 0 0.4rem 0;">Sin alumnos inscritos</h3>
-                          <p style="font-size: 0.92rem; color: var(--text-muted, #9ca3af); line-height: 1.5; margin: 0;">No se encontraron inscripciones de alumnos con los filtros seleccionados.</p>
-                        </div>
-                      </td>
-                    </tr>
-                  <?php else: ?>
-                    <?php $i = $paginacion['desplazamiento'] + 1; foreach ($registros as $r): ?>
-                      <tr>
-                        <td class="cell-numero"><?= $i++ ?></td>
-                        <td><code><?= htmlspecialchars($r['matricula'], ENT_QUOTES, 'UTF-8') ?></code></td>
-                        <td><strong><?= htmlspecialchars($r['alumno_nombre'], ENT_QUOTES, 'UTF-8') ?></strong></td>
-                        <td><?= htmlspecialchars($r['nombre_carrera'], ENT_QUOTES, 'UTF-8') ?></td>
-                        <td><?= (int) $r['semestre_actual'] ?>° "<?= htmlspecialchars($r['grupo_academico'], ENT_QUOTES, 'UTF-8') ?>"</td>
-                        <td><span class="badge-nivel"><?= htmlspecialchars($r['nombre_nivel'] ?? 'Sin nivel', ENT_QUOTES, 'UTF-8') ?></span></td>
-                        <td><strong><?= htmlspecialchars($r['nombre_grupo'], ENT_QUOTES, 'UTF-8') ?></strong></td>
-                        <td><?= htmlspecialchars($r['docente_grupo'] ?? 'Sin asignar', ENT_QUOTES, 'UTF-8') ?></td>
-                        <td style="text-align: center;">
-                          <span class="badge-count" title="Total de sesiones impartidas a este grupo de inglés"><?= (int) $r['total_sesiones_grupo'] ?></span>
-                        </td>
-                        <td style="text-align: center;">
-                          <?php
-                          $totalSes = (int) $r['total_sesiones_grupo'];
-                          $asist = (int) $r['total_asistencias_alumno'];
-                          $faltas = (int) $r['total_faltas_alumno'];
-                          $ret = (int) ($r['total_retardos_alumno'] ?? 0);
-                          $pct = $totalSes > 0 ? round(($asist / $totalSes) * 100) : 0;
-                          $badgeClase = $pct >= 80 ? 'asist-optima' : ($pct >= 70 ? 'asist-regular' : 'asist-critica');
-                          ?>
-                          <span class="badge-asistencia <?= $badgeClase ?>" title="<?= $asist ?> asistencias, <?= $faltas ?> faltas, <?= $ret ?> retardos de <?= $totalSes ?> sesiones del grupo">
-                            <?= $asist ?> / <?= $totalSes ?> (<?= $pct ?>%)
-                          </span>
-                        </td>
-                        <td>
-                          <?= htmlspecialchars(date('d/m/Y', strtotime($r['fecha_inicio'])), ENT_QUOTES, 'UTF-8') ?> — 
-                          <?= $r['fecha_fin'] ? htmlspecialchars(date('d/m/Y', strtotime($r['fecha_fin'])), ENT_QUOTES, 'UTF-8') : 'Finalizada' ?>
-                        </td>
-                      </tr>
-                    <?php endforeach; ?>
-                  <?php endif; ?>
-                </tbody>
-              </table>
-            <?php endif; ?>
-          </div>
-
-          <!-- Pie de Tabla con Paginador Institucional Condicional -->
-          <div class="table-footer">
-            <div class="table-footer-info">
-              Mostrando <?= count($registros) ?> de <?= $totalRegistros ?> <?= $tab === 'docentes' ? 'asignaciones docentes' : 'alumnos inscritos' ?>
+        <!-- =================================================================
+             SECCIÓN 2: DOCENTES Y GRUPOS IMPARTIDOS
+             ================================================================= -->
+        <div class="table-card" style="margin-bottom: 2rem;">
+          <div class="table-header-box" style="display: flex; justify-content: space-between; align-items: center; padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border-color); flex-wrap: wrap; gap: 1rem;">
+            <div>
+              <h3 style="font-size: 1.15rem; font-weight: 700; margin: 0; color: var(--text-main); display: flex; align-items: center; gap: 0.5rem;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: #10b981;">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+                <span>Docentes y Grupos Impartidos</span>
+                <span class="badge-count" style="margin-left: 0.35rem;"><?= $totalDocentes ?></span>
+              </h3>
+              <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0.2rem 0 0 0;">Plantilla docente asignada y grupos atendidos en este ciclo escolar</p>
             </div>
-            <?= renderizarPaginacion($paginacion['pagina_actual'], $paginacion['total_paginas'], [
-                'id'       => $idPeriodo,
-                'tab'      => $tab,
-                'busqueda' => $busqueda,
-                'nivel'    => $filtroNivel,
-                'carrera'  => $filtroCarrera,
-                'grupo'    => $filtroGrupo
-            ]) ?>
-            <span>ASISTENCIA QR &bull; Programa de Inglés</span>
+            <div class="toolbar-actions" style="display: flex; align-items: center; gap: 0.5rem;">
+              <span class="export-label" style="font-size: 0.82rem; color: var(--text-muted); font-weight: 600;">Exportar:</span>
+              <a href="Detalle.php?id=<?= $idPeriodo ?>&seccion=docentes&exportar=xlsx" class="btn-export excel" title="Exportar docentes a Excel (.xlsx)">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="16" y2="17"></line></svg>
+                <span>Excel</span>
+              </a>
+              <a href="Detalle.php?id=<?= $idPeriodo ?>&seccion=docentes&exportar=csv" class="btn-export csv" title="Exportar docentes a CSV (.csv)">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                <span>CSV</span>
+              </a>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width: 50px;">#</th>
+                  <th>Nivel</th>
+                  <th>Grupo</th>
+                  <th>Docente</th>
+                  <th>No. Identificador</th>
+                  <th>Correo Institucional</th>
+                  <th style="text-align: center;">Alumnos</th>
+                  <th style="text-align: center;">Sesiones</th>
+                  <th>Estado al Cierre</th>
+                </tr>
+              </thead>
+              <tbody>
+                <?php if (empty($docentes)): ?>
+                  <tr>
+                    <td colspan="9" style="text-align: center; padding: 2.5rem 1.5rem;">
+                      <p style="font-size: 0.95rem; color: var(--text-muted); margin: 0;">No se registraron docentes ni grupos asignados en este periodo.</p>
+                    </td>
+                  </tr>
+                <?php else: ?>
+                  <?php $iDoc = $paginacionDoc['desplazamiento'] + 1; foreach ($docentes as $r): ?>
+                    <tr>
+                      <td class="cell-numero"><?= $iDoc++ ?></td>
+                      <td><span class="badge-nivel"><?= htmlspecialchars($r['nombre_nivel'] ?? 'Sin nivel', ENT_QUOTES, 'UTF-8') ?></span></td>
+                      <td><strong><?= htmlspecialchars($r['nombre_grupo'], ENT_QUOTES, 'UTF-8') ?></strong></td>
+                      <td><?= htmlspecialchars($r['docente_nombre'], ENT_QUOTES, 'UTF-8') ?></td>
+                      <td><code><?= htmlspecialchars($r['numero_identificador'], ENT_QUOTES, 'UTF-8') ?></code></td>
+                      <td><?= htmlspecialchars($r['docente_correo'], ENT_QUOTES, 'UTF-8') ?></td>
+                      <td style="text-align: center;"><span class="badge-count"><?= (int) $r['alumnos_inscritos'] ?></span></td>
+                      <td style="text-align: center;">
+                        <span class="badge-count" title="Total de sesiones finalizadas en este grupo"><?= (int) ($r['total_sesiones'] ?? 0) ?></span>
+                      </td>
+                      <td>
+                        <span class="status-badge status-badge-inactive">
+                          <span class="status-dot"></span>
+                          Archivado
+                        </span>
+                      </td>
+                    </tr>
+                  <?php endforeach; ?>
+                <?php endif; ?>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-footer" style="padding: 0.75rem 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+            <div class="table-footer-info">
+              Mostrando <strong><?= count($docentes) ?></strong> de <strong><?= $totalDocentes ?></strong> grupo(s) y docente(s)
+            </div>
+            <?= renderizarPaginacion($paginacionDoc['pagina_actual'], $paginacionDoc['total_paginas'], $paramsDoc, 'p_doc') ?>
+            <span style="font-size: 0.82rem; color: var(--text-muted);">ASISTENCIA QR &bull; Plantilla Docente</span>
+          </div>
+        </div>
+
+        <!-- =================================================================
+             SECCIÓN 3: ALUMNOS INSCRITOS EN EL PERIODO
+             ================================================================= -->
+        <div class="table-card" style="margin-bottom: 2rem;">
+          <div class="table-header-box" style="display: flex; justify-content: space-between; align-items: center; padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border-color); flex-wrap: wrap; gap: 1rem;">
+            <div>
+              <h3 style="font-size: 1.15rem; font-weight: 700; margin: 0; color: var(--text-main); display: flex; align-items: center; gap: 0.5rem;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: #3b82f6;">
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="9" cy="7" r="4"></circle>
+                  <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                </svg>
+                <span>Alumnos Inscritos en el Periodo</span>
+                <span class="badge-count" style="margin-left: 0.35rem;"><?= $totalAlumnos ?></span>
+              </h3>
+              <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0.2rem 0 0 0;">Estudiantes matriculados y balance de asistencia en este ciclo escolar</p>
+            </div>
+            <div class="toolbar-actions" style="display: flex; align-items: center; gap: 0.5rem;">
+              <span class="export-label" style="font-size: 0.82rem; color: var(--text-muted); font-weight: 600;">Exportar:</span>
+              <a href="Detalle.php?id=<?= $idPeriodo ?>&seccion=alumnos&exportar=xlsx" class="btn-export excel" title="Exportar alumnos a Excel (.xlsx)">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="16" y2="17"></line></svg>
+                <span>Excel</span>
+              </a>
+              <a href="Detalle.php?id=<?= $idPeriodo ?>&seccion=alumnos&exportar=csv" class="btn-export csv" title="Exportar alumnos a CSV (.csv)">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                <span>CSV</span>
+              </a>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width: 50px;">#</th>
+                  <th>Matrícula</th>
+                  <th>Alumno</th>
+                  <th>Carrera</th>
+                  <th>Semestre</th>
+                  <th>Nivel Inglés</th>
+                  <th>Grupo Inglés</th>
+                  <th>Docente</th>
+                  <th style="text-align: center;">Sesiones Grupo</th>
+                  <th style="text-align: center;">Asistencias</th>
+                  <th>Vigencia Inscripción</th>
+                </tr>
+              </thead>
+              <tbody>
+                <?php if (empty($alumnos)): ?>
+                  <tr>
+                    <td colspan="11" style="text-align: center; padding: 2.5rem 1.5rem;">
+                      <p style="font-size: 0.95rem; color: var(--text-muted); margin: 0;">No se registraron alumnos inscritos en este ciclo escolar.</p>
+                    </td>
+                  </tr>
+                <?php else: ?>
+                  <?php $iAlu = $paginacionAlu['desplazamiento'] + 1; foreach ($alumnos as $r): ?>
+                    <tr>
+                      <td class="cell-numero"><?= $iAlu++ ?></td>
+                      <td><code><?= htmlspecialchars($r['matricula'], ENT_QUOTES, 'UTF-8') ?></code></td>
+                      <td><strong><?= htmlspecialchars($r['alumno_nombre'], ENT_QUOTES, 'UTF-8') ?></strong></td>
+                      <td><?= htmlspecialchars($r['nombre_carrera'], ENT_QUOTES, 'UTF-8') ?></td>
+                      <td><?= (int) $r['semestre_actual'] ?>° "<?= htmlspecialchars($r['grupo_academico'], ENT_QUOTES, 'UTF-8') ?>"</td>
+                      <td><span class="badge-nivel"><?= htmlspecialchars($r['nombre_nivel'] ?? 'Sin nivel', ENT_QUOTES, 'UTF-8') ?></span></td>
+                      <td><strong><?= htmlspecialchars($r['nombre_grupo'], ENT_QUOTES, 'UTF-8') ?></strong></td>
+                      <td><?= htmlspecialchars($r['docente_grupo'] ?? 'Sin asignar', ENT_QUOTES, 'UTF-8') ?></td>
+                      <td style="text-align: center;">
+                        <span class="badge-count" title="Total de sesiones impartidas a este grupo de inglés"><?= (int) $r['total_sesiones_grupo'] ?></span>
+                      </td>
+                      <td style="text-align: center;">
+                        <?php
+                        $totalSes = (int) $r['total_sesiones_grupo'];
+                        $asist = (int) $r['total_asistencias_alumno'];
+                        $faltas = (int) $r['total_faltas_alumno'];
+                        $ret = (int) ($r['total_retardos_alumno'] ?? 0);
+                        $pct = $totalSes > 0 ? round(($asist / $totalSes) * 100) : 0;
+                        $badgeClase = $pct >= 80 ? 'asist-optima' : ($pct >= 70 ? 'asist-regular' : 'asist-critica');
+                        ?>
+                        <span class="badge-asistencia <?= $badgeClase ?>" title="<?= $asist ?> asistencias, <?= $faltas ?> faltas, <?= $ret ?> retardos de <?= $totalSes ?> sesiones del grupo">
+                          <?= $asist ?> / <?= $totalSes ?> (<?= $pct ?>%)
+                        </span>
+                      </td>
+                      <td>
+                        <?= htmlspecialchars(date('d/m/Y', strtotime($r['fecha_inicio'])), ENT_QUOTES, 'UTF-8') ?> — 
+                        <?= $r['fecha_fin'] ? htmlspecialchars(date('d/m/Y', strtotime($r['fecha_fin'])), ENT_QUOTES, 'UTF-8') : 'Finalizada' ?>
+                      </td>
+                    </tr>
+                  <?php endforeach; ?>
+                <?php endif; ?>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-footer" style="padding: 0.75rem 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+            <div class="table-footer-info">
+              Mostrando <strong><?= count($alumnos) ?></strong> de <strong><?= $totalAlumnos ?></strong> alumno(s) inscrito(s)
+            </div>
+            <?= renderizarPaginacion($paginacionAlu['pagina_actual'], $paginacionAlu['total_paginas'], $paramsAlu, 'p_alu') ?>
+            <span style="font-size: 0.82rem; color: var(--text-muted);">ASISTENCIA QR &bull; Estudiantes Matriculados</span>
           </div>
         </div>
 

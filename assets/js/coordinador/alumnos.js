@@ -95,9 +95,164 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
+    // -------------------------------------------------------------
+    // Cálculo Automático y Visual de Grupos Académicos Institucionales
+    // -------------------------------------------------------------
+    const gruposCatalogo = Array.isArray(window.gruposAcademicosCatalogo) ? window.gruposAcademicosCatalogo : [];
+
+    const mapSedeLetra = {
+        'Escolarizado': 'A',
+        'Matías': 'E',
+        'Matias': 'E',
+        'Sayula': 'C'
+    };
+
+    function calcularGrupoAcademico(tipo, idGrupoInicial = 0, grupoTextoInicial = '', esEventoCambio = false) {
+        const form = tipo === 'crear' ? formCrear : formEditar;
+        if (!form) return;
+
+        const selectCarrera = form.querySelector(`#${tipo}_id_carrera`);
+        const selectSemestre = form.querySelector(`#${tipo}_semestre_actual`);
+        const selectModalidad = form.querySelector(`#${tipo}_sede_modalidad`);
+        const inputGrupo = form.querySelector(`#${tipo}_grupo_academico`);
+        const hiddenIdGrupo = form.querySelector(`#${tipo}_id_grupo_academico`);
+
+        if (!selectCarrera || !selectSemestre || !selectModalidad || !inputGrupo || !hiddenIdGrupo) return;
+
+        const idCarrera = parseInt(selectCarrera.value, 10) || 0;
+        const optCarrera = selectCarrera.options[selectCarrera.selectedIndex];
+        const terminacion = optCarrera ? (optCarrera.getAttribute('data-terminacion') || '').trim() : '';
+        const semestre = parseInt(selectSemestre.value, 10) || 0;
+        const modalidad = (selectModalidad.value || '').trim();
+        const letraSede = mapSedeLetra[modalidad] || '';
+
+        // Si es edición inicial y ya trae un grupo asignado, mantenerlo editable sin contaminar con "(Dato heredado)"
+        if (tipo === 'edit' && !esEventoCambio) {
+            const grupoLimpio = (grupoTextoInicial || inputGrupo.value || '').replace(/\s*\(Dato heredado\)/gi, '').trim();
+            if (grupoLimpio !== '') {
+                inputGrupo.value = grupoLimpio;
+                if (window.ValidacionQR) {
+                    window.ValidacionQR.mostrarErrorCampo(inputGrupo, '');
+                }
+                return;
+            }
+        }
+
+        // Si faltan parámetros clave
+        if (!idCarrera || !semestre || !letraSede) {
+            if (tipo === 'crear' && !inputGrupo.value) {
+                inputGrupo.value = '';
+            }
+            hiddenIdGrupo.value = '';
+            return;
+        }
+
+        // Si la carrera tiene terminación y se cambiaron selectores, sugerir formato oficial
+        if (terminacion) {
+            const codigoVisual = `${semestre}${terminacion} - ${letraSede}`;
+            const codigoCompacto = `${semestre}${terminacion}-${letraSede}`;
+
+            // Buscar si coincide en catálogo institucional activo para asociar ID
+            const grupoEncontrado = gruposCatalogo.find(g =>
+                parseInt(g.id_carrera, 10) === idCarrera &&
+                parseInt(g.semestre, 10) === semestre &&
+                g.sede.toUpperCase() === letraSede.toUpperCase() &&
+                (g.codigo === codigoCompacto || g.codigo === codigoVisual)
+            );
+
+            // Solo sugerir automáticamente si el campo está vacío o si proviene de un cambio de selectores
+            if (esEventoCambio || !inputGrupo.value || inputGrupo.value === '---') {
+                inputGrupo.value = codigoVisual;
+            }
+
+            if (grupoEncontrado) {
+                hiddenIdGrupo.value = grupoEncontrado.id_grupo_academico;
+            } else {
+                hiddenIdGrupo.value = '';
+            }
+        } else {
+            hiddenIdGrupo.value = '';
+        }
+
+        if (window.ValidacionQR && inputGrupo.value.trim() !== '') {
+            window.ValidacionQR.mostrarErrorCampo(inputGrupo, '');
+        }
+    }
+
+    function validarGrupoAcademicoSubmit(form, tipo) {
+        const inputGrupo = form.querySelector(`#${tipo}_grupo_academico`);
+        const selectCarrera = form.querySelector(`#${tipo}_id_carrera`);
+        const selectSemestre = form.querySelector(`#${tipo}_semestre_actual`);
+        const selectModalidad = form.querySelector(`#${tipo}_sede_modalidad`);
+
+        if (!inputGrupo) return true;
+
+        const val = (inputGrupo.value || '').replace(/\s*\(Dato heredado\)/gi, '').trim();
+        inputGrupo.value = val;
+
+        let mensajeError = '';
+        const idCarrera = selectCarrera ? parseInt(selectCarrera.value, 10) || 0 : 0;
+        const semestre = selectSemestre ? parseInt(selectSemestre.value, 10) || 0 : 0;
+        const modalidad = selectModalidad ? (selectModalidad.value || '').trim() : '';
+
+        if (!idCarrera) {
+            mensajeError = 'Debe seleccionar la carrera académica.';
+        } else if (!semestre) {
+            mensajeError = 'Debe seleccionar el semestre del alumno.';
+        } else if (!modalidad) {
+            mensajeError = 'Debe seleccionar la modalidad del alumno.';
+        } else if (val === '' || val === '---') {
+            mensajeError = 'Debe ingresar el grupo académico del alumno.';
+        } else if (val.length > 30) {
+            mensajeError = 'El grupo académico no puede superar 30 caracteres.';
+        }
+
+        if (mensajeError) {
+            if (window.ValidacionQR) {
+                window.ValidacionQR.mostrarErrorCampo(inputGrupo, mensajeError);
+            }
+            inputGrupo.focus();
+            return false;
+        }
+
+        if (window.ValidacionQR) {
+            window.ValidacionQR.mostrarErrorCampo(inputGrupo, '');
+        }
+        return true;
+    }
+
+    if (formCrear) {
+        ['crear_id_carrera', 'crear_semestre_actual', 'crear_sede_modalidad'].forEach(id => {
+            const el = formCrear.querySelector('#' + id);
+            if (el) el.addEventListener('change', () => calcularGrupoAcademico('crear', 0, '', true));
+        });
+
+        formCrear.addEventListener('submit', function (e) {
+            if (!validarGrupoAcademicoSubmit(formCrear, 'crear')) {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+            }
+        });
+    }
+
+    if (formEditar) {
+        ['edit_id_carrera', 'edit_semestre_actual', 'edit_sede_modalidad'].forEach(id => {
+            const el = formEditar.querySelector('#' + id);
+            if (el) el.addEventListener('change', () => calcularGrupoAcademico('edit', 0, '', true));
+        });
+
+        formEditar.addEventListener('submit', function (e) {
+            if (!validarGrupoAcademicoSubmit(formEditar, 'edit')) {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+            }
+        });
+    }
+
     // Abrir modal de creación
     if (btnAbrirCrear) {
         btnAbrirCrear.addEventListener('click', function () {
+            calcularGrupoAcademico('crear');
             abrirModal(modalCrear);
         });
     }
@@ -118,7 +273,8 @@ document.addEventListener('DOMContentLoaded', function () {
             const idCarrera = btnEditar.getAttribute('data-carrera') || '';
             const semestre = btnEditar.getAttribute('data-semestre') || '1';
             const grupo = btnEditar.getAttribute('data-grupo') || '';
-            const sede = btnEditar.getAttribute('data-sede') || 'Presencial';
+            const idGrupoAcademico = btnEditar.getAttribute('data-id-grupo-academico') || '0';
+            const sede = btnEditar.getAttribute('data-sede') || 'Escolarizado';
 
             if (formEditar) {
                 const inputMatricula = formEditar.querySelector('#edit_matricula');
@@ -129,8 +285,9 @@ document.addEventListener('DOMContentLoaded', function () {
                 const inputCorreo = formEditar.querySelector('#edit_correo_institucional');
                 const inputTelefono = formEditar.querySelector('#edit_telefono');
                 const selectCarrera = formEditar.querySelector('#edit_id_carrera');
-                const inputSemestre = formEditar.querySelector('#edit_semestre_actual');
+                const selectSemestre = formEditar.querySelector('#edit_semestre_actual');
                 const inputGrupo = formEditar.querySelector('#edit_grupo_academico');
+                const hiddenIdGrupo = formEditar.querySelector('#edit_id_grupo_academico');
                 const selectSede = formEditar.querySelector('#edit_sede_modalidad');
 
                 if (inputMatricula) inputMatricula.value = matricula;
@@ -152,9 +309,26 @@ document.addEventListener('DOMContentLoaded', function () {
                     });
                     selectCarrera.value = idCarrera;
                 }
-                if (inputSemestre) inputSemestre.value = semestre;
-                if (inputGrupo) inputGrupo.value = grupo;
-                if (selectSede) selectSede.value = sede;
+                if (selectSemestre) selectSemestre.value = semestre;
+                if (selectSede) {
+                    if (!['Escolarizado', 'Matías', 'Sayula'].includes(sede) && sede !== '') {
+                        let optHeredada = selectSede.querySelector(`option[value="${sede}"]`);
+                        if (!optHeredada) {
+                            optHeredada = document.createElement('option');
+                            optHeredada.value = sede;
+                            optHeredada.textContent = `${sede} (Heredado)`;
+                            selectSede.appendChild(optHeredada);
+                        }
+                        optHeredada.style.display = '';
+                    }
+                    selectSede.value = sede;
+                }
+
+                const grupoLimpio = (grupo || '').replace(/\s*\(Dato heredado\)/gi, '').trim();
+                if (inputGrupo) inputGrupo.value = grupoLimpio;
+                if (hiddenIdGrupo) hiddenIdGrupo.value = idGrupoAcademico || '';
+
+                calcularGrupoAcademico('edit', parseInt(idGrupoAcademico, 10), grupoLimpio, false);
             }
 
             abrirModal(modalEditar);

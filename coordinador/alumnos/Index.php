@@ -53,6 +53,7 @@ $desplazamiento = $pagParams['desplazamiento'];
 $alumnos = obtenerAlumnos($pdo, $busqueda, $filtroCarrera, $filtroEstado, $porPagina, $desplazamiento, $filtroGrupo, $filtroInscripcion);
 $carreras = obtenerCarreras($pdo);
 $gruposIngles = obtenerGruposInglesAlumnos($pdo);
+$gruposAcademicosCatalogo = obtenerGruposAcademicosActivos($pdo);
 $stats = obtenerEstadisticasAlumnos($pdo);
 
 // 8. Datos del usuario en sesión
@@ -532,6 +533,7 @@ function abreviarCarreraAlumno(string $carrera): string
                             data-carrera="<?= (int) ($al['id_carrera'] ?? 0) ?>"
                             data-semestre="<?= (int) ($al['semestre_actual'] ?? 1) ?>"
                             data-grupo="<?= htmlspecialchars($al['grupo_academico'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                            data-id-grupo-academico="<?= (int) ($al['id_grupo_academico'] ?? 0) ?>"
                             data-sede="<?= htmlspecialchars($al['sede_modalidad'] ?? 'Presencial', ENT_QUOTES, 'UTF-8') ?>">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                               <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
@@ -616,6 +618,9 @@ function abreviarCarreraAlumno(string $carrera): string
   <script src="../../assets/js/compartido/validaciones.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/compartido/validaciones.js') ?>"></script>
   <script src="../../assets/js/coordinador/panel_coordinador.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/panel_coordinador.js') ?>"></script>
   <script src="../../assets/js/compartido/busqueda_automatica.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/compartido/busqueda_automatica.js') ?>"></script>
+  <script>
+    window.gruposAcademicosCatalogo = <?= json_encode($gruposAcademicosCatalogo, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+  </script>
   <script src="../../assets/js/coordinador/alumnos.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/alumnos.js') ?>"></script>
 
   <!-- Script para la fecha dinámica del encabezado -->

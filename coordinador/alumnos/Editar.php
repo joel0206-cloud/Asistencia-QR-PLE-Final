@@ -104,6 +104,7 @@ $carrerasEdicion = isset($pdo) ? obtenerCarreras($pdo, false) : ($carreras ?? []
               <?php foreach ($carrerasEdicion as $c): ?>
                 <?php $esCarreraInactiva = (($c['estado'] ?? 'Activo') !== 'Activo'); ?>
                 <option value="<?= (int) $c['id_carrera'] ?>"
+                  data-terminacion="<?= htmlspecialchars((string) ($c['codigo_terminacion'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"
                   data-estado-carrera="<?= htmlspecialchars((string) ($c['estado'] ?? 'Activo'), ENT_QUOTES, 'UTF-8') ?>"
                   <?= $esCarreraInactiva ? 'hidden disabled' : '' ?>>
                   <?= htmlspecialchars($c['nombre_carrera'], ENT_QUOTES, 'UTF-8') ?><?= $esCarreraInactiva ? ' (Inactiva - Actual)' : '' ?>
@@ -114,14 +115,12 @@ $carrerasEdicion = isset($pdo) ? obtenerCarreras($pdo, false) : ($carreras ?? []
 
           <div class="form-grupo col-4">
             <label for="edit_semestre_actual">Semestre <span class="campo-obligatorio">*</span></label>
-            <input type="number" id="edit_semestre_actual" name="semestre_actual" min="1" max="9" step="1" value="1"
-              data-validar="semestre" required>
-          </div>
-
-          <div class="form-grupo col-4">
-            <label for="edit_grupo_academico">Grupo <span class="campo-obligatorio">*</span></label>
-            <input type="text" id="edit_grupo_academico" name="grupo_academico" maxlength="30"
-              data-validar="grupo" required>
+            <select id="edit_semestre_actual" name="semestre_actual" data-validar="select" data-etiqueta="el semestre" required>
+              <option value="">-- Semestre --</option>
+              <?php for ($s = 1; $s <= 9; $s++): ?>
+                <option value="<?= $s ?>"><?= $s ?>° Semestre</option>
+              <?php endfor; ?>
+            </select>
           </div>
 
           <div class="form-grupo col-4">
@@ -129,8 +128,19 @@ $carrerasEdicion = isset($pdo) ? obtenerCarreras($pdo, false) : ($carreras ?? []
             <select id="edit_sede_modalidad" name="sede_modalidad" data-validar="select" data-etiqueta="la modalidad" required>
               <option value="">-- Seleccione modalidad --</option>
               <option value="Escolarizado">Escolarizado</option>
-              <option value="Sabatino">Sabatino</option>
+              <option value="Matías">Matías</option>
+              <option value="Sayula">Sayula</option>
+              <option value="Sabatino" style="display: none;">Sabatino (Heredado)</option>
             </select>
+          </div>
+
+          <div class="form-grupo col-4" id="contenedor_edit_grupo">
+            <label for="edit_grupo_academico">Grupo Académico <span class="campo-obligatorio">*</span></label>
+            <input type="text" id="edit_grupo_academico" name="grupo_academico" maxlength="30"
+              placeholder="Ej. 202 A"
+              data-validar="grupo_academico" data-etiqueta="el grupo académico"
+              autocomplete="off" required>
+            <input type="hidden" id="edit_id_grupo_academico" name="id_grupo_academico" value="">
           </div>
         </div>
       </div>

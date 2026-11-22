@@ -706,6 +706,7 @@ html[data-theme="oscuro"] .teacher-classes-table .teacher-table-action:hover {
   background: transparent;
   border: none;
   border-bottom: 3px solid transparent;
+  border-radius: 8px 8px 0 0;
   cursor: pointer;
   white-space: nowrap;
   transition: all 0.2s ease;
@@ -715,12 +716,12 @@ html[data-theme="oscuro"] .teacher-classes-table .teacher-table-action:hover {
 
 .teacher-top-nav-btn:hover {
   color: var(--primary, #087A3D);
-  background: var(--bg-hover, rgba(8, 122, 61, 0.05));
-  border-radius: 6px 6px 0 0;
+  background: var(--bg-hover, rgba(8, 122, 61, 0.06));
 }
 
 .teacher-top-nav-btn.active {
   color: var(--primary, #087A3D);
+  background: rgba(8, 122, 61, 0.08);
   border-bottom-color: var(--primary, #087A3D);
 }
 
@@ -939,6 +940,7 @@ html[data-theme="oscuro"] .teacher-top-nav-btn:hover {
 html[data-theme="oscuro"] .teacher-top-nav-btn.active {
   color: #34d399;
   border-bottom-color: #34d399;
+  background: rgba(16, 185, 129, 0.12);
 }
 
 html[data-theme="oscuro"] .teacher-tab-badge {

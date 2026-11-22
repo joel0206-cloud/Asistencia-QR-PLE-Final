@@ -427,3 +427,209 @@ function exportarPeriodosHistorialPdf(PDO $pdo, string $busqueda = '', string $f
     echo $pdf;
     exit;
 }
+
+/**
+ * =========================================================================
+ * 4. EXPORTACIONES DE SESIONES DE ASISTENCIA DOCENTES (CICLO ACTIVO / CERRADO)
+ * =========================================================================
+ */
+function exportarSesionesHistorialCoordinadorCsv(
+    PDO $pdo,
+    string $estadoPeriodo = 'Activo',
+    int $idPeriodo = 0,
+    string $busqueda = '',
+    string $filtroDocente = '',
+    int $filtroGrupo = 0,
+    string $filtroEstado = ''
+): void {
+    $sesiones = obtenerSesionesHistorialCoordinador($pdo, $estadoPeriodo, $idPeriodo, $busqueda, $filtroDocente, $filtroGrupo, $filtroEstado);
+    $nombreArchivo = 'historial_pases_lista_' . strtolower($estadoPeriodo) . '_' . date('Y-m-d') . '.csv';
+
+    header('Content-Type: text/csv; charset=UTF-8');
+    header('Content-Disposition: attachment; filename="' . $nombreArchivo . '"');
+    header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+    header('Pragma: no-cache');
+    header('Expires: 0');
+
+    echo "\xEF\xBB\xBF";
+    $salida = fopen('php://output', 'w');
+    if ($salida) {
+        fputcsv($salida, ['#', 'Fecha Emisión', 'Docente', 'No. Docente', 'Grupo', 'Nivel', 'Periodo', 'Total Alumnos', 'Presentes', 'Inasistencias', 'Retardos', 'Justificados', 'Estado']);
+        $i = 1;
+        foreach ($sesiones as $s) {
+            fputcsv($salida, [
+                $i++,
+                date('d/m/Y H:i', strtotime((string) $s['fecha_hora_inicio'])),
+                sanitizarFormulaHistorial((string) $s['nombre_docente']),
+                sanitizarFormulaHistorial((string) $s['numero_docente']),
+                sanitizarFormulaHistorial((string) $s['nombre_grupo']),
+                sanitizarFormulaHistorial((string) $s['nombre_level']),
+                sanitizarFormulaHistorial((string) $s['nombre_periodo']),
+                (int) $s['total_alumnos'],
+                (int) $s['total_presentes'],
+                (int) $s['total_inasistencias'],
+                (int) $s['total_retardos'],
+                (int) $s['total_justificados'],
+                (string) $s['estado']
+            ]);
+        }
+        fclose($salida);
+    }
+    exit;
+}
+
+function exportarSesionesHistorialCoordinadorXlsx(
+    PDO $pdo,
+    string $estadoPeriodo = 'Activo',
+    int $idPeriodo = 0,
+    string $busqueda = '',
+    string $filtroDocente = '',
+    int $filtroGrupo = 0,
+    string $filtroEstado = ''
+): void {
+    $sesiones = obtenerSesionesHistorialCoordinador($pdo, $estadoPeriodo, $idPeriodo, $busqueda, $filtroDocente, $filtroGrupo, $filtroEstado);
+    $nombreArchivo = 'historial_pases_lista_' . strtolower($estadoPeriodo) . '_' . date('Y-m-d') . '.xlsx';
+
+    $sheetXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' . "\n";
+    $sheetXml .= '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' . "\n";
+    $sheetXml .= '<sheetData>' . "\n";
+    $sheetXml .= '<row r="1">';
+    $headers = ['#', 'Fecha Emisión', 'Docente', 'No. Docente', 'Grupo', 'Nivel', 'Periodo', 'Total Alumnos', 'Presentes', 'Inasistencias', 'Retardos', 'Justificados', 'Estado'];
+    foreach ($headers as $idx => $h) {
+        $colLetter = chr(65 + $idx);
+        $sheetXml .= '<c r="' . $colLetter . '1" t="inlineStr"><is><t>' . htmlspecialchars($h, ENT_XML1, 'UTF-8') . '</t></is></c>';
+    }
+    $sheetXml .= '</row>' . "\n";
+
+    $r = 2;
+    $i = 1;
+    foreach ($sesiones as $s) {
+        $sheetXml .= '<row r="' . $r . '">';
+        $sheetXml .= '<c r="A' . $r . '"><v>' . $i++ . '</v></c>';
+        $sheetXml .= '<c r="B' . $r . '" t="inlineStr"><is><t>' . htmlspecialchars(date('d/m/Y H:i', strtotime((string) $s['fecha_hora_inicio'])), ENT_XML1, 'UTF-8') . '</t></is></c>';
+        $sheetXml .= '<c r="C' . $r . '" t="inlineStr"><is><t>' . htmlspecialchars(sanitizarFormulaHistorial((string) $s['nombre_docente']), ENT_XML1, 'UTF-8') . '</t></is></c>';
+        $sheetXml .= '<c r="D' . $r . '" t="inlineStr"><is><t>' . htmlspecialchars(sanitizarFormulaHistorial((string) $s['numero_docente']), ENT_XML1, 'UTF-8') . '</t></is></c>';
+        $sheetXml .= '<c r="E' . $r . '" t="inlineStr"><is><t>' . htmlspecialchars(sanitizarFormulaHistorial((string) $s['nombre_grupo']), ENT_XML1, 'UTF-8') . '</t></is></c>';
+        $sheetXml .= '<c r="F' . $r . '" t="inlineStr"><is><t>' . htmlspecialchars(sanitizarFormulaHistorial((string) $s['nombre_level']), ENT_XML1, 'UTF-8') . '</t></is></c>';
+        $sheetXml .= '<c r="G' . $r . '" t="inlineStr"><is><t>' . htmlspecialchars(sanitizarFormulaHistorial((string) $s['nombre_periodo']), ENT_XML1, 'UTF-8') . '</t></is></c>';
+        $sheetXml .= '<c r="H' . $r . '"><v>' . (int) $s['total_alumnos'] . '</v></c>';
+        $sheetXml .= '<c r="I' . $r . '"><v>' . (int) $s['total_presentes'] . '</v></c>';
+        $sheetXml .= '<c r="J' . $r . '"><v>' . (int) $s['total_inasistencias'] . '</v></c>';
+        $sheetXml .= '<c r="K' . $r . '"><v>' . (int) $s['total_retardos'] . '</v></c>';
+        $sheetXml .= '<c r="L' . $r . '"><v>' . (int) $s['total_justificados'] . '</v></c>';
+        $sheetXml .= '<c r="M' . $r . '" t="inlineStr"><is><t>' . htmlspecialchars((string) $s['estado'], ENT_XML1, 'UTF-8') . '</t></is></c>';
+        $sheetXml .= '</row>' . "\n";
+        $r++;
+    }
+    $sheetXml .= '</sheetData></worksheet>';
+
+    emitirZipXlsx($nombreArchivo, $sheetXml, 'PasesDeLista');
+}
+
+function exportarSesionesHistorialCoordinadorPdf(
+    PDO $pdo,
+    string $estadoPeriodo = 'Activo',
+    int $idPeriodo = 0,
+    string $busqueda = '',
+    string $filtroDocente = '',
+    int $filtroGrupo = 0,
+    string $filtroEstado = ''
+): void {
+    $sesiones = obtenerSesionesHistorialCoordinador($pdo, $estadoPeriodo, $idPeriodo, $busqueda, $filtroDocente, $filtroGrupo, $filtroEstado);
+    $nombreArchivo = 'historial_pases_lista_' . strtolower($estadoPeriodo) . '_' . date('Y-m-d') . '.pdf';
+
+    $filasPorPagina = 22;
+    $paginas = !empty($sesiones) ? array_chunk($sesiones, $filasPorPagina) : [[]];
+    $totalPaginas = count($paginas);
+    $fechaHoy = date('d/m/Y H:i');
+
+    $pdf = "%PDF-1.4\n";
+    $offsets = [];
+    $pageKids = [];
+    for ($p = 1; $p <= $totalPaginas; $p++) {
+        $pageKids[] = (4 + ($p * 2 - 1)) . " 0 R";
+    }
+
+    $offsets[1] = strlen($pdf);
+    $pdf .= "1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n";
+    $offsets[2] = strlen($pdf);
+    $pdf .= "2 0 obj\n<< /Type /Pages /Kids [" . implode(' ', $pageKids) . "] /Count " . $totalPaginas . " >>\nendobj\n";
+    $offsets[3] = strlen($pdf);
+    $pdf .= "3 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>\nendobj\n";
+    $offsets[4] = strlen($pdf);
+    $pdf .= "4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>\nendobj\n";
+
+    $subtitulo = $estadoPeriodo === 'Activo' ? 'Historial de Pases de Lista - Ciclo Activo' : 'Historial de Pases de Lista - Periodos Concluidos';
+
+    for ($p = 1; $p <= $totalPaginas; $p++) {
+        $pageObjId = 4 + ($p * 2 - 1);
+        $streamObjId = 4 + ($p * 2);
+        $itemsPagina = $paginas[$p - 1];
+
+        $stream = "BT\n";
+        $stream .= "/F2 14 Tf\n50 740 Td\n(CONTROL DE ASISTENCIA QR - COORDINACION DE INGLES) Tj\n";
+        $stream .= "/F2 11 Tf\n0 -18 Td\n(" . $subtitulo . ") Tj\n";
+        $stream .= "/F1 8 Tf\n0 -14 Td\n(Fecha de emision: " . $fechaHoy . "   |   Total: " . count($sesiones) . " sesiones) Tj\n";
+        $stream .= "ET\n";
+        $stream .= "0.85 0.15 0.45 RG\n1.5 w\n50 690 m 562 690 l S\n";
+        $y = 665;
+
+        $stream .= "0.12 0.16 0.24 rg\n50 " . ($y - 5) . " 512 20 re\nf\n";
+        $stream .= "1 1 1 rg\nBT\n/F2 8 Tf\n";
+        $stream .= "55 " . $y . " Td (#) Tj\n";
+        $stream .= "25 0 Td (Fecha) Tj\n";
+        $stream .= "75 0 Td (Docente) Tj\n";
+        $stream .= "135 0 Td (Grupo) Tj\n";
+        $stream .= "65 0 Td (P / I / R / J) Tj\n";
+        $stream .= "85 0 Td (Estado) Tj\n";
+        $stream .= "ET\n";
+        $y -= 22;
+
+        if (empty($itemsPagina)) {
+            $stream .= "0.4 0.4 0.4 rg\nBT\n/F1 10 Tf\n55 " . $y . " Td (No se encontraron sesiones registradas con los filtros actuales.) Tj\nET\n";
+        } else {
+            $numFila = (($p - 1) * $filasPorPagina) + 1;
+            foreach ($itemsPagina as $s) {
+                $stream .= "0.15 0.15 0.15 rg\nBT\n/F1 8 Tf\n";
+                $stream .= "55 " . $y . " Td (" . $numFila++ . ") Tj\n";
+                $stream .= "25 0 Td (" . date('d/m/Y H:i', strtotime((string) $s['fecha_hora_inicio'])) . ") Tj\n";
+                $docStr = mb_substr((string) $s['nombre_docente'], 0, 24, 'UTF-8');
+                $docWin = @iconv('UTF-8', 'Windows-1252//TRANSLIT', $docStr) ?: $docStr;
+                $stream .= "75 0 Td (" . addcslashes($docWin, "()\\") . ") Tj\n";
+                $gpoStr = (string) $s['nombre_grupo'] . ' (' . (string) $s['nombre_level'] . ')';
+                $stream .= "135 0 Td (" . addcslashes(substr($gpoStr, 0, 14), "()\\") . ") Tj\n";
+                $conteos = (int) $s['total_presentes'] . ' / ' . (int) $s['total_inasistencias'] . ' / ' . (int) $s['total_retardos'] . ' / ' . (int) $s['total_justificados'];
+                $stream .= "65 0 Td (" . $conteos . ") Tj\n";
+                $stream .= "85 0 Td (" . addcslashes((string) $s['estado'], "()\\") . ") Tj\n";
+                $stream .= "ET\n";
+                $y -= 18;
+            }
+        }
+
+        $stream .= "0.5 0.5 0.5 rg\nBT\n/F1 8 Tf\n260 30 Td (Pagina " . $p . " de " . $totalPaginas . ") Tj\nET\n";
+
+        $offsets[$pageObjId] = strlen($pdf);
+        $pdf .= $pageObjId . " 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents " . $streamObjId . " 0 R /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> >>\nendobj\n";
+        $offsets[$streamObjId] = strlen($pdf);
+        $pdf .= $streamObjId . " 0 obj\n<< /Length " . strlen($stream) . " >>\nstream\n" . $stream . "endstream\nendobj\n";
+    }
+
+    $xrefOffset = strlen($pdf);
+    $totalObjs = 4 + ($totalPaginas * 2);
+    $pdf .= "xref\n0 " . ($totalObjs + 1) . "\n";
+    $pdf .= "0000000000 65535 f \n";
+    for ($k = 1; $k <= $totalObjs; $k++) {
+        $pdf .= sprintf("%010d 00000 n \n", $offsets[$k] ?? 0);
+    }
+    $pdf .= "trailer\n<< /Size " . ($totalObjs + 1) . " /Root 1 0 R >>\nstartxref\n" . $xrefOffset . "\n%%EOF";
+
+    header('Content-Type: application/pdf');
+    header('Content-Disposition: attachment; filename="' . $nombreArchivo . '"');
+    header('Content-Length: ' . (string) strlen($pdf));
+    header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+    header('Pragma: no-cache');
+    header('Expires: 0');
+
+    echo $pdf;
+    exit;
+}

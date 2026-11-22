@@ -354,6 +354,7 @@ html[data-theme="oscuro"] .btn-export:is(.csv, .btn-csv):hover {
   background: transparent;
   border: none;
   border-bottom: 3px solid transparent;
+  border-radius: 8px 8px 0 0;
   margin-bottom: -2px;
   cursor: pointer;
   text-decoration: none;
@@ -363,14 +364,13 @@ html[data-theme="oscuro"] .btn-export:is(.csv, .btn-csv):hover {
 
 .teacher-top-nav-btn:hover {
   color: var(--primary);
-  background: rgba(16, 185, 129, 0.08);
-  border-radius: 8px 8px 0 0;
+  background: rgba(16, 185, 129, 0.06);
 }
 
 .teacher-top-nav-btn.active {
   color: var(--primary);
   border-bottom-color: var(--primary);
-  background: transparent;
+  background: rgba(16, 185, 129, 0.08);
 }
 
 .teacher-tab-badge {
@@ -393,6 +393,7 @@ html[data-theme="oscuro"] .btn-export:is(.csv, .btn-csv):hover {
 html[data-theme="oscuro"] .teacher-top-nav-btn.active {
   color: #34d399;
   border-bottom-color: #34d399;
+  background: rgba(16, 185, 129, 0.12);
 }
 
 html[data-theme="oscuro"] .teacher-top-nav-btn:hover {

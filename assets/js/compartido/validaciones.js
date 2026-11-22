@@ -220,6 +220,33 @@
     },
 
     /**
+     * Valida grupo académico institucional de alumno (ej. 602 - A, 302 - E, 404 - C).
+     */
+    validarGrupoAcademico(valor, opciones = {}) {
+      const str = String(valor ?? '').trim();
+      if (str === '' || str === '---') {
+        return 'Debe seleccionar carrera, semestre y modalidad para determinar el grupo académico.';
+      }
+      if (str.includes('pendiente')) {
+        return 'La carrera seleccionada no tiene terminación institucional configurada.';
+      }
+      if (str.includes('no existe') || str.includes('no está activo')) {
+        return 'El grupo académico no existe o no está activo en el catálogo institucional.';
+      }
+      if (str.includes('(Dato heredado)')) {
+        return '';
+      }
+      const patronGrupo = /^[1-9]\d{2}\s*-\s*[A-Z]$/i;
+      if (!patronGrupo.test(str)) {
+        return 'El grupo académico no tiene un formato institucional válido (ej. 602 - A).';
+      }
+      if (opciones.requerirId && !opciones.idGrupo) {
+        return 'El grupo académico no está verificado en el catálogo institucional.';
+      }
+      return '';
+    },
+
+    /**
      * Valida código de nivel de inglés (ej. A1-1, B2, C1).
      */
     validarCodigoNivel(valor, max = 10) {
@@ -610,6 +637,18 @@
       case 'grupo': {
         const maxLen = Number(input.getAttribute('maxlength') || 30);
         mensajeError = Reglas.validarGrupo(valorTrim, maxLen);
+        break;
+      }
+      case 'grupo_academico': {
+        const form = input.form;
+        const hiddenId = form ? form.querySelector('[name="id_grupo_academico"]') : null;
+        const idVal = hiddenId ? (parseInt(hiddenId.value, 10) || 0) : 0;
+        const esEdicion = form && form.id === 'formEditarAlumno';
+        const esHeredado = valorTrim.includes('(Dato heredado)');
+        mensajeError = Reglas.validarGrupoAcademico(valorTrim, {
+          requerirId: !esEdicion || !esHeredado,
+          idGrupo: idVal
+        });
         break;
       }
       case 'codigo_nivel': {

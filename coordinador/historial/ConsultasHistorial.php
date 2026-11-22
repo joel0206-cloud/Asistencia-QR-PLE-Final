@@ -427,3 +427,303 @@ function obtenerAniosPeriodosHistorial(PDO $pdo): array
     ");
     return $stmt->fetchAll(PDO::FETCH_COLUMN);
 }
+
+/**
+ * Obtiene el periodo escolar activo vigente, o null si no existe ninguno activo.
+ */
+function obtenerPeriodoActivoCoordinador(PDO $pdo): ?array
+{
+    $stmt = $pdo->query("
+        SELECT id_periodo, nombre, fecha_inicio, fecha_fin, estado
+          FROM periodos_escolares
+         WHERE estado = 'Activo'
+         ORDER BY id_periodo DESC
+         LIMIT 1
+    ");
+    $fila = $stmt->fetch(PDO::FETCH_ASSOC);
+    return $fila !== false ? $fila : null;
+}
+
+/**
+ * Obtiene los docentes que tienen asignaciones/sesiones en un periodo o estado de periodo.
+ */
+function obtenerDocentesConSesionesHistorial(PDO $pdo, int $idPeriodo = 0, string $estadoPeriodo = 'Activo'): array
+{
+    $where = ["p.estado = :estado_periodo"];
+    $params = [':estado_periodo' => $estadoPeriodo];
+
+    if ($idPeriodo > 0) {
+        $where[] = "p.id_periodo = :id_periodo";
+        $params[':id_periodo'] = $idPeriodo;
+    }
+
+    $sql = "
+        SELECT DISTINCT u.numero_identificador,
+               CONCAT_WS(' ', u.nombre, u.apellido_paterno, u.apellido_materno) AS nombre_completo
+          FROM usuarios u
+          JOIN asignaciones_docente ad ON ad.numero_docente = u.numero_identificador
+          JOIN periodos_escolares p ON p.id_periodo = ad.id_periodo
+         WHERE " . implode(' AND ', $where) . "
+         ORDER BY nombre_completo ASC
+    ";
+
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute($params);
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
+/**
+ * Obtiene los grupos de inglés con asignaciones en un periodo o estado de periodo.
+ */
+function obtenerGruposConSesionesHistorial(PDO $pdo, int $idPeriodo = 0, string $estadoPeriodo = 'Activo'): array
+{
+    $where = ["p.estado = :estado_periodo"];
+    $params = [':estado_periodo' => $estadoPeriodo];
+
+    if ($idPeriodo > 0) {
+        $where[] = "p.id_periodo = :id_periodo";
+        $params[':id_periodo'] = $idPeriodo;
+    }
+
+    $sql = "
+        SELECT DISTINCT g.id_grupo,
+               g.nombre_grupo,
+               n.nombre_level
+          FROM grupos g
+          LEFT JOIN niveles n ON n.id_nivel = g.id_nivel
+          JOIN asignaciones_docente ad ON ad.id_grupo = g.id_grupo
+          JOIN periodos_escolares p ON p.id_periodo = ad.id_periodo
+         WHERE " . implode(' AND ', $where) . "
+         ORDER BY n.nombre_level ASC, g.nombre_grupo ASC
+    ";
+
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute($params);
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
+/**
+ * Construye dinámicamente la cláusula WHERE y parámetros para consultar sesiones de asistencia del coordinador.
+ */
+function construirWhereSesionesCoordinador(
+    string $estadoPeriodo = 'Activo',
+    int $idPeriodo = 0,
+    string $busqueda = '',
+    string $filtroDocente = '',
+    int $filtroGrupo = 0,
+    string $filtroEstado = ''
+): array {
+    $where = ["p.estado = :estado_periodo"];
+    $params = [':estado_periodo' => $estadoPeriodo];
+
+    if ($idPeriodo > 0) {
+        $where[] = "p.id_periodo = :id_periodo";
+        $params[':id_periodo'] = $idPeriodo;
+    }
+
+    $busq = trim($busqueda);
+    if ($busq !== '') {
+        $where[] = "(CONCAT_WS(' ', u.nombre, u.apellido_paterno, u.apellido_materno) LIKE :busq_doc
+                  OR u.numero_identificador LIKE :busq_num
+                  OR g.nombre_grupo LIKE :busq_gpo
+                  OR n.nombre_level LIKE :busq_niv
+                  OR p.nombre LIKE :busq_per)";
+        $like = '%' . $busq . '%';
+        $params[':busq_doc'] = $like;
+        $params[':busq_num'] = $like;
+        $params[':busq_gpo'] = $like;
+        $params[':busq_niv'] = $like;
+        $params[':busq_per'] = $like;
+    }
+
+    $doc = trim($filtroDocente);
+    if ($doc !== '') {
+        $where[] = "ad.numero_docente = :docente";
+        $params[':docente'] = $doc;
+    }
+
+    if ($filtroGrupo > 0) {
+        $where[] = "ad.id_grupo = :id_grupo";
+        $params[':id_grupo'] = $filtroGrupo;
+    }
+
+    if (in_array($filtroEstado, ['Iniciada', 'Finalizada'], true)) {
+        $where[] = "sa.estado = :estado_sesion";
+        $params[':estado_sesion'] = $filtroEstado;
+    }
+
+    return [implode(' AND ', $where), $params];
+}
+
+/**
+ * Cuenta las sesiones de asistencia emitidas por docentes según filtros y estado del periodo.
+ */
+function contarSesionesHistorialCoordinador(
+    PDO $pdo,
+    string $estadoPeriodo = 'Activo',
+    int $idPeriodo = 0,
+    string $busqueda = '',
+    string $filtroDocente = '',
+    int $filtroGrupo = 0,
+    string $filtroEstado = ''
+): int {
+    [$whereSql, $params] = construirWhereSesionesCoordinador($estadoPeriodo, $idPeriodo, $busqueda, $filtroDocente, $filtroGrupo, $filtroEstado);
+
+    $sql = "
+        SELECT COUNT(DISTINCT sa.id_sesion)
+          FROM sesiones_asistencia sa
+          JOIN asignaciones_docente ad ON ad.id_asignacion_docente = sa.id_asignacion_docente
+          JOIN periodos_escolares p ON p.id_periodo = ad.id_periodo
+          JOIN usuarios u ON u.numero_identificador = ad.numero_docente
+          JOIN grupos g ON g.id_grupo = ad.id_grupo
+          LEFT JOIN niveles n ON n.id_nivel = g.id_nivel
+         WHERE $whereSql
+    ";
+
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute($params);
+    return (int) $stmt->fetchColumn();
+}
+
+/**
+ * Obtiene las sesiones de asistencia emitidas por los docentes con métricas de pase de lista.
+ */
+function obtenerSesionesHistorialCoordinador(
+    PDO $pdo,
+    string $estadoPeriodo = 'Activo',
+    int $idPeriodo = 0,
+    string $busqueda = '',
+    string $filtroDocente = '',
+    int $filtroGrupo = 0,
+    string $filtroEstado = '',
+    ?int $limite = null,
+    int $desplazamiento = 0
+): array {
+    [$whereSql, $params] = construirWhereSesionesCoordinador($estadoPeriodo, $idPeriodo, $busqueda, $filtroDocente, $filtroGrupo, $filtroEstado);
+
+    $sql = "
+        SELECT sa.id_sesion,
+               sa.fecha_hora_inicio,
+               sa.fecha_hora_fin,
+               sa.estado,
+               ad.id_asignacion_docente,
+               ad.numero_docente,
+               CONCAT_WS(' ', u.nombre, u.apellido_paterno, u.apellido_materno) AS nombre_docente,
+               ad.dias_semana,
+               ad.hora_inicio,
+               ad.hora_fin,
+               g.id_grupo,
+               g.nombre_grupo,
+               COALESCE(n.nombre_level, 'N/A') AS nombre_level,
+               p.id_periodo,
+               p.nombre AS nombre_periodo,
+               p.estado AS estado_periodo,
+               (SELECT COUNT(DISTINCT aa.matricula)
+                  FROM asignaciones_alumno aa
+                 WHERE aa.id_grupo = ad.id_grupo
+                   AND aa.id_periodo = ad.id_periodo) AS total_alumnos,
+               SUM(CASE WHEN a.estado_asistencia = 'Presente' THEN 1 ELSE 0 END) AS total_presentes,
+               SUM(CASE WHEN a.estado_asistencia = 'Inasistencia' THEN 1 ELSE 0 END) AS total_inasistencias,
+               SUM(CASE WHEN a.estado_asistencia = 'Retardo' THEN 1 ELSE 0 END) AS total_retardos,
+               SUM(CASE WHEN a.estado_asistencia = 'Justificado' THEN 1 ELSE 0 END) AS total_justificados
+          FROM sesiones_asistencia sa
+          JOIN asignaciones_docente ad ON ad.id_asignacion_docente = sa.id_asignacion_docente
+          JOIN periodos_escolares p ON p.id_periodo = ad.id_periodo
+          JOIN usuarios u ON u.numero_identificador = ad.numero_docente
+          JOIN grupos g ON g.id_grupo = ad.id_grupo
+          LEFT JOIN niveles n ON n.id_nivel = g.id_nivel
+          LEFT JOIN asistencias a ON a.id_sesion = sa.id_sesion
+         WHERE $whereSql
+         GROUP BY sa.id_sesion, sa.fecha_hora_inicio, sa.fecha_hora_fin, sa.estado,
+                  ad.id_asignacion_docente, ad.numero_docente, u.nombre, u.apellido_paterno, u.apellido_materno,
+                  ad.dias_semana, ad.hora_inicio, ad.hora_fin,
+                  g.id_grupo, g.nombre_grupo, n.nombre_level,
+                  p.id_periodo, p.nombre, p.estado
+         ORDER BY sa.fecha_hora_inicio DESC, sa.id_sesion DESC
+    ";
+
+    if ($limite !== null) {
+        $sql .= " LIMIT :limite OFFSET :desplazamiento";
+    }
+
+    $stmt = $pdo->prepare($sql);
+    foreach ($params as $k => $v) {
+        $stmt->bindValue($k, $v);
+    }
+    if ($limite !== null) {
+        $stmt->bindValue(':limite', $limite, PDO::PARAM_INT);
+        $stmt->bindValue(':desplazamiento', $desplazamiento, PDO::PARAM_INT);
+    }
+    $stmt->execute();
+
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
+/**
+ * Obtiene los datos de cabecera de una sesión específica para auditoría del coordinador.
+ */
+function obtenerDetalleSesionCoordinador(PDO $pdo, int $idSesion): ?array
+{
+    if ($idSesion <= 0) {
+        return null;
+    }
+
+    $stmt = $pdo->prepare("
+        SELECT sa.id_sesion,
+               sa.fecha_hora_inicio,
+               sa.fecha_hora_fin,
+               sa.estado,
+               ad.id_asignacion_docente,
+               ad.numero_docente,
+               CONCAT_WS(' ', u.nombre, u.apellido_paterno, u.apellido_materno) AS nombre_docente,
+               ad.dias_semana,
+               ad.hora_inicio,
+               ad.hora_fin,
+               g.id_grupo,
+               g.nombre_grupo,
+               COALESCE(n.nombre_level, 'N/A') AS nombre_level,
+               p.id_periodo,
+               p.nombre AS nombre_periodo,
+               p.estado AS estado_periodo
+          FROM sesiones_asistencia sa
+          JOIN asignaciones_docente ad ON ad.id_asignacion_docente = sa.id_asignacion_docente
+          JOIN periodos_escolares p ON p.id_periodo = ad.id_periodo
+          JOIN usuarios u ON u.numero_identificador = ad.numero_docente
+          JOIN grupos g ON g.id_grupo = ad.id_grupo
+          LEFT JOIN niveles n ON n.id_nivel = g.id_nivel
+         WHERE sa.id_sesion = :id_sesion
+         LIMIT 1
+    ");
+    $stmt->execute([':id_sesion' => $idSesion]);
+    $fila = $stmt->fetch(PDO::FETCH_ASSOC);
+    return $fila !== false ? $fila : null;
+}
+
+/**
+ * Obtiene el listado completo de alumnos de la sesión y su estado de asistencia registrado.
+ */
+function obtenerAsistenciasSesionCoordinador(PDO $pdo, int $idSesion, int $idGrupo, int $idPeriodo): array
+{
+    $stmt = $pdo->prepare("
+        SELECT al.matricula,
+               CONCAT_WS(' ', al.apellido_paterno, al.apellido_materno, al.nombre) AS nombre_completo,
+               al.grupo_academico,
+               COALESCE(c.nombre, 'Sin carrera') AS nombre_carrera,
+               COALESCE(a.estado_asistencia, 'Sin registro') AS estado_asistencia,
+               COALESCE(a.metodo_registro, '-') AS metodo,
+               a.fecha_hora_escaneo AS fecha_hora
+          FROM asignaciones_alumno aa
+          JOIN alumnos al ON al.matricula = aa.matricula
+          LEFT JOIN carreras c ON c.id_carrera = al.id_carrera
+          LEFT JOIN asistencias a ON a.matricula = aa.matricula AND a.id_sesion = :id_sesion
+         WHERE aa.id_grupo = :id_grupo
+           AND aa.id_periodo = :id_periodo
+         ORDER BY al.apellido_paterno ASC, al.apellido_materno ASC, al.nombre ASC
+    ");
+    $stmt->execute([
+        ':id_sesion' => $idSesion,
+        ':id_grupo' => $idGrupo,
+        ':id_periodo' => $idPeriodo,
+    ]);
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}

@@ -271,10 +271,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['accion_confir
     $stmtVerif = $pdo->prepare('SELECT COUNT(*) FROM alumnos WHERE matricula = :mat');
     $stmtInsert = $pdo->prepare('INSERT INTO alumnos (
         matricula, nombre, apellido_paterno, apellido_materno, correo_institucional, telefono,
-        semestre_actual, grupo_academico, id_carrera, sede_modalidad, estado, contrasena
+        semestre_actual, grupo_academico, id_grupo_academico, id_carrera, sede_modalidad, estado, contrasena
     ) VALUES (
         :matricula, :nombre, :apellido_paterno, :apellido_materno, :correo_institucional, :telefono,
-        :semestre_actual, :grupo_academico, :id_carrera, :sede_modalidad, :estado, :contrasena
+        :semestre_actual, :grupo_academico, :id_grupo_academico, :id_carrera, :sede_modalidad, :estado, :contrasena
     )');
 
     $pdo->beginTransaction();
@@ -295,6 +295,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['accion_confir
                 ':telefono'             => $item['telefono'],
                 ':semestre_actual'      => $item['semestre_actual'],
                 ':grupo_academico'      => $item['grupo_academico'],
+                ':id_grupo_academico'   => !empty($item['id_grupo_academico']) ? (int) $item['id_grupo_academico'] : null,
                 ':id_carrera'           => $item['id_carrera'],
                 ':sede_modalidad'       => $item['sede_modalidad'],
                 ':estado'               => 'Activo',
@@ -420,6 +421,28 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['accion_import
         if (str_contains($nomUpper, 'FORESTAL')) {
             $carreraMap['igf'] = (int) $c['id_carrera'];
         }
+    }
+
+    $carrerasInfoMap = [];
+    foreach ($carrerasBD as $c) {
+        $carrerasInfoMap[(int) $c['id_carrera']] = [
+            'nombre' => $c['nombre_carrera'] ?? ($c['nombre'] ?? ''),
+            'terminacion' => $c['codigo_terminacion'] ?? null
+        ];
+    }
+
+    $stmtGA = $pdo->query("SELECT id_grupo_academico, id_carrera, semestre, sede, codigo FROM grupos_academicos WHERE estado = 'Activo'");
+    $gruposAcademicosMap = [];
+    while ($g = $stmtGA->fetch(PDO::FETCH_ASSOC)) {
+        $codLimpio = strtoupper((string) preg_replace('/[\s\-]+/', '', (string) $g['codigo']));
+        $clave = $g['id_carrera'] . '_' . $g['semestre'] . '_' . $codLimpio;
+        $gruposAcademicosMap[$clave] = [
+            'id' => (int) $g['id_grupo_academico'],
+            'codigo' => (string) $g['codigo'],
+            'sede' => (string) $g['sede'],
+            'semestre' => (int) $g['semestre'],
+            'id_carrera' => (int) $g['id_carrera']
+        ];
     }
 
     $filasRaw = [];
@@ -568,18 +591,68 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['accion_import
             }
         }
 
-        // Grupo
+        // Normalización y Validación de Grupo Académico
+        $idGrupoAcademicoResuelto = null;
+        $tipoGrupoValidacion = 'Libre';
+        $claveGpo = '';
+
         if ($gpo === '') {
             $filaErrores[] = 'Grupo académico obligatorio';
         } elseif (mb_strlen($gpo, 'UTF-8') > 30) {
             $filaErrores[] = 'Grupo excede 30 caracteres';
+        } else {
+            // Normalizar formatos admitidos (ej: 302-A, 302 A, 302 - A, 302A -> 302 - A)
+            $gpoNormalizado = $gpo;
+            if (preg_match('/^([1-9][0-9]{2})[\s\-]*([A-Za-z])$/', $gpo, $mGpo)) {
+                $gpoNormalizado = $mGpo[1] . ' - ' . strtoupper($mGpo[2]);
+            }
+
+            $carInfo = $carrerasInfoMap[$idCarreraResuelta] ?? null;
+            $terminacionConfirmada = $carInfo['terminacion'] ?? null;
+
+            if (!empty($terminacionConfirmada)) {
+                $codLimpio = strtoupper((string) preg_replace('/[\s\-]+/', '', $gpoNormalizado));
+                $claveGpo = $idCarreraResuelta . '_' . $semestre . '_' . $codLimpio;
+
+                if (isset($gruposAcademicosMap[$claveGpo])) {
+                    $idGrupoAcademicoResuelto = $gruposAcademicosMap[$claveGpo]['id'];
+                    $gpo = sprintf('%s - %s', substr($codLimpio, 0, 3), substr($codLimpio, 3, 1));
+                    $tipoGrupoValidacion = 'Institucional';
+                } else {
+                    $carreraNom = $carInfo['nombre'] ?? 'la carrera';
+                    $filaErrores[] = "Grupo '{$gpo}' no válido para {$carreraNom} en {$semestre}° semestre (formato oficial esperado: {$semestre}{$terminacionConfirmada} - A/C/E)";
+                }
+            } else {
+                // Carrera sin terminación institucional oficial confirmada (admitir formato libre)
+                $gpo = $gpoNormalizado;
+                $idGrupoAcademicoResuelto = null;
+                $tipoGrupoValidacion = 'Libre';
+            }
         }
 
-        // Modalidad
-        if ($modalidad === '') {
-            $modalidad = 'Escolarizado';
-        } elseif (!in_array($modalidad, ['Escolarizado', 'Sabatino'], true)) {
-            $filaErrores[] = "Modalidad '{$modalidad}' no válida (debe ser Escolarizado o Sabatino)";
+        // Modalidad (Escolarizado = A, Sayula = C, Matías = E)
+        $modalidadNorm = $modalidad;
+        if (in_array(strtoupper($modalidad), ['A', 'ESCOLARIZADO', 'CARRANZA'], true)) {
+            $modalidadNorm = 'Escolarizado';
+        } elseif (in_array(strtoupper($modalidad), ['C', 'SAYULA', 'SAYULA DE ALEMAN', 'SAYULA DE ALEMÁN'], true)) {
+            $modalidadNorm = 'Sayula';
+        } elseif (in_array(strtoupper($modalidad), ['E', 'MATIAS', 'MATÍAS', 'MATIAS ROMERO', 'MATÍAS ROMERO'], true)) {
+            $modalidadNorm = 'Matías';
+        } elseif (in_array($modalidad, ['Escolarizado', 'Sayula', 'Matías', 'Matias', 'Sabatino'], true)) {
+            $modalidadNorm = ($modalidad === 'Matias') ? 'Matías' : $modalidad;
+        } else {
+            $filaErrores[] = "Modalidad '{$modalidad}' no válida (debe ser Escolarizado, Sayula o Matías)";
+        }
+        $modalidad = $modalidadNorm;
+
+        // Comprobar coincidencia entre sede del grupo y modalidad
+        if ($tipoGrupoValidacion === 'Institucional' && $claveGpo !== '' && isset($gruposAcademicosMap[$claveGpo])) {
+            $mapSedeLetra = ['Escolarizado' => 'A', 'Sayula' => 'C', 'Matías' => 'E'];
+            $letraModalidad = $mapSedeLetra[$modalidad] ?? '';
+            $sedeGrupo = $gruposAcademicosMap[$claveGpo]['sede'];
+            if ($letraModalidad !== '' && $sedeGrupo !== $letraModalidad) {
+                $filaErrores[] = "La sede del grupo ({$sedeGrupo}) no coincide con la modalidad de la fila ({$modalidad})";
+            }
         }
 
         if (!empty($filaErrores)) {
@@ -607,6 +680,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['accion_import
             'nombre_carrera'       => $carreraNombresMap[$idCarreraResuelta] ?? 'Carrera #' . $idCarreraResuelta,
             'semestre_actual'      => $semestre,
             'grupo_academico'      => $gpo,
+            'id_grupo_academico'   => $idGrupoAcademicoResuelto,
+            'tipo_grupo'           => $tipoGrupoValidacion,
             'sede_modalidad'       => $modalidad,
         ];
     }
@@ -831,7 +906,14 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCoordinador
                           <td><?= htmlspecialchars($fVal['telefono'], ENT_QUOTES, 'UTF-8') ?></td>
                           <td><?= htmlspecialchars($fVal['nombre_carrera'], ENT_QUOTES, 'UTF-8') ?></td>
                           <td><?= (int) $fVal['semestre_actual'] ?>°</td>
-                          <td><?= htmlspecialchars($fVal['grupo_academico'], ENT_QUOTES, 'UTF-8') ?></td>
+                          <td>
+                            <?= htmlspecialchars($fVal['grupo_academico'], ENT_QUOTES, 'UTF-8') ?>
+                            <?php if (($fVal['tipo_grupo'] ?? '') === 'Institucional'): ?>
+                              <span style="display: inline-block; font-size: 0.68rem; background: rgba(16, 185, 129, 0.2); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.4); padding: 1px 6px; border-radius: 4px; margin-left: 4px; font-weight: 600;">Oficial</span>
+                            <?php else: ?>
+                              <span style="display: inline-block; font-size: 0.68rem; background: rgba(245, 158, 11, 0.2); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.4); padding: 1px 6px; border-radius: 4px; margin-left: 4px; font-weight: 600;">Libre</span>
+                            <?php endif; ?>
+                          </td>
                           <td><?= htmlspecialchars($fVal['sede_modalidad'], ENT_QUOTES, 'UTF-8') ?></td>
                         </tr>
                       <?php endforeach; ?>

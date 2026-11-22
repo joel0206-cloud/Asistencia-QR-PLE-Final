@@ -107,7 +107,7 @@ if ($idPeriodoActivo > 0) {
         '',
         (int) $paginacion['por_pagina'],
         (int) $paginacion['desplazamiento'],
-        'Activo'
+        estadoPeriodo: 'Activo'
     );
     $filtrosUrl = array_filter([
         'tab' => 'clases',
@@ -209,7 +209,7 @@ $sesionesGen = obtenerSesionesHistorialDocente(
     '',
     (int) $paginacionGen['por_pagina'],
     (int) $paginacionGen['desplazamiento'],
-    'Cerrado'
+    estadoPeriodo: 'Cerrado'
 );
 
 $filtrosUrlGen = array_filter([
