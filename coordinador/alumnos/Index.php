@@ -39,9 +39,9 @@ if (!in_array($filtroInscripcion, ['inscrito', 'no_inscrito'], true)) {
     $filtroInscripcion = '';
 }
 
-// 7. Paginación del servidor: 50 filas por defecto y nunca más de 100.
+// 7. Paginación del servidor: 5 filas por defecto y nunca más de 100.
 $porPaginaSolicitado = filter_input(INPUT_GET, 'por_pagina', FILTER_VALIDATE_INT);
-$porPagina = ($porPaginaSolicitado !== false && $porPaginaSolicitado !== null) ? min(100, max(1, $porPaginaSolicitado)) : 20;
+$porPagina = ($porPaginaSolicitado !== false && $porPaginaSolicitado !== null) ? min(100, max(1, $porPaginaSolicitado)) : 5;
 $paginaSolicitada = filter_input(INPUT_GET, 'pagina', FILTER_VALIDATE_INT) ?: 1;
 $totalAlumnosFiltrados = contarAlumnos($pdo, $busqueda, $filtroCarrera, $filtroEstado, $filtroGrupo, $filtroInscripcion);
 $pagParams = calcularParametrosPaginacion($totalAlumnosFiltrados, $paginaSolicitada, $porPagina);
@@ -132,7 +132,7 @@ function abreviarCarreraAlumno(string $carrera): string
   </script>
 
   <!-- Estilos Globales del Panel y Específicos del Módulo Alumnos -->
-  <link rel="stylesheet" href="../../assets/css/coordinador/global/panel_coordinador.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/global/panel_coordinador.css') ?>">
+  <link rel="stylesheet" href="../../assets/css/coordinador/panel_coordinador.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/panel_coordinador.css') ?>">
   <link rel="stylesheet" href="../../assets/css/compartido/menu.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/menu.css') ?>">
   <link rel="stylesheet" href="../../assets/css/compartido/validaciones.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/validaciones.css') ?>">
   <link rel="stylesheet" href="../../assets/css/coordinador/alumnos.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/alumnos.css') ?>">
@@ -421,18 +421,18 @@ function abreviarCarreraAlumno(string $carrera): string
             <table class="tabla-alumnos" id="tablaAlumnos">
               <thead>
                 <tr>
-                  <th scope="col" style="width: 50px; text-align: center;">#</th>
-                  <th scope="col" style="width: 105px; text-align: center;">Matrícula</th>
-                  <th scope="col">Nombre Completo</th>
-                  <th scope="col">Correo Institucional</th>
-                  <th scope="col" style="width: 115px; text-align: center;">Teléfono</th>
-                  <th scope="col" style="width: 85px; text-align: center;">Carrera</th>
-                  <th scope="col" style="width: 80px; text-align: center;">Semestre</th>
-                  <th scope="col" style="width: 90px; text-align: center;">Grupo</th>
-                  <th scope="col">Sede / Modalidad</th>
-                  <th scope="col" style="min-width: 150px; text-align: center;">Grupo inglés</th>
-                  <th scope="col" style="width: 95px; text-align: center;">Estado</th>
-                  <th scope="col" style="width: 200px; text-align: center;">Acciones</th>
+                  <th scope="col" class="col-num">#</th>
+                  <th scope="col" class="col-mat">Matrícula</th>
+                  <th scope="col" class="col-nombre">Nombre Completo</th>
+                  <th scope="col" class="col-correo">Correo Institucional</th>
+                  <th scope="col" class="col-telefono">Teléfono</th>
+                  <th scope="col" class="col-carrera">Carrera</th>
+                  <th scope="col" class="col-semestre">Semestre</th>
+                  <th scope="col" class="col-grupo">Grupo</th>
+                  <th scope="col" class="col-sede">Sede / Modalidad</th>
+                  <th scope="col" class="col-ingles">Grupo inglés</th>
+                  <th scope="col" class="col-estado">Estado</th>
+                  <th scope="col" class="col-acciones">Acciones</th>
                 </tr>
               </thead>
               <tbody>
@@ -471,53 +471,53 @@ function abreviarCarreraAlumno(string $carrera): string
                         data-id-carrera="<?= (int) ($al['id_carrera'] ?? 0) ?>"
                         data-estado="<?= htmlspecialchars($al['estado'], ENT_QUOTES, 'UTF-8') ?>"
                         data-telefono="<?= htmlspecialchars($al['telefono'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
-                      <td style="text-align: center; font-weight: 700; color: var(--text-muted);">
+                      <td class="col-num" style="font-weight: 700; color: var(--text-muted);">
                         #<?= $numAlumno++ ?>
                       </td>
-                      <td style="text-align: center;">
+                      <td class="col-mat">
                         <strong class="matricula-col"><?= htmlspecialchars($al['matricula'], ENT_QUOTES, 'UTF-8') ?></strong>
                       </td>
-                      <td>
+                      <td class="col-nombre">
                         <div class="nombre-col">
                           <span class="alumno-nombre-principal"><?= htmlspecialchars($nombreCompleto, ENT_QUOTES, 'UTF-8') ?></span>
                           <span class="alumno-fecha-reg">Registrado: <?= htmlspecialchars(substr($al['fecha_registro'] ?? '', 0, 10), ENT_QUOTES, 'UTF-8') ?></span>
                         </div>
                       </td>
-                      <td>
+                      <td class="col-correo">
                         <span class="correo-col" title="<?= htmlspecialchars($correoAlumno, ENT_QUOTES, 'UTF-8') ?>">
                           <?= !empty($correoAlumno) ? htmlspecialchars($correoAlumno, ENT_QUOTES, 'UTF-8') : '<em class="texto-tenue">Sin correo</em>' ?>
                         </span>
                       </td>
-                      <td style="text-align: center;">
+                      <td class="col-telefono">
                         <span class="telefono-col">
                           <?= !empty($al['telefono']) ? htmlspecialchars($al['telefono'], ENT_QUOTES, 'UTF-8') : '<em class="texto-tenue">Sin teléfono</em>' ?>
                         </span>
                       </td>
-                      <td style="text-align: center;">
+                      <td class="col-carrera">
                         <span class="carrera-tag badge-carrera" title="<?= htmlspecialchars($al['nombre_carrera'] ?? 'Sin Carrera', ENT_QUOTES, 'UTF-8') ?>">
                           <?= htmlspecialchars($siglaCarrera, ENT_QUOTES, 'UTF-8') ?>
                         </span>
                       </td>
-                      <td style="text-align: center;">
+                      <td class="col-semestre">
                         <?= (int) ($al['semestre_actual'] ?? 1) ?>°
                       </td>
-                      <td style="text-align: center;">
+                      <td class="col-grupo">
                         <?= !empty($al['grupo_academico']) ? htmlspecialchars($al['grupo_academico'], ENT_QUOTES, 'UTF-8') : '<em class="texto-tenue">No asignado</em>' ?>
                       </td>
-                      <td>
+                      <td class="col-sede">
                         <span class="modalidad-tag"><?= htmlspecialchars($al['sede_modalidad'] ?? 'Presencial', ENT_QUOTES, 'UTF-8') ?></span>
                       </td>
-                      <td style="text-align: center;">
+                      <td class="col-ingles">
                         <?php if (!empty($al['nombre_grupo_ingles'])): ?>
                           <span class="grupo-ingles-tag"><span class="grupo-ingles-solo-lector">Inscrito en grupo de inglés: </span><?= htmlspecialchars($al['nombre_grupo_ingles'], ENT_QUOTES, 'UTF-8') ?></span>
                         <?php else: ?>
                           <span class="grupo-ingles-sin-inscribir">No inscrito</span>
                         <?php endif; ?>
                       </td>
-                      <td style="text-align: center;">
+                      <td class="col-estado">
                         <span class="badge-estado <?= $estadoClase ?>"><?= htmlspecialchars($al['estado'], ENT_QUOTES, 'UTF-8') ?></span>
                       </td>
-                      <td style="text-align: center;">
+                      <td class="col-acciones">
                         <div class="table-actions-cell" style="justify-content: center;">
                           <!-- Botón Editar -->
                           <button type="button" class="btn-table-action edit btn-editar-alumno"
@@ -588,9 +588,7 @@ function abreviarCarreraAlumno(string $carrera): string
             </table>
           </div>
 
-          <!-- Paginación Condicional Centralizada (← PREV / NEXT →) -->
-          <?= renderizarPaginacion($paginaActual, $totalPaginas, $paramsExport) ?>
-
+          <!-- Pie de la Tabla con Contador de Registros y Paginación Integrada -->
           <div class="table-footer">
             <span>
               <?php if ($totalAlumnosFiltrados > 0): ?>
@@ -599,6 +597,7 @@ function abreviarCarreraAlumno(string $carrera): string
                 Mostrando <strong id="contadorFilasVisibles">0</strong> de 0 alumnos
               <?php endif; ?>
             </span>
+            <?= renderizarPaginacion($paginaActual, $totalPaginas, $paramsExport) ?>
             <span>ASISTENCIA QR &bull; Programa de Inglés</span>
           </div>
         </section>
@@ -615,7 +614,7 @@ function abreviarCarreraAlumno(string $carrera): string
 
   <!-- Scripts Globales del Coordinador y Específicos de Alumnos -->
   <script src="../../assets/js/compartido/validaciones.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/compartido/validaciones.js') ?>"></script>
-  <script src="../../assets/js/coordinador/global/panel_coordinador.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/global/panel_coordinador.js') ?>"></script>
+  <script src="../../assets/js/coordinador/panel_coordinador.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/panel_coordinador.js') ?>"></script>
   <script src="../../assets/js/compartido/busqueda_automatica.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/compartido/busqueda_automatica.js') ?>"></script>
   <script src="../../assets/js/coordinador/alumnos.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/alumnos.js') ?>"></script>
 

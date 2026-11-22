@@ -220,6 +220,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const obtenerTextoTooltip = (target) => {
     // Si es un botón de acción de tabla, mostrar texto directo y conciso
+    if (target.classList.contains('view') || target.classList.contains('ver') || target.classList.contains('btn-ver-detalle')) {
+      return 'Ver detalle';
+    }
     if (target.classList.contains('edit') || target.classList.contains('editar') || target.classList.contains('btn-edit-carrera') || target.classList.contains('btn-edit-nivel') || target.classList.contains('btn-editar-periodo') || target.classList.contains('btn-editar-grupo') || target.classList.contains('btn-editar-alumno') || target.classList.contains('btn-edit-docente')) {
       return 'Editar';
     }
@@ -265,18 +268,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Delegación de eventos para capturar elementos de acción en tablas y formularios (.btn-table-action, .btn-action-sm, [data-tooltip])
   // Se excluyen expresamente los enlaces y elementos de la barra lateral (.sidebar, .nav-link-item) para evitar tooltips duplicados en el menú
-  document.addEventListener('pointerenter', (e) => {
+  document.addEventListener('pointerover', (e) => {
     const target = e.target.closest && e.target.closest('.btn-table-action, .btn-action-sm, [data-tooltip]:not(.nav-link-item):not(.sidebar *)');
-    if (target) {
+    if (target && target !== tooltipTargetActual) {
       mostrarTooltip(target);
     }
-  }, true);
+  });
 
-  document.addEventListener('pointerleave', (e) => {
-    if (tooltipTargetActual && (!e.target.closest || !e.target.closest('.btn-table-action, .btn-action-sm, [data-tooltip]:not(.nav-link-item):not(.sidebar *)'))) {
+  document.addEventListener('pointerout', (e) => {
+    if (tooltipTargetActual && (!e.relatedTarget || !tooltipTargetActual.contains(e.relatedTarget))) {
       ocultarTooltip();
     }
-  }, true);
+  });
 
   document.addEventListener('focusin', (e) => {
     const target = e.target.closest && e.target.closest('.btn-table-action, .btn-action-sm, [data-tooltip]:not(.nav-link-item):not(.sidebar *)');

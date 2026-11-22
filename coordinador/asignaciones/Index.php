@@ -61,7 +61,7 @@ if (!in_array($estado, ['Activa', 'Inactiva'], true)) {
 // Consultas para la vista con paginación SQL
 $pagina = max(1, (int) ($_GET['pagina'] ?? 1));
 $totalAsignacionesFiltradas = contarAsignaciones($pdo, $busqueda, $periodo, $nivel, $grupo, $docente, $estado);
-$paginacionAsig = calcularParametrosPaginacion($totalAsignacionesFiltradas, $pagina, 15);
+$paginacionAsig = calcularParametrosPaginacion($totalAsignacionesFiltradas, $pagina, 5);
 $asignaciones  = obtenerAsignaciones($pdo, $busqueda, $periodo, $nivel, $grupo, $docente, $estado, $paginacionAsig['por_pagina'], $paginacionAsig['desplazamiento']);
 $stats         = obtenerEstadisticasAsignaciones($pdo);
 $periodos      = obtenerPeriodosAsignables($pdo);
@@ -109,7 +109,7 @@ $exportPrefix = $queryStringExport !== '' ? '&' . $queryStringExport : '';
   </script>
 
   <!-- Estilos Globales del Panel y Específicos del Módulo -->
-  <link rel="stylesheet" href="../../assets/css/coordinador/global/panel_coordinador.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/global/panel_coordinador.css') ?>">
+  <link rel="stylesheet" href="../../assets/css/coordinador/panel_coordinador.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/panel_coordinador.css') ?>">
   <link rel="stylesheet" href="../../assets/css/compartido/menu.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/menu.css') ?>">
   <link rel="stylesheet" href="../../assets/css/compartido/validaciones.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/validaciones.css') ?>">
   <link rel="stylesheet" href="../../assets/css/coordinador/asignaciones.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/asignaciones.css') ?>">
@@ -598,11 +598,35 @@ $exportPrefix = $queryStringExport !== '' ? '&' . $queryStringExport : '';
             </select>
           </div>
 
-          <!-- Campos de Horario Institucional Obligatorios -->
+          <!-- Campos de Horario Institucional Obligatorios: Días de Clase -->
           <div class="form-group">
-            <label for="diasSemanaDocente">Días de Clase *</label>
-            <input type="text" name="dias_semana" id="diasSemanaDocente" maxlength="50" placeholder="Ej. Martes y Jueves, Sábados, Lunes a Viernes" autocomplete="off" required data-validar="texto" data-etiqueta="los días de clase">
-            <small style="color: var(--text-muted); font-size: 0.8rem; display: block; margin-top: 0.25rem;">Especifica los días en que el grupo toma clase.</small>
+            <label id="lblDiasSemana">Días de Clase *</label>
+
+            <!-- Fila única con los 6 días: L, M, M, J, V, S -->
+            <div class="dias-checkbox-grid dias-fila-unica" role="group" aria-labelledby="lblDiasSemana">
+              <?php
+              $diasCatalogo = [
+                ['dia' => 'Lunes',     'letra' => 'L'],
+                ['dia' => 'Martes',    'letra' => 'M'],
+                ['dia' => 'Miércoles', 'letra' => 'M'],
+                ['dia' => 'Jueves',    'letra' => 'J'],
+                ['dia' => 'Viernes',   'letra' => 'V'],
+                ['dia' => 'Sábado',    'letra' => 'S']
+              ];
+              foreach ($diasCatalogo as $item):
+              ?>
+                <label class="dia-checkbox-card dia-card-compacta" title="<?= $item['dia'] ?>">
+                  <input type="checkbox" name="dias_seleccionados[]" value="<?= $item['dia'] ?>" class="chk-dia-semana" data-dia="<?= $item['dia'] ?>">
+                  <span class="dia-texto"><?= $item['letra'] ?></span>
+                </label>
+              <?php endforeach; ?>
+            </div>
+
+            <!-- Campo sincronizado para validación institucional y persistencia -->
+            <input type="hidden" name="dias_semana" id="diasSemanaDocente" required data-validar="texto" data-etiqueta="al menos un día de clase">
+            <small class="dias-resumen-texto" id="diasResumenTexto">
+              Ningún día seleccionado.
+            </small>
           </div>
 
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem;">
@@ -797,7 +821,7 @@ $exportPrefix = $queryStringExport !== '' ? '&' . $queryStringExport : '';
     window.gruposAsignables = <?= json_encode($grupos, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
   </script>
   <script src="../../assets/js/compartido/validaciones.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/compartido/validaciones.js') ?>"></script>
-  <script src="../../assets/js/coordinador/global/panel_coordinador.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/global/panel_coordinador.js') ?>"></script>
+  <script src="../../assets/js/coordinador/panel_coordinador.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/panel_coordinador.js') ?>"></script>
   <script src="../../assets/js/coordinador/asignaciones-modal-alumnos.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/asignaciones-modal-alumnos.js') ?>"></script>
   <script src="../../assets/js/coordinador/asignaciones-inscripcion-manual.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/asignaciones-inscripcion-manual.js') ?>"></script>
   <script src="../../assets/js/coordinador/asignaciones-inscripcion-csv.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/asignaciones-inscripcion-csv.js') ?>"></script>

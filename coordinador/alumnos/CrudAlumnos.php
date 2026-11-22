@@ -228,7 +228,10 @@ function procesarCreacionAlumno(PDO $pdo): array
     } catch (PDOException $e) {
         error_log('[BD Error] Error en procesarCreacionAlumno: ' . $e->getMessage());
 
-        if ($e->getCode() === '23000') {
+        $sqlState = (string) ($e->errorInfo[0] ?? $e->getCode());
+        $driverCode = (int) ($e->errorInfo[1] ?? 0);
+
+        if ($sqlState === '23000' || $driverCode === 1062) {
             return [
                 'exito'   => false,
                 'mensaje' => "La matrícula '{$matricula}' ya se encuentra registrada.",

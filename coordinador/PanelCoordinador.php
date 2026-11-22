@@ -53,8 +53,17 @@ if ($dbConectada) {
     $stmtNiveles = $pdo->query("SELECT COUNT(*) FROM niveles");
     $totalNiveles = (int) $stmtNiveles->fetchColumn();
 
-    // 5. Total de grupos del módulo
-    $stmtGrupos = $pdo->query("SELECT COUNT(*) FROM grupos");
+    // 5. Total de grupos del módulo (excluyendo grupos de periodos cerrados en historial)
+    $stmtGrupos = $pdo->query("SELECT COUNT(*) FROM grupos g 
+      WHERE NOT EXISTS (
+        SELECT 1 FROM asignaciones_docente ad 
+        JOIN periodos_escolares p ON p.id_periodo = ad.id_periodo 
+        WHERE ad.id_grupo = g.id_grupo AND p.estado = 'Cerrado'
+      ) AND NOT EXISTS (
+        SELECT 1 FROM asignaciones_alumno aa 
+        JOIN periodos_escolares p2 ON p2.id_periodo = aa.id_periodo 
+        WHERE aa.id_grupo = g.id_grupo AND p2.estado = 'Cerrado'
+      )");
     $totalGrupos = (int) $stmtGrupos->fetchColumn();
 
     // 6. Periodos Escolares Activos (Vigentes)
@@ -103,7 +112,7 @@ if ($dbConectada) {
   </script>
 
   <!-- Estilos del Panel con Paleta Rosa y Armonías -->
-  <link rel="stylesheet" href="../assets/css/coordinador/global/panel_coordinador.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../assets/css/coordinador/global/panel_coordinador.css') ?>">
+  <link rel="stylesheet" href="../assets/css/coordinador/panel_coordinador.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../assets/css/coordinador/panel_coordinador.css') ?>">
   <link rel="stylesheet" href="../assets/css/compartido/menu.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../assets/css/compartido/menu.css') ?>">
   <link rel="stylesheet" href="../assets/css/compartido/modo_oscuro.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../assets/css/compartido/modo_oscuro.css') ?>">
   <link rel="stylesheet" href="../assets/css/compartido/mobile.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../assets/css/compartido/mobile.css') ?>">
@@ -171,9 +180,12 @@ if ($dbConectada) {
              3. Área de Bienvenida
              ==================================================================== -->
         <section class="welcome-card">
+          <div class="welcome-bg-image" style="background-image: url('../assets/img/logo/edificio.webp?v=<?= htmlspecialchars(obtenerVersionRecurso(__DIR__ . '/../assets/img/logo/edificio.webp'), ENT_QUOTES, 'UTF-8') ?>');" aria-hidden="true"></div>
+          <div class="welcome-overlay" aria-hidden="true"></div>
           <img src="../assets/img/logo/logo_tec.webp?v=<?= htmlspecialchars(obtenerVersionRecurso(__DIR__ . '/../assets/img/logo/logo_tec.webp'), ENT_QUOTES, 'UTF-8') ?>" alt="Logo del Instituto Tecnológico Superior de Jesús Carranza" class="welcome-logo" width="64" height="64">
           <div class="welcome-content">
             <h2>Bienvenido al Panel del Coordinador</h2>
+            <p>Aquí puedes administrar docentes, alumnos, periodos y consultar las asistencias.</p>
           </div>
         </section>
 
@@ -453,7 +465,7 @@ if ($dbConectada) {
   <?= renderizarContenedorNotificaciones() ?>
 
   <!-- Scripts del Panel -->
-  <script src="../assets/js/coordinador/global/panel_coordinador.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../assets/js/coordinador/global/panel_coordinador.js') ?>"></script>
+  <script src="../assets/js/coordinador/panel_coordinador.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../assets/js/coordinador/panel_coordinador.js') ?>"></script>
 </body>
 
 </html>

@@ -180,6 +180,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const docentes = parseInt(btnToggle.getAttribute('data-docentes') || '0', 10);
         const alumnos = parseInt(btnToggle.getAttribute('data-alumnos') || '0', 10);
         const alumnosActivos = parseInt(btnToggle.getAttribute('data-alumnos-activos') || '0', 10);
+        const grupos = parseInt(btnToggle.getAttribute('data-grupos') || '0', 10);
 
         const inputId = document.getElementById('toggle_id_periodo');
         const txtMensaje = document.getElementById('togglePeriodoMensaje');
@@ -206,10 +207,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (infoAsignaciones && infoAsignacionesTexto) {
           infoAsignaciones.style.display = 'block';
           infoAsignaciones.className = 'confirmar-detalle-box warning-info';
-          if (alumnosActivos > 0) {
-            infoAsignacionesTexto.innerHTML = `Este periodo cuenta con <strong>${docentes} docente(s)</strong> y <strong>${alumnos} alumno(s)</strong> registrados. Al terminarlo, se finalizarán formalmente <strong>${alumnosActivos} inscripción(es) activa(s) de alumno(s)</strong> y se desactivarán las asignaciones de docentes para este ciclo, quedando disponible para consulta en el Historial.`;
-          } else if (docentes > 0 || alumnos > 0) {
-            infoAsignacionesTexto.innerHTML = `Este periodo cuenta con <strong>${docentes} docente(s)</strong> y <strong>${alumnos} alumno(s)</strong> registrados. Al terminarlo, se desactivarán sus asignaciones y se archivará para consulta en el Historial.`;
+          if (alumnosActivos > 0 || docentes > 0 || grupos > 0) {
+            infoAsignacionesTexto.innerHTML = `Este periodo cuenta con <strong>${grupos} grupo(s)</strong>, <strong>${docentes} docente(s)</strong> y <strong>${alumnos} alumno(s)</strong> registrados. Al terminarlo, se liberarán <strong>${alumnosActivos} alumno(s)</strong> para inscribirse a nuevos niveles/grupos en el siguiente ciclo, se desactivarán las asignaciones y grupos vigentes, y todo el ciclo se archivará en el <strong>Historial</strong> para su consulta permanente.`;
           } else {
             infoAsignacionesTexto.innerHTML = `Este periodo escolar no cuenta actualmente con asignaciones de docentes ni alumnos registradas.`;
           }

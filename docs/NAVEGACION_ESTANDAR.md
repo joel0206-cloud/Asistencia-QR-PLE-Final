@@ -136,7 +136,7 @@ $seccionActivaAlumno = 'informacion';
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Mi Vista | Portal Estudiantil</title>
-  <link rel="stylesheet" href="../assets/css/compartido/global/login.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../assets/css/compartido/global/login.css') ?>">
+  <link rel="stylesheet" href="../assets/css/compartido/login.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../assets/css/compartido/login.css') ?>">
   <link rel="stylesheet" href="../assets/css/compartido/mobile.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../assets/css/compartido/mobile.css') ?>">
 </head>
 <body>

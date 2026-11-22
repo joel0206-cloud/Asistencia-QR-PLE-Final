@@ -628,6 +628,18 @@
   transform: translateY(-1px);
 }
 
+.btn-table-action.view {
+  color: var(--primary, #db2777);
+  background: #fdf2f8;
+  border-color: #fbcfe8;
+}
+.btn-table-action.view:hover {
+  background: #fce7f3;
+  color: #be185d;
+  border-color: #f472b6;
+  transform: translateY(-1px);
+}
+
 /* Compatibilidad con .btn-icon-action anterior */
 .row-actions {
   display: flex;

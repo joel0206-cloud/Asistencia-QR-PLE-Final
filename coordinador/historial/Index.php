@@ -41,7 +41,7 @@ $filtroAnio = trim((string) ($_GET['anio'] ?? ''));
 
 $pagina = max(1, (int) ($_GET['pagina'] ?? 1));
 $totalPeriodos = contarPeriodosHistorial($pdo, $busqueda, $filtroAnio);
-$paginacion = calcularParametrosPaginacion($totalPeriodos, $pagina, 15);
+$paginacion = calcularParametrosPaginacion($totalPeriodos, $pagina, 5);
 $periodos = obtenerPeriodosHistorial($pdo, $busqueda, $filtroAnio, $paginacion['por_pagina'], $paginacion['desplazamiento']);
 
 $aniosDisponibles = obtenerAniosPeriodosHistorial($pdo);
@@ -72,7 +72,7 @@ $tituloPagina = 'Historial de Periodos Escolares | ASISTENCIA QR';
   </script>
 
   <!-- Estilos Globales Oficiales del Panel y Módulo -->
-  <link rel="stylesheet" href="../../assets/css/coordinador/global/panel_coordinador.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/global/panel_coordinador.css') ?>">
+  <link rel="stylesheet" href="../../assets/css/coordinador/panel_coordinador.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/panel_coordinador.css') ?>">
   <link rel="stylesheet" href="../../assets/css/compartido/menu.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/menu.css') ?>">
   <link rel="stylesheet" href="../../assets/css/compartido/validaciones.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/validaciones.css') ?>">
   <link rel="stylesheet" href="../../assets/css/coordinador/periodos.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/periodos.css') ?>">
@@ -152,8 +152,8 @@ $tituloPagina = 'Historial de Periodos Escolares | ASISTENCIA QR';
 
         <div class="module-header-action" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
           <div>
-            <h2 style="font-size: 1.25rem; font-weight: 700; margin: 0; color: var(--text-primary, #111827);">Ciclos Archivados</h2>
-            <p style="font-size: 0.88rem; color: var(--text-secondary, #6b7280); margin: 0.2rem 0 0 0;">Los datos mostrados corresponden a los registros guardados al momento del cierre de cada ciclo.</p>
+            <h2 class="historial-detalle-titulo" style="font-size: 1.25rem; font-weight: 700; margin: 0; color: var(--text-main);"><?= 'Ciclos Archivados' ?></h2>
+            <p class="historial-detalle-subtitulo" style="font-size: 0.88rem; color: var(--text-muted); margin: 0.2rem 0 0 0;">Los datos mostrados corresponden a los registros guardados al momento del cierre de cada ciclo.</p>
           </div>
           <a href="../periodos/Index.php" class="btn-primary" style="text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem; background: var(--color-primary, #db2777);">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -295,8 +295,8 @@ $tituloPagina = 'Historial de Periodos Escolares | ASISTENCIA QR';
                       </td>
                       <td style="text-align: center;">
                         <div class="table-actions-cell" style="justify-content: center;">
-                          <a href="Detalle.php?id=<?= (int) $p['id_periodo'] ?>" class="btn-table-action" style="color: var(--color-primary, #db2777); display: inline-flex; align-items: center; justify-content: center; text-decoration: none;" title="Ver detalle del periodo">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <a href="Detalle.php?id=<?= (int) $p['id_periodo'] ?>" class="btn-table-action view btn-ver-detalle" data-tooltip="Ver detalle" title="Ver detalle del periodo: <?= htmlspecialchars($p['nombre'], ENT_QUOTES, 'UTF-8') ?>" aria-label="Ver detalle del periodo <?= htmlspecialchars($p['nombre'], ENT_QUOTES, 'UTF-8') ?>">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                               <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
                               <circle cx="12" cy="12" r="3"></circle>
                             </svg>
@@ -310,27 +310,19 @@ $tituloPagina = 'Historial de Periodos Escolares | ASISTENCIA QR';
             </table>
           </div>
 
-          <?php if ($paginacion['total_paginas'] > 1): ?>
-            <div class="table-footer">
-              <div class="table-footer-info">
-                Mostrando <?= count($periodos) ?> de <?= $totalPeriodos ?> periodos archivados
-              </div>
-              <div class="paginacion-tabla">
-                <?php for ($pag = 1; $pag <= $paginacion['total_paginas']; $pag++): ?>
-                  <a href="Index.php?pagina=<?= $pag ?>&busqueda=<?= urlencode($busqueda) ?>&anio=<?= urlencode($filtroAnio) ?>" 
-                    class="btn-pagina <?= $pag === $pagina ? 'activo' : '' ?>">
-                    <?= $pag ?>
-                  </a>
-                <?php endfor; ?>
-              </div>
+          <div class="table-footer">
+            <div class="table-footer-info">
+              Mostrando <?= count($periodos) ?> de <?= $totalPeriodos ?> periodos archivados
             </div>
-          <?php endif; ?>
+            <?= renderizarPaginacion($paginacion['pagina_actual'], $paginacion['total_paginas'], ['busqueda' => $busqueda, 'anio' => $filtroAnio]) ?>
+            <span>ASISTENCIA QR &bull; Programa de Inglés</span>
+          </div>
         </div>
       </div>
     </main>
   </div>
 
   <!-- Scripts Oficiales del Coordinador -->
-  <script src="../../assets/js/coordinador/global/panel_coordinador.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/global/panel_coordinador.js') ?>"></script>
+  <script src="../../assets/js/coordinador/panel_coordinador.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/panel_coordinador.js') ?>"></script>
 </body>
 </html>

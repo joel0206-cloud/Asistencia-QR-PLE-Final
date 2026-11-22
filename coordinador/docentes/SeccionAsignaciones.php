@@ -447,11 +447,35 @@ $exportPrefixAsig = $exportPrefixAsig ?? '';
                     </select>
                 </div>
 
-                <!-- Campos de Horario Institucional Obligatorios -->
+                <!-- Campos de Horario Institucional Obligatorios: Días de Clase -->
                 <div class="form-group">
-                    <label for="diasSemanaDocente">Días de Clase *</label>
-                    <input type="text" name="dias_semana" id="diasSemanaDocente" maxlength="50" placeholder="Ej. Martes y Jueves, Sábados, Lunes a Viernes" autocomplete="off" required data-validar="texto" data-etiqueta="los días de clase">
-                    <small style="color: var(--text-muted); font-size: 0.8rem; display: block; margin-top: 0.25rem;">Especifica los días en que el grupo toma clase.</small>
+                    <label id="lblDiasSemanaDoc">Días de Clase *</label>
+
+                    <!-- Fila única con los 6 días: L, M, M, J, V, S -->
+                    <div class="dias-checkbox-grid dias-fila-unica" role="group" aria-labelledby="lblDiasSemanaDoc">
+                        <?php
+                        $diasCatalogo = [
+                            ['dia' => 'Lunes',     'letra' => 'L'],
+                            ['dia' => 'Martes',    'letra' => 'M'],
+                            ['dia' => 'Miércoles', 'letra' => 'M'],
+                            ['dia' => 'Jueves',    'letra' => 'J'],
+                            ['dia' => 'Viernes',   'letra' => 'V'],
+                            ['dia' => 'Sábado',    'letra' => 'S']
+                        ];
+                        foreach ($diasCatalogo as $item):
+                        ?>
+                            <label class="dia-checkbox-card dia-card-compacta" title="<?= $item['dia'] ?>">
+                                <input type="checkbox" name="dias_seleccionados[]" value="<?= $item['dia'] ?>" class="chk-dia-semana" data-dia="<?= $item['dia'] ?>">
+                                <span class="dia-texto"><?= $item['letra'] ?></span>
+                            </label>
+                        <?php endforeach; ?>
+                    </div>
+
+                    <!-- Campo sincronizado para validación institucional y persistencia -->
+                    <input type="hidden" name="dias_semana" id="diasSemanaDocente" required data-validar="texto" data-etiqueta="al menos un día de clase">
+                    <small class="dias-resumen-texto" id="diasResumenTexto">
+                        Ningún día seleccionado.
+                    </small>
                 </div>
 
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem;">

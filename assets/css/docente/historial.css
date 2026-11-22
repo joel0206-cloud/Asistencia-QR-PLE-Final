@@ -15,7 +15,8 @@
 
 .teacher-history-page > *,
 #panelHistorialClases,
-#panelReportesAcademicos {
+#panelReportesAcademicos,
+#panelHistorialGeneral {
   min-width: 0;
   max-width: 100%;
   width: 100%;
@@ -25,7 +26,10 @@
 #panelHistorialClases > section + section,
 #panelReportesAcademicos > section + section,
 #panelReportesAcademicos > div + section,
-#panelReportesAcademicos > section + div {
+#panelReportesAcademicos > section + div,
+#panelHistorialGeneral > section + section,
+#panelHistorialGeneral > div + section,
+#panelHistorialGeneral > section + div {
   margin-top: 1.15rem;
 }
 

@@ -57,9 +57,9 @@ function exportarPeriodosHistorialCsv(PDO $pdo, string $busqueda = '', string $f
     exit;
 }
 
-function exportarDocentesHistorialCsv(PDO $pdo, int $idPeriodo, string $busqueda = '', string $filtroNivel = '', string $nombrePeriodo = ''): void
+function exportarDocentesHistorialCsv(PDO $pdo, int $idPeriodo, string $busqueda = '', string $filtroNivel = '', string $nombrePeriodo = '', string $filtroGrupo = ''): void
 {
-    $docentes = obtenerDocentesPeriodoHistorial($pdo, $idPeriodo, $busqueda, $filtroNivel);
+    $docentes = obtenerDocentesPeriodoHistorial($pdo, $idPeriodo, $busqueda, $filtroNivel, $filtroGrupo);
     $nombreArchivo = 'historial_docentes_periodo_' . $idPeriodo . '_' . date('Y-m-d') . '.csv';
 
     header('Content-Type: text/csv; charset=UTF-8');
@@ -71,7 +71,7 @@ function exportarDocentesHistorialCsv(PDO $pdo, int $idPeriodo, string $busqueda
     echo "\xEF\xBB\xBF";
     $salida = fopen('php://output', 'w');
     if ($salida) {
-        fputcsv($salida, ['#', 'Nivel', 'Grupo', 'No. Identificador', 'Docente', 'Correo Institucional', 'Alumnos Inscritos', 'Estado Asignación']);
+        fputcsv($salida, ['#', 'Nivel', 'Grupo', 'No. Identificador', 'Docente', 'Correo Institucional', 'Alumnos Inscritos', 'Sesiones Impartidas', 'Estado Asignación']);
         $i = 1;
         foreach ($docentes as $d) {
             fputcsv($salida, [
@@ -82,6 +82,7 @@ function exportarDocentesHistorialCsv(PDO $pdo, int $idPeriodo, string $busqueda
                 sanitizarFormulaHistorial($d['docente_nombre']),
                 sanitizarFormulaHistorial($d['docente_correo']),
                 $d['alumnos_inscritos'],
+                $d['total_sesiones'] ?? 0,
                 $d['estado_asignacion']
             ]);
         }
@@ -90,9 +91,9 @@ function exportarDocentesHistorialCsv(PDO $pdo, int $idPeriodo, string $busqueda
     exit;
 }
 
-function exportarAlumnosHistorialCsv(PDO $pdo, int $idPeriodo, string $busqueda = '', string $filtroNivel = '', string $filtroCarrera = '', string $nombrePeriodo = ''): void
+function exportarAlumnosHistorialCsv(PDO $pdo, int $idPeriodo, string $busqueda = '', string $filtroNivel = '', string $filtroCarrera = '', string $nombrePeriodo = '', string $filtroGrupo = ''): void
 {
-    $alumnos = obtenerAlumnosPeriodoHistorial($pdo, $idPeriodo, $busqueda, $filtroNivel, $filtroCarrera);
+    $alumnos = obtenerAlumnosPeriodoHistorial($pdo, $idPeriodo, $busqueda, $filtroNivel, $filtroCarrera, $filtroGrupo);
     $nombreArchivo = 'historial_alumnos_periodo_' . $idPeriodo . '_' . date('Y-m-d') . '.csv';
 
     header('Content-Type: text/csv; charset=UTF-8');
@@ -104,9 +105,12 @@ function exportarAlumnosHistorialCsv(PDO $pdo, int $idPeriodo, string $busqueda 
     echo "\xEF\xBB\xBF";
     $salida = fopen('php://output', 'w');
     if ($salida) {
-        fputcsv($salida, ['#', 'Matrícula', 'Alumno', 'Carrera', 'Semestre', 'G. Académico', 'Nivel Inglés', 'Grupo Inglés', 'Docente', 'Fecha Inicio', 'Fecha Fin']);
+        fputcsv($salida, ['#', 'Matrícula', 'Alumno', 'Carrera', 'Semestre', 'G. Académico', 'Nivel Inglés', 'Grupo Inglés', 'Docente', 'Sesiones Grupo', 'Asistencias Alumno', '% Asistencia', 'Fecha Inicio', 'Fecha Fin']);
         $i = 1;
         foreach ($alumnos as $a) {
+            $totalSes = (int) ($a['total_sesiones_grupo'] ?? 0);
+            $totalAsi = (int) ($a['total_asistencias_alumno'] ?? 0);
+            $pct = $totalSes > 0 ? round(($totalAsi / $totalSes) * 100) . '%' : '0%';
             fputcsv($salida, [
                 $i++,
                 sanitizarFormulaHistorial($a['matricula']),
@@ -117,6 +121,9 @@ function exportarAlumnosHistorialCsv(PDO $pdo, int $idPeriodo, string $busqueda 
                 sanitizarFormulaHistorial($a['nombre_nivel'] ?? 'Sin nivel'),
                 sanitizarFormulaHistorial($a['nombre_grupo']),
                 sanitizarFormulaHistorial($a['docente_grupo'] ?? 'Sin docente'),
+                $totalSes,
+                $totalAsi,
+                $pct,
                 $a['fecha_inicio'],
                 $a['fecha_fin'] ?? 'N/A'
             ]);
@@ -168,16 +175,16 @@ function exportarPeriodosHistorialXlsx(PDO $pdo, string $busqueda = '', string $
     emitirZipXlsx($nombreArchivo, $sheetXml, 'PeriodosArchivados');
 }
 
-function exportarDocentesHistorialXlsx(PDO $pdo, int $idPeriodo, string $busqueda = '', string $filtroNivel = '', string $nombrePeriodo = ''): void
+function exportarDocentesHistorialXlsx(PDO $pdo, int $idPeriodo, string $busqueda = '', string $filtroNivel = '', string $nombrePeriodo = '', string $filtroGrupo = ''): void
 {
-    $docentes = obtenerDocentesPeriodoHistorial($pdo, $idPeriodo, $busqueda, $filtroNivel);
+    $docentes = obtenerDocentesPeriodoHistorial($pdo, $idPeriodo, $busqueda, $filtroNivel, $filtroGrupo);
     $nombreArchivo = 'historial_docentes_periodo_' . $idPeriodo . '_' . date('Y-m-d') . '.xlsx';
 
     $sheetXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' . "\n";
     $sheetXml .= '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' . "\n";
     $sheetXml .= '<sheetData>' . "\n";
     $sheetXml .= '<row r="1">';
-    $headers = ['#', 'Nivel', 'Grupo', 'No. Identificador', 'Docente', 'Correo Institucional', 'Alumnos Inscritos', 'Estado Asignación'];
+    $headers = ['#', 'Nivel', 'Grupo', 'No. Identificador', 'Docente', 'Correo Institucional', 'Alumnos Inscritos', 'Sesiones Impartidas', 'Estado Asignación'];
     foreach ($headers as $idx => $h) {
         $colLetter = chr(65 + $idx);
         $sheetXml .= '<c r="' . $colLetter . '1" t="inlineStr"><is><t>' . htmlspecialchars($h, ENT_XML1, 'UTF-8') . '</t></is></c>';
@@ -195,7 +202,8 @@ function exportarDocentesHistorialXlsx(PDO $pdo, int $idPeriodo, string $busqued
         $sheetXml .= '<c r="E' . $r . '" t="inlineStr"><is><t>' . htmlspecialchars(sanitizarFormulaHistorial((string) $d['docente_nombre']), ENT_XML1, 'UTF-8') . '</t></is></c>';
         $sheetXml .= '<c r="F' . $r . '" t="inlineStr"><is><t>' . htmlspecialchars(sanitizarFormulaHistorial((string) $d['docente_correo']), ENT_XML1, 'UTF-8') . '</t></is></c>';
         $sheetXml .= '<c r="G' . $r . '"><v>' . (int) $d['alumnos_inscritos'] . '</v></c>';
-        $sheetXml .= '<c r="H' . $r . '" t="inlineStr"><is><t>' . htmlspecialchars((string) $d['estado_asignacion'], ENT_XML1, 'UTF-8') . '</t></is></c>';
+        $sheetXml .= '<c r="H' . $r . '"><v>' . (int) ($d['total_sesiones'] ?? 0) . '</v></c>';
+        $sheetXml .= '<c r="I' . $r . '" t="inlineStr"><is><t>' . htmlspecialchars((string) $d['estado_asignacion'], ENT_XML1, 'UTF-8') . '</t></is></c>';
         $sheetXml .= '</row>' . "\n";
         $r++;
     }
@@ -204,16 +212,16 @@ function exportarDocentesHistorialXlsx(PDO $pdo, int $idPeriodo, string $busqued
     emitirZipXlsx($nombreArchivo, $sheetXml, 'DocentesGrupos');
 }
 
-function exportarAlumnosHistorialXlsx(PDO $pdo, int $idPeriodo, string $busqueda = '', string $filtroNivel = '', string $filtroCarrera = '', string $nombrePeriodo = ''): void
+function exportarAlumnosHistorialXlsx(PDO $pdo, int $idPeriodo, string $busqueda = '', string $filtroNivel = '', string $filtroCarrera = '', string $nombrePeriodo = '', string $filtroGrupo = ''): void
 {
-    $alumnos = obtenerAlumnosPeriodoHistorial($pdo, $idPeriodo, $busqueda, $filtroNivel, $filtroCarrera);
+    $alumnos = obtenerAlumnosPeriodoHistorial($pdo, $idPeriodo, $busqueda, $filtroNivel, $filtroCarrera, $filtroGrupo);
     $nombreArchivo = 'historial_alumnos_periodo_' . $idPeriodo . '_' . date('Y-m-d') . '.xlsx';
 
     $sheetXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' . "\n";
     $sheetXml .= '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' . "\n";
     $sheetXml .= '<sheetData>' . "\n";
     $sheetXml .= '<row r="1">';
-    $headers = ['#', 'Matrícula', 'Alumno', 'Carrera', 'Semestre', 'G. Académico', 'Nivel Inglés', 'Grupo Inglés', 'Docente', 'Fecha Inicio', 'Fecha Fin'];
+    $headers = ['#', 'Matrícula', 'Alumno', 'Carrera', 'Semestre', 'G. Académico', 'Nivel Inglés', 'Grupo Inglés', 'Docente', 'Sesiones Grupo', 'Asistencias Alumno', '% Asistencia', 'Fecha Inicio', 'Fecha Fin'];
     foreach ($headers as $idx => $h) {
         $colLetter = chr(65 + $idx);
         $sheetXml .= '<c r="' . $colLetter . '1" t="inlineStr"><is><t>' . htmlspecialchars($h, ENT_XML1, 'UTF-8') . '</t></is></c>';
@@ -223,6 +231,10 @@ function exportarAlumnosHistorialXlsx(PDO $pdo, int $idPeriodo, string $busqueda
     $r = 2;
     $i = 1;
     foreach ($alumnos as $a) {
+        $totalSes = (int) ($a['total_sesiones_grupo'] ?? 0);
+        $totalAsi = (int) ($a['total_asistencias_alumno'] ?? 0);
+        $pct = $totalSes > 0 ? round(($totalAsi / $totalSes) * 100) . '%' : '0%';
+
         $sheetXml .= '<row r="' . $r . '">';
         $sheetXml .= '<c r="A' . $r . '"><v>' . $i++ . '</v></c>';
         $sheetXml .= '<c r="B' . $r . '" t="inlineStr"><is><t>' . htmlspecialchars(sanitizarFormulaHistorial((string) $a['matricula']), ENT_XML1, 'UTF-8') . '</t></is></c>';
@@ -233,8 +245,11 @@ function exportarAlumnosHistorialXlsx(PDO $pdo, int $idPeriodo, string $busqueda
         $sheetXml .= '<c r="G' . $r . '" t="inlineStr"><is><t>' . htmlspecialchars(sanitizarFormulaHistorial((string) ($a['nombre_nivel'] ?? 'Sin nivel')), ENT_XML1, 'UTF-8') . '</t></is></c>';
         $sheetXml .= '<c r="H' . $r . '" t="inlineStr"><is><t>' . htmlspecialchars(sanitizarFormulaHistorial((string) $a['nombre_grupo']), ENT_XML1, 'UTF-8') . '</t></is></c>';
         $sheetXml .= '<c r="I' . $r . '" t="inlineStr"><is><t>' . htmlspecialchars(sanitizarFormulaHistorial((string) ($a['docente_grupo'] ?? 'Sin docente')), ENT_XML1, 'UTF-8') . '</t></is></c>';
-        $sheetXml .= '<c r="J' . $r . '" t="inlineStr"><is><t>' . htmlspecialchars((string) $a['fecha_inicio'], ENT_XML1, 'UTF-8') . '</t></is></c>';
-        $sheetXml .= '<c r="K' . $r . '" t="inlineStr"><is><t>' . htmlspecialchars((string) ($a['fecha_fin'] ?? 'N/A'), ENT_XML1, 'UTF-8') . '</t></is></c>';
+        $sheetXml .= '<c r="J' . $r . '"><v>' . $totalSes . '</v></c>';
+        $sheetXml .= '<c r="K' . $r . '"><v>' . $totalAsi . '</v></c>';
+        $sheetXml .= '<c r="L' . $r . '" t="inlineStr"><is><t>' . htmlspecialchars($pct, ENT_XML1, 'UTF-8') . '</t></is></c>';
+        $sheetXml .= '<c r="M' . $r . '" t="inlineStr"><is><t>' . htmlspecialchars((string) $a['fecha_inicio'], ENT_XML1, 'UTF-8') . '</t></is></c>';
+        $sheetXml .= '<c r="N' . $r . '" t="inlineStr"><is><t>' . htmlspecialchars((string) ($a['fecha_fin'] ?? 'N/A'), ENT_XML1, 'UTF-8') . '</t></is></c>';
         $sheetXml .= '</row>' . "\n";
         $r++;
     }

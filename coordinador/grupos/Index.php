@@ -45,7 +45,7 @@ if (!in_array($filtroEstado, ['Activo', 'Inactivo'], true)) {
 // 7. Carga de datos para la vista con paginación SQL
 $pagina = max(1, (int) ($_GET['pagina'] ?? 1));
 $totalGruposFiltrados = contarGrupos($pdo, $busqueda, $filtroNivel, $filtroEstado);
-$paginacionGrupos = calcularParametrosPaginacion($totalGruposFiltrados, $pagina, 15);
+$paginacionGrupos = calcularParametrosPaginacion($totalGruposFiltrados, $pagina, 5);
 $grupos = obtenerGrupos($pdo, $busqueda, $filtroNivel, $filtroEstado, $paginacionGrupos['por_pagina'], $paginacionGrupos['desplazamiento']);
 $stats = obtenerEstadisticasGrupos($pdo);
 $nivelesActivos = obtenerNivelesParaSelector($pdo, true);
@@ -89,7 +89,7 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCoordinador
     </script>
 
     <!-- Estilos del Sistema -->
-    <link rel="stylesheet" href="../../assets/css/coordinador/global/panel_coordinador.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/global/panel_coordinador.css') ?>">
+    <link rel="stylesheet" href="../../assets/css/coordinador/panel_coordinador.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/panel_coordinador.css') ?>">
     <link rel="stylesheet" href="../../assets/css/compartido/menu.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/menu.css') ?>">
     <link rel="stylesheet" href="../../assets/css/compartido/validaciones.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/validaciones.css') ?>">
     <link rel="stylesheet" href="../../assets/css/coordinador/grupos.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/grupos.css') ?>">
@@ -473,7 +473,7 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCoordinador
 
     <!-- Scripts de Interacción -->
     <script src="../../assets/js/compartido/validaciones.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/compartido/validaciones.js') ?>"></script>
-    <script src="../../assets/js/coordinador/global/panel_coordinador.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/global/panel_coordinador.js') ?>"></script>
+    <script src="../../assets/js/coordinador/panel_coordinador.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/panel_coordinador.js') ?>"></script>
     <script src="../../assets/js/compartido/busqueda_automatica.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/compartido/busqueda_automatica.js') ?>"></script>
     <script src="../../assets/js/coordinador/grupos.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/grupos.js') ?>"></script>
 </body>

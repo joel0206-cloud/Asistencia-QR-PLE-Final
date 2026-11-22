@@ -292,12 +292,16 @@
     padding: 1.35rem 1.15rem !important;
     border-radius: 18px !important;
     margin-bottom: 1.15rem !important;
-    background: var(--bg-card) !important;
     color: var(--text-main) !important;
     box-shadow: var(--shadow-sm) !important;
     position: relative !important;
     overflow: hidden !important;
     border: 1px solid var(--border-color) !important;
+  }
+
+  .welcome-card .welcome-bg-image {
+    width: 80% !important;
+    opacity: 0.28 !important;
   }
 
   .welcome-logo {
@@ -784,7 +788,7 @@
   }
 
   .alumnos-container .tabla-alumnos {
-    min-width: 1320px !important;
+    min-width: 1440px !important;
   }
 
   .custom-table th,
@@ -1219,74 +1223,88 @@
     font-size: 1.15rem !important;
   }
 
-  /* Adaptación de la tarjeta hero en móvil: se desglosa verticalmente en 2 tarjetas */
+  /* Adaptación de la tarjeta hero en móvil: banner institucional único con edificio y bienvenida */
   .portal-docente .teacher-hero-unified-card {
     display: flex !important;
-    flex-direction: column !important;
-    gap: 0.85rem !important;
-    padding: 0 !important;
-    background: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
+    position: relative !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    padding: 1.35rem 1.15rem !important;
+    border-radius: 18px !important;
+    margin-bottom: 1.15rem !important;
+    color: var(--text-main) !important;
+    box-shadow: var(--shadow-sm) !important;
+    overflow: hidden !important;
+    border: 1px solid var(--border-color) !important;
+    min-height: 120px !important;
+  }
+
+  .portal-docente .teacher-hero-unified-card .teacher-hero-bg-image {
+    display: block !important;
+    position: absolute !important;
+    top: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 70% !important;
+    background-position: right 30% top 32% !important;
+    background-size: cover !important;
+    background-repeat: no-repeat !important;
+    z-index: 1 !important;
+    opacity: 0.9 !important;
+  }
+
+  .portal-docente .teacher-hero-unified-card .teacher-hero-overlay {
+    display: block !important;
+    position: absolute !important;
+    inset: 0 !important;
+    z-index: 2 !important;
   }
 
   .portal-docente .teacher-hero-brand {
     width: 100% !important;
-    background: var(--bg-card, #ffffff) !important;
-    border: 1px solid var(--border-color, #fce7f3) !important;
-    border-radius: 16px !important;
-    padding: 0.95rem 1rem !important;
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
     display: flex !important;
     align-items: center !important;
-    gap: 0.75rem !important;
-    box-shadow: var(--shadow-sm) !important;
+    gap: 0.85rem !important;
+    box-shadow: none !important;
+    position: relative !important;
+    z-index: 3 !important;
   }
 
   .portal-docente .teacher-hero-brand .brand-crest {
-    width: 44px !important;
-    height: 44px !important;
-    min-width: 44px !important;
-  }
-
-  .portal-docente .teacher-hero-brand .brand-headings h2 {
-    font-size: 0.88rem !important;
-    line-height: 1.25 !important;
-  }
-
-  .portal-docente .teacher-hero-brand .brand-tagline {
-    font-size: 0.72rem !important;
-    margin-top: 0.2rem !important;
-  }
-
-  .portal-docente .teacher-hero-user {
-    width: 100% !important;
-    background: var(--bg-card, #ffffff) !important;
-    border: 1px solid var(--border-color, #fce7f3) !important;
-    border-radius: 16px !important;
-    padding: 1.1rem 1.15rem !important;
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: flex-start !important;
-    gap: 0.85rem !important;
-    box-shadow: var(--shadow-sm) !important;
-  }
-
-  .portal-docente .teacher-hero-user .teacher-avatar-large {
     width: 48px !important;
     height: 48px !important;
     min-width: 48px !important;
-    border-radius: 50% !important;
   }
 
-  .portal-docente .teacher-hero-user .teacher-fullname {
-    font-size: 1.15rem !important;
+  .portal-docente .teacher-hero-brand .brand-headings {
+    max-width: 70% !important;
+  }
+
+  .portal-docente .teacher-hero-brand .brand-headings h2 {
+    font-size: 1.1rem !important;
     font-weight: 800 !important;
-    margin: 0 0 0.35rem 0 !important;
-    line-height: 1.2 !important;
+    color: #ffffff !important;
+    line-height: 1.25 !important;
+    margin: 0 0 0.25rem 0 !important;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5) !important;
   }
 
-  .portal-docente .teacher-hero-user .teacher-date-indicator {
-    font-size: 0.78rem !important;
+  .portal-docente .teacher-hero-brand .brand-tagline {
+    font-size: 0.8rem !important;
+    font-style: normal !important;
+    color: #ffffff !important;
+    font-weight: 700 !important;
+    margin: 0 !important;
+    line-height: 1.35 !important;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5) !important;
+  }
+
+  .portal-docente .teacher-hero-user {
+    display: none !important;
   }
 
   .portal-docente .quick-access-grid {
@@ -1474,16 +1492,18 @@
   transform: translateY(-1px);
 }
 
-/* Pie de Tabla Estandarizado con Contador de Registros (Modelo Niveles/Carreras) */
+/* Pie de Tabla Estandarizado con Contador de Registros y Paginación Integrada */
 .table-footer {
-  padding: 0.9rem 1.4rem;
+  padding: 0.75rem 1.4rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 1rem;
   background: var(--bg-body, #faf5f8);
   border-top: 1px solid var(--border-color, #fbcfe8);
   font-size: 0.85rem;
   color: var(--text-muted, #737373);
+  flex-wrap: wrap;
 }
 
 .table-footer strong {
@@ -1491,13 +1511,42 @@
   font-weight: 700;
 }
 
+.table-footer > span:first-child,
+.table-footer > div:first-child {
+  flex: 1 1 auto;
+  text-align: left;
+}
+
+.table-footer .paginacion-tabla {
+  padding: 0 !important;
+  width: auto !important;
+  margin: 0 auto;
+  flex: 0 0 auto;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.table-footer > span:last-child {
+  flex: 1 1 auto;
+  text-align: right;
+  white-space: nowrap;
+}
+
 @media (max-width: 767px) {
   .table-footer {
-    padding: 0.75rem 1rem !important;
+    padding: 0.75rem 0.85rem !important;
     flex-direction: column !important;
-    gap: 0.35rem !important;
+    gap: 0.65rem !important;
     text-align: center !important;
     font-size: 0.82rem !important;
+  }
+
+  .table-footer > span:first-child,
+  .table-footer > div:first-child,
+  .table-footer > span:last-child {
+    text-align: center !important;
+    width: 100% !important;
   }
 }
 
@@ -1505,25 +1554,127 @@
 
 
 /* ==========================================================================
-   Paginación Condicional Centralizada Móvil
+   Paginación Condicional Centralizada Universal (Cápsula Institucional)
    ========================================================================== */
+.paginacion-tabla {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem 1rem 0.5rem;
+  width: 100%;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.paginacion-capsula {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: var(--bg-card, #ffffff);
+  border: 1.5px solid var(--border-color, #e2e8f0);
+  border-radius: 9999px;
+  padding: 0.3rem 0.6rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.pag-numeros-lista {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.paginacion-tabla .pag-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 0.65rem;
+  border-radius: 9999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--text-main, #0f172a);
+  background: transparent;
+  border: 1px solid transparent;
+  transition: all 0.16s ease;
+  cursor: pointer;
+  user-select: none;
+}
+
+.paginacion-tabla a.pag-btn:hover {
+  background: transparent !important;
+  border-color: transparent !important;
+  color: var(--primary, #db2777) !important;
+  font-weight: 700;
+  box-shadow: none !important;
+  transform: translateY(-1px);
+}
+
+.paginacion-tabla .pag-btn.activo {
+  background: var(--primary, #db2777) !important;
+  color: #ffffff !important;
+  border-color: var(--primary, #db2777) !important;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(219, 39, 119, 0.35);
+  cursor: default;
+}
+
+.paginacion-tabla .pag-btn.disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  pointer-events: none;
+  color: var(--text-muted, #94a3b8);
+  border-color: transparent;
+}
+
+.paginacion-tabla .pag-flecha {
+  font-weight: 800;
+  font-size: 0.85rem;
+}
+
+.paginacion-tabla .pag-texto {
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.paginacion-tabla .pag-elipsis {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  padding: 0 0.2rem;
+  color: var(--text-muted, #94a3b8);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
 @media (max-width: 640px) {
   .paginacion-tabla {
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    padding: 0.85rem 1rem;
+    padding: 0.85rem 0.5rem;
+  }
+
+  .paginacion-capsula {
+    border-radius: 14px;
+    gap: 0.2rem;
+    padding: 0.35rem 0.4rem;
+    width: 100%;
   }
 
   .paginacion-tabla .pag-btn {
-    padding: 0.4rem 1rem;
-    font-size: 0.75rem;
+    min-width: 28px;
+    height: 30px;
+    padding: 0 0.4rem;
+    font-size: 0.76rem;
   }
 
-  .paginacion-tabla .pag-indicador {
-    order: -1;
-    width: 100%;
-    text-align: center;
-    font-size: 0.82rem;
+  .paginacion-tabla .pag-texto {
+    font-size: 0.74rem;
   }
 }
 

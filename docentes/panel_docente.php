@@ -30,13 +30,16 @@ require __DIR__ . '/Cabecera.php';
 <!-- 1. Banner Institucional con Bienvenida Integrada (Desktop/Laptop/Tablet) -->
 <section class="teacher-welcome-container" aria-label="Bienvenida al portal docente">
   <div class="teacher-hero-unified-card">
-    <!-- Lado Izquierdo: Logotipo y Nombre Institucional -->
+    <div class="teacher-hero-bg-image" style="background-image: url('../assets/img/logo/edificio.webp?v=<?= htmlspecialchars(obtenerVersionRecurso(__DIR__ . '/../assets/img/logo/edificio.webp'), ENT_QUOTES, 'UTF-8') ?>');" aria-hidden="true"></div>
+    <div class="teacher-hero-overlay" aria-hidden="true"></div>
+    <!-- Lado Izquierdo: Logotipo y Saludo de Bienvenida -->
     <div class="teacher-hero-brand">
       <div class="brand-crest" aria-hidden="true">
         <img src="../assets/img/logo/logo_tec.webp?v=<?= htmlspecialchars(obtenerVersionRecurso(__DIR__ . '/../assets/img/logo/logo_tec.webp'), ENT_QUOTES, 'UTF-8') ?>" alt="Logo del Instituto Tecnológico Superior de Jesús Carranza" class="brand-crest-img" width="56" height="56">
       </div>
       <div class="brand-headings">
-        <h2>INSTITUTO TECNOLÓGICO SUPERIOR DE JESÚS CARRANZA</h2>
+        <h2>Bienvenido al Panel del Docente</h2>
+        <p class="brand-tagline">Aquí puedes consultar tus grupos, registrar asistencias y revisar tu historial.</p>
       </div>
     </div>
 

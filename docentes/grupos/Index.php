@@ -96,7 +96,7 @@ require __DIR__ . '/../Cabecera.php';
           <select name="periodo">
             <option value="">Todos los periodos</option>
             <?php foreach ($periodos as $item): ?>
-              <option value="<?= (int) $item['id_periodo'] ?>" <?= $periodo === (int) $item['id_periodo'] ? 'selected' : '' ?>><?= htmlspecialchars((string) $item['nombre'], ENT_QUOTES, 'UTF-8') ?></option>
+              <option value="<?= (int) $item['id_periodo'] ?>" <?= $periodo === (int) $item['id_periodo'] ? 'selected' : '' ?>><?= htmlspecialchars((string) $item['nombre'], ENT_QUOTES, 'UTF-8') . ($item['estado'] === 'Activo' ? ' (Ciclo Activo)' : ' (Concluido)') ?></option>
             <?php endforeach; ?>
           </select>
         </label>

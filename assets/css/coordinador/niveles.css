@@ -3,11 +3,33 @@
    Archivo: assets/css/coordinador/niveles.css
    ========================================================================== */
 
-/* Contenedor principal de la vista */
+/* Contenedor principal de la vista: Longitud ajustada a la referencia visual (~82% centrado) */
 .niveles-container {
-  padding: 1.5rem;
-  max-width: 1400px;
+  width: 82%;
+  max-width: 1650px;
   margin: 0 auto;
+  padding: 1.5rem 1rem;
+  box-sizing: border-box;
+}
+
+@media (max-width: 1280px) {
+  .niveles-container {
+    width: 90%;
+  }
+}
+
+@media (max-width: 820px) {
+  .niveles-container {
+    width: 96%;
+    padding: 1.25rem 0.75rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .niveles-container {
+    width: 100%;
+    padding: 1rem 0.5rem;
+  }
 }
 
 /* Barra de Ruta de Navegación (Breadcrumbs) */
@@ -356,7 +378,7 @@
 .niveles-table {
   width: 100%;
   border-collapse: collapse;
-  text-align: left;
+  text-align: center;
   font-size: 0.92rem;
 }
 
@@ -366,12 +388,14 @@
 }
 
 .niveles-table th {
-  padding: 0.95rem 1.2rem;
+  padding: 0.95rem 0.85rem;
   font-size: 0.8rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--text-muted);
+  text-align: center;
+  white-space: nowrap;
 }
 
 .niveles-table tbody tr {
@@ -384,9 +408,46 @@
 }
 
 .niveles-table td {
-  padding: 1rem 1.2rem;
+  padding: 0.95rem 0.85rem;
   color: var(--text-main);
   vertical-align: middle;
+  text-align: center;
+}
+
+/* Distribución Proporcional y Equilibrada de Columnas en Niveles */
+.niveles-table th.col-num,
+.niveles-table td.col-num {
+  width: 8%;
+  min-width: 50px;
+  text-align: center;
+}
+
+.niveles-table th.col-codigo,
+.niveles-table td.col-codigo {
+  width: 28%;
+  min-width: 160px;
+  text-align: center;
+}
+
+.niveles-table th.col-grupos,
+.niveles-table td.col-grupos {
+  width: 24%;
+  min-width: 160px;
+  text-align: center;
+}
+
+.niveles-table th.col-estado,
+.niveles-table td.col-estado {
+  width: 18%;
+  min-width: 120px;
+  text-align: center;
+}
+
+.niveles-table th.col-acciones,
+.niveles-table td.col-acciones {
+  width: 22%;
+  min-width: 140px;
+  text-align: center;
 }
 
 /* Elementos visuales en la tabla */

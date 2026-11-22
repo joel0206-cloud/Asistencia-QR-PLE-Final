@@ -8,6 +8,32 @@
 declare(strict_types=1);
 
 /**
+ * Obtiene el periodo escolar activo actual, o null si no hay ninguno activo.
+ */
+function obtenerPeriodoActivoDocente(PDO $pdo): ?array
+{
+    $stmt = $pdo->query("SELECT id_periodo, nombre, fecha_inicio, fecha_fin, estado FROM periodos_escolares WHERE estado = 'Activo' LIMIT 1");
+    $fila = $stmt->fetch(PDO::FETCH_ASSOC);
+    return $fila ?: null;
+}
+
+/**
+ * Obtiene la lista de periodos cerrados en los que el docente impartió clases.
+ */
+function obtenerPeriodosCerradosDocente(PDO $pdo, string $numeroDocente): array
+{
+    $sql = "SELECT DISTINCT p.id_periodo, p.nombre, p.fecha_inicio, p.fecha_fin, p.estado
+              FROM periodos_escolares p
+              INNER JOIN asignaciones_docente ad ON ad.id_periodo = p.id_periodo
+             WHERE ad.numero_docente = :docente
+               AND p.estado = 'Cerrado'
+             ORDER BY p.fecha_inicio DESC";
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute([':docente' => $numeroDocente]);
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
+/**
  * Obtiene la lista de periodos en los que el docente tiene sesiones de clase registradas.
  */
 function obtenerPeriodosHistorialDocente(PDO $pdo, string $numeroDocente): array
@@ -15,7 +41,6 @@ function obtenerPeriodosHistorialDocente(PDO $pdo, string $numeroDocente): array
     $sql = "SELECT DISTINCT p.id_periodo, p.nombre, p.fecha_inicio, p.fecha_fin, p.estado
               FROM periodos_escolares p
               INNER JOIN asignaciones_docente ad ON ad.id_periodo = p.id_periodo
-              INNER JOIN sesiones_asistencia s ON s.id_asignacion_docente = ad.id_asignacion_docente
              WHERE ad.numero_docente = :docente
              ORDER BY p.fecha_inicio DESC";
     $stmt = $pdo->prepare($sql);
@@ -26,19 +51,22 @@ function obtenerPeriodosHistorialDocente(PDO $pdo, string $numeroDocente): array
 /**
  * Obtiene los grupos del docente que tienen sesiones registradas.
  */
-function obtenerGruposHistorialDocente(PDO $pdo, string $numeroDocente, int $idPeriodo = 0): array
+function obtenerGruposHistorialDocente(PDO $pdo, string $numeroDocente, int $idPeriodo = 0, bool $soloActivos = false): array
 {
     $sql = "SELECT DISTINCT g.id_grupo, g.nombre_grupo, n.nombre_level
               FROM grupos g
               INNER JOIN niveles n ON n.id_nivel = g.id_nivel
               INNER JOIN asignaciones_docente ad ON ad.id_grupo = g.id_grupo
-              INNER JOIN sesiones_asistencia s ON s.id_asignacion_docente = ad.id_asignacion_docente
+              INNER JOIN periodos_escolares p ON p.id_periodo = ad.id_periodo
              WHERE ad.numero_docente = :docente";
     $params = [':docente' => $numeroDocente];
 
     if ($idPeriodo > 0) {
         $sql .= " AND ad.id_periodo = :periodo";
         $params[':periodo'] = $idPeriodo;
+    }
+    if ($soloActivos) {
+        $sql .= " AND p.estado = 'Activo' AND ad.estado = 'Activa' AND g.estado = 'Activo'";
     }
 
     $sql .= " ORDER BY n.nombre_level ASC, g.nombre_grupo ASC";
@@ -58,7 +86,8 @@ function condicionesHistorialDocente(
     string $estado,
     string $fechaDesde,
     string $fechaHasta,
-    array &$params
+    array &$params,
+    ?string $estadoPeriodo = null
 ): string {
     $params = [':docente' => $numeroDocente];
     $where = " WHERE ad.numero_docente = :docente";
@@ -71,6 +100,11 @@ function condicionesHistorialDocente(
     if ($periodo > 0) {
         $where .= " AND ad.id_periodo = :periodo";
         $params[':periodo'] = $periodo;
+    }
+
+    if ($estadoPeriodo !== null && in_array($estadoPeriodo, ['Activo', 'Cerrado'], true)) {
+        $where .= " AND p.estado = :estado_periodo";
+        $params[':estado_periodo'] = $estadoPeriodo;
     }
 
     if ($grupo > 0) {
@@ -98,6 +132,17 @@ function condicionesHistorialDocente(
 
 /**
  * Cuenta el total de sesiones que cumplen los filtros del docente.
+ *
+ * @param PDO $pdo
+ * @param string $numeroDocente
+ * @param string $busqueda
+ * @param int $periodo
+ * @param int $grupo
+ * @param string $estado
+ * @param string $fechaDesde
+ * @param string $fechaHasta
+ * @param string|null $estadoPeriodo
+ * @return int
  */
 function contarSesionesHistorialDocente(
     PDO $pdo,
@@ -107,10 +152,11 @@ function contarSesionesHistorialDocente(
     int $grupo = 0,
     string $estado = '',
     string $fechaDesde = '',
-    string $fechaHasta = ''
+    string $fechaHasta = '',
+    ?string $estadoPeriodo = null
 ): int {
     $params = [];
-    $where = condicionesHistorialDocente($numeroDocente, $busqueda, $periodo, $grupo, $estado, $fechaDesde, $fechaHasta, $params);
+    $where = condicionesHistorialDocente($numeroDocente, $busqueda, $periodo, $grupo, $estado, $fechaDesde, $fechaHasta, $params, $estadoPeriodo);
     $sql = "SELECT COUNT(*)
               FROM sesiones_asistencia s
               INNER JOIN asignaciones_docente ad ON ad.id_asignacion_docente = s.id_asignacion_docente
@@ -124,6 +170,19 @@ function contarSesionesHistorialDocente(
 
 /**
  * Obtiene las sesiones del historial con métricas de asistencia, faltas y retardos calculadas.
+ *
+ * @param PDO $pdo
+ * @param string $numeroDocente
+ * @param string $busqueda
+ * @param int $periodo
+ * @param int $grupo
+ * @param string $estado
+ * @param string $fechaDesde
+ * @param string $fechaHasta
+ * @param int|null $limite
+ * @param int $desplazamiento
+ * @param string|null $estadoPeriodo
+ * @return array<int, array<string, mixed>>
  */
 function obtenerSesionesHistorialDocente(
     PDO $pdo,
@@ -135,10 +194,11 @@ function obtenerSesionesHistorialDocente(
     string $fechaDesde = '',
     string $fechaHasta = '',
     ?int $limite = null,
-    int $desplazamiento = 0
+    int $desplazamiento = 0,
+    ?string $estadoPeriodo = null
 ): array {
     $params = [];
-    $where = condicionesHistorialDocente($numeroDocente, $busqueda, $periodo, $grupo, $estado, $fechaDesde, $fechaHasta, $params);
+    $where = condicionesHistorialDocente($numeroDocente, $busqueda, $periodo, $grupo, $estado, $fechaDesde, $fechaHasta, $params, $estadoPeriodo);
 
     $sql = "SELECT s.id_sesion, s.id_asignacion_docente, s.fecha_hora_inicio, s.fecha_hora_fin, s.estado,
                    DATE(s.fecha_hora_inicio) AS fecha_emision,
@@ -148,7 +208,8 @@ function obtenerSesionesHistorialDocente(
                    p.id_periodo, p.nombre AS nombre_periodo, p.fecha_inicio AS periodo_inicio, p.fecha_fin AS periodo_fin,
                    ad.dias_semana, ad.hora_inicio AS horario_inicio, ad.hora_fin AS horario_fin,
                    (SELECT COUNT(*) FROM asignaciones_alumno aa 
-                     WHERE aa.id_grupo = ad.id_grupo AND aa.id_periodo = ad.id_periodo AND aa.fecha_fin IS NULL) AS total_alumnos_grupo,
+                     WHERE aa.id_grupo = ad.id_grupo AND aa.id_periodo = ad.id_periodo
+                       AND (aa.fecha_fin IS NULL OR aa.fecha_fin >= DATE(s.fecha_hora_inicio))) AS total_alumnos_grupo,
                    COUNT(a.id_asistencia) AS total_registros,
                    SUM(CASE WHEN a.estado_asistencia = 'Asistencia' THEN 1 ELSE 0 END) AS total_asistencias,
                    SUM(CASE WHEN a.estado_asistencia = 'Retardo' THEN 1 ELSE 0 END) AS total_retardos,
@@ -199,7 +260,24 @@ function obtenerPeriodosDocenteParaReportes(PDO $pdo, string $numeroDocente): ar
     $sql = "SELECT DISTINCT p.id_periodo, p.nombre, p.nombre AS nombre_periodo, p.fecha_inicio, p.fecha_fin, p.estado
               FROM periodos_escolares p
               INNER JOIN asignaciones_docente ad ON ad.id_periodo = p.id_periodo
-             WHERE ad.numero_docente = :docente AND ad.estado = 'Activa'
+             WHERE ad.numero_docente = :docente
+             ORDER BY p.fecha_inicio DESC";
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute([':docente' => $numeroDocente]);
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
+/**
+ * Obtiene los periodos escolares activos donde el docente tiene grupos asignados.
+ */
+function obtenerPeriodosDocenteParaReportesActivo(PDO $pdo, string $numeroDocente): array
+{
+    $sql = "SELECT DISTINCT p.id_periodo, p.nombre, p.nombre AS nombre_periodo, p.fecha_inicio, p.fecha_fin, p.estado
+              FROM periodos_escolares p
+              INNER JOIN asignaciones_docente ad ON ad.id_periodo = p.id_periodo
+             WHERE ad.numero_docente = :docente
+               AND p.estado = 'Activo'
+               AND ad.estado = 'Activa'
              ORDER BY p.fecha_inicio DESC";
     $stmt = $pdo->prepare($sql);
     $stmt->execute([':docente' => $numeroDocente]);
@@ -209,19 +287,22 @@ function obtenerPeriodosDocenteParaReportes(PDO $pdo, string $numeroDocente): ar
 /**
  * Obtiene los grupos del docente para un periodo específico.
  */
-function obtenerGruposDocenteParaReportes(PDO $pdo, string $numeroDocente, int $idPeriodo = 0): array
+function obtenerGruposDocenteParaReportes(PDO $pdo, string $numeroDocente, int $idPeriodo = 0, bool $soloActivos = false): array
 {
     $sql = "SELECT DISTINCT g.id_grupo, g.nombre_grupo, n.nombre_level, p.id_periodo, p.nombre AS nombre_periodo
               FROM grupos g
               INNER JOIN niveles n ON n.id_nivel = g.id_nivel
               INNER JOIN asignaciones_docente ad ON ad.id_grupo = g.id_grupo
               INNER JOIN periodos_escolares p ON p.id_periodo = ad.id_periodo
-             WHERE ad.numero_docente = :docente AND ad.estado = 'Activa'";
+             WHERE ad.numero_docente = :docente";
     $params = [':docente' => $numeroDocente];
 
     if ($idPeriodo > 0) {
         $sql .= " AND ad.id_periodo = :periodo";
         $params[':periodo'] = $idPeriodo;
+    }
+    if ($soloActivos) {
+        $sql .= " AND p.estado = 'Activo' AND ad.estado = 'Activa' AND g.estado = 'Activo'";
     }
 
     $sql .= " ORDER BY n.nombre_level ASC, g.nombre_grupo ASC";
@@ -232,6 +313,12 @@ function obtenerGruposDocenteParaReportes(PDO $pdo, string $numeroDocente, int $
 
 /**
  * Obtiene el total de clases finalizadas impartidas a un grupo por el docente.
+ *
+ * @param PDO $pdo
+ * @param string $numeroDocente
+ * @param int $idGrupo
+ * @param int $idPeriodo
+ * @return int
  */
 function obtenerTotalClasesGrupo(PDO $pdo, string $numeroDocente, int $idGrupo, int $idPeriodo): int
 {
@@ -249,6 +336,12 @@ function obtenerTotalClasesGrupo(PDO $pdo, string $numeroDocente, int $idGrupo, 
 
 /**
  * Obtiene el concentrado de alumnos, asistencias, incidencias y notas para un grupo y periodo.
+ *
+ * @param PDO $pdo
+ * @param string $numeroDocente
+ * @param int $idGrupo
+ * @param int $idPeriodo
+ * @return array<int, array<string, mixed>>
  */
 function obtenerReporteAcademicoAlumnos(PDO $pdo, string $numeroDocente, int $idGrupo, int $idPeriodo): array
 {
@@ -337,6 +430,10 @@ function obtenerReporteAcademicoAlumnos(PDO $pdo, string $numeroDocente, int $id
 
 /**
  * Calcula las métricas globales para la cabecera del reporte académico.
+ *
+ * @param array<int, array<string, mixed>> $alumnosReporte
+ * @param int $totalSesiones
+ * @return array{total_sesiones: int, total_alumnos: int, promedio_grupal: float, alumnos_regulares: int, alumnos_en_riesgo: int, alumnos_criticos: int}
  */
 function calcularMetricasReporteAcademico(array $alumnosReporte, int $totalSesiones): array
 {

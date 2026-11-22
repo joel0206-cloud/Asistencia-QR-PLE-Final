@@ -1143,7 +1143,7 @@ html[data-theme="oscuro"] .teacher-horario-horas {
 .teacher-profile-data div { padding: 0.85rem; border: 1px solid var(--border-color); border-radius: 10px; }
 .teacher-profile-data dt { color: var(--text-muted); font-size: 0.78rem; font-weight: 700; }
 .teacher-profile-data dd { margin: 0.35rem 0 0; color: var(--text-main); font-weight: 600; overflow-wrap: anywhere; }
-.paginacion-tabla { display: flex; justify-content: center; align-items: center; gap: 0.75rem; padding-top: 1rem; color: var(--text-muted); font-size: 0.85rem; }
+.paginacion-tabla { display: flex; justify-content: center; align-items: center; gap: 0.35rem; padding: 0; background: transparent !important; border: none !important; box-shadow: none !important; }
 .pag-btn { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.45rem 0.7rem; border: 1px solid var(--border-color); border-radius: 8px; color: var(--primary); background: var(--bg-card); text-decoration: none; font-weight: 700; }
 .pag-btn.disabled { opacity: 0.5; }
 
@@ -1163,36 +1163,74 @@ html[data-theme="oscuro"] .teacher-horario-horas {
    Tarjeta Hero Unificada Institucional + Bienvenida (Laptop y Computadora)
    ========================================================================== */
 .teacher-hero-unified-card {
+  position: relative;
   background: var(--bg-card);
   border: 1px solid var(--border-color);
   border-radius: 18px;
-  padding: 1.25rem 1.85rem;
+  padding: 1.5rem 2rem;
   box-shadow: var(--shadow-sm);
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 2rem;
+  min-height: 120px;
   transition: var(--transition);
 }
 
+/* Capa de fondo con la imagen del edificio enfocada en el letrero */
+.teacher-hero-bg-image {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 70%;
+  background-position: right 30% top 32%;
+  background-size: cover;
+  background-repeat: no-repeat;
+  filter: saturate(1.12) contrast(1.04);
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Efecto duotono verde y degradado suave para preservar legibilidad institucional */
+.teacher-hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    #ffffff 0%,
+    #ffffff 32%,
+    rgba(255, 255, 255, 0.94) 44%,
+    rgba(236, 253, 245, 0.55) 62%,
+    rgba(209, 250, 229, 0.18) 80%,
+    rgba(16, 185, 129, 0.05) 100%
+  );
+  z-index: 2;
+  pointer-events: none;
+}
+
 .teacher-hero-brand {
+  position: relative;
+  z-index: 3;
   display: flex;
   align-items: center;
-  gap: 1.15rem;
+  gap: 1.25rem;
   flex: 1 1 auto;
   min-width: 0;
   transition: var(--transition);
 }
 
 .teacher-hero-brand .brand-crest {
-  width: 58px;
-  height: 58px;
+  width: 62px;
+  height: 62px;
   border-radius: 14px;
   display: flex;
   align-items: center;
   justify-content: center;
   background: transparent;
   flex-shrink: 0;
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.08));
   transition: var(--transition);
 }
 
@@ -1205,24 +1243,28 @@ html[data-theme="oscuro"] .teacher-horario-horas {
 .teacher-hero-brand .brand-headings {
   min-width: 0;
   flex: 1 1 auto;
+  max-width: 620px;
 }
 
 .teacher-hero-brand .brand-headings h2 {
-  font-size: 1.15rem;
+  font-size: 1.35rem;
   font-weight: 800;
-  color: var(--primary);
+  color: #ffffff;
   letter-spacing: -0.01em;
   line-height: 1.25;
   margin: 0;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
   transition: var(--transition);
 }
 
 .teacher-hero-brand .brand-tagline {
   margin: 0.25rem 0 0;
-  font-size: 0.88rem;
-  font-style: italic;
-  color: var(--text-muted);
-  font-weight: 500;
+  font-size: 0.95rem;
+  font-style: normal;
+  color: #ffffff;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
   transition: var(--transition);
 }
 
@@ -1821,3 +1863,95 @@ html[data-theme="oscuro"] .summary-accent-bar.bar-info { background: #60a5fa; }
   box-shadow: 0 6px 16px rgba(8, 122, 61, 0.25);
   transform: translateY(-1px);
 }
+
+/* ==========================================================================
+   Estandarización Global de Paginación para todo el Portal Docente
+   ========================================================================== */
+.paginacion-tabla {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 1.5rem 0 0.5rem;
+  width: 100%;
+}
+
+.paginacion-capsula {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.65rem;
+  background: var(--bg-card, #ffffff);
+  border: 1px solid var(--border-color, rgba(16, 185, 129, 0.2));
+  border-radius: 9999px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.paginacion-tabla .pag-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 0.65rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-color, #1e293b);
+  border-radius: 9999px;
+  text-decoration: none;
+  transition: all 0.2s ease;
+  background: transparent;
+  border: 1px solid transparent;
+}
+
+.paginacion-tabla a.pag-btn:hover {
+  background: rgba(16, 185, 129, 0.12) !important;
+  color: #10b981 !important;
+  border-color: rgba(16, 185, 129, 0.3) !important;
+  transform: translateY(-1px);
+}
+
+.paginacion-tabla .pag-btn.activo {
+  background: #10b981 !important;
+  color: #ffffff !important;
+  border-color: #10b981 !important;
+  font-weight: 700;
+  box-shadow: 0 3px 10px rgba(16, 185, 129, 0.35) !important;
+  cursor: default;
+}
+
+.paginacion-tabla .pag-btn.disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  pointer-events: none;
+  color: var(--text-muted, #94a3b8) !important;
+}
+
+.paginacion-tabla .pag-elipsis {
+  padding: 0 0.4rem;
+  color: var(--text-muted, #94a3b8);
+  font-weight: 700;
+}
+
+html[data-theme="oscuro"] .paginacion-capsula {
+  background: #0f172a !important;
+  border-color: #1e293b !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25) !important;
+}
+
+html[data-theme="oscuro"] .paginacion-tabla .pag-btn {
+  color: #94a3b8 !important;
+}
+
+html[data-theme="oscuro"] .paginacion-tabla a.pag-btn:hover {
+  background: rgba(16, 185, 129, 0.15) !important;
+  color: #34d399 !important;
+  border-color: rgba(52, 211, 153, 0.35) !important;
+}
+
+html[data-theme="oscuro"] .paginacion-tabla .pag-btn.activo {
+  background: #10b981 !important;
+  color: #ffffff !important;
+  border-color: #10b981 !important;
+  box-shadow: 0 3px 12px rgba(16, 185, 129, 0.4) !important;
+}
+

@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../includes/auth_coordinador.php';
 require_once __DIR__ . '/../../includes/notificaciones.php';
+require_once __DIR__ . '/../../includes/paginacion.php';
 require_once __DIR__ . '/../../config/conexion.php';
 
 require_once __DIR__ . '/ConsultasHistorial.php';
@@ -31,6 +32,8 @@ if (!in_array($tab, ['docentes', 'alumnos'], true)) {
 $busqueda = trim((string) ($_GET['busqueda'] ?? ''));
 $filtroNivel = trim((string) ($_GET['nivel'] ?? ''));
 $filtroCarrera = trim((string) ($_GET['carrera'] ?? ''));
+$filtroGrupo = trim((string) ($_GET['grupo'] ?? ''));
+$pagina = max(1, (int) ($_GET['pagina'] ?? 1));
 
 // Exportaciones XLSX, PDF y CSV
 if (isset($_GET['exportar'])) {
@@ -38,25 +41,32 @@ if (isset($_GET['exportar'])) {
 
     if ($tipoExp === 'xlsx') {
         if ($tab === 'docentes') {
-            exportarDocentesHistorialXlsx($pdo, $idPeriodo, $busqueda, $filtroNivel, $resumen['nombre']);
+            exportarDocentesHistorialXlsx($pdo, $idPeriodo, $busqueda, $filtroNivel, $resumen['nombre'], $filtroGrupo);
         } else {
-            exportarAlumnosHistorialXlsx($pdo, $idPeriodo, $busqueda, $filtroNivel, $filtroCarrera, $resumen['nombre']);
+            exportarAlumnosHistorialXlsx($pdo, $idPeriodo, $busqueda, $filtroNivel, $filtroCarrera, $resumen['nombre'], $filtroGrupo);
         }
     } elseif ($tipoExp === 'csv') {
         if ($tab === 'docentes') {
-            exportarDocentesHistorialCsv($pdo, $idPeriodo, $busqueda, $filtroNivel, $resumen['nombre']);
+            exportarDocentesHistorialCsv($pdo, $idPeriodo, $busqueda, $filtroNivel, $resumen['nombre'], $filtroGrupo);
         } else {
-            exportarAlumnosHistorialCsv($pdo, $idPeriodo, $busqueda, $filtroNivel, $filtroCarrera, $resumen['nombre']);
+            exportarAlumnosHistorialCsv($pdo, $idPeriodo, $busqueda, $filtroNivel, $filtroCarrera, $resumen['nombre'], $filtroGrupo);
         }
     }
 }
 
-// Cargar datos según pestaña
+// Cargar datos según pestaña con paginación estándar de 5 registros
 if ($tab === 'docentes') {
-    $registros = obtenerDocentesPeriodoHistorial($pdo, $idPeriodo, $busqueda, $filtroNivel);
+    $totalRegistros = contarDocentesPeriodoHistorial($pdo, $idPeriodo, $busqueda, $filtroNivel, $filtroGrupo);
+    $paginacion = calcularParametrosPaginacion($totalRegistros, $pagina, 5);
+    $registros = obtenerDocentesPeriodoHistorial($pdo, $idPeriodo, $busqueda, $filtroNivel, $filtroGrupo, $paginacion['por_pagina'], $paginacion['desplazamiento']);
 } else {
-    $registros = obtenerAlumnosPeriodoHistorial($pdo, $idPeriodo, $busqueda, $filtroNivel, $filtroCarrera);
+    $totalRegistros = contarAlumnosPeriodoHistorial($pdo, $idPeriodo, $busqueda, $filtroNivel, $filtroCarrera, $filtroGrupo);
+    $paginacion = calcularParametrosPaginacion($totalRegistros, $pagina, 5);
+    $registros = obtenerAlumnosPeriodoHistorial($pdo, $idPeriodo, $busqueda, $filtroNivel, $filtroCarrera, $filtroGrupo, $paginacion['por_pagina'], $paginacion['desplazamiento']);
 }
+
+// Grupos disponibles en el periodo para el selector de filtros
+$gruposDisponibles = obtenerGruposPeriodoHistorial($pdo, $idPeriodo);
 
 // Niveles para filtro
 $stmtNiveles = $pdo->query("SELECT nombre_level FROM niveles ORDER BY id_nivel ASC");
@@ -92,7 +102,7 @@ $tituloPagina = 'Detalle de Historial: ' . $resumen['nombre'] . ' | ASISTENCIA Q
   </script>
 
   <!-- Estilos Globales Oficiales del Panel y Módulo -->
-  <link rel="stylesheet" href="../../assets/css/coordinador/global/panel_coordinador.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/global/panel_coordinador.css') ?>">
+  <link rel="stylesheet" href="../../assets/css/coordinador/panel_coordinador.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/panel_coordinador.css') ?>">
   <link rel="stylesheet" href="../../assets/css/compartido/menu.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/menu.css') ?>">
   <link rel="stylesheet" href="../../assets/css/compartido/validaciones.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/validaciones.css') ?>">
   <link rel="stylesheet" href="../../assets/css/coordinador/periodos.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/periodos.css') ?>">
@@ -113,7 +123,7 @@ $tituloPagina = 'Detalle de Historial: ' . $resumen['nombre'] . ' | ASISTENCIA Q
       font-size: 0.9rem;
       font-weight: 500;
       text-decoration: none;
-      color: var(--text-secondary, #6b7280);
+      color: var(--text-muted, #865d86);
       background: transparent;
       transition: all 0.2s ease;
       display: inline-flex;
@@ -125,8 +135,8 @@ $tituloPagina = 'Detalle de Historial: ' . $resumen['nombre'] . ' | ASISTENCIA Q
       background: var(--color-primary, #db2777);
     }
     .historial-tab-btn:hover:not(.active) {
-      background: var(--bg-card-hover, rgba(0,0,0,0.05));
-      color: var(--text-primary, #111827);
+      background: var(--bg-hover, rgba(255, 255, 255, 0.06));
+      color: var(--text-main, #27102a);
     }
     .badge-nivel {
       display: inline-block;
@@ -135,7 +145,51 @@ $tituloPagina = 'Detalle de Historial: ' . $resumen['nombre'] . ' | ASISTENCIA Q
       font-weight: 600;
       font-size: 0.78rem;
       background: var(--bg-hover, #f3f4f6);
-      color: var(--text-primary, #374151);
+      color: var(--text-main, #374151);
+    }
+    .badge-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      height: 26px;
+      padding: 0 0.5rem;
+      border-radius: 99px;
+      background: rgba(219, 39, 119, 0.12);
+      color: var(--color-primary, #db2777);
+      font-weight: 700;
+      font-size: 0.82rem;
+    }
+    .badge-asistencia {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 99px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+    .badge-asistencia.asist-optima {
+      background: rgba(16, 185, 129, 0.14);
+      color: #10b981;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+    .badge-asistencia.asist-regular {
+      background: rgba(245, 158, 11, 0.14);
+      color: #f59e0b;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+    .badge-asistencia.asist-critica {
+      background: rgba(239, 68, 68, 0.14);
+      color: #ef4444;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+    html[data-theme="oscuro"] .badge-nivel {
+      background: rgba(255, 255, 255, 0.06);
+      color: #e2e8f0;
     }
   </style>
 </head>
@@ -213,8 +267,8 @@ $tituloPagina = 'Detalle de Historial: ' . $resumen['nombre'] . ' | ASISTENCIA Q
 
         <div class="module-header-action" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
           <div>
-            <h2 style="font-size: 1.25rem; font-weight: 700; margin: 0; color: var(--text-primary, #111827);"><?= htmlspecialchars($resumen['nombre'], ENT_QUOTES, 'UTF-8') ?></h2>
-            <p style="font-size: 0.88rem; color: var(--text-secondary, #6b7280); margin: 0.2rem 0 0 0;">
+            <h2 class="historial-detalle-titulo" style="font-size: 1.25rem; font-weight: 700; margin: 0; color: var(--text-main);"><?= htmlspecialchars($resumen['nombre'], ENT_QUOTES, 'UTF-8') ?></h2>
+            <p class="historial-detalle-subtitulo" style="font-size: 0.88rem; color: var(--text-muted); margin: 0.2rem 0 0 0;">
               Vigencia del ciclo: <?= htmlspecialchars(date('d/m/Y', strtotime($resumen['fecha_inicio'])), ENT_QUOTES, 'UTF-8') ?> al <?= htmlspecialchars(date('d/m/Y', strtotime($resumen['fecha_fin'])), ENT_QUOTES, 'UTF-8') ?> • Estado: <strong>Archivado</strong>
             </p>
           </div>
@@ -330,6 +384,17 @@ $tituloPagina = 'Detalle de Historial: ' . $resumen['nombre'] . ' | ASISTENCIA Q
               </select>
               <?php endif; ?>
 
+              <?php if (!empty($gruposDisponibles)): ?>
+              <select name="grupo" class="filter-select" onchange="this.form.submit()">
+                <option value="">Todos los grupos</option>
+                <?php foreach ($gruposDisponibles as $grp): ?>
+                  <option value="<?= htmlspecialchars($grp['nombre_grupo'], ENT_QUOTES, 'UTF-8') ?>" <?= $filtroGrupo === $grp['nombre_grupo'] ? 'selected' : '' ?>>
+                    <?= htmlspecialchars($grp['nombre_grupo'], ENT_QUOTES, 'UTF-8') ?>
+                  </option>
+                <?php endforeach; ?>
+              </select>
+              <?php endif; ?>
+
               <?php if ($tab === 'alumnos' && !empty($carrerasDisponibles)): ?>
               <select name="carrera" class="filter-select" onchange="this.form.submit()">
                 <option value="">Todas las carreras</option>
@@ -339,7 +404,7 @@ $tituloPagina = 'Detalle de Historial: ' . $resumen['nombre'] . ' | ASISTENCIA Q
               </select>
               <?php endif; ?>
 
-              <?php if ($busqueda !== '' || $filtroNivel !== '' || $filtroCarrera !== ''): ?>
+              <?php if ($busqueda !== '' || $filtroNivel !== '' || $filtroCarrera !== '' || $filtroGrupo !== ''): ?>
               <a href="Detalle.php?id=<?= $idPeriodo ?>&tab=<?= $tab ?>" class="btn-filter-reset" title="Restablecer filtros">
                 Limpiar
               </a>
@@ -348,7 +413,7 @@ $tituloPagina = 'Detalle de Historial: ' . $resumen['nombre'] . ' | ASISTENCIA Q
 
             <div class="toolbar-actions">
               <span class="export-label">Exportar:</span>
-              <a href="Detalle.php?id=<?= $idPeriodo ?>&tab=<?= $tab ?>&exportar=xlsx&busqueda=<?= urlencode($busqueda) ?>&nivel=<?= urlencode($filtroNivel) ?>&carrera=<?= urlencode($filtroCarrera) ?>" 
+              <a href="Detalle.php?id=<?= $idPeriodo ?>&tab=<?= $tab ?>&exportar=xlsx&busqueda=<?= urlencode($busqueda) ?>&nivel=<?= urlencode($filtroNivel) ?>&carrera=<?= urlencode($filtroCarrera) ?>&grupo=<?= urlencode($filtroGrupo) ?>" 
                 class="btn-export excel" title="Exportar pestaña actual a Excel (.xlsx)">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
@@ -360,7 +425,7 @@ $tituloPagina = 'Detalle de Historial: ' . $resumen['nombre'] . ' | ASISTENCIA Q
                 <span>Excel</span>
               </a>
 
-              <a href="Detalle.php?id=<?= $idPeriodo ?>&tab=<?= $tab ?>&exportar=csv&busqueda=<?= urlencode($busqueda) ?>&nivel=<?= urlencode($filtroNivel) ?>&carrera=<?= urlencode($filtroCarrera) ?>" 
+              <a href="Detalle.php?id=<?= $idPeriodo ?>&tab=<?= $tab ?>&exportar=csv&busqueda=<?= urlencode($busqueda) ?>&nivel=<?= urlencode($filtroNivel) ?>&carrera=<?= urlencode($filtroCarrera) ?>&grupo=<?= urlencode($filtroGrupo) ?>" 
                 class="btn-export csv" title="Exportar pestaña actual a CSV (.csv)">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
@@ -386,13 +451,14 @@ $tituloPagina = 'Detalle de Historial: ' . $resumen['nombre'] . ' | ASISTENCIA Q
                     <th>No. Identificador</th>
                     <th>Correo Institucional</th>
                     <th style="text-align: center;">Alumnos</th>
+                    <th style="text-align: center;">Sesiones</th>
                     <th>Estado al Cierre</th>
                   </tr>
                 </thead>
                 <tbody>
                   <?php if (empty($registros)): ?>
                     <tr>
-                      <td colspan="8" style="text-align: center; padding: 3rem 1.5rem;">
+                      <td colspan="9" style="text-align: center; padding: 3rem 1.5rem;">
                         <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; margin: 0 auto; max-width: 480px;">
                           <div style="width: 52px; height: 52px; border-radius: 50%; background: rgba(219, 39, 119, 0.15); color: var(--color-primary, #db2777); display: flex; align-items: center; justify-content: center; margin-bottom: 0.85rem;">
                             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -402,12 +468,12 @@ $tituloPagina = 'Detalle de Historial: ' . $resumen['nombre'] . ' | ASISTENCIA Q
                             </svg>
                           </div>
                           <h3 style="font-size: 1.15rem; font-weight: 700; color: var(--text-main, #ffffff); margin: 0 0 0.4rem 0;">Sin docentes ni grupos registrados</h3>
-                          <p style="font-size: 0.92rem; color: var(--text-muted, #9ca3af); line-height: 1.5; margin: 0;">No se encontraron docentes ni grupos asignados en este periodo histórico.</p>
+                          <p style="font-size: 0.92rem; color: var(--text-muted, #9ca3af); line-height: 1.5; margin: 0;">No se encontraron docentes ni grupos asignados con los filtros seleccionados.</p>
                         </div>
                       </td>
                     </tr>
                   <?php else: ?>
-                    <?php $i = 1; foreach ($registros as $r): ?>
+                    <?php $i = $paginacion['desplazamiento'] + 1; foreach ($registros as $r): ?>
                       <tr>
                         <td class="cell-numero"><?= $i++ ?></td>
                         <td><span class="badge-nivel"><?= htmlspecialchars($r['nombre_nivel'] ?? 'Sin nivel', ENT_QUOTES, 'UTF-8') ?></span></td>
@@ -416,6 +482,9 @@ $tituloPagina = 'Detalle de Historial: ' . $resumen['nombre'] . ' | ASISTENCIA Q
                         <td><code><?= htmlspecialchars($r['numero_identificador'], ENT_QUOTES, 'UTF-8') ?></code></td>
                         <td><?= htmlspecialchars($r['docente_correo'], ENT_QUOTES, 'UTF-8') ?></td>
                         <td style="text-align: center;"><span class="badge-count"><?= (int) $r['alumnos_inscritos'] ?></span></td>
+                        <td style="text-align: center;">
+                          <span class="badge-count" title="Total de sesiones finalizadas en este grupo"><?= (int) ($r['total_sesiones'] ?? 0) ?></span>
+                        </td>
                         <td>
                           <span class="status-badge status-badge-inactive">
                             <span class="status-dot"></span>
@@ -439,13 +508,15 @@ $tituloPagina = 'Detalle de Historial: ' . $resumen['nombre'] . ' | ASISTENCIA Q
                     <th>Nivel Inglés</th>
                     <th>Grupo Inglés</th>
                     <th>Docente</th>
+                    <th style="text-align: center;">Sesiones Grupo</th>
+                    <th style="text-align: center;">Asistencias</th>
                     <th>Vigencia Inscripción</th>
                   </tr>
                 </thead>
                 <tbody>
                   <?php if (empty($registros)): ?>
                     <tr>
-                      <td colspan="9" style="text-align: center; padding: 3rem 1.5rem;">
+                      <td colspan="11" style="text-align: center; padding: 3rem 1.5rem;">
                         <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; margin: 0 auto; max-width: 480px;">
                           <div style="width: 52px; height: 52px; border-radius: 50%; background: rgba(219, 39, 119, 0.15); color: var(--color-primary, #db2777); display: flex; align-items: center; justify-content: center; margin-bottom: 0.85rem;">
                             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -455,12 +526,12 @@ $tituloPagina = 'Detalle de Historial: ' . $resumen['nombre'] . ' | ASISTENCIA Q
                             </svg>
                           </div>
                           <h3 style="font-size: 1.15rem; font-weight: 700; color: var(--text-main, #ffffff); margin: 0 0 0.4rem 0;">Sin alumnos inscritos</h3>
-                          <p style="font-size: 0.92rem; color: var(--text-muted, #9ca3af); line-height: 1.5; margin: 0;">No se encontraron inscripciones de alumnos en este periodo escolar.</p>
+                          <p style="font-size: 0.92rem; color: var(--text-muted, #9ca3af); line-height: 1.5; margin: 0;">No se encontraron inscripciones de alumnos con los filtros seleccionados.</p>
                         </div>
                       </td>
                     </tr>
                   <?php else: ?>
-                    <?php $i = 1; foreach ($registros as $r): ?>
+                    <?php $i = $paginacion['desplazamiento'] + 1; foreach ($registros as $r): ?>
                       <tr>
                         <td class="cell-numero"><?= $i++ ?></td>
                         <td><code><?= htmlspecialchars($r['matricula'], ENT_QUOTES, 'UTF-8') ?></code></td>
@@ -468,8 +539,24 @@ $tituloPagina = 'Detalle de Historial: ' . $resumen['nombre'] . ' | ASISTENCIA Q
                         <td><?= htmlspecialchars($r['nombre_carrera'], ENT_QUOTES, 'UTF-8') ?></td>
                         <td><?= (int) $r['semestre_actual'] ?>° "<?= htmlspecialchars($r['grupo_academico'], ENT_QUOTES, 'UTF-8') ?>"</td>
                         <td><span class="badge-nivel"><?= htmlspecialchars($r['nombre_nivel'] ?? 'Sin nivel', ENT_QUOTES, 'UTF-8') ?></span></td>
-                        <td><?= htmlspecialchars($r['nombre_grupo'], ENT_QUOTES, 'UTF-8') ?></td>
+                        <td><strong><?= htmlspecialchars($r['nombre_grupo'], ENT_QUOTES, 'UTF-8') ?></strong></td>
                         <td><?= htmlspecialchars($r['docente_grupo'] ?? 'Sin asignar', ENT_QUOTES, 'UTF-8') ?></td>
+                        <td style="text-align: center;">
+                          <span class="badge-count" title="Total de sesiones impartidas a este grupo de inglés"><?= (int) $r['total_sesiones_grupo'] ?></span>
+                        </td>
+                        <td style="text-align: center;">
+                          <?php
+                          $totalSes = (int) $r['total_sesiones_grupo'];
+                          $asist = (int) $r['total_asistencias_alumno'];
+                          $faltas = (int) $r['total_faltas_alumno'];
+                          $ret = (int) ($r['total_retardos_alumno'] ?? 0);
+                          $pct = $totalSes > 0 ? round(($asist / $totalSes) * 100) : 0;
+                          $badgeClase = $pct >= 80 ? 'asist-optima' : ($pct >= 70 ? 'asist-regular' : 'asist-critica');
+                          ?>
+                          <span class="badge-asistencia <?= $badgeClase ?>" title="<?= $asist ?> asistencias, <?= $faltas ?> faltas, <?= $ret ?> retardos de <?= $totalSes ?> sesiones del grupo">
+                            <?= $asist ?> / <?= $totalSes ?> (<?= $pct ?>%)
+                          </span>
+                        </td>
                         <td>
                           <?= htmlspecialchars(date('d/m/Y', strtotime($r['fecha_inicio'])), ENT_QUOTES, 'UTF-8') ?> — 
                           <?= $r['fecha_fin'] ? htmlspecialchars(date('d/m/Y', strtotime($r['fecha_fin'])), ENT_QUOTES, 'UTF-8') : 'Finalizada' ?>
@@ -481,6 +568,22 @@ $tituloPagina = 'Detalle de Historial: ' . $resumen['nombre'] . ' | ASISTENCIA Q
               </table>
             <?php endif; ?>
           </div>
+
+          <!-- Pie de Tabla con Paginador Institucional Condicional -->
+          <div class="table-footer">
+            <div class="table-footer-info">
+              Mostrando <?= count($registros) ?> de <?= $totalRegistros ?> <?= $tab === 'docentes' ? 'asignaciones docentes' : 'alumnos inscritos' ?>
+            </div>
+            <?= renderizarPaginacion($paginacion['pagina_actual'], $paginacion['total_paginas'], [
+                'id'       => $idPeriodo,
+                'tab'      => $tab,
+                'busqueda' => $busqueda,
+                'nivel'    => $filtroNivel,
+                'carrera'  => $filtroCarrera,
+                'grupo'    => $filtroGrupo
+            ]) ?>
+            <span>ASISTENCIA QR &bull; Programa de Inglés</span>
+          </div>
         </div>
 
       </div>
@@ -488,6 +591,6 @@ $tituloPagina = 'Detalle de Historial: ' . $resumen['nombre'] . ' | ASISTENCIA Q
   </div>
 
   <!-- Scripts Oficiales del Coordinador -->
-  <script src="../../assets/js/coordinador/global/panel_coordinador.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/global/panel_coordinador.js') ?>"></script>
+  <script src="../../assets/js/coordinador/panel_coordinador.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/panel_coordinador.js') ?>"></script>
 </body>
 </html>

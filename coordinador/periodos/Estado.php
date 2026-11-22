@@ -89,7 +89,7 @@ $filtroEstado = $filtroEstado ?? '';
         </div>
 
         <div class="confirmar-detalle-box" style="margin-top: 0.85rem; background: #fef2f2; border: 1px solid #fee2e2; color: #991b1b; padding: 0.75rem 0.9rem; border-radius: 6px; font-size: 0.86rem; line-height: 1.4;">
-          <strong>Nota institucional:</strong> Esta acción es definitiva. Al terminar el periodo, las asignaciones docentes se desactivan y las inscripciones de alumnos se dan por concluidas, archivando el ciclo en el Historial para su consulta permanente.
+          <strong>Nota institucional:</strong> Esta acción es definitiva. Al terminar el periodo, los alumnos inscritos quedan liberados para inscribirse a nuevos niveles/grupos en el siguiente ciclo, los grupos y asignaciones concluyen y todo el registro se archiva en el <strong>Historial</strong> para su consulta permanente.
         </div>
       </div>
 

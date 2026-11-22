@@ -33,20 +33,16 @@ function contarAsignaciones(
     $params = [];
 
     if ($busqueda !== '') {
-        $sql .= ' AND (p.nombre LIKE :busqueda 
-                   OR n.nombre_level LIKE :busqueda 
-                   OR g.nombre_grupo LIKE :busqueda 
-                   OR u.nombre LIKE :busqueda 
-                   OR u.apellido_paterno LIKE :busqueda 
-                   OR u.apellido_materno LIKE :busqueda 
-                   OR u.correo_institucional LIKE :busqueda 
-                   OR ad.numero_docente LIKE :busqueda)';
+        $sql .= " AND CONCAT_WS(' ', p.nombre, n.nombre_level, g.nombre_grupo, u.nombre, u.apellido_paterno, u.apellido_materno, u.correo_institucional, ad.numero_docente) LIKE :busqueda";
         $params[':busqueda'] = '%' . $busqueda . '%';
     }
 
     if (ctype_digit($periodo) && (int) $periodo > 0) {
         $sql .= ' AND ad.id_periodo = :periodo';
         $params[':periodo'] = (int) $periodo;
+    } else {
+        // En el panel operativo solo se muestran asignaciones del periodo escolar activo
+        $sql .= " AND p.estado = 'Activo'";
     }
 
     if (ctype_digit($nivel) && (int) $nivel > 0) {
@@ -105,20 +101,16 @@ function obtenerAsignaciones(
     $params = [];
 
     if ($busqueda !== '') {
-        $sql .= ' AND (p.nombre LIKE :busqueda 
-                   OR n.nombre_level LIKE :busqueda 
-                   OR g.nombre_grupo LIKE :busqueda 
-                   OR u.nombre LIKE :busqueda 
-                   OR u.apellido_paterno LIKE :busqueda 
-                   OR u.apellido_materno LIKE :busqueda 
-                   OR u.correo_institucional LIKE :busqueda 
-                   OR ad.numero_docente LIKE :busqueda)';
+        $sql .= " AND CONCAT_WS(' ', p.nombre, n.nombre_level, g.nombre_grupo, u.nombre, u.apellido_paterno, u.apellido_materno, u.correo_institucional, ad.numero_docente) LIKE :busqueda";
         $params[':busqueda'] = '%' . $busqueda . '%';
     }
 
     if (ctype_digit($periodo) && (int) $periodo > 0) {
         $sql .= ' AND ad.id_periodo = :periodo';
         $params[':periodo'] = (int) $periodo;
+    } else {
+        // En el panel operativo solo se muestran asignaciones del periodo escolar activo
+        $sql .= " AND p.estado = 'Activo'";
     }
 
     if (ctype_digit($nivel) && (int) $nivel > 0) {
@@ -309,12 +301,19 @@ function obtenerDetalleAlumnosAsignacion(PDO $pdo, int $idAsignacion): array
 function obtenerEstadisticasAsignaciones(PDO $pdo): array
 {
     $row = $pdo->query("SELECT COUNT(*) AS total, 
-                               SUM(estado = 'Activa') AS activas,
-                               SUM(estado = 'Inactiva') AS inactivas,
-                               COUNT(DISTINCT CASE WHEN estado = 'Activa' THEN numero_docente END) AS docentes 
-                          FROM asignaciones_docente")->fetch(PDO::FETCH_ASSOC) ?: [];
+                               SUM(ad.estado = 'Activa') AS activas,
+                               SUM(ad.estado = 'Inactiva') AS inactivas,
+                               COUNT(DISTINCT CASE WHEN ad.estado = 'Activa' THEN ad.numero_docente END) AS docentes 
+                          FROM asignaciones_docente ad
+                          JOIN periodos_escolares p ON p.id_periodo = ad.id_periodo
+                         WHERE p.estado = 'Activo'")->fetch(PDO::FETCH_ASSOC) ?: [];
 
-    $alumnos = (int) $pdo->query('SELECT COUNT(*) FROM asignaciones_alumno WHERE fecha_fin IS NULL')->fetchColumn();
+    $alumnos = (int) $pdo->query("
+        SELECT COUNT(*) 
+          FROM asignaciones_alumno aa
+          JOIN periodos_escolares p ON p.id_periodo = aa.id_periodo
+         WHERE aa.fecha_fin IS NULL AND p.estado = 'Activo'
+    ")->fetchColumn();
 
     return [
         'total'    => (int) ($row['total'] ?? 0),

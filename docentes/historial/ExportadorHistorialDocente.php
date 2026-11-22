@@ -31,7 +31,8 @@ function exportarHistorialDocenteCsv(
     int $grupo = 0,
     string $estado = '',
     string $fechaDesde = '',
-    string $fechaHasta = ''
+    string $fechaHasta = '',
+    ?string $estadoPeriodo = null
 ): void {
     $sesiones = obtenerSesionesHistorialDocente(
         $pdo,
@@ -41,7 +42,10 @@ function exportarHistorialDocenteCsv(
         $grupo,
         $estado,
         $fechaDesde,
-        $fechaHasta
+        $fechaHasta,
+        null,
+        0,
+        $estadoPeriodo
     );
     $nombreArchivo = 'historial_pases_lista_' . date('Y-m-d') . '.csv';
 
@@ -122,7 +126,8 @@ function exportarHistorialDocenteXlsx(
     int $grupo = 0,
     string $estado = '',
     string $fechaDesde = '',
-    string $fechaHasta = ''
+    string $fechaHasta = '',
+    ?string $estadoPeriodo = null
 ): void {
     $sesiones = obtenerSesionesHistorialDocente(
         $pdo,
@@ -132,7 +137,10 @@ function exportarHistorialDocenteXlsx(
         $grupo,
         $estado,
         $fechaDesde,
-        $fechaHasta
+        $fechaHasta,
+        null,
+        0,
+        $estadoPeriodo
     );
     $nombreArchivo = 'historial_pases_lista_' . date('Y-m-d') . '.xlsx';
 
@@ -352,7 +360,8 @@ function exportarHistorialDocentePdf(
     int $grupo = 0,
     string $estado = '',
     string $fechaDesde = '',
-    string $fechaHasta = ''
+    string $fechaHasta = '',
+    ?string $estadoPeriodo = null
 ): void {
     $sesiones = obtenerSesionesHistorialDocente(
         $pdo,
@@ -362,7 +371,10 @@ function exportarHistorialDocentePdf(
         $grupo,
         $estado,
         $fechaDesde,
-        $fechaHasta
+        $fechaHasta,
+        null,
+        0,
+        $estadoPeriodo
     );
     $nombreArchivo = 'historial_pases_lista_' . date('Y-m-d') . '.pdf';
 
@@ -823,18 +835,35 @@ function manejarExportacionesHistorialDocente(PDO $pdo, string $numeroDocente): 
         return;
     }
 
-    // Caso B: Exportación de Historial General de Clases
-    $busqueda = trim((string) ($_GET['busqueda'] ?? ''));
-    $estado = trim((string) ($_GET['estado'] ?? ''));
+    // Caso B: Exportación de Historial de Clases (Ciclo Activo o General)
+    $tabOrigen = trim((string) ($_GET['tab'] ?? ''));
+    if ($tabOrigen === 'general') {
+        $busqueda = trim((string) ($_GET['busqueda_gen'] ?? $_GET['busqueda'] ?? ''));
+        $periodo = (int) ($_GET['periodo_gen'] ?? $_GET['periodo'] ?? 0);
+        $grupo = (int) ($_GET['grupo_gen'] ?? $_GET['grupo'] ?? 0);
+        $estado = trim((string) ($_GET['estado_gen'] ?? $_GET['estado'] ?? ''));
+        $estadoPeriodo = 'Cerrado';
+    } else {
+        $busqueda = trim((string) ($_GET['busqueda'] ?? ''));
+        $periodo = (int) ($_GET['periodo'] ?? 0);
+        $grupo = (int) ($_GET['grupo'] ?? 0);
+        $estado = trim((string) ($_GET['estado'] ?? ''));
+        $estadoPeriodo = ($tabOrigen === 'clases') ? 'Activo' : null;
+    }
+
     $fechaDesde = trim((string) ($_GET['fecha_desde'] ?? ''));
     $fechaHasta = trim((string) ($_GET['fecha_hasta'] ?? ''));
 
+    if (isset($_GET['estado_periodo']) && in_array($_GET['estado_periodo'], ['Activo', 'Cerrado'], true)) {
+        $estadoPeriodo = (string) $_GET['estado_periodo'];
+    }
+
     if ($formato === 'csv') {
-        exportarHistorialDocenteCsv($pdo, $numeroDocente, $busqueda, $periodo, $grupo, $estado, $fechaDesde, $fechaHasta);
+        exportarHistorialDocenteCsv($pdo, $numeroDocente, $busqueda, $periodo, $grupo, $estado, $fechaDesde, $fechaHasta, $estadoPeriodo);
     } elseif ($formato === 'xlsx') {
-        exportarHistorialDocenteXlsx($pdo, $numeroDocente, $busqueda, $periodo, $grupo, $estado, $fechaDesde, $fechaHasta);
+        exportarHistorialDocenteXlsx($pdo, $numeroDocente, $busqueda, $periodo, $grupo, $estado, $fechaDesde, $fechaHasta, $estadoPeriodo);
     } elseif ($formato === 'pdf') {
-        exportarHistorialDocentePdf($pdo, $numeroDocente, $busqueda, $periodo, $grupo, $estado, $fechaDesde, $fechaHasta);
+        exportarHistorialDocentePdf($pdo, $numeroDocente, $busqueda, $periodo, $grupo, $estado, $fechaDesde, $fechaHasta, $estadoPeriodo);
     }
 }
 

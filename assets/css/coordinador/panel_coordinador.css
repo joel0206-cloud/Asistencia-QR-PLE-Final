@@ -406,62 +406,85 @@ body {
   gap: 2rem;
 }
 
-/* Área de Bienvenida (Hero Rosa Armonioso) */
+/* Área de Bienvenida (Hero con Imagen Institucional y Difuminado Duotono) */
 .welcome-card {
-  background: var(--bg-card);
+  position: relative;
+  background: #fdf2f8;
   color: var(--text-main);
   border: 1px solid var(--border-color);
   border-radius: 18px;
-  padding: 1.25rem 1.85rem;
+  padding: 1.5rem 2rem;
   box-shadow: var(--shadow-sm);
-  position: relative;
   overflow: hidden;
   display: flex;
   align-items: center;
-  gap: 1.15rem;
+  gap: 1.25rem;
+  min-height: 120px;
+}
+
+/* Capa de fondo enfocada en el letrero institucional "INSTITUTO TECNOLÓGICO SUPERIOR DE JESÚS CARRANZA" */
+.welcome-bg-image {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 70%;
+  background-position: right 30% top 32%;
+  background-size: cover;
+  background-repeat: no-repeat;
+  filter: saturate(1.12) contrast(1.04);
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Efecto duotono rosa y gradiente de desvanecimiento suave para preservar legibilidad */
+.welcome-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    #fdf2f8 0%,
+    #fdf2f8 30%,
+    rgba(253, 242, 248, 0.94) 42%,
+    rgba(251, 207, 232, 0.55) 60%,
+    rgba(251, 207, 232, 0.18) 78%,
+    rgba(244, 114, 182, 0.05) 100%
+  );
+  z-index: 2;
+  pointer-events: none;
 }
 
 .welcome-logo {
-  width: 64px;
-  height: 64px;
+  width: 72px;
+  height: 72px;
   object-fit: contain;
   flex-shrink: 0;
+  position: relative;
+  z-index: 3;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.1));
 }
 
 .welcome-content {
   position: relative;
-  z-index: 1;
-  max-width: 740px;
-}
-
-.welcome-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  background: rgba(255, 255, 255, 0.18);
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  padding: 0.25rem 0.85rem;
-  border-radius: 20px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  margin-bottom: 0.85rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: #fff;
-  backdrop-filter: blur(4px);
+  z-index: 3;
+  max-width: 620px;
 }
 
 .welcome-content h2 {
-  font-size: 1.35rem;
-  font-weight: 700;
-  margin: 0;
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: #1e1026;
+  margin: 0 0 0.35rem 0;
   line-height: 1.25;
+  letter-spacing: -0.01em;
 }
 
 .welcome-content p {
-  color: #fdf2f8;
-  font-size: 0.95rem;
-  line-height: 1.6;
+  color: #4a2040;
+  font-size: 0.96rem;
+  font-weight: 500;
+  margin: 0;
+  line-height: 1.45;
 }
 
 /* ==========================================================================
@@ -1761,10 +1784,11 @@ html[data-theme="oscuro"] .vqr-floating-tooltip {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 1.25rem;
-  padding: 1.1rem 1.4rem;
-  background: var(--bg-body, #faf5f8);
-  border-top: 1px solid var(--border-color, #fbcfe8);
+  gap: 0.35rem;
+  padding: 0;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
 }
 
 .paginacion-tabla .pag-btn {
@@ -1793,11 +1817,11 @@ html[data-theme="oscuro"] .vqr-floating-tooltip {
 }
 
 .paginacion-tabla .pag-btn:hover:not(.disabled) {
-  border-color: #be185d;
-  color: #be185d;
-  background-color: #fdf2f8;
+  border-color: transparent !important;
+  color: #be185d !important;
+  background-color: transparent !important;
   transform: translateY(-1px);
-  box-shadow: 0 4px 10px rgba(190, 24, 93, 0.18);
+  box-shadow: none !important;
 }
 
 .paginacion-tabla .pag-btn.disabled,

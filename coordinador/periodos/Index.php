@@ -43,7 +43,7 @@ $filtroEstado = 'Activo';
 // 6. Carga de datos para la vista con paginación SQL (solo periodos activos vigentes)
 $pagina = max(1, (int) ($_GET['pagina'] ?? 1));
 $totalPeriodosFiltrados = contarPeriodos($pdo, $busqueda, $filtroEstado);
-$paginacionPer = calcularParametrosPaginacion($totalPeriodosFiltrados, $pagina, 15);
+$paginacionPer = calcularParametrosPaginacion($totalPeriodosFiltrados, $pagina, 5);
 $periodos = obtenerPeriodos($pdo, $busqueda, $filtroEstado, $paginacionPer['por_pagina'], $paginacionPer['desplazamiento']);
 $stats = obtenerEstadisticasPeriodos($pdo);
 
@@ -88,7 +88,7 @@ $queryExportBase = !empty($paramsExport) ? '&' . http_build_query($paramsExport)
   </script>
 
   <!-- Estilos Globales del Panel y Específicos del Módulo Periodos -->
-  <link rel="stylesheet" href="../../assets/css/coordinador/global/panel_coordinador.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/global/panel_coordinador.css') ?>">
+  <link rel="stylesheet" href="../../assets/css/coordinador/panel_coordinador.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/panel_coordinador.css') ?>">
   <link rel="stylesheet" href="../../assets/css/compartido/menu.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/menu.css') ?>">
   <link rel="stylesheet" href="../../assets/css/compartido/validaciones.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/validaciones.css') ?>">
   <link rel="stylesheet" href="../../assets/css/coordinador/periodos.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/periodos.css') ?>">
@@ -267,7 +267,7 @@ $queryExportBase = !empty($paramsExport) ? '&' . http_build_query($paramsExport)
               </div>
 
               <!-- Enlace rápido a Historial para periodos archivados -->
-              <a href="../historial/Index.php" class="btn-filter-reset" style="text-decoration: none; display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.5rem 0.85rem; background: var(--bg-card, #ffffff); border: 1px solid var(--border-color, #e5e7eb); border-radius: 6px; font-size: 0.86rem; color: var(--text-primary, #374151); font-weight: 500;" title="Ver periodos archivados en Historial">
+              <a href="../historial/Index.php" class="btn-filter-reset" style="text-decoration: none; display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.5rem 0.85rem; background: var(--bg-card, #ffffff); border: 1px solid var(--border-color, #e5e7eb); border-radius: 6px; font-size: 0.86rem; color: var(--text-main); font-weight: 500;" title="Ver periodos archivados en Historial">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <circle cx="12" cy="12" r="10"></circle>
                   <polyline points="12 6 12 12 14 14"></polyline>
@@ -409,11 +409,13 @@ $queryExportBase = !empty($paramsExport) ? '&' . http_build_query($paramsExport)
                               data-docentes="<?= (int) ($p['total_docentes'] ?? 0) ?>"
                               data-alumnos="<?= (int) ($p['total_alumnos'] ?? 0) ?>"
                               data-alumnos-activos="<?= (int) ($p['total_alumnos_activos'] ?? 0) ?>"
-                              title="Terminar periodo: <?= htmlspecialchars($p['nombre'], ENT_QUOTES, 'UTF-8') ?>"
+                              data-grupos="<?= (int) ($p['total_grupos'] ?? 0) ?>"
+                              title="Terminar periodo escolar: <?= htmlspecialchars($p['nombre'], ENT_QUOTES, 'UTF-8') ?>"
                               aria-label="Terminar periodo <?= htmlspecialchars($p['nombre'], ENT_QUOTES, 'UTF-8') ?>">
                               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <circle cx="12" cy="12" r="10"></circle>
-                                <rect x="9" y="9" width="6" height="6"></rect>
+                                <line x1="15" y1="9" x2="9" y2="15"></line>
+                                <line x1="9" y1="9" x2="15" y2="15"></line>
                               </svg>
                             </button>
                           <?php endif; ?>
@@ -426,11 +428,12 @@ $queryExportBase = !empty($paramsExport) ? '&' . http_build_query($paramsExport)
             </table>
           </div>
 
-          <!-- Pie de la Tabla con Contador de Registros (Estilo Niveles) -->
+          <!-- Pie de la Tabla con Contador de Registros y Paginación Integrada -->
           <div class="table-footer">
             <span id="contadorPeriodos">
               Mostrando <strong id="visibleRecordsCount"><?= count($periodos) ?></strong> de <?= (int) $stats['total'] ?> periodo<?= (int) $stats['total'] === 1 ? '' : 's' ?> en catálogo
             </span>
+            <?= renderizarPaginacion($paginacionPer['pagina_actual'], $paginacionPer['total_paginas'], $paramsFiltroPer) ?>
             <span>ASISTENCIA QR &bull; Programa de Inglés</span>
           </div>
         </div>
@@ -447,7 +450,7 @@ $queryExportBase = !empty($paramsExport) ? '&' . http_build_query($paramsExport)
 
   <!-- Scripts: Comportamiento Global del Panel y Módulo Periodos -->
   <script src="../../assets/js/compartido/validaciones.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/compartido/validaciones.js') ?>"></script>
-  <script src="../../assets/js/coordinador/global/panel_coordinador.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/global/panel_coordinador.js') ?>"></script>
+  <script src="../../assets/js/coordinador/panel_coordinador.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/panel_coordinador.js') ?>"></script>
   <script src="../../assets/js/compartido/busqueda_automatica.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/compartido/busqueda_automatica.js') ?>"></script>
   <script src="../../assets/js/coordinador/periodos.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/periodos.js') ?>"></script>
 </body>

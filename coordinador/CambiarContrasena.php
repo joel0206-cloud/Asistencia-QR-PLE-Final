@@ -93,7 +93,7 @@ $seccionActiva = 'configuracion';
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="../assets/css/coordinador/global/panel_coordinador.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../assets/css/coordinador/global/panel_coordinador.css') ?>">
+  <link rel="stylesheet" href="../assets/css/coordinador/panel_coordinador.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../assets/css/coordinador/panel_coordinador.css') ?>">
   <link rel="stylesheet" href="../assets/css/compartido/menu.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../assets/css/compartido/menu.css') ?>">
   <link rel="stylesheet" href="../assets/css/compartido/modo_oscuro.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../assets/css/compartido/modo_oscuro.css') ?>">
   <link rel="stylesheet" href="../assets/css/coordinador/cambiar_contrasena.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../assets/css/coordinador/cambiar_contrasena.css') ?>">
@@ -157,6 +157,6 @@ $seccionActiva = 'configuracion';
   <?= renderizarContenedorNotificaciones() ?>
   <script src="../assets/js/compartido/validaciones.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../assets/js/compartido/validaciones.js') ?>"></script>
   <script src="../assets/js/coordinador/cambiar_contrasena.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../assets/js/coordinador/cambiar_contrasena.js') ?>"></script>
-  <script src="../assets/js/coordinador/global/panel_coordinador.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../assets/js/coordinador/global/panel_coordinador.js') ?>"></script>
+  <script src="../assets/js/coordinador/panel_coordinador.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../assets/js/coordinador/panel_coordinador.js') ?>"></script>
 </body>
 </html>

@@ -72,13 +72,13 @@ Inspección directa del árbol de trabajo (`git status --short`, recorridos de s
 │
 ├── assets/                            # Recursos estáticos de interfaz
 │   ├── css/
-│   │   ├── compartido/global/login.css# [VERIFICADO] Estilos del formulario de inicio de sesión.
-│   │   ├── coordinador/               # [VERIFICADO] Estilos propios por módulo y global (panel, mobile).
-│   │   └── docente/global/            # [VERIFICADO] Estilos propios del portal docente.
+│   │   ├── compartido/login.css       # [VERIFICADO] Estilos del formulario de inicio de sesión.
+│   │   ├── coordinador/               # [VERIFICADO] Estilos propios por módulo (panel, mobile).
+│   │   └── docente/                   # [VERIFICADO] Estilos propios del portal docente.
 │   └── js/
-│       ├── compartido/                # [VERIFICADO] Directorio existente (actualmente vacío).
+│       ├── compartido/                # [VERIFICADO] Scripts JS compartidos (menú, modales, etc.).
 │       ├── coordinador/               # [VERIFICADO] Lógica JS modular (modales, filtros, toasts).
-│       └── docente/global/            # [VERIFICADO] Lógica JS básica del portal docente.
+│       └── docente/                   # [VERIFICADO] Lógica JS básica del portal docente.
 │
 └── docs/                              # Documentación y memoria técnica
     └── ai-context/                    # [VERIFICADO] Memoria arquitectónica, ADRs y worklogs.

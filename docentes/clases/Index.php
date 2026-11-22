@@ -23,7 +23,7 @@ $busqueda = normalizarTextoDocente(is_string($_GET['busqueda'] ?? null) ? $_GET[
 $estado = is_string($_GET['estado'] ?? null) ? $_GET['estado'] : '';
 $estado = in_array($estado, ['', 'Iniciada', 'Finalizada'], true) ? $estado : '';
 $total = contarClasesDocente($pdo, $numeroDocente, $busqueda, $estado);
-$paginacion = calcularParametrosPaginacion($total, max(1, normalizarIdDocente($_GET['pagina'] ?? 1)), 15);
+$paginacion = calcularParametrosPaginacion($total, max(1, normalizarIdDocente($_GET['pagina'] ?? 1)), 5);
 $clases = obtenerClasesDocente($pdo, $numeroDocente, $busqueda, $estado, $paginacion['por_pagina'], $paginacion['desplazamiento']);
 $filtrosUrl = array_filter(['busqueda' => $busqueda, 'estado' => $estado], static fn($valor) => $valor !== '');
 

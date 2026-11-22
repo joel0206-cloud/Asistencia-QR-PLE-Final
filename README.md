@@ -112,10 +112,10 @@ Para mantener consistencia visual, semántica y de accesibilidad en todo el sist
 
 | Portal | Componente Compartido | Etiqueta `<nav>` y `aria-label` | Estilos Base |
 | :--- | :--- | :--- | :--- |
-| **Coordinador** | `coordinador/menu.php` | `<nav class="sidebar-nav" aria-label="Navegación principal">` + `<nav class="breadcrumb-nav" aria-label="Ruta de navegación">` | `assets/css/coordinador/global/panel_coordinador.css` |
+| **Coordinador** | `coordinador/menu.php` | `<nav class="sidebar-nav" aria-label="Navegación principal">` + `<nav class="breadcrumb-nav" aria-label="Ruta de navegación">` | `assets/css/coordinador/panel_coordinador.css` |
 | **Docente** | `docentes/menu.php` + `docentes/Cabecera.php` | `<nav class="sidebar-nav" aria-label="Navegación principal">` + `<nav class="breadcrumb-nav teacher-breadcrumb" aria-label="Ruta de navegación">` | `assets/css/docente/panel_docente.css` |
-| **Alumno** | `estudiante/menu.php` | `<nav class="top-nav-bar student-nav" aria-label="Navegación del portal estudiantil">` | `assets/css/compartido/global/login.css` |
-| **Públicas** | `includes/nav_publico.php` | `<nav class="top-nav-bar public-nav" aria-label="Navegación de acceso">` | `assets/css/compartido/global/login.css` |
+| **Alumno** | `estudiante/menu.php` | `<nav class="top-nav-bar student-nav" aria-label="Navegación del portal estudiantil">` | `assets/css/compartido/login.css` |
+| **Públicas** | `includes/nav_publico.php` | `<nav class="top-nav-bar public-nav" aria-label="Navegación de acceso">` | `assets/css/compartido/login.css` |
 
 ### Reglas para No Crear Otra Variante
 1. **Prohibido escribir menús manuales en las vistas:** No insertes `<div class="top-nav-bar">`, `<aside class="sidebar">` ni barras de enlaces propias dentro de un archivo de vista. Usa siempre `require_once` hacia el componente compartido de su portal.

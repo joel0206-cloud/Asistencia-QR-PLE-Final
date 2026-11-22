@@ -104,7 +104,9 @@ function procesarCreacionGrupo(PDO $pdo): array
             $valores = ['id_nivel' => '', 'nombre_grupo' => ''];
         } catch (PDOException $e) {
             error_log('[BD Error] Error al crear grupo: ' . $e->getMessage());
-            if ($e->getCode() === '23000') {
+            $sqlState = (string) ($e->errorInfo[0] ?? $e->getCode());
+            $driverCode = (int) ($e->errorInfo[1] ?? 0);
+            if ($sqlState === '23000' || $driverCode === 1062) {
                 $errores[] = 'No se pudo guardar: ya existe un grupo con ese nombre en el nivel seleccionado.';
             } else {
                 $errores[] = 'Ocurrió un error inesperado en la base de datos al registrar el grupo. Intente nuevamente.';
@@ -187,7 +189,9 @@ function procesarEdicionGrupo(PDO $pdo): array
         ];
     } catch (PDOException $e) {
         error_log('[BD Error] Error al editar grupo: ' . $e->getMessage());
-        if ($e->getCode() === '23000') {
+        $sqlState = (string) ($e->errorInfo[0] ?? $e->getCode());
+        $driverCode = (int) ($e->errorInfo[1] ?? 0);
+        if ($sqlState === '23000' || $driverCode === 1062) {
             return ['tipo' => 'error', 'texto' => 'Conflicto de unicidad: ya existe un grupo con ese nombre en el nivel seleccionado.', 'nombre' => $nombreGrupo];
         }
         return ['tipo' => 'error', 'texto' => 'Ocurrió un error al actualizar el grupo en la base de datos.', 'nombre' => $nombreGrupo];

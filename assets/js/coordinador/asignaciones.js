@@ -95,6 +95,119 @@ document.addEventListener('DOMContentLoaded', () => {
     formAccion.submit();
   };
 
+  // --------------------------------------------------------------------------
+  // Lógica Institucional del Selector de Días de Clase (Checkboxes + Atajos)
+  // --------------------------------------------------------------------------
+  const ordenDiasCanonico = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+
+  const normalizarCadenaDia = (str) => {
+    return (str || '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .trim();
+  };
+
+  const sincronizarDiasDocente = () => {
+    const inputDias = document.getElementById('diasSemanaDocente');
+    const resumen = document.getElementById('diasResumenTexto');
+    const chks = document.querySelectorAll('.chk-dia-semana');
+    if (!chks.length) return;
+
+    const seleccionados = [];
+    chks.forEach((chk) => {
+      const card = chk.closest('.dia-checkbox-card');
+      if (chk.checked) {
+        if (card) card.classList.add('checked');
+        seleccionados.push(chk.value);
+      } else {
+        if (card) card.classList.remove('checked');
+      }
+    });
+
+    // Ordenar de acuerdo con el orden canónico institucional
+    seleccionados.sort((a, b) => {
+      const idxA = ordenDiasCanonico.indexOf(a);
+      const idxB = ordenDiasCanonico.indexOf(b);
+      return (idxA !== -1 ? idxA : 99) - (idxB !== -1 ? idxB : 99);
+    });
+
+    let textoFinal = '';
+    if (seleccionados.length === 5 &&
+        seleccionados.every((d, i) => d === ordenDiasCanonico[i])) {
+      textoFinal = 'Lunes a Viernes';
+    } else if (seleccionados.length > 0) {
+      textoFinal = seleccionados.join(', ');
+    }
+
+    if (inputDias) {
+      inputDias.value = textoFinal;
+      // Disparar evento para que el sistema de validaciones actualice el estado
+      inputDias.dispatchEvent(new Event('input', { bubbles: true }));
+      if (window.ValidacionQR && typeof window.ValidacionQR.validarCampo === 'function') {
+        window.ValidacionQR.validarCampo(inputDias);
+      }
+    }
+
+    if (resumen) {
+      if (textoFinal !== '') {
+        resumen.textContent = `Días seleccionados: ${textoFinal}`;
+        resumen.classList.add('con-seleccion');
+      } else {
+        resumen.textContent = 'Ningún día seleccionado.';
+        resumen.classList.remove('con-seleccion');
+      }
+    }
+  };
+
+  const establecerDiasDocente = (textoDias) => {
+    const chks = document.querySelectorAll('.chk-dia-semana');
+    if (!chks.length) return;
+
+    const textoNorm = normalizarCadenaDia(textoDias);
+
+    if (!textoNorm) {
+      chks.forEach((chk) => {
+        chk.checked = false;
+        const card = chk.closest('.dia-checkbox-card');
+        if (card) card.classList.remove('checked');
+      });
+      sincronizarDiasDocente();
+      return;
+    }
+
+    const esLunesViernes = textoNorm.includes('lunes a viernes') || textoNorm.includes('l-v') || textoNorm.includes('lunes-viernes');
+
+    chks.forEach((chk) => {
+      const diaNorm = normalizarCadenaDia(chk.value);
+      let debeEstarMarcado = false;
+
+      if (esLunesViernes) {
+        debeEstarMarcado = ['lunes', 'martes', 'miercoles', 'jueves', 'viernes'].includes(diaNorm);
+      } else {
+        // Coincidencia exacta o contenida como palabra
+        const regex = new RegExp(`\\b${diaNorm}\\b`, 'i');
+        debeEstarMarcado = regex.test(textoNorm) || textoNorm.includes(diaNorm);
+      }
+
+      chk.checked = debeEstarMarcado;
+      const card = chk.closest('.dia-checkbox-card');
+      if (card) {
+        if (debeEstarMarcado) card.classList.add('checked');
+        else card.classList.remove('checked');
+      }
+    });
+
+    sincronizarDiasDocente();
+  };
+
+  // Escuchar cambios en los checkboxes de días
+  document.querySelectorAll('.chk-dia-semana').forEach((chk) => {
+    chk.addEventListener('change', () => {
+      sincronizarDiasDocente();
+    });
+  });
+
   // 1. Abrir Modal para Asignar Docente Nuevo a Grupo
   const btnAbrirCrear = document.getElementById('abrirCrearAsignacion');
   if (btnAbrirCrear) {
@@ -111,10 +224,10 @@ document.addEventListener('DOMContentLoaded', () => {
       if (fgPeriodo) fgPeriodo.style.display = '';
       if (fgGrupo) fgGrupo.style.display = '';
 
-      const inputDias = document.getElementById('diasSemanaDocente');
+      establecerDiasDocente('');
+
       const inputInicio = document.getElementById('horaInicioDocente');
       const inputFin = document.getElementById('horaFinDocente');
-      if (inputDias) inputDias.value = '';
       if (inputInicio) inputInicio.value = '07:00:00';
       if (inputFin) inputFin.value = '09:00:00';
 
@@ -151,10 +264,10 @@ document.addEventListener('DOMContentLoaded', () => {
     if (fgPeriodo) fgPeriodo.style.display = 'none';
     if (fgGrupo) fgGrupo.style.display = 'none';
 
-    const inputDias = document.getElementById('diasSemanaDocente');
+    establecerDiasDocente(dias);
+
     const inputInicio = document.getElementById('horaInicioDocente');
     const inputFin = document.getElementById('horaFinDocente');
-    if (inputDias) inputDias.value = dias;
     if (inputInicio) inputInicio.value = inicio ? inicio.substring(0, 5) : '07:00';
     if (inputFin) inputFin.value = fin ? fin.substring(0, 5) : '09:00';
 

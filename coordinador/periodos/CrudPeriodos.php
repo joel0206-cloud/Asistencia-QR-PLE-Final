@@ -150,7 +150,10 @@ function procesarCreacionPeriodo(PDO $pdo): array
     } catch (PDOException $e) {
         error_log('[BD Error] Error en procesarCreacionPeriodo: ' . $e->getMessage());
 
-        if ($e->getCode() === '23000') {
+        $sqlState = (string) ($e->errorInfo[0] ?? $e->getCode());
+        $driverCode = (int) ($e->errorInfo[1] ?? 0);
+
+        if ($sqlState === '23000' || $driverCode === 1062) {
             return [
                 'exito'   => false,
                 'mensaje' => "El nombre de periodo escolar '{$nombre}' ya existe.",
@@ -297,6 +300,18 @@ function procesarEdicionPeriodo(PDO $pdo): array
     } catch (PDOException $e) {
         error_log('[BD Error] Error en procesarEdicionPeriodo: ' . $e->getMessage());
 
+        $sqlState = (string) ($e->errorInfo[0] ?? $e->getCode());
+        $driverCode = (int) ($e->errorInfo[1] ?? 0);
+
+        if ($sqlState === '23000' || $driverCode === 1062) {
+            return [
+                'exito'   => false,
+                'mensaje' => "El nombre de periodo escolar '{$nombre}' ya existe.",
+                'nombre'  => $nombre,
+                'errores' => ["El nombre '{$nombre}' ya está registrado."],
+            ];
+        }
+
         return [
             'exito'   => false,
             'mensaje' => 'Ocurrió un error en el servidor al intentar actualizar el periodo escolar.',
@@ -403,7 +418,8 @@ function procesarToggleEstadoPeriodo(PDO $pdo): array
         $stmt = $pdo->prepare('UPDATE periodos_escolares SET estado = "Cerrado" WHERE id_periodo = :id');
         $stmt->execute([':id' => $idPeriodo]);
 
-        // 2. Finalizar asignaciones activas de alumnos fijando fecha_fin
+        // 2. Finalizar asignaciones activas de alumnos fijando fecha_fin y liberándolos
+        // Nota: `asignacion_activa` es una columna generada automáticamente por MySQL basada en `fecha_fin IS NULL`.
         $stmtCerrarAlumnos = $pdo->prepare('
             UPDATE asignaciones_alumno aa
             INNER JOIN periodos_escolares p ON p.id_periodo = aa.id_periodo
@@ -415,23 +431,46 @@ function procesarToggleEstadoPeriodo(PDO $pdo): array
         $alumnosFinalizados = $stmtCerrarAlumnos->rowCount();
 
         // 3. Desactivar asignaciones docentes vinculadas que estén activas
+        // Nota: `asignacion_activa` es una columna generada automáticamente por MySQL basada en `estado = "Activa"`.
         $stmtCerrarDocentes = $pdo->prepare("
             UPDATE asignaciones_docente 
-            SET estado = 'Inactiva' 
+            SET estado = 'Inactiva'
             WHERE id_periodo = :id 
               AND estado = 'Activa'
         ");
         $stmtCerrarDocentes->execute([':id' => $idPeriodo]);
         $docentesDesactivados = $stmtCerrarDocentes->rowCount();
 
+        // 4. Inactivar los grupos de este ciclo para permitir crear nuevos grupos limpios
+        $stmtCerrarGrupos = $pdo->prepare("
+            UPDATE grupos 
+            SET estado = 'Inactivo' 
+            WHERE id_grupo IN (
+                SELECT id_grupo FROM asignaciones_docente WHERE id_periodo = :id_periodo_ad
+                UNION
+                SELECT id_grupo FROM asignaciones_alumno WHERE id_periodo = :id_periodo_aa
+            ) AND estado = 'Activo'
+        ");
+        $stmtCerrarGrupos->execute([
+            ':id_periodo_ad' => $idPeriodo,
+            ':id_periodo_aa' => $idPeriodo,
+        ]);
+        $gruposInactivados = $stmtCerrarGrupos->rowCount();
+
+        // 5. Restablecer el catálogo de niveles a estado Activo para el próximo ciclo
+        $pdo->exec("UPDATE niveles SET estado = 'Activo'");
+
+        // 6. Purgar grupos huérfanos sin asignaciones para dejar el catálogo limpio
+        $pdo->exec("DELETE FROM grupos WHERE id_grupo NOT IN (SELECT id_grupo FROM asignaciones_docente UNION SELECT id_grupo FROM asignaciones_alumno)");
+
         if ($transaccionIniciadaAqui && $pdo->inTransaction()) {
             $pdo->commit();
         }
 
         $nombre = (string) $periodo['nombre'];
-        $msg = "Se ha terminado correctamente el periodo escolar {$nombre}.";
-        if ($alumnosFinalizados > 0 || $docentesDesactivados > 0) {
-            $msg .= " Se finalizaron {$alumnosFinalizados} inscripción(es) de alumnos y se desactivaron {$docentesDesactivados} asignación(es) docente(s) para este ciclo.";
+        $msg = "Se ha terminado y archivado correctamente el periodo escolar {$nombre}.";
+        if ($alumnosFinalizados > 0 || $docentesDesactivados > 0 || $gruposInactivados > 0) {
+            $msg .= " Se liberaron {$alumnosFinalizados} alumno(s) para nuevas inscripciones, se archivaron {$docentesDesactivados} asignación(es) docente(s) y se concluyeron {$gruposInactivados} grupo(s).";
         }
 
         return [

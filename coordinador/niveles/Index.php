@@ -43,7 +43,7 @@ if (!in_array($filtroGrupos, ['con_grupos', 'sin_grupos'], true)) {
 // 4. Consulta de registros reales y estadísticas desde MySQL con paginación
 $pagina = max(1, (int) ($_GET['pagina'] ?? 1));
 $totalNivelesFiltrados = contarNiveles($pdo, $busqueda, $filtroEstado, $filtroGrupos);
-$paginacionNiv = calcularParametrosPaginacion($totalNivelesFiltrados, $pagina, 15);
+$paginacionNiv = calcularParametrosPaginacion($totalNivelesFiltrados, $pagina, 5);
 $niveles = obtenerNiveles($pdo, $busqueda, $filtroEstado, $paginacionNiv['por_pagina'], $paginacionNiv['desplazamiento'], $filtroGrupos);
 $stats = obtenerEstadisticasNiveles($pdo);
 
@@ -96,7 +96,7 @@ $queryExportBase = !empty($paramsExport) ? '&' . http_build_query($paramsExport)
   </script>
 
   <!-- Estilos del Sistema -->
-  <link rel="stylesheet" href="../../assets/css/coordinador/global/panel_coordinador.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/global/panel_coordinador.css') ?>">
+  <link rel="stylesheet" href="../../assets/css/coordinador/panel_coordinador.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/panel_coordinador.css') ?>">
   <link rel="stylesheet" href="../../assets/css/compartido/menu.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/menu.css') ?>">
   <link rel="stylesheet" href="../../assets/css/compartido/validaciones.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/validaciones.css') ?>">
   <link rel="stylesheet" href="../../assets/css/coordinador/niveles.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/niveles.css') ?>">
@@ -334,11 +334,11 @@ $queryExportBase = !empty($paramsExport) ? '&' . http_build_query($paramsExport)
             <table class="niveles-table" id="nivelesTable">
               <thead>
                 <tr>
-                  <th style="width: 70px; text-align: center;">#</th>
-                  <th style="width: 150px; text-align: center;">Código de Nivel</th>
-                  <th style="width: 220px; text-align: center;">Grupos Vinculados</th>
-                  <th style="width: 140px; text-align: center;">Estado</th>
-                  <th style="width: 220px; text-align: center;">Acciones</th>
+                  <th class="col-num">#</th>
+                  <th class="col-codigo">Código de Nivel</th>
+                  <th class="col-grupos">Grupos Vinculados</th>
+                  <th class="col-estado">Estado</th>
+                  <th class="col-acciones">Acciones</th>
                 </tr>
               </thead>
               <tbody id="nivelesTableBody">
@@ -366,11 +366,11 @@ $queryExportBase = !empty($paramsExport) ? '&' . http_build_query($paramsExport)
                       $activosG = (int) ($niv['grupos_activos'] ?? 0);
                     ?>
                     <tr data-id="<?= $id ?>" data-codigo="<?= $codigo ?>" data-estado="<?= $estado ?>">
-                      <td class="level-id-cell" style="text-align: center;">#<?= $numeroFilaNivel++ ?></td>
-                      <td style="text-align: center;">
+                      <td class="level-id-cell col-num">#<?= $numeroFilaNivel++ ?></td>
+                      <td class="col-codigo">
                         <span class="level-code-badge"><?= $codigo ?></span>
                       </td>
-                      <td style="text-align: center;">
+                      <td class="col-grupos">
                         <span class="groups-pill <?= $totalG > 0 ? 'has-groups' : '' ?>" title="<?= $activosG ?> grupo(s) activo(s)">
                           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
@@ -379,13 +379,13 @@ $queryExportBase = !empty($paramsExport) ? '&' . http_build_query($paramsExport)
                           <?= $totalG ?> grupo<?= $totalG === 1 ? '' : 's' ?>
                         </span>
                       </td>
-                      <td style="text-align: center;">
+                      <td class="col-estado">
                         <span class="status-badge <?= $esActivo ? 'activo' : 'inactivo' ?>">
                           <span class="status-dot"></span>
                           <?= $esActivo ? 'Activo' : 'Inactivo' ?>
                         </span>
                       </td>
-                      <td style="text-align: center;">
+                      <td class="col-acciones">
                         <div class="actions-cell" style="justify-content: center;">
                           <!-- Botón Editar (Abre Modal) -->
                           <button type="button" class="btn-table-action edit btn-edit-nivel"
@@ -462,7 +462,7 @@ $queryExportBase = !empty($paramsExport) ? '&' . http_build_query($paramsExport)
 
   <!-- Scripts del Módulo y Control Global del Panel -->
   <script src="../../assets/js/compartido/validaciones.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/compartido/validaciones.js') ?>"></script>
-  <script src="../../assets/js/coordinador/global/panel_coordinador.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/global/panel_coordinador.js') ?>"></script>
+  <script src="../../assets/js/coordinador/panel_coordinador.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/panel_coordinador.js') ?>"></script>
   <script src="../../assets/js/compartido/busqueda_automatica.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/compartido/busqueda_automatica.js') ?>"></script>
   <script src="../../assets/js/coordinador/niveles.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/niveles.js') ?>"></script>
 </body>

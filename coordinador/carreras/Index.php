@@ -35,7 +35,7 @@ if (!in_array($filtroEstado, ['Activo', 'Inactivo'], true)) {
 // Consulta de registros reales y estadísticas desde MySQL con paginación
 $pagina = max(1, (int) ($_GET['pagina'] ?? 1));
 $totalCarrerasFiltradas = contarCarrerasGestion($pdo, $busqueda, $filtroEstado);
-$paginacionCar = calcularParametrosPaginacion($totalCarrerasFiltradas, $pagina, 15);
+$paginacionCar = calcularParametrosPaginacion($totalCarrerasFiltradas, $pagina, 5);
 $carreras = obtenerCarrerasGestion($pdo, $busqueda, $filtroEstado, $paginacionCar['por_pagina'], $paginacionCar['desplazamiento']);
 $stats = obtenerEstadisticasCarreras($pdo);
 
@@ -72,7 +72,7 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCompleto, 0
   </script>
 
   <!-- Estilos del Sistema -->
-  <link rel="stylesheet" href="../../assets/css/coordinador/global/panel_coordinador.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/global/panel_coordinador.css') ?>">
+  <link rel="stylesheet" href="../../assets/css/coordinador/panel_coordinador.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/panel_coordinador.css') ?>">
   <link rel="stylesheet" href="../../assets/css/compartido/menu.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/menu.css') ?>">
   <link rel="stylesheet" href="../../assets/css/compartido/validaciones.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/validaciones.css') ?>">
   <link rel="stylesheet" href="../../assets/css/coordinador/carreras.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/carreras.css') ?>">
@@ -258,11 +258,11 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCompleto, 0
             <table class="carreras-table" id="carrerasTable">
               <thead>
                 <tr>
-                  <th style="width: 80px; text-align: center;">#</th>
-                  <th style="text-align: center;">Nombre de la Carrera</th>
-                  <th style="width: 200px; text-align: center;">Alumnos Asociados</th>
-                  <th style="width: 150px; text-align: center;">Estado</th>
-                  <th style="width: 240px; text-align: center;">Acciones</th>
+                  <th class="col-num">#</th>
+                  <th class="col-nombre">Nombre de la Carrera</th>
+                  <th class="col-alumnos">Alumnos Asociados</th>
+                  <th class="col-estado">Estado</th>
+                  <th class="col-acciones">Acciones</th>
                 </tr>
               </thead>
               <tbody id="carrerasTableBody">
@@ -294,11 +294,11 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCompleto, 0
                       $totalAlu = (int) ($car['total_alumnos'] ?? 0);
                     ?>
                     <tr data-id="<?= $id ?>" data-nombre="<?= $nombre ?>" data-estado="<?= $estado ?>">
-                      <td class="carrera-id-cell" style="text-align: center;">#<?= $numeroFilaCarrera++ ?></td>
-                      <td style="text-align: center;">
+                      <td class="carrera-id-cell col-num">#<?= $numeroFilaCarrera++ ?></td>
+                      <td class="col-nombre">
                         <span class="carrera-nombre-text"><?= $nombre ?></span>
                       </td>
-                      <td style="text-align: center;">
+                      <td class="col-alumnos">
                         <?php if ($totalAlu > 0): ?>
                           <a href="../alumnos/Index.php?carrera=<?= $id ?>" class="alumnos-pill has-alumnos" title="Ver los <?= $totalAlu ?> alumno(s) de <?= $nombre ?>">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -317,13 +317,13 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCompleto, 0
                           </span>
                         <?php endif; ?>
                       </td>
-                      <td style="text-align: center;">
+                      <td class="col-estado">
                         <span class="status-badge <?= $esActivo ? 'activo' : 'inactivo' ?>">
                           <span class="status-dot"></span>
                           <?= $esActivo ? 'Activo' : 'Inactivo' ?>
                         </span>
                       </td>
-                      <td style="text-align: center;">
+                      <td class="col-acciones">
                         <div class="actions-cell" style="justify-content: center;">
                           <!-- Botón Editar (Abre Modal) -->
                           <button type="button" class="btn-table-action edit btn-edit-carrera"
@@ -400,7 +400,7 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCompleto, 0
 
   <!-- Scripts del Módulo y Control Global del Panel -->
   <script src="../../assets/js/compartido/validaciones.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/compartido/validaciones.js') ?>"></script>
-  <script src="../../assets/js/coordinador/global/panel_coordinador.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/global/panel_coordinador.js') ?>"></script>
+  <script src="../../assets/js/coordinador/panel_coordinador.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/panel_coordinador.js') ?>"></script>
   <script src="../../assets/js/compartido/busqueda_automatica.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/compartido/busqueda_automatica.js') ?>"></script>
   <script src="../../assets/js/coordinador/carreras.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/carreras.js') ?>"></script>
 </body>

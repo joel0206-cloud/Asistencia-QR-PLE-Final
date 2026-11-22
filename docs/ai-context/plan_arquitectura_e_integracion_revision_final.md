@@ -71,13 +71,13 @@ Inspección directa del árbol de trabajo:
 │
 ├── assets/                            # Recursos estáticos
 │   ├── css/
-│   │   ├── compartido/global/login.css# [VERIFICADO] Estilos del formulario de inicio de sesión.
+│   │   ├── compartido/login.css       # [VERIFICADO] Estilos del formulario de inicio de sesión.
 │   │   ├── coordinador/               # [VERIFICADO] Estilos modulares del coordinador.
-│   │   └── docente/global/            # [VERIFICADO] Estilos del portal docente.
+│   │   └── docente/                   # [VERIFICADO] Estilos del portal docente.
 │   └── js/
-│       ├── compartido/                # [VERIFICADO] Directorio existente (vacío).
+│       ├── compartido/                # [VERIFICADO] Scripts JS compartidos (menú, modales, etc.).
 │       ├── coordinador/               # [VERIFICADO] Lógica JS modular del coordinador.
-│       └── docente/global/            # [VERIFICADO] Lógica JS del portal docente.
+│       └── docente/                   # [VERIFICADO] Lógica JS del portal docente.
 │
 └── docs/                              # Memoria técnica versionable
     └── ai-context/                    # [VERIFICADO] Contexto arquitectónico, ADRs y bitácoras.
