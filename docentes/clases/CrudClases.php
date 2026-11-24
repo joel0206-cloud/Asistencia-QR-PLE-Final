@@ -62,15 +62,19 @@ try {
         $idNuevaSesion = (int) $pdo->lastInsertId();
         $nombre = (string) $asignacion['nombre_grupo'];
     } else {
-        $stmt = $pdo->prepare("SELECT s.id_sesion, s.id_asignacion_docente, s.estado, s.fecha_hora_inicio, g.nombre_grupo
+        $stmt = $pdo->prepare("SELECT s.id_sesion, s.id_asignacion_docente, s.estado, s.fecha_hora_inicio, g.nombre_grupo, p.estado AS estado_periodo
                                  FROM sesiones_asistencia s
                                  JOIN asignaciones_docente ad ON ad.id_asignacion_docente = s.id_asignacion_docente
                                  JOIN grupos g ON g.id_grupo = ad.id_grupo
+                                 JOIN periodos_escolares p ON p.id_periodo = ad.id_periodo
                                 WHERE s.id_sesion = :id AND ad.numero_docente = :docente FOR UPDATE");
         $stmt->execute([':id' => $id, ':docente' => $docente]);
         $clase = $stmt->fetch(PDO::FETCH_ASSOC);
         if (!$clase || $clase['estado'] !== 'Iniciada') {
             throw new DomainException('La clase ya fue finalizada o no está disponible.');
+        }
+        if (($clase['estado_periodo'] ?? '') !== 'Activo') {
+            throw new DomainException('El periodo escolar ha concluido y sus registros están bloqueados contra modificaciones.');
         }
         $fin = (new DateTimeImmutable('now', new DateTimeZone('America/Mexico_City')))->format('Y-m-d H:i:s');
         if ($fin < $clase['fecha_hora_inicio']) {

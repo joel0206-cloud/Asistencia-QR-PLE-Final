@@ -7,6 +7,8 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/../../includes/reportes_academicos_helper.php';
+
 /**
  * Obtiene el listado de alumnos con su carrera asociada y estado de asignaciones, aplicando filtros y búsqueda.
  */
@@ -130,7 +132,12 @@ function obtenerAlumnos(
                    c.estado AS estado_carrera,
                    (SELECT COUNT(*) FROM asignaciones_alumno aa WHERE aa.matricula = a.matricula AND aa.asignacion_activa = 1) AS tiene_asignacion_activa,
                    (SELECT COUNT(*) FROM asignaciones_alumno aa WHERE aa.matricula = a.matricula) AS total_asignaciones_historicas,
-                   (SELECT CONCAT(n.nombre_level, " / ", g.nombre_grupo)
+                   (SELECT CASE 
+                           WHEN UPPER(REPLACE(g.nombre_grupo, " ", "")) = UPPER(REPLACE(n.nombre_level, " ", "")) THEN n.nombre_level
+                           WHEN g.nombre_grupo LIKE CONCAT(n.nombre_level, "%") THEN g.nombre_grupo
+                           WHEN g.nombre_grupo LIKE CONCAT(SUBSTRING_INDEX(n.nombre_level, "-", 1), "%") THEN g.nombre_grupo
+                           ELSE CONCAT(n.nombre_level, " - ", g.nombre_grupo)
+                         END
                       FROM asignaciones_alumno aa 
                       INNER JOIN grupos g ON g.id_grupo = aa.id_grupo
                       INNER JOIN niveles n ON n.id_nivel = g.id_nivel

@@ -148,6 +148,14 @@ require __DIR__ . '/../Cabecera.php';
                     ? substr((string) $grupo['hora_inicio'], 0, 5) . ' - ' . substr((string) $grupo['hora_fin'], 0, 5) . ' hrs'
                     : 'Horario libre';
                 $textoDias = !empty($grupo['dias_semana']) ? (string) $grupo['dias_semana'] : 'Días no especificados';
+                $esPeriodoActivoGrupo = (($grupo['estado_periodo'] ?? '') === 'Activo')
+                    && (($grupo['estado_grupo'] ?? 'Activo') === 'Activo')
+                    && (($grupo['estado_asignacion'] ?? 'Activa') === 'Activa');
+                $puedePasarAsistenciaGrupo = $esPeriodoActivoGrupo
+                    && !empty($grupo['fecha_inicio'])
+                    && !empty($grupo['fecha_fin'])
+                    && $hoyFecha >= (string) $grupo['fecha_inicio']
+                    && $hoyFecha <= (string) $grupo['fecha_fin'];
                 ?>
                 <tr>
                   <td class="teacher-row-number">#<?= $paginacion['desplazamiento'] + $indice + 1 ?></td>
@@ -167,23 +175,36 @@ require __DIR__ . '/../Cabecera.php';
                     </div>
                   </td>
                   <td><span class="teacher-data-tag teacher-data-tag-primary"><?= number_format((int) $grupo['total_alumnos']) ?></span></td>
-                  <td><span class="teacher-status-active"><span class="teacher-status-dot" aria-hidden="true"></span>Activo</span></td>
+                  <td>
+                    <?php if ($esPeriodoActivoGrupo): ?>
+                      <span class="teacher-status-active"><span class="teacher-status-dot" aria-hidden="true"></span>Activo</span>
+                    <?php else: ?>
+                      <span class="teacher-class-status is-closed" title="Este grupo pertenece a un periodo escolar concluido"><span class="teacher-status-dot" aria-hidden="true"></span>Concluido</span>
+                    <?php endif; ?>
+                  </td>
                   <td class="teacher-actions-column">
                     <div style="display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; flex-wrap: wrap;">
                       <a class="teacher-table-action" href="DetalleGrupo.php?id=<?= (int) $grupo['id_asignacion_docente'] ?>" title="Ver lista de alumnos inscritos">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="4"></circle><path d="M2 21v-2a7 7 0 0 1 14 0v2"></path><path d="M19 8v6m-3-3h6"></path></svg>
                         <span>Ver alumnos</span>
                       </a>
-                      <?php if (!empty($grupo['id_sesion_activa'])): ?>
-                        <a class="teacher-table-action" style="background: rgba(16, 185, 129, 0.16); color: #059669; border-color: rgba(16, 185, 129, 0.45);" href="../clases/Sesion.php?id=<?= (int) $grupo['id_sesion_activa'] ?>" title="Clase en curso. Continuar pase de lista">
-                          <span class="teacher-status-dot" aria-hidden="true" style="background: #10b981;"></span>
-                          <span>Continuar clase</span>
-                        </a>
+                      <?php if ($puedePasarAsistenciaGrupo): ?>
+                        <?php if (!empty($grupo['id_sesion_activa'])): ?>
+                          <a class="teacher-table-action" style="background: rgba(16, 185, 129, 0.16); color: #059669; border-color: rgba(16, 185, 129, 0.45);" href="../clases/Sesion.php?id=<?= (int) $grupo['id_sesion_activa'] ?>" title="Clase en curso. Continuar pase de lista">
+                            <span class="teacher-status-dot" aria-hidden="true" style="background: #10b981;"></span>
+                            <span>Continuar clase</span>
+                          </a>
+                        <?php else: ?>
+                          <a class="teacher-table-action" href="Index.php?tab=asistencia" title="Iniciar pase de lista de este grupo">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+                            <span>Pasar asistencia</span>
+                          </a>
+                        <?php endif; ?>
                       <?php else: ?>
-                        <a class="teacher-table-action" href="Index.php?tab=asistencia" title="Iniciar pase de lista de este grupo">
-                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
-                          <span>Pasar asistencia</span>
-                        </a>
+                        <span class="teacher-table-action" aria-disabled="true" title="Ciclo concluido: no se permite iniciar pase de lista ni modificar registros" style="opacity: 0.6; cursor: not-allowed; pointer-events: none;">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                          <span>Ciclo concluido</span>
+                        </span>
                       <?php endif; ?>
                     </div>
                   </td>

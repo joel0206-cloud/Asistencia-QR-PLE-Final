@@ -35,6 +35,14 @@ if (isset($_GET['exportar'])) {
     }
 }
 
+// Bloqueo preventivo: si el periodo escolar ya concluyó o la sesión ya fue finalizada,
+// redirigir a la vista histórica exclusiva de solo lectura para no abrir "Pasar Asistencia".
+if (($sesion['estado_periodo'] ?? '') !== 'Activo' || ($sesion['estado'] ?? '') === 'Finalizada') {
+    $tabHistoricoDestino = (($sesion['estado_periodo'] ?? '') !== 'Activo') ? 'general' : 'clases';
+    header('Location: ../historial/DetalleSesion.php?id=' . (int) $sesion['id_sesion'] . '&tab=' . $tabHistoricoDestino, true, 302);
+    exit;
+}
+
 $modoActual = in_array($_GET['modo'] ?? '', ['manual', 'qr'], true) ? (string) $_GET['modo'] : 'manual';
 $seccionActiva = 'asistencia';
 $tituloPagina = 'Pase de lista';

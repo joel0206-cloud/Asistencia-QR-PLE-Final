@@ -19,6 +19,7 @@ require_once __DIR__ . '/../../config/conexion.php';
 require_once __DIR__ . '/../ConsultasDocente.php';
 require_once __DIR__ . '/ConsultasHistorial.php';
 require_once __DIR__ . '/ExportadorHistorialDocente.php';
+require_once __DIR__ . '/../../includes/reportes_academicos_helper.php';
 
 /**
  * @uses obtenerPeriodoActivoDocente()
@@ -142,13 +143,15 @@ $nombreGrupoReporte = 'Sin grupo asignado';
 $nombrePeriodoReporte = !empty($periodosReporte) ? (string) $periodosReporte[0]['nombre'] : 'Sin periodo activo';
 foreach ($gruposReporte as $gr) {
     if ((int) $gr['id_grupo'] === $repGrupo) {
-        $nombreGrupoReporte = $gr['nombre_level'] . ' — ' . $gr['nombre_grupo'];
+        $nombreGrupoReporte = repAcadFormatearGrupoNivel($gr['nombre_grupo'], $gr['nombre_level']);
         break;
     }
 }
 
 $alumnosReporte = [];
 $totalClasesReporte = 0;
+$horarioGrupoReporte = null;
+$calendarioReporte = ['total_sesiones' => 0, 'meses' => [], 'semanas' => [], 'clases' => []];
 $metricasReporte = [
     'total_sesiones' => 0,
     'total_alumnos' => 0,
@@ -158,10 +161,22 @@ $metricasReporte = [
     'alumnos_criticos' => 0,
 ];
 
+$totalAlumnosReporteDoc = 0;
+$alumnosPaginadosDoc = [];
+$paginacionRepDoc = calcularParametrosPaginacion(0, 1, 5);
+
 if ($repGrupo > 0 && $repPeriodo > 0) {
     $alumnosReporte = obtenerReporteAcademicoAlumnos($pdo, $numeroDocente, $repGrupo, $repPeriodo);
     $totalClasesReporte = obtenerTotalClasesGrupo($pdo, $numeroDocente, $repGrupo, $repPeriodo);
     $metricasReporte = calcularMetricasReporteAcademico($alumnosReporte, $totalClasesReporte);
+    $horarioGrupoReporte = obtenerAsignacionHorariaGrupo($pdo, $numeroDocente, $repGrupo, $repPeriodo);
+    $calendarioReporte = obtenerCalendarioSesionesReporte($pdo, $numeroDocente, $repGrupo, $repPeriodo);
+
+    // Paginación oficial de 5 registros por página para el reporte docente
+    $paginaRepDoc = max(1, (int) ($_GET['p_rep'] ?? 1));
+    $totalAlumnosReporteDoc = count($alumnosReporte);
+    $paginacionRepDoc = calcularParametrosPaginacion($totalAlumnosReporteDoc, $paginaRepDoc, 5);
+    $alumnosPaginadosDoc = array_slice($alumnosReporte, $paginacionRepDoc['desplazamiento'], $paginacionRepDoc['por_pagina']);
 }
 
 $paramsExportRep = http_build_query([
@@ -224,6 +239,8 @@ $paramsExportGen = http_build_query($filtrosUrlGen);
 $queryExportGen = $paramsExportGen !== '' ? '&' . $paramsExportGen : '';
 
 $cssModuloDocente = __DIR__ . '/../../assets/css/docente/historial.css';
+$cssCompartidosExtra = [__DIR__ . '/../../assets/css/compartido/reportes_exportador.css'];
+$jsCompartidosExtra = [__DIR__ . '/../../assets/js/compartido/reportes_exportador.js'];
 
 require __DIR__ . '/../Cabecera.php';
 ?>
@@ -334,7 +351,7 @@ require __DIR__ . '/../Cabecera.php';
                 <option value="">Todos los grupos activos</option>
                 <?php foreach ($gruposFiltro as $g): ?>
                   <option value="<?= (int) $g['id_grupo'] ?>" <?= $filtroGrupo === (int) $g['id_grupo'] ? 'selected' : '' ?>>
-                    <?= htmlspecialchars($g['nombre_level'] . ' — ' . $g['nombre_grupo'], ENT_QUOTES, 'UTF-8') ?>
+                    <?= htmlspecialchars(repAcadFormatearGrupoNivel($g['nombre_grupo'], $g['nombre_level']), ENT_QUOTES, 'UTF-8') ?>
                   </option>
                 <?php endforeach; ?>
               </select>
@@ -449,8 +466,7 @@ require __DIR__ . '/../Cabecera.php';
                     </td>
                     <td>
                       <div class="history-group-cell">
-                        <span class="teacher-data-tag teacher-data-tag-primary"><?= htmlspecialchars((string) $ses['nombre_grupo'], ENT_QUOTES, 'UTF-8') ?></span>
-                        <span class="teacher-data-tag teacher-data-tag-info"><?= htmlspecialchars((string) $ses['nombre_level'], ENT_QUOTES, 'UTF-8') ?></span>
+                        <?= repAcadRenderizarBadgeGrupoNivel($ses['nombre_grupo'], $ses['nombre_level'], 'teacher-data-tag teacher-data-tag-primary') ?>
                       </div>
                     </td>
                     <td>
@@ -499,12 +515,17 @@ require __DIR__ . '/../Cabecera.php';
                       </span>
                     </td>
                     <td class="teacher-actions-column">
+                      <?php
+                        $urlDetalleActiva = $ses['estado'] === 'Iniciada'
+                            ? '../clases/Sesion.php?id=' . (int) $ses['id_sesion']
+                            : 'DetalleSesion.php?id=' . (int) $ses['id_sesion'] . '&tab=clases';
+                      ?>
                       <div class="history-actions-flex">
-                        <a class="teacher-table-action" href="../clases/Sesion.php?id=<?= (int) $ses['id_sesion'] ?>" title="<?= $ses['estado'] === 'Iniciada' ? 'Pasar lista' : 'Ver detalle de la sesión' ?>">
+                        <a class="teacher-table-action" href="<?= htmlspecialchars($urlDetalleActiva, ENT_QUOTES, 'UTF-8') ?>" title="<?= $ses['estado'] === 'Iniciada' ? 'Continuar pase de lista en vivo' : 'Ver detalle histórico de la sesión (solo lectura)' ?>">
                           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
                           <span><?= $ses['estado'] === 'Iniciada' ? 'Pasar lista' : 'Ver' ?></span>
                         </a>
-                        <a class="action-btn-mini btn-mini-xlsx" href="../clases/Sesion.php?id=<?= (int) $ses['id_sesion'] ?>&exportar=xlsx" title="Exportar sesión a Excel (.xlsx)">
+                        <a class="action-btn-mini btn-mini-xlsx" href="DetalleSesion.php?id=<?= (int) $ses['id_sesion'] ?>&tab=clases&exportar=xlsx" title="Exportar sesión a Excel (.xlsx)">
                           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
                           <span>Excel</span>
                         </a>
@@ -547,26 +568,37 @@ require __DIR__ . '/../Cabecera.php';
         <p>Los reportes académicos se calculan sobre los estudiantes inscritos en el ciclo escolar vigente.</p>
       </div>
     <?php else: ?>
-      <!-- Barra de Selección de Grupo del Ciclo Activo -->
-      <section class="teacher-filter-card filter-toolbar" aria-label="Seleccionar grupo para el reporte académico">
-        <form action="Index.php" method="get" class="teacher-history-filter-form">
+      <!-- Barra de Selección de Grupo del Ciclo Activo con Horario 24h -->
+      <section class="rep-filter-bar" aria-label="Seleccionar grupo para el reporte académico">
+        <form action="Index.php" method="get" class="rep-filter-form">
           <input type="hidden" name="tab" value="reportes">
-          <div class="filter-inputs-grid">
-            <div class="filter-field-select" style="flex: 1 1 20rem;">
-              <label for="repGrupoSelect" class="sr-only">Grupo del Ciclo Activo</label>
-              <select id="repGrupoSelect" name="rep_grupo" onchange="this.form.submit()">
+          <div class="rep-filter-controls">
+            <div class="rep-field-group">
+              <label for="repGrupoSelect" class="rep-field-label">Grupo Asignado:</label>
+              <select id="repGrupoSelect" name="rep_grupo" class="rep-field-select" onchange="this.form.submit()">
                 <?php foreach ($gruposReporte as $gr): ?>
                   <option value="<?= (int) $gr['id_grupo'] ?>" <?= $repGrupo === (int) $gr['id_grupo'] ? 'selected' : '' ?>>
-                    <?= htmlspecialchars($gr['nombre_level'] . ' — ' . $gr['nombre_grupo'], ENT_QUOTES, 'UTF-8') ?>
+                    <?= htmlspecialchars(repAcadFormatearGrupoNivel($gr['nombre_grupo'], $gr['nombre_level']), ENT_QUOTES, 'UTF-8') ?>
                   </option>
                 <?php endforeach; ?>
               </select>
             </div>
-
-            <div class="filter-buttons-row">
-              <button type="submit" class="teacher-primary-button">Consultar Reporte</button>
-            </div>
+            <button type="submit" class="rep-btn-consultar">Consultar</button>
           </div>
+
+          <?php if ($horarioGrupoReporte !== null): ?>
+            <div class="rep-filter-divider" aria-hidden="true"></div>
+            <div class="rep-schedule-box">
+              <div class="rep-schedule-col">
+                <span class="rep-schedule-kicker">Días de Impartición:</span>
+                <strong class="rep-schedule-days"><?= htmlspecialchars($horarioGrupoReporte['dias_semana'], ENT_QUOTES, 'UTF-8') ?></strong>
+              </div>
+              <div class="rep-schedule-col rep-schedule-col-right">
+                <span class="rep-schedule-kicker">Horario Oficial (24h):</span>
+                <span class="rep-schedule-hours"><?= htmlspecialchars($horarioGrupoReporte['horario_24h'], ENT_QUOTES, 'UTF-8') ?></span>
+              </div>
+            </div>
+          <?php endif; ?>
         </form>
       </section>
 
@@ -632,47 +664,52 @@ require __DIR__ . '/../Cabecera.php';
               <h3 id="reporteTablaTitulo"><?= htmlspecialchars($nombreGrupoReporte, ENT_QUOTES, 'UTF-8') ?> — <?= htmlspecialchars($nombrePeriodoReporte, ENT_QUOTES, 'UTF-8') ?></h3>
               <p>Listado nominal con porcentaje acumulado de asistencia e incidencias registradas</p>
             </div>
-            <div class="export-actions" role="group" aria-label="Exportar reporte académico">
-              <span class="export-label">Descargar:</span>
-              <a href="Index.php?exportar=xlsx&<?= $paramsExportRep ?>" class="btn-export excel btn-xlsx" title="Exportar concentrado a Microsoft Excel (.xlsx)">
+            <div class="export-actions rep-export-toolbar" role="group" aria-label="Exportar reporte académico">
+              <span class="export-label">Ciclo completo:</span>
+              <a href="Index.php?exportar=xlsx&<?= $paramsExportRep ?>" class="btn-export excel btn-xlsx" title="Exportar ciclo completo a Microsoft Excel (.xlsx)">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="17"></line><line x1="16" y1="13" x2="8" y2="17"></line></svg>
                 <span>Excel</span>
               </a>
-              <a href="Index.php?exportar=pdf&<?= $paramsExportRep ?>" class="btn-export pdf btn-pdf" title="Exportar concentrado en formato PDF (.pdf)">
+              <a href="Index.php?exportar=pdf&<?= $paramsExportRep ?>" class="btn-export pdf btn-pdf" title="Exportar ciclo completo en formato PDF (.pdf)">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><path d="M9 15h6"></path><path d="M9 11h6"></path></svg>
                 <span>PDF</span>
               </a>
+              <a href="Index.php?exportar=csv&<?= $paramsExportRep ?>" class="btn-export csv btn-csv" title="Exportar ciclo completo en formato CSV (.csv)">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                <span>CSV</span>
+              </a>
+              <?= renderizarExportadorInteligenteReporte('Index.php?' . $paramsExportRep, $calendarioReporte, $nombreGrupoReporte) ?>
             </div>
           </div>
 
           <div class="teacher-table-scroll">
-            <table class="teacher-data-table teacher-history-table">
+            <table class="teacher-data-table teacher-history-table rep-academic-table">
               <thead>
                 <tr>
-                  <th scope="col" class="teacher-number-column">#</th>
-                  <th scope="col">Matrícula</th>
-                  <th scope="col">Alumno</th>
-                  <th scope="col">Carrera / Grupo</th>
-                  <th scope="col" title="Asistencias cumplidas">✓ Asist.</th>
-                  <th scope="col" title="Retardos">⏱ Ret.</th>
-                  <th scope="col" title="Permisos justificados">📋 Perm.</th>
-                  <th scope="col" title="Faltas injustificadas">✗ Faltas</th>
-                  <th scope="col">% Asistencia</th>
-                  <th scope="col">Estado</th>
-                  <th scope="col">Observaciones e Incidencias</th>
+                  <th scope="col" class="teacher-number-column rep-col-num">#</th>
+                  <th scope="col" class="rep-col-matricula">Matrícula</th>
+                  <th scope="col" class="rep-col-alumno">Alumno</th>
+                  <th scope="col" class="rep-col-carrera">Carrera / Grupo</th>
+                  <th scope="col" class="rep-col-stat" title="Asistencias cumplidas">✓ Asist.</th>
+                  <th scope="col" class="rep-col-stat" title="Retardos">⏱ Ret.</th>
+                  <th scope="col" class="rep-col-stat" title="Permisos justificados">📋 Perm.</th>
+                  <th scope="col" class="rep-col-stat" title="Faltas injustificadas">✗ Faltas</th>
+                  <th scope="col" class="rep-col-pct">% Asistencia</th>
+                  <th scope="col" class="rep-col-status">Estado</th>
+                  <th scope="col" class="rep-col-obs">Observaciones e Incidencias</th>
                 </tr>
               </thead>
               <tbody>
-                <?php foreach ($alumnosReporte as $idx => $alu): ?>
+                <?php foreach ($alumnosPaginadosDoc as $idx => $alu): ?>
                   <tr>
-                    <td class="teacher-row-number">#<?= $idx + 1 ?></td>
-                    <td><strong><?= htmlspecialchars((string) $alu['matricula'], ENT_QUOTES, 'UTF-8') ?></strong></td>
-                    <td>
+                    <td class="teacher-row-number rep-col-num">#<?= $paginacionRepDoc['desplazamiento'] + $idx + 1 ?></td>
+                    <td class="rep-col-matricula"><strong><?= htmlspecialchars((string) $alu['matricula'], ENT_QUOTES, 'UTF-8') ?></strong></td>
+                    <td class="rep-col-alumno">
                       <div class="student-name-cell">
                         <strong><?= htmlspecialchars((string) $alu['nombre_completo'], ENT_QUOTES, 'UTF-8') ?></strong>
                       </div>
                     </td>
-                    <td>
+                    <td class="rep-col-carrera">
                       <div class="history-group-cell">
                         <span class="teacher-data-tag teacher-data-tag-neutral" style="font-size: 0.74rem;"><?= htmlspecialchars((string) $alu['nombre_carrera'], ENT_QUOTES, 'UTF-8') ?></span>
                         <?php if (!empty($alu['grupo_academico'])): ?>
@@ -680,25 +717,17 @@ require __DIR__ . '/../Cabecera.php';
                         <?php endif; ?>
                       </div>
                     </td>
-                    <td><span class="breakdown-pill pill-presentes">✓ <?= (int) $alu['total_asistencias'] ?></span></td>
-                    <td><span class="breakdown-pill pill-retardos">⏱ <?= (int) $alu['total_retardos'] ?></span></td>
-                    <td><span class="breakdown-pill pill-permisos">📋 <?= (int) $alu['total_permisos'] ?></span></td>
-                    <td><span class="breakdown-pill pill-faltas">✗ <?= (int) $alu['total_faltas'] ?></span></td>
-                    <td>
-                      <div class="academic-progress-wrap">
-                        <div class="academic-progress-bar">
-                          <div class="academic-progress-fill <?= $alu['porcentaje_asistencia'] >= 80 ? 'fill-regular' : ($alu['porcentaje_asistencia'] >= 60 ? 'fill-riesgo' : 'fill-critico') ?>"
-                               style="width: <?= min(100, max(0, $alu['porcentaje_asistencia'])) ?>%;"></div>
-                        </div>
-                        <span class="academic-progress-text"><?= $alu['porcentaje_asistencia'] ?>%</span>
-                      </div>
+                    <td class="rep-col-stat"><span class="breakdown-pill pill-presentes">✓ <?= (int) $alu['total_asistencias'] ?></span></td>
+                    <td class="rep-col-stat"><span class="breakdown-pill pill-retardos">⏱ <?= (int) $alu['total_retardos'] ?></span></td>
+                    <td class="rep-col-stat"><span class="breakdown-pill pill-permisos">📋 <?= (int) $alu['total_permisos'] ?></span></td>
+                    <td class="rep-col-stat"><span class="breakdown-pill pill-faltas">✗ <?= (int) $alu['total_faltas'] ?></span></td>
+                    <td class="rep-col-pct" style="text-align: center;">
+                      <strong class="rep-plain-emphasis rep-plain-pct"><?= number_format((float) $alu['porcentaje_asistencia'], 1) ?>%</strong>
                     </td>
-                    <td>
-                      <span class="academic-status-badge <?= htmlspecialchars((string) $alu['clase_estado'], ENT_QUOTES, 'UTF-8') ?>">
-                        <?= htmlspecialchars((string) $alu['estado_academico'], ENT_QUOTES, 'UTF-8') ?>
-                      </span>
+                    <td class="rep-col-status" style="text-align: center;">
+                      <strong class="rep-plain-emphasis rep-plain-status"><?= htmlspecialchars((string) $alu['estado_academico'], ENT_QUOTES, 'UTF-8') ?></strong>
                     </td>
-                    <td class="academic-obs-cell">
+                    <td class="academic-obs-cell rep-col-obs">
                       <?php if (!empty($alu['observaciones_acumuladas'])): ?>
                         <span class="academic-obs-tag" title="<?= htmlspecialchars((string) $alu['observaciones_acumuladas'], ENT_QUOTES, 'UTF-8') ?>">
                           📝 <?= htmlspecialchars((string) $alu['observaciones_acumuladas'], ENT_QUOTES, 'UTF-8') ?>
@@ -711,6 +740,21 @@ require __DIR__ . '/../Cabecera.php';
                 <?php endforeach; ?>
               </tbody>
             </table>
+          </div>
+
+          <div class="teacher-table-footer">
+            <span class="teacher-footer-info">
+              <?php if ($totalAlumnosReporteDoc > 0): ?>
+                Mostrando <?= ($paginacionRepDoc['desplazamiento'] + 1) ?>-<?= min($paginacionRepDoc['desplazamiento'] + $paginacionRepDoc['por_pagina'], $totalAlumnosReporteDoc) ?> de <?= $totalAlumnosReporteDoc ?> alumno(s)
+              <?php else: ?>
+                Mostrando 0 alumnos
+              <?php endif; ?>
+            </span>
+            <?= renderizarPaginacion($paginacionRepDoc['pagina_actual'], $paginacionRepDoc['total_paginas'], [
+                'tab'        => 'reportes',
+                'rep_periodo'=> $repPeriodo,
+                'rep_grupo'  => $repGrupo,
+            ], 'p_rep') ?>
           </div>
         </section>
       <?php endif; ?>
@@ -768,7 +812,7 @@ require __DIR__ . '/../Cabecera.php';
               <option value="">Todos los grupos</option>
               <?php foreach ($gruposFiltroGen as $g): ?>
                 <option value="<?= (int) $g['id_grupo'] ?>" <?= $filtroGrupoGen === (int) $g['id_grupo'] ? 'selected' : '' ?>>
-                  <?= htmlspecialchars($g['nombre_level'] . ' — ' . $g['nombre_grupo'], ENT_QUOTES, 'UTF-8') ?>
+                  <?= htmlspecialchars(repAcadFormatearGrupoNivel($g['nombre_grupo'], $g['nombre_level']), ENT_QUOTES, 'UTF-8') ?>
                 </option>
               <?php endforeach; ?>
             </select>
@@ -882,8 +926,7 @@ require __DIR__ . '/../Cabecera.php';
                   </td>
                   <td>
                     <div class="history-group-cell">
-                      <span class="teacher-data-tag teacher-data-tag-primary"><?= htmlspecialchars((string) $ses['nombre_grupo'], ENT_QUOTES, 'UTF-8') ?></span>
-                      <span class="teacher-data-tag teacher-data-tag-info"><?= htmlspecialchars((string) $ses['nombre_level'], ENT_QUOTES, 'UTF-8') ?></span>
+                      <?= repAcadRenderizarBadgeGrupoNivel($ses['nombre_grupo'], $ses['nombre_level'], 'teacher-data-tag teacher-data-tag-primary') ?>
                     </div>
                   </td>
                   <td>
@@ -926,18 +969,18 @@ require __DIR__ . '/../Cabecera.php';
                     </div>
                   </td>
                   <td>
-                    <span class="teacher-class-status <?= $ses['estado'] === 'Iniciada' ? 'is-open' : 'is-closed' ?>">
+                    <span class="teacher-class-status is-closed">
                       <span aria-hidden="true" class="teacher-status-dot"></span>
-                      <?= htmlspecialchars((string) $ses['estado'], ENT_QUOTES, 'UTF-8') ?>
+                      <?= htmlspecialchars($ses['estado'] === 'Iniciada' ? 'Cerrada (Ciclo Concluido)' : (string) $ses['estado'], ENT_QUOTES, 'UTF-8') ?>
                     </span>
                   </td>
                   <td class="teacher-actions-column">
                     <div class="history-actions-flex">
-                      <a class="teacher-table-action" href="../clases/Sesion.php?id=<?= (int) $ses['id_sesion'] ?>" title="<?= $ses['estado'] === 'Iniciada' ? 'Pasar lista' : 'Ver detalle de la sesión' ?>">
+                      <a class="teacher-table-action" href="DetalleSesion.php?id=<?= (int) $ses['id_sesion'] ?>&tab=general" title="Ver detalle histórico de la sesión (solo lectura)">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-                        <span><?= $ses['estado'] === 'Iniciada' ? 'Pasar lista' : 'Ver' ?></span>
+                        <span>Ver</span>
                       </a>
-                      <a class="action-btn-mini btn-mini-xlsx" href="../clases/Sesion.php?id=<?= (int) $ses['id_sesion'] ?>&exportar=xlsx" title="Exportar sesión a Excel (.xlsx)">
+                      <a class="action-btn-mini btn-mini-xlsx" href="DetalleSesion.php?id=<?= (int) $ses['id_sesion'] ?>&tab=general&exportar=xlsx" title="Exportar sesión a Excel (.xlsx)">
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
                         <span>Excel</span>
                       </a>
@@ -963,12 +1006,13 @@ document.addEventListener('DOMContentLoaded', () => {
   const panelClases = document.getElementById('panelHistorialClases');
   const panelReportes = document.getElementById('panelReportesAcademicos');
   const panelGeneral = document.getElementById('panelHistorialGeneral');
+  const migaActual = document.querySelector('.teacher-breadcrumb [aria-current="page"]');
 
   window.activarTabHistorial = function(tab) {
     const tabs = [
-      { id: 'clases', btn: tabClases, panel: panelClases },
-      { id: 'reportes', btn: tabReportes, panel: panelReportes },
-      { id: 'general', btn: tabGeneral, panel: panelGeneral }
+      { id: 'clases', btn: tabClases, panel: panelClases, miga: 'Ciclo Activo' },
+      { id: 'reportes', btn: tabReportes, panel: panelReportes, miga: 'Reportes Académicos' },
+      { id: 'general', btn: tabGeneral, panel: panelGeneral, miga: 'Periodos Concluidos' }
     ];
 
     tabs.forEach(item => {
@@ -977,6 +1021,9 @@ document.addEventListener('DOMContentLoaded', () => {
         item.btn.classList.add('active');
         item.btn.setAttribute('aria-selected', 'true');
         item.panel.style.display = '';
+        if (migaActual) {
+          migaActual.textContent = item.miga;
+        }
       } else {
         item.btn.classList.remove('active');
         item.btn.setAttribute('aria-selected', 'false');

@@ -192,3 +192,25 @@
   background: #f1f5f9;
   border-color: #cbd5e1;
 }
+
+/* Insignia oficial unificada de Grupo y Nivel institucional */
+.badge-nivel {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.65rem;
+  background: #fdf2f8;
+  color: var(--primary, #e11d48);
+  border: 1px solid var(--primary-border, #fbcfe8);
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 0.82rem;
+  white-space: nowrap;
+}
+
+html[data-theme="oscuro"] .badge-nivel {
+  background: rgba(236, 72, 153, 0.16) !important;
+  color: #f472b6 !important;
+  border-color: rgba(236, 72, 153, 0.35) !important;
+}

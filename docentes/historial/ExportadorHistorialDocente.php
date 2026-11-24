@@ -9,6 +9,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/ConsultasHistorial.php';
+require_once __DIR__ . '/../../includes/reportes_academicos_helper.php';
 
 function sanitizarFormulaHistorialDocente(string $valor): string
 {
@@ -822,15 +823,19 @@ function manejarExportacionesHistorialDocente(PDO $pdo, string $numeroDocente): 
     $periodo = (int) ($_GET['periodo'] ?? 0);
     $grupo = (int) ($_GET['grupo'] ?? 0);
 
-    // Caso A: Exportación de Reporte Académico por Grupo/Periodo
+    // Caso A: Exportación de Reporte Académico por Grupo/Periodo (con soporte de alcance: todo, mes, semana, clase)
     if ($tipo === 'reporte_academico' || (isset($_GET['tab']) && $_GET['tab'] === 'reportes')) {
         $nombreGrupo = trim((string) ($_GET['nombre_grupo'] ?? 'Grupo'));
         $nombrePeriodo = trim((string) ($_GET['nombre_periodo'] ?? 'Periodo'));
+        $alcance = trim((string) ($_GET['alcance'] ?? 'todo'));
+        $valor = trim((string) ($_GET['valor'] ?? ''));
 
         if ($formato === 'xlsx') {
-            exportarReporteAcademicoXlsx($pdo, $numeroDocente, $grupo, $periodo, $nombreGrupo, $nombrePeriodo);
+            exportarReporteAcademicoCompartidoXlsx($pdo, $numeroDocente, $grupo, $periodo, $nombreGrupo, $nombrePeriodo, $alcance, $valor, 'docente');
         } elseif ($formato === 'pdf') {
-            exportarReporteAcademicoPdf($pdo, $numeroDocente, $grupo, $periodo, $nombreGrupo, $nombrePeriodo);
+            exportarReporteAcademicoCompartidoPdf($pdo, $numeroDocente, $grupo, $periodo, $nombreGrupo, $nombrePeriodo, $alcance, $valor, 'docente');
+        } elseif ($formato === 'csv') {
+            exportarReporteAcademicoCompartidoCsv($pdo, $numeroDocente, $grupo, $periodo, $nombreGrupo, $nombrePeriodo, $alcance, $valor);
         }
         return;
     }

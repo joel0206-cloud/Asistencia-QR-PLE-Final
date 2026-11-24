@@ -41,15 +41,19 @@ if (!empty($grupo['hora_inicio']) && !empty($grupo['hora_fin'])) {
     $horarioTexto = substr((string) $grupo['hora_inicio'], 0, 5) . ' a ' . substr((string) $grupo['hora_fin'], 0, 5) . ' hrs';
 }
 $diasTexto = !empty($grupo['dias_semana']) ? (string) $grupo['dias_semana'] : 'Días no especificados';
+$esGrupoConcluido = (($grupo['estado_periodo'] ?? '') !== 'Activo');
 ?>
 <section class="teacher-detail-hero">
-  <div class="teacher-detail-topbar">
+  <div class="teacher-detail-topbar" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem;">
     <a class="teacher-back-link" href="Index.php">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="m15 18-6-6 6-6"></path>
       </svg>
       <span>Mis grupos</span>
     </a>
+    <?php if ($esGrupoConcluido): ?>
+      <span class="section-title-tag" style="margin: 0;">Periodo Concluido · Solo Consulta</span>
+    <?php endif; ?>
   </div>
 
   <div class="teacher-detail-main">

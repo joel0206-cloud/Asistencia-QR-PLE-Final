@@ -5,7 +5,7 @@
  */
 
 $host     = 'localhost';
-$db       = getenv('DB_NAME') ?: 'control_asistencia_ingles';
+$db       = getenv('DB_NAME') ?: 'control_asistencia_ingles_test';
 $user     = 'root';
 $password = '';
 $charset  = 'utf8mb4';

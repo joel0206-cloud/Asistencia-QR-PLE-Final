@@ -20,6 +20,13 @@ require_once __DIR__ . '/ExportadorGrupos.php';
 // 1. Manejo de descargas (XLSX, PDF, CSV) antes de enviar encabezados o contenido HTML
 manejarExportacionesGrupos($pdo);
 
+// 2. Redirección canónica a la pestaña unificada de Grupos en Gestión de Niveles
+$paramsRedir = $_GET;
+unset($paramsRedir['exportar'], $paramsRedir['tab']);
+$queryString = !empty($paramsRedir) ? '&' . http_build_query($paramsRedir) : '';
+header('Location: ../niveles/Index.php?tab=grupos' . $queryString);
+exit;
+
 // 2. Control estricto de caché
 header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 header('Pragma: no-cache');

@@ -31,18 +31,20 @@ function escaparTextoPdfAlumnos(string $texto): string
     return str_replace(['\\', '(', ')'], ['\\\\', '\\(', '\\)'], $texto);
 }
 
-/**
- * Sanitiza valores de texto para prevenir inyección de fórmulas en CSV y hojas de cálculo.
- *
- * @param string $valor Texto original.
- * @return string Texto neutralizado.
- */
-function sanitizarParaFormula(string $valor): string
-{
-    if ($valor !== '' && in_array($valor[0], ['=', '+', '-', '@'], true)) {
-        return "'" . $valor;
+if (!function_exists('sanitizarParaFormula')) {
+    /**
+     * Sanitiza valores de texto para prevenir inyección de fórmulas en CSV y hojas de cálculo.
+     *
+     * @param string $valor Texto original.
+     * @return string Texto neutralizado.
+     */
+    function sanitizarParaFormula(string $valor): string
+    {
+        if ($valor !== '' && in_array($valor[0], ['=', '+', '-', '@'], true)) {
+            return "'" . $valor;
+        }
+        return $valor;
     }
-    return $valor;
 }
 
 /**

@@ -35,10 +35,37 @@ function validarCsrfTokenGrupos(?string $tokenRecibido): bool
 }
 
 /**
+ * Normaliza el nombre del grupo asegurando que integre el código del nivel sin duplicarlo.
+ *
+ * Ejemplos:
+ *   - Nivel "A1-2" + Entrada "REPITE"     -> "A1-2REPITE"
+ *   - Nivel "A1-3" + Entrada "A"          -> "A1-3A"
+ *   - Nivel "B1-2" + Entrada "Grupo B"    -> "B1-2Grupo B"
+ *   - Nivel "A1-2" + Entrada "A1-2REPITE" -> "A1-2REPITE" (no duplica prefijo)
+ */
+function normalizarNombreGrupoConNivel(string $codigoNivel, string $nombreInput): string
+{
+    $codigo = trim($codigoNivel);
+    $nombre = trim($nombreInput);
+
+    if ($codigo === '' || $nombre === '') {
+        return $nombre;
+    }
+
+    // Si ya comienza con el código del nivel (insensible a mayúsculas/minúsculas)
+    if (stripos($nombre, $codigo) === 0) {
+        return $nombre;
+    }
+
+    // Concatenar el prefijo del nivel institucional sin espacios
+    return $codigo . $nombre;
+}
+
+/**
  * Procesa el registro de un nuevo grupo en la base de datos.
  *
  * @param PDO $pdo Instancia de conexión PDO.
- * @return array{errores: array, exito: ?string, valores: array}
+ * @return array{errores: array, exito: ?string, valores: array, nombre_final?: string}
  */
 function procesarCreacionGrupo(PDO $pdo): array
 {
@@ -61,6 +88,7 @@ function procesarCreacionGrupo(PDO $pdo): array
     $valores['nombre_grupo'] = $nombreGrupo;
 
     // 1. Validar selección de nivel
+    $nivelExiste = null;
     if ($idNivel <= 0) {
         $errores[] = 'Debe seleccionar un nivel académico válido.';
     } else {
@@ -72,18 +100,28 @@ function procesarCreacionGrupo(PDO $pdo): array
         }
     }
 
-    // 2. Validar nombre del grupo (libre, hasta 30 caracteres)
+    // 2. Validar entrada base del nombre del grupo
     if ($nombreGrupo === '') {
         $errores[] = 'El nombre del grupo es obligatorio.';
-    } elseif (mb_strlen($nombreGrupo, 'UTF-8') > 30) {
-        $errores[] = 'El nombre del grupo no puede exceder los 30 caracteres.';
+    }
+
+    // Normalizar integrando el código del nivel institucional
+    $nombreFinal = $nombreGrupo;
+    if ($nivelExiste && !empty($nivelExiste['nombre_level']) && $nombreGrupo !== '') {
+        $nombreFinal = normalizarNombreGrupoConNivel((string) $nivelExiste['nombre_level'], $nombreGrupo);
+    }
+
+    if (empty($errores)) {
+        if (mb_strlen($nombreFinal, 'UTF-8') > 30) {
+            $errores[] = 'El identificador final del grupo no puede exceder los 30 caracteres (actual: ' . mb_strlen($nombreFinal, 'UTF-8') . ').';
+        }
     }
 
     // 3. Validar unicidad (no permitir duplicados dentro del MISMO nivel)
     if (empty($errores)) {
-        if (existeNombreGrupoEnNivel($pdo, $idNivel, $nombreGrupo)) {
+        if (existeNombreGrupoEnNivel($pdo, $idNivel, $nombreFinal)) {
             $nombreNivel = $nivelExiste['nombre_level'] ?? ('ID ' . $idNivel);
-            $errores[] = "Ya existe un grupo registrado con el nombre «" . htmlspecialchars($nombreGrupo, ENT_QUOTES, 'UTF-8') . "» dentro del nivel {$nombreNivel}.";
+            $errores[] = "Ya existe un grupo registrado con el nombre «" . htmlspecialchars($nombreFinal, ENT_QUOTES, 'UTF-8') . "» dentro del nivel {$nombreNivel}.";
         }
     }
 
@@ -96,10 +134,10 @@ function procesarCreacionGrupo(PDO $pdo): array
             ');
             $stmt->execute([
                 ':id_nivel'     => $idNivel,
-                ':nombre_grupo' => $nombreGrupo,
+                ':nombre_grupo' => $nombreFinal,
             ]);
 
-            $exito = "Se ha creado correctamente el grupo {$nombreGrupo}.";
+            $exito = "Se ha creado correctamente el grupo {$nombreFinal}.";
             // Limpiar valores del formulario tras éxito
             $valores = ['id_nivel' => '', 'nombre_grupo' => ''];
         } catch (PDOException $e) {
@@ -114,7 +152,7 @@ function procesarCreacionGrupo(PDO $pdo): array
         }
     }
 
-    return ['errores' => $errores, 'exito' => $exito, 'valores' => $valores];
+    return ['errores' => $errores, 'exito' => $exito, 'valores' => $valores, 'nombre_final' => $nombreFinal];
 }
 
 /**
@@ -155,17 +193,22 @@ function procesarEdicionGrupo(PDO $pdo): array
 
     if ($nombreGrupo === '') {
         return ['tipo' => 'error', 'texto' => 'El nombre del grupo no puede estar vacío.', 'nombre' => ''];
-    } elseif (mb_strlen($nombreGrupo, 'UTF-8') > 30) {
-        return ['tipo' => 'error', 'texto' => 'El nombre del grupo no puede superar los 30 caracteres.', 'nombre' => ''];
+    }
+
+    // Normalizar integrando el código del nivel institucional
+    $nombreFinal = normalizarNombreGrupoConNivel((string) $nivelExiste['nombre_level'], $nombreGrupo);
+
+    if (mb_strlen($nombreFinal, 'UTF-8') > 30) {
+        return ['tipo' => 'error', 'texto' => 'El identificador final del grupo no puede superar los 30 caracteres (actual: ' . mb_strlen($nombreFinal, 'UTF-8') . ').', 'nombre' => $nombreFinal];
     }
 
     // Comprobar duplicados excluyendo el propio id_grupo
-    if (existeNombreGrupoEnNivel($pdo, $idNivel, $nombreGrupo, $idGrupo)) {
+    if (existeNombreGrupoEnNivel($pdo, $idNivel, $nombreFinal, $idGrupo)) {
         $nombreNivel = $nivelExiste['nombre_level'] ?? ('ID ' . $idNivel);
         return [
             'tipo'  => 'error',
-            'texto' => "Ya existe otro grupo con el nombre «" . htmlspecialchars($nombreGrupo, ENT_QUOTES, 'UTF-8') . "» en el nivel {$nombreNivel}.",
-            'nombre' => $nombreGrupo,
+            'texto' => "Ya existe otro grupo con el nombre «" . htmlspecialchars($nombreFinal, ENT_QUOTES, 'UTF-8') . "» en el nivel {$nombreNivel}.",
+            'nombre' => $nombreFinal,
         ];
     }
 
@@ -178,23 +221,23 @@ function procesarEdicionGrupo(PDO $pdo): array
         ');
         $stmt->execute([
             ':id_nivel'     => $idNivel,
-            ':nombre_grupo' => $nombreGrupo,
+            ':nombre_grupo' => $nombreFinal,
             ':id_grupo'     => $idGrupo,
         ]);
 
         return [
             'tipo'   => 'exito',
-            'texto'  => "Se ha actualizado correctamente el grupo {$nombreGrupo}.",
-            'nombre' => $nombreGrupo,
+            'texto'  => "Se ha actualizado correctamente el grupo {$nombreFinal}.",
+            'nombre' => $nombreFinal,
         ];
     } catch (PDOException $e) {
         error_log('[BD Error] Error al editar grupo: ' . $e->getMessage());
         $sqlState = (string) ($e->errorInfo[0] ?? $e->getCode());
         $driverCode = (int) ($e->errorInfo[1] ?? 0);
         if ($sqlState === '23000' || $driverCode === 1062) {
-            return ['tipo' => 'error', 'texto' => 'Conflicto de unicidad: ya existe un grupo con ese nombre en el nivel seleccionado.', 'nombre' => $nombreGrupo];
+            return ['tipo' => 'error', 'texto' => 'Conflicto de unicidad: ya existe un grupo con ese nombre en el nivel seleccionado.', 'nombre' => $nombreFinal];
         }
-        return ['tipo' => 'error', 'texto' => 'Ocurrió un error al actualizar el grupo en la base de datos.', 'nombre' => $nombreGrupo];
+        return ['tipo' => 'error', 'texto' => 'Ocurrió un error al actualizar el grupo en la base de datos.', 'nombre' => $nombreFinal];
     }
 }
 

@@ -19,6 +19,7 @@ require_once __DIR__ . '/ExportadorAsignaciones.php';
 require_once __DIR__ . '/PlantillaInscripcionCsv.php';
 require_once __DIR__ . '/InscripcionManual.php';
 require_once __DIR__ . '/InscripcionCsv.php';
+require_once __DIR__ . '/../../includes/reportes_academicos_helper.php';
 
 // Atender descargas oficiales en CSV, XLSX o PDF antes de emitir HTML
 manejarExportacionesAsignaciones($pdo);
@@ -424,7 +425,7 @@ $exportPrefix = $queryStringExport !== '' ? '&' . $queryStringExport : '';
                         </div>
                       </td>
                       <td>
-                        <span class="nivel-grupo-en-linea"><span class="badge-nivel"><?= htmlspecialchars($a['nombre_level'], ENT_QUOTES, 'UTF-8') ?></span><span aria-hidden="true">/</span><span class="grupo-nombre"><?= htmlspecialchars($a['nombre_grupo'], ENT_QUOTES, 'UTF-8') ?></span></span>
+                        <?= repAcadRenderizarBadgeGrupoNivel($a['nombre_grupo'], $a['nombre_level'], 'badge-nivel') ?>
                       </td>
                       <td>
                         <div class="asig-horario-cell">

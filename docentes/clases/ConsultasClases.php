@@ -53,7 +53,7 @@ function obtenerClasesDocente(PDO $pdo, string $docente, string $busqueda, strin
 {
     $params = [];
     $where = condicionesClases($docente, $busqueda, $estado, $params);
-    $sql = 'SELECT s.id_sesion, s.fecha_hora_inicio, s.fecha_hora_fin, s.estado, g.nombre_grupo, COALESCE(n.nombre_level, \'Sin nivel asignado\') AS nombre_level, p.nombre AS nombre_periodo
+    $sql = 'SELECT s.id_sesion, s.fecha_hora_inicio, s.fecha_hora_fin, s.estado, g.nombre_grupo, COALESCE(n.nombre_level, \'Sin nivel asignado\') AS nombre_level, p.nombre AS nombre_periodo, p.estado AS estado_periodo
               FROM sesiones_asistencia s JOIN asignaciones_docente ad ON ad.id_asignacion_docente = s.id_asignacion_docente JOIN grupos g ON g.id_grupo = ad.id_grupo LEFT JOIN niveles n ON n.id_nivel = g.id_nivel JOIN periodos_escolares p ON p.id_periodo = ad.id_periodo'
         . $where . ' ORDER BY s.fecha_hora_inicio DESC, s.id_sesion DESC LIMIT :limite OFFSET :desplazamiento';
     $stmt = $pdo->prepare($sql);

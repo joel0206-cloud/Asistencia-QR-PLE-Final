@@ -177,6 +177,13 @@ require __DIR__ . '/../Cabecera.php';
           </thead>
           <tbody>
           <?php foreach ($clases as $indice => $clase): ?>
+            <?php
+              $esClaseEditable = ($clase['estado'] === 'Iniciada') && (($clase['estado_periodo'] ?? 'Activo') === 'Activo');
+              $tabHistClase = (($clase['estado_periodo'] ?? 'Activo') === 'Activo') ? 'clases' : 'general';
+              $urlVerClase = $esClaseEditable
+                  ? 'Sesion.php?id=' . (int) $clase['id_sesion']
+                  : '../historial/DetalleSesion.php?id=' . (int) $clase['id_sesion'] . '&tab=' . $tabHistClase;
+            ?>
             <tr>
               <td class="teacher-row-number">#<?= $paginacion['desplazamiento'] + $indice + 1 ?></td>
               <td><strong><?= htmlspecialchars((string) $clase['nombre_grupo'], ENT_QUOTES, 'UTF-8') ?></strong></td>
@@ -185,16 +192,16 @@ require __DIR__ . '/../Cabecera.php';
               <td><?= htmlspecialchars((string) $clase['fecha_hora_inicio'], ENT_QUOTES, 'UTF-8') ?></td>
               <td><?= $clase['fecha_hora_fin'] === null ? '—' : htmlspecialchars((string) $clase['fecha_hora_fin'], ENT_QUOTES, 'UTF-8') ?></td>
               <td>
-                <span class="teacher-class-status <?= $clase['estado'] === 'Iniciada' ? 'is-open' : 'is-closed' ?>">
-                  <span aria-hidden="true" class="teacher-status-dot"></span><?= htmlspecialchars((string) $clase['estado'], ENT_QUOTES, 'UTF-8') ?>
+                <span class="teacher-class-status <?= $esClaseEditable ? 'is-open' : 'is-closed' ?>">
+                  <span aria-hidden="true" class="teacher-status-dot"></span><?= htmlspecialchars($esClaseEditable ? (string) $clase['estado'] : ($clase['estado'] === 'Iniciada' ? 'Cerrada' : (string) $clase['estado']), ENT_QUOTES, 'UTF-8') ?>
                 </span>
               </td>
               <td class="teacher-actions-column">
-                <a class="teacher-table-action" href="Sesion.php?id=<?= (int) $clase['id_sesion'] ?>">
+                <a class="teacher-table-action" href="<?= htmlspecialchars($urlVerClase, ENT_QUOTES, 'UTF-8') ?>">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg>
-                  <?= $clase['estado'] === 'Iniciada' ? 'Pasar lista' : 'Ver' ?>
+                  <?= $esClaseEditable ? 'Pasar lista' : 'Ver' ?>
                 </a>
-                <?php if ($clase['estado'] === 'Iniciada'): ?>
+                <?php if ($esClaseEditable): ?>
                   <button type="button" class="teacher-class-finish" data-finish-id="<?= (int) $clase['id_sesion'] ?>" data-group-name="<?= htmlspecialchars((string) $clase['nombre_grupo'], ENT_QUOTES, 'UTF-8') ?>">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"></rect></svg>
                     Finalizar

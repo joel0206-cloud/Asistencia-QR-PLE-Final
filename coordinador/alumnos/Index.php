@@ -21,6 +21,7 @@ require_once __DIR__ . '/../../includes/paginacion.php';
 require_once __DIR__ . '/ConsultasAlumnos.php';
 require_once __DIR__ . '/CrudAlumnos.php';
 require_once __DIR__ . '/ExportadorAlumnos.php';
+require_once __DIR__ . '/../../includes/reportes_academicos_helper.php';
 
 // 4. Manejo de Exportaciones (ejecuta antes de cualquier salida HTML)
 manejarExportacionesAlumnos($pdo);
@@ -349,7 +350,7 @@ function abreviarCarreraAlumno(string $carrera): string
                 <option value="">Todos los grupos de inglés</option>
                 <?php foreach ($gruposIngles as $gpo): ?>
                   <option value="<?= (int) $gpo['id_grupo'] ?>" <?= ((string) $gpo['id_grupo'] === $filtroGrupo) ? 'selected' : '' ?>>
-                    <?= htmlspecialchars($gpo['nombre_level'] . ' / ' . $gpo['nombre_grupo'], ENT_QUOTES, 'UTF-8') ?>
+                    <?= htmlspecialchars(repAcadFormatearGrupoNivel($gpo['nombre_grupo'], $gpo['nombre_level'] ?? ''), ENT_QUOTES, 'UTF-8') ?>
                   </option>
                 <?php endforeach; ?>
               </select>

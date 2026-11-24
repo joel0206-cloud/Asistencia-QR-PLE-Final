@@ -782,8 +782,9 @@
   .niveles-table,
   .carreras-table,
   .tabla-alumnos,
-  .docente-table {
-    min-width: 580px !important; /* Mantiene integridad y legibilidad de columnas */
+  .docente-table,
+  .rep-academic-table {
+    min-width: 920px !important; /* Mantiene integridad y legibilidad de columnas */
     font-size: 0.86rem !important;
   }
 
@@ -806,7 +807,9 @@
   .tabla-alumnos th,
   .tabla-alumnos td,
   .docente-table th,
-  .docente-table td {
+  .docente-table td,
+  .rep-academic-table th,
+  .rep-academic-table td {
     padding: 0.75rem 0.65rem !important;
   }
 
@@ -2034,5 +2037,92 @@ tbody.busqueda-cargando {
   .ia-importar-container .ia-actions button {
     justify-content: center;
     width: 100%;
+  }
+}
+
+/* Reportes Académicos y Exportador Inteligente (Coordinador y Docente) */
+@media (max-width: 767px) {
+  .rep-filter-bar {
+    padding: 0.85rem !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  .rep-filter-form,
+  .rep-filter-controls {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    width: 100% !important;
+  }
+
+  .rep-field-group,
+  .rep-field-select,
+  .rep-btn-consultar {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  /* Módulo para el horario abarca TODO en modo celular */
+  .rep-schedule-box {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0.5rem 0 0 0 !important;
+    padding: 0.95rem 1rem !important;
+    box-sizing: border-box !important;
+    border-radius: 12px !important;
+    background: var(--rep-surface-alt, #0b1220) !important;
+    border: 1px solid var(--rep-border, #1f293d) !important;
+    gap: 0.65rem !important;
+  }
+
+  .rep-schedule-col,
+  .rep-schedule-col-right {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    text-align: left !important;
+    align-items: flex-start !important;
+    gap: 0.25rem !important;
+  }
+
+  .rep-schedule-days {
+    display: block !important;
+    font-size: 0.92rem !important;
+    word-break: break-word !important;
+  }
+
+  .rep-schedule-hours {
+    display: block !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    text-align: center !important;
+    padding: 0.45rem 0.75rem !important;
+    font-size: 0.88rem !important;
+  }
+
+  .rep-export-toolbar,
+  .rep-smart-export-wrap,
+  .rep-btn-smart-trigger {
+    width: 100% !important;
+  }
+
+  .rep-btn-smart-trigger {
+    justify-content: center !important;
+  }
+
+  .rep-smart-dropdown {
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  .coord-report-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0.65rem !important;
   }
 }

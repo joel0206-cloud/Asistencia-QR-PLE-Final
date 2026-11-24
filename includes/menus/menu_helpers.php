@@ -263,7 +263,7 @@ if (!function_exists('menuGlobalResolverSeccionActiva')) {
                 return 'carreras';
             }
             if (str_contains($scriptActual, '/niveles/')) {
-                return 'niveles';
+                return ($tabActual === 'grupos') ? 'grupos' : 'niveles';
             }
             if (str_contains($scriptActual, '/grupos/')) {
                 return 'grupos';

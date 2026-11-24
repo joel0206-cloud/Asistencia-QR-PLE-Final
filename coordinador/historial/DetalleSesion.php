@@ -198,35 +198,12 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCoordinador
               Pase de Lista del <?= htmlspecialchars(date('d/m/Y H:i', strtotime((string) $sesion['fecha_hora_inicio'])), ENT_QUOTES, 'UTF-8') ?> hrs
             </h2>
             <p style="font-size: 0.88rem; color: var(--text-muted); margin: 0.2rem 0 0 0;">
-              Docente: <strong><?= htmlspecialchars($sesion['nombre_docente'], ENT_QUOTES, 'UTF-8') ?></strong> (<?= htmlspecialchars($sesion['numero_docente'], ENT_QUOTES, 'UTF-8') ?>)
+              Docente: <strong><?= htmlspecialchars($sesion['nombre_docente'], ENT_QUOTES, 'UTF-8') ?></strong> (<?= htmlspecialchars($sesion['numero_docente'], ENT_QUOTES, 'UTF-8') ?>) • Estado: <strong><?= htmlspecialchars($sesion['estado'], ENT_QUOTES, 'UTF-8') ?></strong>
             </p>
           </div>
           <a href="<?= htmlspecialchars($urlVolver, ENT_QUOTES, 'UTF-8') ?>" class="btn-secondary" style="text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem;">
             &larr; Volver al Historial
           </a>
-        </div>
-
-        <div class="sesion-meta-grid">
-          <div class="sesion-meta-card">
-            <span class="sesion-meta-label">Presentes</span>
-            <span class="sesion-meta-value" style="color: #10b981;"><?= $conteos['Presente'] ?></span>
-          </div>
-          <div class="sesion-meta-card">
-            <span class="sesion-meta-label">Retardos</span>
-            <span class="sesion-meta-value" style="color: #f59e0b;"><?= $conteos['Retardo'] ?></span>
-          </div>
-          <div class="sesion-meta-card">
-            <span class="sesion-meta-label">Inasistencias</span>
-            <span class="sesion-meta-value" style="color: #ef4444;"><?= $conteos['Falta'] ?></span>
-          </div>
-          <div class="sesion-meta-card">
-            <span class="sesion-meta-label">Justificados</span>
-            <span class="sesion-meta-value" style="color: #3b82f6;"><?= $conteos['Justificado'] ?></span>
-          </div>
-          <div class="sesion-meta-card">
-            <span class="sesion-meta-label">Estado de Sesión</span>
-            <span class="sesion-meta-value"><?= htmlspecialchars($sesion['estado'], ENT_QUOTES, 'UTF-8') ?></span>
-          </div>
         </div>
 
         <nav class="historial-tabs" role="tablist" aria-label="Filtrar alumnos por estado de asistencia">

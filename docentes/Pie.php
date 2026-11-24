@@ -16,5 +16,10 @@ $urlBaseAssetsPie = ($dirScriptPie === $dirDocentesPie) ? '../' : '../../';
   <script src="<?= $urlBaseAssetsPie ?>assets/js/compartido/validaciones.js?v=<?= htmlspecialchars(obtenerVersionRecurso(__DIR__ . '/../assets/js/compartido/validaciones.js'), ENT_QUOTES, 'UTF-8') ?>"></script>
   <script src="<?= $urlBaseAssetsPie ?>assets/js/compartido/busqueda_automatica.js?v=<?= htmlspecialchars(obtenerVersionRecurso(__DIR__ . '/../assets/js/compartido/busqueda_automatica.js'), ENT_QUOTES, 'UTF-8') ?>"></script>
   <script src="<?= $urlBaseAssetsPie ?>assets/js/docente/panel_docente.js?v=<?= htmlspecialchars(obtenerVersionRecurso(__DIR__ . '/../assets/js/docente/panel_docente.js'), ENT_QUOTES, 'UTF-8') ?>"></script>
+  <?php if (!empty($jsCompartidosExtra) && is_array($jsCompartidosExtra)): ?>
+    <?php foreach ($jsCompartidosExtra as $rutaJsExtra): ?>
+  <script src="<?= $urlBaseAssetsPie ?>assets/js/compartido/<?= htmlspecialchars(basename($rutaJsExtra), ENT_QUOTES, 'UTF-8') ?>?v=<?= htmlspecialchars(obtenerVersionRecurso($rutaJsExtra), ENT_QUOTES, 'UTF-8') ?>"></script>
+    <?php endforeach; ?>
+  <?php endif; ?>
 </body>
 </html>

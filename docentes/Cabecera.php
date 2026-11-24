@@ -41,6 +41,11 @@ $urlRutaInicio       = $estaEnRaizCabecera ? 'panel_docente.php' : '../panel_doc
   <?php if (!empty($cssModuloDocente)): ?>
   <link rel="stylesheet" href="<?= $urlBaseAssets ?>assets/css/docente/<?= htmlspecialchars(basename($cssModuloDocente), ENT_QUOTES, 'UTF-8') ?>?v=<?= htmlspecialchars(obtenerVersionRecurso($cssModuloDocente), ENT_QUOTES, 'UTF-8') ?>">
   <?php endif; ?>
+  <?php if (!empty($cssCompartidosExtra) && is_array($cssCompartidosExtra)): ?>
+    <?php foreach ($cssCompartidosExtra as $rutaCssExtra): ?>
+  <link rel="stylesheet" href="<?= $urlBaseAssets ?>assets/css/compartido/<?= htmlspecialchars(basename($rutaCssExtra), ENT_QUOTES, 'UTF-8') ?>?v=<?= htmlspecialchars(obtenerVersionRecurso($rutaCssExtra), ENT_QUOTES, 'UTF-8') ?>">
+    <?php endforeach; ?>
+  <?php endif; ?>
   <link rel="stylesheet" href="<?= $urlBaseAssets ?>assets/css/compartido/modo_oscuro.css?v=<?= htmlspecialchars(obtenerVersionRecurso(__DIR__ . '/../assets/css/compartido/modo_oscuro.css'), ENT_QUOTES, 'UTF-8') ?>">
   <link rel="stylesheet" href="<?= $urlBaseAssets ?>assets/css/compartido/validaciones.css?v=<?= htmlspecialchars(obtenerVersionRecurso(__DIR__ . '/../assets/css/compartido/validaciones.css'), ENT_QUOTES, 'UTF-8') ?>">
   <link rel="stylesheet" href="<?= $urlBaseAssets ?>assets/css/compartido/filtros.css?v=<?= htmlspecialchars(obtenerVersionRecurso(__DIR__ . '/../assets/css/compartido/filtros.css'), ENT_QUOTES, 'UTF-8') ?>">
