@@ -228,17 +228,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         case 'extender_tiempo':
         case 'otorgar_extension':
-            Actividad::asegurarEsquemaExtensiones($pdo);
-
+        case 'otorgar_prorroga_lote':
             $idTarea = filter_input(INPUT_GET, 'id_tarea', FILTER_VALIDATE_INT)
                 ?: filter_input(INPUT_POST, 'id_tarea', FILTER_VALIDATE_INT)
                 ?: filter_input(INPUT_GET, 'id_actividad', FILTER_VALIDATE_INT)
                 ?: filter_input(INPUT_POST, 'id_actividad', FILTER_VALIDATE_INT);
 
+            $matriculasRaw = $_POST['matriculas'] ?? [];
+            if (!is_array($matriculasRaw)) {
+                $matriculasRaw = [$matriculasRaw];
+            }
             $matriculaAlumno = trim((string) ($_GET['matricula_alumno'] ?? $_POST['matricula_alumno'] ?? $_GET['matricula'] ?? $_POST['matricula'] ?? ''));
-            $nuevaFechaRaw   = trim((string) ($_POST['nueva_fecha_limite'] ?? ''));
+            if ($matriculaAlumno !== '') {
+                $matriculasRaw[] = $matriculaAlumno;
+            }
 
-            if ($idTarea && $idTarea > 0 && $matriculaAlumno !== '' && $nuevaFechaRaw !== '') {
+            $nuevaFechaRaw = trim((string) ($_POST['nueva_fecha_limite'] ?? $_POST['fecha_limite'] ?? ''));
+
+            if ($idTarea && $idTarea > 0 && !empty($matriculasRaw) && $nuevaFechaRaw !== '') {
                 $actividadObj = Actividad::obtenerPorId($pdo, $idTarea);
 
                 if ($actividadObj !== null) {
@@ -249,19 +256,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         && Curso::perteneceADocente($pdo, $temaObj->id_asignacion_docente, $numeroDocente)
                     ) {
                         $idCurso = $temaObj->id_asignacion_docente;
-                        $nuevaFechaLimite = str_replace('T', ' ', $nuevaFechaRaw)
-                            . (strlen($nuevaFechaRaw) === 16 ? ':00' : '');
-
-                        $stmtExt = $pdo->prepare(
-                            'INSERT INTO extensiones_tarea (id_tarea, matricula_alumno, nueva_fecha_limite)
-                             VALUES (:id_tarea, :matricula_alumno, :nueva_fecha_limite)
-                             ON DUPLICATE KEY UPDATE nueva_fecha_limite = VALUES(nueva_fecha_limite)'
+                        $totalActualizados = Actividad::otorgarProrrogaPorLote(
+                            $pdo,
+                            $idTarea,
+                            $matriculasRaw,
+                            $nuevaFechaRaw
                         );
-                        $stmtExt->execute([
-                            ':id_tarea'           => $idTarea,
-                            ':matricula_alumno'   => $matriculaAlumno,
-                            ':nueva_fecha_limite' => $nuevaFechaLimite,
-                        ]);
+
+                        if ($totalActualizados > 0) {
+                            $_SESSION['ple_flash_mensaje'] = sprintf(
+                                'Se ha otorgado la prórroga correctamente a %d %s.',
+                                $totalActualizados,
+                                $totalActualizados === 1 ? 'alumno' : 'alumnos'
+                            );
+                            $_SESSION['ple_flash_tipo'] = 'exito';
+                        }
+
+                        header('Location: ../../ple_frontend/docente/aula.php?id=' . $idCurso . '&tab=calificados');
+                        exit;
                     }
                 }
             }

@@ -186,16 +186,43 @@ $mapaExtensionesTarea = $mapaExtensionesTarea ?? [];
                 <?php endif; ?>
             </div>
 
-            <!-- Vista 2 (Oculta por defecto): Alumnos Sin Entregar + Botón "Otorgar extensión" -->
+            <!-- Vista 2 (Oculta por defecto): Alumnos Sin Entregar + Selección Múltiple por Lote -->
             <div class="ple-entregas-tabla panel-vista-calificados" data-vista="sin-entregar" data-tarea-id="<?= $idActTareaCal ?>" style="display: none;">
                 <?php if (empty($listaSinEntregar)): ?>
                 <div class="tema-vacio">¡Todos los alumnos del curso han entregado esta actividad!</div>
                 <?php else: ?>
+                <!-- Barra Superior de Acción por Lote -->
+                <div class="ple-lote-prorroga-bar"
+                    style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; padding: 0.85rem 1.5rem; background-color: #f8fafc; border-bottom: 1px solid #e2e8f0;">
+                    <span style="font-size: 0.84rem; color: #475569; font-weight: 500;">
+                        Marca uno o varios alumnos para otorgarles una prórroga con una misma fecha límite.
+                    </span>
+                    <button type="button"
+                        class="ple-btn-aula ple-btn-submit btn-prorroga-lote"
+                        data-tarea-id="<?= $idActTareaCal ?>"
+                        data-tarea-titulo="<?= htmlspecialchars((string) $tareaCalificada['actividad_titulo'], ENT_QUOTES, 'UTF-8') ?>"
+                        data-fecha-base="<?= htmlspecialchars(substr(str_replace('T', ' ', (string) ($tareaCalificada['fecha_limite'] ?? '')), 0, 16), ENT_QUOTES, 'UTF-8') ?>"
+                        disabled
+                        style="opacity: 0.5; cursor: not-allowed;">
+                        Otorgar prórroga a seleccionados (<span class="contador-seleccionados-lote" data-contador-tarea="<?= $idActTareaCal ?>">0</span>)
+                    </button>
+                </div>
+
                 <div class="ple-entrega-header">
                     <span>Nombre del Alumno</span>
-                    <span>Estado / Extensión</span>
+                    <span>Estado / Prórroga</span>
                     <span>Fecha Límite Vigente</span>
-                    <span>Acción</span>
+                    <span class="ple-col-seleccionar-lote">
+                        <label style="display: inline-flex; align-items: center; gap: 0.45rem; cursor: pointer; user-select: none;">
+                            <span>Seleccionar</span>
+                            <input type="checkbox"
+                                class="chk-maestro-prorroga"
+                                data-tarea-id="<?= $idActTareaCal ?>"
+                                title="Seleccionar todos / Deseleccionar todos"
+                                aria-label="Seleccionar o deseleccionar todos los alumnos sin entregar"
+                                style="width: 17px; height: 17px; accent-color: #0284c7; cursor: pointer; margin: 0;">
+                        </label>
+                    </span>
                 </div>
 
                 <?php foreach ($listaSinEntregar as $alumnoSin): ?>
@@ -219,7 +246,7 @@ $mapaExtensionesTarea = $mapaExtensionesTarea ?? [];
                     <div>
                         <?php if ($fechaExtActiva !== ''): ?>
                         <span class="ple-badge" style="background-color: #fef3c7; color: #b45309; border-color: #fde68a;">
-                            Extensión otorgada
+                            Prórroga otorgada
                         </span>
                         <?php else: ?>
                         <span class="ple-badge-estado-alumno pendiente">Sin entregar</span>
@@ -230,15 +257,17 @@ $mapaExtensionesTarea = $mapaExtensionesTarea ?? [];
                         <?= htmlspecialchars($fechaVigenteMostrar !== '' ? $fechaVigenteMostrar : '—', ENT_QUOTES, 'UTF-8') ?>
                     </div>
 
-                    <div>
-                        <button type="button" class="ple-btn-secundario btn-otorgar-extension"
+                    <div class="ple-col-seleccionar-lote">
+                        <input type="checkbox"
+                            class="chk-alumno-prorroga"
+                            name="matriculas[]"
+                            value="<?= htmlspecialchars($matriculaSin, ENT_QUOTES, 'UTF-8') ?>"
                             data-tarea-id="<?= $idActTareaCal ?>"
-                            data-tarea-titulo="<?= htmlspecialchars((string) $tareaCalificada['actividad_titulo'], ENT_QUOTES, 'UTF-8') ?>"
                             data-matricula="<?= htmlspecialchars($matriculaSin, ENT_QUOTES, 'UTF-8') ?>"
                             data-alumno="<?= htmlspecialchars($nombreSin, ENT_QUOTES, 'UTF-8') ?>"
-                            data-fecha-actual="<?= htmlspecialchars(substr(str_replace(' ', 'T', $fechaVigenteMostrar), 0, 16), ENT_QUOTES, 'UTF-8') ?>">
-                            Otorgar extensión
-                        </button>
+                            data-fecha-actual="<?= htmlspecialchars(substr(str_replace('T', ' ', $fechaVigenteMostrar), 0, 16), ENT_QUOTES, 'UTF-8') ?>"
+                            aria-label="Seleccionar a <?= htmlspecialchars($nombreSin, ENT_QUOTES, 'UTF-8') ?>"
+                            style="width: 17px; height: 17px; accent-color: #0284c7; cursor: pointer; margin: 0;">
                     </div>
                 </div>
                 <?php endforeach; ?>

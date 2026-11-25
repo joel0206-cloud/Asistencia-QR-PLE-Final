@@ -71,6 +71,9 @@
             dropzone.classList.add('ple-input-invalid');
         } else {
             campo.classList.add('ple-input-invalid');
+            if (campo._flatpickr && campo._flatpickr.altInput) {
+                campo._flatpickr.altInput.classList.add('ple-input-invalid');
+            }
         }
 
         const contenedorError = obtenerContenedorError(campo);
@@ -178,22 +181,27 @@
             formulario.dataset.pleValidacionActiva = 'true';
             formulario.addEventListener('submit', validarFormularioGlobal);
 
-            // Limpiar error individual cuando el usuario corrige el campo
+            // Limpiar error individual cuando el usuario corrige el campo (soporta inputs normales y Flatpickr)
             formulario.querySelectorAll('[data-validar]').forEach((campo) => {
-                const tipoEvento = campo.type === 'file' ? 'change' : 'input';
-                campo.addEventListener(tipoEvento, () => {
+                const limpiarEstadoCampo = () => {
                     const dropzone = campo.closest('.ple-file-dropzone');
                     if (dropzone) {
                         dropzone.classList.remove('ple-input-invalid');
                     } else {
                         campo.classList.remove('ple-input-invalid');
+                        if (campo._flatpickr && campo._flatpickr.altInput) {
+                            campo._flatpickr.altInput.classList.remove('ple-input-invalid');
+                        }
                     }
                     const contenedorError = obtenerContenedorError(campo);
                     if (contenedorError) {
                         contenedorError.textContent = '';
                         contenedorError.style.display = 'none';
                     }
-                });
+                };
+
+                campo.addEventListener('input', limpiarEstadoCampo);
+                campo.addEventListener('change', limpiarEstadoCampo);
             });
         });
     }

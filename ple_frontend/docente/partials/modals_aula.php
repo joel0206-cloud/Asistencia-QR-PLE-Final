@@ -70,8 +70,8 @@ $tareasInactivasPorTema = $tareasInactivasPorTema ?? [];
             <div class="ple-form-row-2col">
                 <div class="ple-form-group">
                     <label for="fecha_limite">Fecha límite <span class="ple-required">*</span></label>
-                    <input type="datetime-local" id="fecha_limite" name="fecha_limite" data-validar="requerido"
-                        class="ple-input">
+                    <input type="text" id="fecha_limite" name="fecha_limite" data-validar="requerido"
+                        class="ple-input" placeholder="Selecciona fecha y hora..." autocomplete="off">
                     <div class="ple-error-msg" id="error-fecha-tarea"></div>
                 </div>
 
@@ -195,8 +195,8 @@ $tareasInactivasPorTema = $tareasInactivasPorTema ?? [];
             <div class="ple-form-row-2col">
                 <div class="ple-form-group">
                     <label for="edit_fecha_limite">Fecha límite <span class="ple-required">*</span></label>
-                    <input type="datetime-local" id="edit_fecha_limite" name="fecha_limite" data-validar="requerido"
-                        class="ple-input">
+                    <input type="text" id="edit_fecha_limite" name="fecha_limite" data-validar="requerido"
+                        class="ple-input" placeholder="Selecciona fecha y hora..." autocomplete="off">
                     <div class="ple-error-msg" id="error-edit-fecha-tarea"></div>
                 </div>
 
@@ -551,26 +551,31 @@ $tareasInactivasPorTema = $tareasInactivasPorTema ?? [];
     </div>
 </div>
 
-<!-- Modal 9: Otorgar Extensión Individual de Tiempo (#modalExtenderTiempo) -->
+<!-- Modal 9: Otorgar Prórroga por Lote / Individual (#modalExtenderTiempo) -->
 <div class="ple-modal-overlay" id="modalExtenderTiempo">
     <div class="ple-modal">
-        <h3 class="ple-modal-title">Otorgar extensión de entrega</h3>
-        <p style="margin: -0.75rem 0 1.25rem 0; font-size: 0.9rem; color: #475569;">
-            Alumno: <strong id="extenderNombreAlumno">&mdash;</strong><br>
-            Tarea: <span id="extenderTituloTarea">&mdash;</span>
-        </p>
-        <form id="formExtenderTiempo" action="../../ple_backend/controladores/ActividadControlador.php" method="POST"
+        <h3 class="ple-modal-title">Otorgar prórroga de entrega</h3>
+        <div style="margin: -0.75rem 0 1.25rem 0; font-size: 0.9rem; color: #475569; background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.75rem 1rem;">
+            <div>Tarea: <strong id="extenderTituloTarea" style="color: #0f172a;">&mdash;</strong></div>
+            <div style="margin-top: 0.25rem;">
+                Seleccionados: <strong id="extenderNombreAlumno" style="color: #0284c7;">&mdash;</strong>
+            </div>
+            <div id="extenderResumenAlumnos" style="font-size: 0.8rem; color: #64748b; margin-top: 0.35rem; max-height: 75px; overflow-y: auto;"></div>
+        </div>
+        <form id="formExtenderTiempo" action="../../ple_backend/controladores/EntregaControlador.php?accion=otorgar_prorroga_lote" method="POST"
             novalidate data-validar-ple>
+            <div id="contenedorMatriculasLote" style="display: none;"></div>
+
             <div class="ple-form-group">
                 <label for="nueva_fecha_limite">Nueva fecha y hora límite <span class="ple-required">*</span></label>
-                <input type="datetime-local" id="nueva_fecha_limite" name="nueva_fecha_limite"
-                    data-validar="requerido" class="ple-input">
+                <input type="text" id="nueva_fecha_limite" name="nueva_fecha_limite"
+                    data-validar="requerido" class="ple-input" placeholder="Selecciona nueva fecha y hora..." autocomplete="off">
                 <div class="ple-error-msg"></div>
             </div>
 
             <div class="ple-modal-actions">
                 <button type="button" id="btnCerrarModalExtender" class="ple-btn-secondary">Cancelar</button>
-                <button type="submit" class="ple-btn-aula ple-btn-submit">Guardar Extensión</button>
+                <button type="submit" class="ple-btn-aula ple-btn-submit">Guardar Prórroga</button>
             </div>
         </form>
     </div>

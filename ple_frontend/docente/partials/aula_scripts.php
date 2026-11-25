@@ -8,8 +8,35 @@
  * navegación de Pestañas y Pills de filtro).
  */
 ?>
+<script src="../assets/vendor/flatpickr/flatpickr.min.js"></script>
+<script src="../assets/vendor/flatpickr/es.js"></script>
 <script src="../assets/js/ple_validaciones.js"></script>
 <script>
+// =========================================================================
+// 0. Inicialización Local de Flatpickr en Español para Modales del Docente
+// =========================================================================
+const configFlatpickrDocente = {
+    locale: 'es',
+    enableTime: true,
+    time_24hr: false,
+    dateFormat: 'Y-m-d H:i',
+    altInput: true,
+    altFormat: 'd/m/Y h:i K',
+    allowInput: false
+};
+
+const fpCrearTarea = typeof flatpickr === 'function' && document.getElementById('fecha_limite')
+    ? flatpickr('#fecha_limite', configFlatpickrDocente)
+    : null;
+
+const fpEditarTarea = typeof flatpickr === 'function' && document.getElementById('edit_fecha_limite')
+    ? flatpickr('#edit_fecha_limite', configFlatpickrDocente)
+    : null;
+
+const fpExtenderTiempo = typeof flatpickr === 'function' && document.getElementById('nueva_fecha_limite')
+    ? flatpickr('#nueva_fecha_limite', configFlatpickrDocente)
+    : null;
+
 const menuBtn = document.querySelector('.ple-menu-btn');
 const sidebar = document.querySelector('.ple-sidebar');
 const overlay = document.getElementById('pleOverlay');
@@ -118,6 +145,9 @@ if (modalTarea && formCrearTarea && btnCerrarModalTarea) {
             const disponible = Math.max(0, 100 - ponderacionUnidadActual);
 
             formCrearTarea.reset();
+            if (fpCrearTarea) {
+                fpCrearTarea.clear();
+            }
             window.limpiarErroresFormularioPle?.(formCrearTarea);
 
             if (infoPonderacionTarea) {
@@ -256,7 +286,16 @@ if (modalEditarTarea && formEditarTarea && btnCerrarModalEditarTarea) {
                 encodeURIComponent(idActividad);
             if (inputEditTituloTarea) inputEditTituloTarea.value = btn.getAttribute('data-titulo') || '';
             if (inputEditDescTarea) inputEditDescTarea.value = btn.getAttribute('data-descripcion') || '';
-            if (inputEditFechaLimite) inputEditFechaLimite.value = btn.getAttribute('data-fecha-limite') || '';
+            const fechaExistenteRaw = (btn.getAttribute('data-fecha-limite') || '').replace('T', ' ').trim();
+            if (fpEditarTarea) {
+                if (fechaExistenteRaw !== '') {
+                    fpEditarTarea.setDate(fechaExistenteRaw, true, 'Y-m-d H:i');
+                } else {
+                    fpEditarTarea.clear();
+                }
+            } else if (inputEditFechaLimite) {
+                inputEditFechaLimite.value = fechaExistenteRaw;
+            }
             if (inputEditPonderacion) {
                 inputEditPonderacion.value = btn.getAttribute('data-ponderacion') || '15';
                 inputEditPonderacion.setAttribute('data-disponible', String(disponibleEdicionTarea));
@@ -641,7 +680,7 @@ if (modalCalificar && formCalificarEntrega && btnCerrarModalCalificar) {
 }
 
 // =========================================================================
-// 5. Pills de Filtro ("Ver Evaluados" / "Ver Sin Entregar") y Modal #modalExtenderTiempo
+// 5. Pills de Filtro ("Ver Evaluados" / "Ver Sin Entregar") y Prórrogas por Lote
 // =========================================================================
 const botonesFiltroCalificados = document.querySelectorAll('.btn-filtro-calificados');
 
@@ -666,36 +705,134 @@ botonesFiltroCalificados.forEach((btnFiltro) => {
     });
 });
 
-const botonesOtorgarExtension = document.querySelectorAll('.btn-otorgar-extension');
+// Selección múltiple con checkboxes para Prórrogas por Lote
+function actualizarEstadoSeleccionLote(idTarea) {
+    const checkboxesTarea = Array.from(document.querySelectorAll('.chk-alumno-prorroga[data-tarea-id="' + idTarea + '"]'));
+    const seleccionados = checkboxesTarea.filter((chk) => chk.checked);
+    const total = checkboxesTarea.length;
+    const cantidad = seleccionados.length;
+
+    const chkMaestro = document.querySelector('.chk-maestro-prorroga[data-tarea-id="' + idTarea + '"]');
+    if (chkMaestro) {
+        chkMaestro.checked = total > 0 && cantidad === total;
+        chkMaestro.indeterminate = cantidad > 0 && cantidad < total;
+    }
+
+    const spanContador = document.querySelector('.contador-seleccionados-lote[data-contador-tarea="' + idTarea + '"]');
+    if (spanContador) {
+        spanContador.textContent = String(cantidad);
+    }
+
+    const btnLote = document.querySelector('.btn-prorroga-lote[data-tarea-id="' + idTarea + '"]');
+    if (btnLote) {
+        btnLote.disabled = cantidad === 0;
+        btnLote.style.opacity = cantidad === 0 ? '0.5' : '1';
+        btnLote.style.cursor = cantidad === 0 ? 'not-allowed' : 'pointer';
+    }
+}
+
+document.querySelectorAll('.chk-maestro-prorroga').forEach((chkMaestro) => {
+    chkMaestro.addEventListener('change', () => {
+        const idTarea = chkMaestro.getAttribute('data-tarea-id') || '';
+        const marcarTodos = chkMaestro.checked;
+        document.querySelectorAll('.chk-alumno-prorroga[data-tarea-id="' + idTarea + '"]').forEach((chk) => {
+            chk.checked = marcarTodos;
+        });
+        actualizarEstadoSeleccionLote(idTarea);
+    });
+});
+
+document.querySelectorAll('.chk-alumno-prorroga').forEach((chkAlumno) => {
+    chkAlumno.addEventListener('change', () => {
+        const idTarea = chkAlumno.getAttribute('data-tarea-id') || '';
+        actualizarEstadoSeleccionLote(idTarea);
+    });
+});
+
+const botonesProrrogaLote = document.querySelectorAll('.btn-prorroga-lote');
 const modalExtenderTiempo = document.getElementById('modalExtenderTiempo');
 const formExtenderTiempo = document.getElementById('formExtenderTiempo');
 const btnCerrarModalExtender = document.getElementById('btnCerrarModalExtender');
 const extenderNombreAlumno = document.getElementById('extenderNombreAlumno');
 const extenderTituloTarea = document.getElementById('extenderTituloTarea');
+const extenderResumenAlumnos = document.getElementById('extenderResumenAlumnos');
+const contenedorMatriculasLote = document.getElementById('contenedorMatriculasLote');
 const inputNuevaFechaLimite = document.getElementById('nueva_fecha_limite');
 
 if (modalExtenderTiempo && formExtenderTiempo && btnCerrarModalExtender) {
-    botonesOtorgarExtension.forEach((btn) => {
-        btn.addEventListener('click', () => {
-            const idTarea = btn.getAttribute('data-tarea-id') || '';
-            const tituloTarea = btn.getAttribute('data-tarea-titulo') || '';
-            const matricula = btn.getAttribute('data-matricula') || '';
-            const nombreAlumno = btn.getAttribute('data-alumno') || '';
-            const fechaActual = btn.getAttribute('data-fecha-actual') || '';
+    function abrirModalProrrogaLote(idTarea, tituloTarea, listaAlumnos, fechaSugerida) {
+        if (!idTarea || !Array.isArray(listaAlumnos) || listaAlumnos.length === 0) return;
 
-            window.limpiarErroresFormularioPle?.(formExtenderTiempo);
+        window.limpiarErroresFormularioPle?.(formExtenderTiempo);
 
-            if (extenderNombreAlumno) extenderNombreAlumno.textContent = nombreAlumno + ' (' + matricula + ')';
-            if (extenderTituloTarea) extenderTituloTarea.textContent = tituloTarea;
-            if (inputNuevaFechaLimite) inputNuevaFechaLimite.value = fechaActual;
+        if (extenderTituloTarea) {
+            extenderTituloTarea.textContent = tituloTarea;
+        }
 
-            formExtenderTiempo.action =
-                '../../ple_backend/controladores/ActividadControlador.php?accion=extender_tiempo&id_tarea=' +
-                encodeURIComponent(idTarea) +
-                '&matricula_alumno=' +
-                encodeURIComponent(matricula);
+        if (extenderNombreAlumno) {
+            extenderNombreAlumno.textContent = listaAlumnos.length === 1
+                ? (listaAlumnos[0].nombre + ' (' + listaAlumnos[0].matricula + ')')
+                : (listaAlumnos.length + ' alumnos seleccionados');
+        }
 
-            modalExtenderTiempo.classList.add('active');
+        if (extenderResumenAlumnos) {
+            extenderResumenAlumnos.textContent = listaAlumnos.length > 1
+                ? listaAlumnos.map((a) => a.nombre + ' (' + a.matricula + ')').join(' • ')
+                : '';
+        }
+
+        if (contenedorMatriculasLote) {
+            contenedorMatriculasLote.innerHTML = '';
+            listaAlumnos.forEach((alumno) => {
+                const chkOculto = document.createElement('input');
+                chkOculto.type = 'checkbox';
+                chkOculto.name = 'matriculas[]';
+                chkOculto.value = alumno.matricula;
+                chkOculto.checked = true;
+                contenedorMatriculasLote.appendChild(chkOculto);
+            });
+        }
+
+        const fechaNormalizada = (fechaSugerida || '').replace('T', ' ').trim();
+        if (fpExtenderTiempo) {
+            if (fechaNormalizada !== '') {
+                fpExtenderTiempo.setDate(fechaNormalizada, true, 'Y-m-d H:i');
+            } else {
+                fpExtenderTiempo.clear();
+            }
+        } else if (inputNuevaFechaLimite) {
+            inputNuevaFechaLimite.value = fechaNormalizada;
+        }
+
+        formExtenderTiempo.action =
+            '../../ple_backend/controladores/EntregaControlador.php?accion=otorgar_prorroga_lote&id_actividad=' +
+            encodeURIComponent(idTarea);
+
+        modalExtenderTiempo.classList.add('active');
+    }
+
+    // Apertura por lote desde el botón superior "Otorgar prórroga a seleccionados (N)"
+    botonesProrrogaLote.forEach((btnLote) => {
+        btnLote.addEventListener('click', () => {
+            const idTarea = btnLote.getAttribute('data-tarea-id') || '';
+            const tituloTarea = btnLote.getAttribute('data-tarea-titulo') || '';
+            const fechaBase = btnLote.getAttribute('data-fecha-base') || '';
+
+            const checkboxesMarcados = Array.from(
+                document.querySelectorAll('.chk-alumno-prorroga[data-tarea-id="' + idTarea + '"]:checked')
+            );
+
+            const seleccionados = checkboxesMarcados.map((chk) => ({
+                matricula: chk.getAttribute('data-matricula') || chk.value || '',
+                nombre: chk.getAttribute('data-alumno') || 'Alumno',
+                fechaActual: chk.getAttribute('data-fecha-actual') || ''
+            })).filter((item) => item.matricula !== '');
+
+            const fechaInicialModal = (seleccionados.length === 1 && seleccionados[0].fechaActual !== '')
+                ? seleccionados[0].fechaActual
+                : fechaBase;
+
+            abrirModalProrrogaLote(idTarea, tituloTarea, seleccionados, fechaInicialModal);
         });
     });
 
@@ -705,4 +842,15 @@ if (modalExtenderTiempo && formExtenderTiempo && btnCerrarModalExtender) {
     });
     configurarCierreOverlay(modalExtenderTiempo);
 }
+
+// Si la URL incluye ?tab=calificados (retorno tras otorgar prórroga por lote), activar pestaña "Calificados"
+(function activarTabDesdeUrl() {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('tab') === 'calificados') {
+        const btnTabCalificados = document.querySelector('.ple-tab-btn[data-tab-target="seccionCalificados"]');
+        if (btnTabCalificados) {
+            btnTabCalificados.click();
+        }
+    }
+})();
 </script>

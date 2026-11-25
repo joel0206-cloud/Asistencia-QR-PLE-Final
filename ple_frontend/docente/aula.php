@@ -208,6 +208,11 @@ foreach ($entregasCalificadas as $entregaCal) {
 
     $unidadesCalificadas[$idTema]['tareas'][$idAct]['entregas'][] = $entregaCal;
 }
+
+// Mensaje flash de confirmación PRG (ej. otorgamiento de prórrogas por lote)
+$mensajeFlashPle = isset($_SESSION['ple_flash_mensaje']) ? trim((string) $_SESSION['ple_flash_mensaje']) : '';
+$tipoFlashPle    = isset($_SESSION['ple_flash_tipo']) ? trim((string) $_SESSION['ple_flash_tipo']) : 'exito';
+unset($_SESSION['ple_flash_mensaje'], $_SESSION['ple_flash_tipo']);
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -217,6 +222,7 @@ foreach ($entregasCalificadas as $entregaCal) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <title><?= htmlspecialchars($tituloCurso, ENT_QUOTES, 'UTF-8') ?> | Portal Docente PLE</title>
+    <link rel="stylesheet" href="../assets/vendor/flatpickr/flatpickr.min.css">
     <link rel="stylesheet" href="../assets/css/style_docente.css">
 </head>
 
@@ -234,6 +240,15 @@ foreach ($entregasCalificadas as $entregaCal) {
                     <?= htmlspecialchars($curso['nombre_grupo'] ?? 'A', ENT_QUOTES, 'UTF-8') ?></h2>
                 <p>Gestión del Aula Virtual</p>
             </div>
+
+            <?php if ($mensajeFlashPle !== ''): ?>
+            <div class="ple-alert" id="alertaFlashPle"
+                style="margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; <?= $tipoFlashPle === 'error' ? 'background-color: #fef2f2; color: #b91c1c; border: 1px solid #fecaca;' : 'background-color: #dcfce7; color: #15803d; border: 1px solid #bbf7d0;' ?>">
+                <span><?= htmlspecialchars($mensajeFlashPle, ENT_QUOTES, 'UTF-8') ?></span>
+                <button type="button" onclick="this.parentElement.remove()" aria-label="Cerrar mensaje"
+                    style="background: transparent; border: none; color: inherit; font-size: 1.2rem; font-weight: 700; cursor: pointer; line-height: 1;">&times;</button>
+            </div>
+            <?php endif; ?>
 
             <!-- Barra de Herramientas del Aula (Menú de Pestañas y Acciones Globales) -->
             <div class="ple-toolbar">

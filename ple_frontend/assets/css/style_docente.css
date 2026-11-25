@@ -1068,6 +1068,15 @@ body.sidebar-collapsed .ple-logout-link span {
   box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
 }
 
+/* Asegurar que el calendario local de Flatpickr se muestre por encima de los modales (.ple-modal-overlay z-index: 100) */
+.flatpickr-calendar {
+  z-index: 9999 !important;
+}
+
+.flatpickr-wrapper {
+  width: 100%;
+}
+
 @media (max-width: 768px) {
   .ple-tarea-row {
     grid-template-columns: 1fr;
@@ -1589,6 +1598,13 @@ body.sidebar-collapsed .ple-logout-link span {
 .ple-entrega-fecha {
   font-size: 0.88rem;
   color: #475569;
+}
+
+.ple-col-seleccionar-lote {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 110px;
 }
 
 /* Badges condicionales RF7-1: "En tiempo" (verde) vs "Con retraso" (rojo/ámbar) */

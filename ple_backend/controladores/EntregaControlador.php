@@ -10,6 +10,100 @@
 
 declare(strict_types=1);
 
+$accionSolicitada = trim((string) ($_GET['accion'] ?? $_POST['accion'] ?? 'entregar'));
+
+// ============================================================================
+// FLUJO DOCENTE: Otorgamiento de Prórrogas por Lote (matriculas[]) o Individual
+// ============================================================================
+if (in_array($accionSolicitada, ['otorgar_prorroga_lote', 'prorroga_lote', 'extender_tiempo'], true)) {
+    require_once __DIR__ . '/../../includes/auth_docente.php';
+    require_once __DIR__ . '/../../config/conexion.php';
+    require_once __DIR__ . '/../fachadas/Curso.php';
+    require_once __DIR__ . '/../modelos/Tema.php';
+    require_once __DIR__ . '/../modelos/Actividad.php';
+
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        header('Location: ../../ple_frontend/docente/index.php');
+        exit;
+    }
+
+    $idCursoSesion = (int) ($_SESSION['ple_curso_activo_id'] ?? 0);
+    $numeroDocente = trim((string) ($usuarioSesion['numero_docente'] ?? ''));
+
+    $idActividad = filter_input(INPUT_GET, 'id_actividad', FILTER_VALIDATE_INT)
+        ?: filter_input(INPUT_POST, 'id_actividad', FILTER_VALIDATE_INT)
+        ?: filter_input(INPUT_GET, 'id_tarea', FILTER_VALIDATE_INT)
+        ?: filter_input(INPUT_POST, 'id_tarea', FILTER_VALIDATE_INT)
+        ?: 0;
+
+    $matriculasRaw = $_POST['matriculas'] ?? [];
+    if (!is_array($matriculasRaw)) {
+        $matriculasRaw = [$matriculasRaw];
+    }
+
+    // Retrocompatibilidad: si se envió una matrícula individual por GET o POST
+    $matriculaIndividual = trim((string) ($_GET['matricula_alumno'] ?? $_POST['matricula_alumno'] ?? $_GET['matricula'] ?? $_POST['matricula'] ?? ''));
+    if ($matriculaIndividual !== '') {
+        $matriculasRaw[] = $matriculaIndividual;
+    }
+
+    $nuevaFechaLimiteRaw = trim((string) ($_POST['nueva_fecha_limite'] ?? $_POST['fecha_limite'] ?? ''));
+
+    if ($idActividad > 0 && !empty($matriculasRaw) && $nuevaFechaLimiteRaw !== '') {
+        $actividadObj = Actividad::obtenerPorId($pdo, $idActividad);
+        $temaObj      = $actividadObj !== null ? Tema::obtenerPorId($pdo, $actividadObj->tema_id) : null;
+
+        if (
+            $actividadObj !== null
+            && $temaObj !== null
+            && Curso::perteneceADocente($pdo, $temaObj->id_asignacion_docente, $numeroDocente)
+        ) {
+            $idCurso = $temaObj->id_asignacion_docente;
+
+            try {
+                $totalActualizados = Actividad::otorgarProrrogaPorLote(
+                    $pdo,
+                    $idActividad,
+                    $matriculasRaw,
+                    $nuevaFechaLimiteRaw
+                );
+
+                if ($totalActualizados > 0) {
+                    $_SESSION['ple_flash_mensaje'] = sprintf(
+                        'Se ha otorgado la prórroga correctamente a %d %s.',
+                        $totalActualizados,
+                        $totalActualizados === 1 ? 'alumno' : 'alumnos'
+                    );
+                    $_SESSION['ple_flash_tipo'] = 'exito';
+                } else {
+                    $_SESSION['ple_flash_mensaje'] = 'No se pudo procesar la prórroga: verifica los alumnos seleccionados y el formato de fecha.';
+                    $_SESSION['ple_flash_tipo']    = 'error';
+                }
+            } catch (Throwable $e) {
+                error_log('[PLE EntregaControlador::otorgar_prorroga_lote] ' . $e->getMessage());
+                $_SESSION['ple_flash_mensaje'] = 'Ocurrió un error al guardar las prórrogas en la base de datos.';
+                $_SESSION['ple_flash_tipo']    = 'error';
+            }
+
+            header('Location: ../../ple_frontend/docente/aula.php?id=' . $idCurso . '&tab=calificados');
+            exit;
+        }
+    }
+
+    if ($idCursoSesion > 0) {
+        $_SESSION['ple_flash_mensaje'] = 'Datos incompletos para otorgar la prórroga.';
+        $_SESSION['ple_flash_tipo']    = 'error';
+        header('Location: ../../ple_frontend/docente/aula.php?id=' . $idCursoSesion . '&tab=calificados');
+        exit;
+    }
+
+    header('Location: ../../ple_frontend/docente/index.php');
+    exit;
+}
+
+// ============================================================================
+// FLUJO ALUMNO: Envío y Anulación de Entregas (RF6)
+// ============================================================================
 require_once __DIR__ . '/../../includes/auth_alumno.php';
 require_once __DIR__ . '/../../config/conexion.php';
 require_once __DIR__ . '/../fachadas/AlumnoPLE.php';

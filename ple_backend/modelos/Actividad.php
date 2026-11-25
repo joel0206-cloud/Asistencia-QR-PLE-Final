@@ -330,6 +330,89 @@ class Actividad implements ArrayAccess
         return $exito;
     }
 
+    /**
+     * Otorga o actualiza una prórroga de fecha límite por lote a uno o varios alumnos
+     * dentro de una transacción PDO (`extensiones_tarea`).
+     *
+     * @param PDO             $pdo              Conexión activa a la base de datos
+     * @param int             $actividadId      Identificador de la actividad (`id_tarea` / `actividad_id`)
+     * @param array<int,mixed> $matriculas      Lista de matrículas de alumnos seleccionados
+     * @param string          $nuevaFechaLimite Nueva fecha y hora límite ('Y-m-d H:i' o 'Y-m-d H:i:s')
+     * @return int Cantidad de alumnos a los que se les aplicó la prórroga
+     */
+    public static function otorgarProrrogaPorLote(
+        PDO $pdo,
+        int $actividadId,
+        array $matriculas,
+        string $nuevaFechaLimite
+    ): int {
+        self::asegurarEsquemaExtensiones($pdo);
+
+        $fechaRaw = trim(str_replace('T', ' ', $nuevaFechaLimite));
+        if ($actividadId <= 0 || $fechaRaw === '' || empty($matriculas)) {
+            return 0;
+        }
+
+        $fechaFormateada = strlen($fechaRaw) === 16 ? ($fechaRaw . ':00') : $fechaRaw;
+
+        // Validar que la fecha sea interpretable por DateTime
+        $dtValida = DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $fechaFormateada);
+        if ($dtValida === false) {
+            try {
+                $dtValida = new DateTimeImmutable($fechaFormateada);
+                $fechaFormateada = $dtValida->format('Y-m-d H:i:s');
+            } catch (Throwable) {
+                return 0;
+            }
+        }
+
+        $matriculasLimpias = [];
+        foreach ($matriculas as $mat) {
+            $limpia = trim((string) $mat);
+            if ($limpia !== '' && preg_match('/^[a-zA-Z0-9_-]{1,30}$/', $limpia) === 1) {
+                $matriculasLimpias[$limpia] = $limpia;
+            }
+        }
+
+        if (empty($matriculasLimpias)) {
+            return 0;
+        }
+
+        $iniciarTransaccionPropia = !$pdo->inTransaction();
+        if ($iniciarTransaccionPropia) {
+            $pdo->beginTransaction();
+        }
+
+        try {
+            $stmt = $pdo->prepare(
+                'INSERT INTO extensiones_tarea (id_tarea, matricula_alumno, nueva_fecha_limite)
+                 VALUES (:id_tarea, :matricula_alumno, :nueva_fecha_limite)
+                 ON DUPLICATE KEY UPDATE nueva_fecha_limite = VALUES(nueva_fecha_limite)'
+            );
+
+            $totalProcesados = 0;
+            foreach ($matriculasLimpias as $matricula) {
+                $stmt->execute([
+                    ':id_tarea'           => $actividadId,
+                    ':matricula_alumno'   => $matricula,
+                    ':nueva_fecha_limite' => $fechaFormateada,
+                ]);
+                $totalProcesados++;
+            }
+
+            if ($iniciarTransaccionPropia) {
+                $pdo->commit();
+            }
+
+            return $totalProcesados;
+        } catch (Throwable $e) {
+            if ($iniciarTransaccionPropia && $pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            throw $e;
+        }
+    }
+
     // =========================================================================
     // 4. Métodos Estáticos de Consulta (Lectura Hidratada)
     // =========================================================================
