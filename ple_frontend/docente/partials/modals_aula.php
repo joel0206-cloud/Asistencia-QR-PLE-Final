@@ -410,21 +410,27 @@ $tareasInactivasPorTema = $tareasInactivasPorTema ?? [];
 
         <?php if (!empty($temasDesactivados)): ?>
         <p style="margin: 0 0 0.85rem 0; color: #475569; font-size: 0.9rem;">
-            Selecciona un tema para restaurarlo al trabajo de clase del grupo:
+            Selecciona un tema para restaurarlo al trabajo de clase junto con sus actividades, materiales y calificaciones:
         </p>
         <div class="ple-clonar-lista">
             <?php foreach ($temasDesactivados as $temaDes): ?>
+            <?php
+            $totalActTemaDes = (int) ($temaDes['total_actividades'] ?? 0);
+            $totalEntTemaDes = (int) ($temaDes['total_entregas'] ?? 0);
+            ?>
             <div class="ple-clonar-item"
                 style="justify-content: space-between; align-items: center; cursor: default;">
                 <div class="ple-clonar-item-texto">
                     <span class="ple-clonar-item-titulo">
                         <?= htmlspecialchars((string) ($temaDes['titulo'] ?? 'Sin título'), ENT_QUOTES, 'UTF-8') ?>
                     </span>
-                    <?php if (!empty($temaDes['descripcion'])): ?>
                     <span class="ple-clonar-item-sub">
-                        <?= htmlspecialchars((string) $temaDes['descripcion'], ENT_QUOTES, 'UTF-8') ?>
+                        <?= $totalActTemaDes ?> <?= $totalActTemaDes === 1 ? 'actividad' : 'actividades' ?>
+                        &bull; <?= $totalEntTemaDes ?> <?= $totalEntTemaDes === 1 ? 'entrega conservada' : 'entregas conservadas' ?>
+                        <?php if (!empty($temaDes['descripcion'])): ?>
+                        &bull; <?= htmlspecialchars((string) $temaDes['descripcion'], ENT_QUOTES, 'UTF-8') ?>
+                        <?php endif; ?>
                     </span>
-                    <?php endif; ?>
                 </div>
                 <form
                     action="../../ple_backend/controladores/TemaControlador.php?accion=reactivar&id_tema=<?= (int) $temaDes['tema_id'] ?>"
@@ -455,7 +461,7 @@ $tareasInactivasPorTema = $tareasInactivasPorTema ?? [];
     <div class="ple-modal">
         <h3 class="ple-modal-title">Tareas desactivadas de la unidad</h3>
         <p style="margin: 0 0 0.85rem 0; color: #475569; font-size: 0.9rem;">
-            Selecciona una tarea para restaurarla dentro de esta unidad:
+            Selecciona una tarea para restaurarla dentro de esta unidad junto con sus materiales, entregas y calificaciones:
         </p>
 
         <?php foreach ($tareasInactivasPorTema as $idTemaGrupo => $listaTareasInactivas): ?>
@@ -463,6 +469,7 @@ $tareasInactivasPorTema = $tareasInactivasPorTema ?? [];
         <div class="ple-clonar-lista ple-lista-tareas-inactivas-unidad" data-tema-id="<?= (int) $idTemaGrupo ?>"
             style="display: none;">
             <?php foreach ($listaTareasInactivas as $tareaInactiva): ?>
+            <?php $totalEntTareaInact = (int) ($tareaInactiva['total_entregas'] ?? 0); ?>
             <div class="ple-clonar-item"
                 style="justify-content: space-between; align-items: center; cursor: default;">
                 <div class="ple-clonar-item-texto">
@@ -471,6 +478,7 @@ $tareasInactivasPorTema = $tareasInactivasPorTema ?? [];
                     </span>
                     <span class="ple-clonar-item-sub">
                         Ponderación: <?= number_format((float) ($tareaInactiva['ponderacion'] ?? 0), 0) ?>%
+                        &bull; <?= $totalEntTareaInact ?> <?= $totalEntTareaInact === 1 ? 'entrega conservada' : 'entregas conservadas' ?>
                         <?php if (!empty($tareaInactiva['descripcion'])): ?>
                         &bull; <?= htmlspecialchars((string) $tareaInactiva['descripcion'], ENT_QUOTES, 'UTF-8') ?>
                         <?php endif; ?>

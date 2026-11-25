@@ -195,7 +195,8 @@ class Actividad implements ArrayAccess
 
     /**
      * Aplica la baja lógica (Soft-Delete) sobre la actividad actual.
-     * Actualiza `activo = 0` sin eliminar el registro físico en la base de datos.
+     * Actualiza `activo = 0` en la actividad y sus materiales sin eliminar
+     * el registro físico ni alterar entregas, prórrogas o calificaciones.
      *
      * @param PDO $pdo Conexión activa a la base de datos
      * @return bool True si se desactivó correctamente
@@ -206,20 +207,7 @@ class Actividad implements ArrayAccess
             return false;
         }
 
-        $sql = "
-            UPDATE actividades
-               SET activo = 0
-             WHERE actividad_id = :id
-        ";
-
-        $stmt = $pdo->prepare($sql);
-        $exito = $stmt->execute([':id' => $this->actividad_id]);
-
-        if ($exito) {
-            $this->activo = false;
-        }
-
-        return $exito;
+        return $this->desactivarActividad($pdo, $this->actividad_id);
     }
 
     // =========================================================================
@@ -246,7 +234,8 @@ class Actividad implements ArrayAccess
 
     /**
      * Desactiva lógicamente la actividad (`+ desactivarActividad() : boolean`) (RF4-3 / RF4-8).
-     * Permite invocarse tanto con un `$actividadId` explícito como sobre la instancia actual.
+     * Dentro de una transacción PDO desactiva la actividad y sus materiales adjuntos,
+     * conservando intactos todos los registros de entregas, prórrogas y calificaciones.
      *
      * @param PDO $pdo Conexión activa a la base de datos
      * @param int|null $actividadId ID opcional de la actividad a desactivar
@@ -259,20 +248,34 @@ class Actividad implements ArrayAccess
             return false;
         }
 
-        $sql = "
-            UPDATE actividades
-               SET activo = 0
-             WHERE actividad_id = :id
-        ";
-
-        $stmt = $pdo->prepare($sql);
-        $exito = $stmt->execute([':id' => $idObjetivo]);
-
-        if ($exito && $this->actividad_id === $idObjetivo) {
-            $this->activo = false;
+        $iniciarTransaccionPropia = !$pdo->inTransaction();
+        if ($iniciarTransaccionPropia) {
+            $pdo->beginTransaction();
         }
 
-        return $exito;
+        try {
+            $stmtAct = $pdo->prepare('UPDATE actividades SET activo = 0 WHERE actividad_id = :id');
+            $exito   = $stmtAct->execute([':id' => $idObjetivo]);
+
+            $stmtMat = $pdo->prepare('UPDATE material SET activo = 0 WHERE actividad_id = :id');
+            $stmtMat->execute([':id' => $idObjetivo]);
+
+            if ($iniciarTransaccionPropia) {
+                $pdo->commit();
+            }
+
+            if ($exito && $this->actividad_id === $idObjetivo) {
+                $this->activo = false;
+            }
+
+            return $exito;
+        } catch (Throwable $e) {
+            if ($iniciarTransaccionPropia && $pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            error_log('[PLE Actividad::desactivarActividad] Error transaccional: ' . $e->getMessage());
+            return false;
+        }
     }
 
     /**
@@ -284,7 +287,9 @@ class Actividad implements ArrayAccess
     }
 
     /**
-     * Reactiva una actividad previamente desactivada (`activo = 1`).
+     * Reactiva en cascada una actividad previamente desactivada (`activo = 1`) dentro de
+     * una transacción PDO, restaurando sus materiales didácticos y garantizando que sus
+     * entregas vigentes (no anuladas) y calificaciones permanezcan activas.
      */
     public static function reactivarPorId(PDO $pdo, int $actividadId): bool
     {
@@ -292,8 +297,47 @@ class Actividad implements ArrayAccess
             return false;
         }
 
-        $stmt = $pdo->prepare('UPDATE actividades SET activo = 1 WHERE actividad_id = :id');
-        return $stmt->execute([':id' => $actividadId]);
+        $iniciarTransaccionPropia = !$pdo->inTransaction();
+        if ($iniciarTransaccionPropia) {
+            $pdo->beginTransaction();
+        }
+
+        try {
+            $stmtAct = $pdo->prepare('UPDATE actividades SET activo = 1 WHERE actividad_id = :id');
+            $exito   = $stmtAct->execute([':id' => $actividadId]);
+
+            $stmtMat = $pdo->prepare('UPDATE material SET activo = 1 WHERE actividad_id = :id');
+            $stmtMat->execute([':id' => $actividadId]);
+
+            $stmtEnt = $pdo->prepare(
+                'UPDATE entregas
+                    SET activo = 1
+                  WHERE actividad_id = :id
+                    AND fecha_anulacion IS NULL'
+            );
+            $stmtEnt->execute([':id' => $actividadId]);
+
+            $stmtCal = $pdo->prepare(
+                'UPDATE calificaciones c
+                 INNER JOIN entregas e ON e.entrega_id = c.entrega_id
+                    SET c.activo = 1
+                  WHERE e.actividad_id = :id
+                    AND e.activo = 1'
+            );
+            $stmtCal->execute([':id' => $actividadId]);
+
+            if ($iniciarTransaccionPropia) {
+                $pdo->commit();
+            }
+
+            return $exito;
+        } catch (Throwable $e) {
+            if ($iniciarTransaccionPropia && $pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            error_log('[PLE Actividad::reactivarPorId] Error transaccional: ' . $e->getMessage());
+            return false;
+        }
     }
 
     /**

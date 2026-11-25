@@ -52,11 +52,21 @@ $temasAula         = Tema::obtenerPorCurso($pdo, $idCurso);
 // Precalcular tareas desactivadas (activo = 0) por cada unidad en el ámbito global
 // para que estén disponibles tanto en `tab_trabajo_clase.php` como en `modals_aula.php`
 $stmtTareasInactivas = $pdo->prepare(
-    'SELECT actividad_id, tema_id, titulo, descripcion, ponderacion
-       FROM actividades
-      WHERE tema_id = :id_tema
-        AND activo = 0
-      ORDER BY fecha_publicacion ASC, actividad_id ASC'
+    'SELECT a.actividad_id,
+            a.tema_id,
+            a.titulo,
+            a.descripcion,
+            a.ponderacion,
+            (
+                SELECT COUNT(*)
+                  FROM entregas e
+                 WHERE e.actividad_id = a.actividad_id
+                   AND e.fecha_anulacion IS NULL
+            ) AS total_entregas
+       FROM actividades a
+      WHERE a.tema_id = :id_tema
+        AND a.activo = 0
+      ORDER BY a.fecha_publicacion ASC, a.actividad_id ASC'
 );
 $tareasInactivasPorTema = [];
 foreach ($temasAula as $temaPrep) {
@@ -67,11 +77,27 @@ foreach ($temasAula as $temaPrep) {
 
 // Consulta PDO de temas desactivados (activo = 0) para el modal de recuperación
 $stmtTemasDesactivados = $pdo->prepare(
-    'SELECT tema_id, titulo, descripcion, orden, fecha_creacion
-       FROM temas
-      WHERE id_asignacion_docente = :curso_id
-        AND activo = 0
-      ORDER BY orden ASC, tema_id ASC'
+    'SELECT t.tema_id,
+            t.titulo,
+            t.descripcion,
+            t.orden,
+            t.fecha_creacion,
+            (
+                SELECT COUNT(*)
+                  FROM actividades a
+                 WHERE a.tema_id = t.tema_id
+            ) AS total_actividades,
+            (
+                SELECT COUNT(*)
+                  FROM entregas e
+                  INNER JOIN actividades a2 ON a2.actividad_id = e.actividad_id
+                 WHERE a2.tema_id = t.tema_id
+                   AND e.fecha_anulacion IS NULL
+            ) AS total_entregas
+       FROM temas t
+      WHERE t.id_asignacion_docente = :curso_id
+        AND t.activo = 0
+      ORDER BY t.orden ASC, t.tema_id ASC'
 );
 $stmtTemasDesactivados->execute([':curso_id' => $idCurso]);
 $temasDesactivados = $stmtTemasDesactivados->fetchAll(PDO::FETCH_ASSOC);

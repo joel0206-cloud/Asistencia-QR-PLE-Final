@@ -175,7 +175,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $temaObj !== null
                         && Curso::perteneceADocente($pdo, $temaObj->id_asignacion_docente, $numeroDocente)
                     ) {
-                        $actividadObj->desactivarActividad($pdo, $idActividad);
+                        if ($actividadObj->desactivarActividad($pdo, $idActividad)) {
+                            $_SESSION['ple_flash_mensaje'] = sprintf(
+                                'La actividad "%s" fue desactivada. Su historial de entregas, prórrogas y calificaciones se conserva intacto.',
+                                $actividadObj->titulo
+                            );
+                            $_SESSION['ple_flash_tipo'] = 'exito';
+                        } else {
+                            $_SESSION['ple_flash_mensaje'] = 'No fue posible desactivar la actividad seleccionada.';
+                            $_SESSION['ple_flash_tipo']    = 'error';
+                        }
                         $idCurso = $temaObj->id_asignacion_docente;
                     }
                 }
@@ -208,16 +217,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             $sumaActual = (float) $stmtSuma->fetchColumn();
 
                             if (($sumaActual + $actividadObj->ponderacion) > 100.0) {
-                                throw new RuntimeException('Reactivar esta tarea excedería el 100% de ponderación de la unidad.');
+                                throw new RuntimeException(
+                                    sprintf(
+                                        'No se puede reactivar "%s" (%s%%) porque la unidad ya acumula %s%% y excedería el límite máximo del 100%%.',
+                                        $actividadObj->titulo,
+                                        number_format($actividadObj->ponderacion, 0),
+                                        number_format($sumaActual, 0)
+                                    )
+                                );
                             }
 
                             Actividad::reactivarPorId($pdo, $idActividad);
                             $pdo->commit();
+
+                            $_SESSION['ple_flash_mensaje'] = sprintf(
+                                'La actividad "%s" ha sido reactivada junto con sus materiales, entregas y calificaciones.',
+                                $actividadObj->titulo
+                            );
+                            $_SESSION['ple_flash_tipo'] = 'exito';
                         } catch (Throwable $e) {
                             if ($pdo->inTransaction()) {
                                 $pdo->rollBack();
                             }
                             error_log('[PLE ActividadControlador::reactivar] ' . $e->getMessage());
+                            $_SESSION['ple_flash_mensaje'] = $e->getMessage();
+                            $_SESSION['ple_flash_tipo']    = 'error';
                             header('Location: ../../ple_frontend/docente/aula.php?id=' . $idCurso . '&error=ponderacion_excedida');
                             exit;
                         }

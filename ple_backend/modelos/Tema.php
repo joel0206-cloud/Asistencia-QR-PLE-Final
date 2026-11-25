@@ -127,7 +127,8 @@ class Tema implements ArrayAccess
 
     /**
      * Aplica la baja lógica (Soft-Delete) sobre el tema actual.
-     * Actualiza `activo = 0` sin destruir el registro físico en la base de datos.
+     * Actualiza `activo = 0` en cascada sobre el tema, sus actividades y materiales
+     * sin destruir ningún registro físico ni alterar entregas o calificaciones.
      *
      * @param PDO $pdo Conexión activa a la base de datos
      * @return bool True si se desactivó correctamente
@@ -138,15 +139,7 @@ class Tema implements ArrayAccess
             return false;
         }
 
-        $sql = "
-            UPDATE temas
-               SET activo = 0
-             WHERE tema_id = :id
-        ";
-
-        $stmt = $pdo->prepare($sql);
-        $exito = $stmt->execute([':id' => $this->tema_id]);
-
+        $exito = self::desactivarTema($pdo, $this->tema_id);
         if ($exito) {
             $this->activo = false;
         }
@@ -155,7 +148,10 @@ class Tema implements ArrayAccess
     }
 
     /**
-     * Ejecuta la baja lógica (Soft-Delete) de un tema por su ID (RF4-3 / RF4-8).
+     * Ejecuta la baja lógica (Soft-Delete) en cascada de un tema por su ID (RF4-3 / RF4-8).
+     * Dentro de una transacción PDO desactiva el tema (`temas.activo = 0`), sus
+     * actividades (`actividades.activo = 0`) y materiales (`material.activo = 0`),
+     * conservando intactos todos los registros de entregas, prórrogas, calificaciones y bitácora.
      *
      * @param PDO $pdo Conexión activa a la base de datos
      * @param int $temaId Identificador del tema (`tema_id`)
@@ -167,18 +163,39 @@ class Tema implements ArrayAccess
             return false;
         }
 
-        $sql = "
-            UPDATE temas
-               SET activo = 0
-             WHERE tema_id = :id
-        ";
+        $iniciarTransaccionPropia = !$pdo->inTransaction();
+        if ($iniciarTransaccionPropia) {
+            $pdo->beginTransaction();
+        }
 
-        $stmt = $pdo->prepare($sql);
-        return $stmt->execute([':id' => $temaId]);
+        try {
+            $stmtTema = $pdo->prepare('UPDATE temas SET activo = 0 WHERE tema_id = :id');
+            $stmtTema->execute([':id' => $temaId]);
+
+            $stmtAct = $pdo->prepare('UPDATE actividades SET activo = 0 WHERE tema_id = :id');
+            $stmtAct->execute([':id' => $temaId]);
+
+            $stmtMat = $pdo->prepare('UPDATE material SET activo = 0 WHERE tema_id = :id');
+            $stmtMat->execute([':id' => $temaId]);
+
+            if ($iniciarTransaccionPropia) {
+                $pdo->commit();
+            }
+
+            return true;
+        } catch (Throwable $e) {
+            if ($iniciarTransaccionPropia && $pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            error_log('[PLE Tema::desactivarTema] Error transaccional: ' . $e->getMessage());
+            return false;
+        }
     }
 
     /**
-     * Reactiva un tema previamente desactivado (`activo = 1`).
+     * Reactiva en cascada un tema previamente desactivado (`activo = 1`) dentro de una
+     * transacción PDO, restaurando íntegramente sus actividades, materiales didácticos
+     * y la visibilidad de todo el historial de entregas, prórrogas y calificaciones.
      *
      * @param PDO $pdo Conexión activa a la base de datos
      * @param int $temaId Identificador del tema (`tema_id`)
@@ -190,14 +207,156 @@ class Tema implements ArrayAccess
             return false;
         }
 
-        $sql = "
-            UPDATE temas
-               SET activo = 1
-             WHERE tema_id = :id
-        ";
+        $iniciarTransaccionPropia = !$pdo->inTransaction();
+        if ($iniciarTransaccionPropia) {
+            $pdo->beginTransaction();
+        }
 
-        $stmt = $pdo->prepare($sql);
-        return $stmt->execute([':id' => $temaId]);
+        try {
+            $temaObjetivo = self::obtenerPorId($pdo, $temaId, false);
+            if ($temaObjetivo === null) {
+                if ($iniciarTransaccionPropia && $pdo->inTransaction()) {
+                    $pdo->rollBack();
+                }
+                return false;
+            }
+
+            $idTemaRestaurar = $temaId;
+
+            // Verificar si este tema_id tiene actividades registradas
+            $stmtCountPropias = $pdo->prepare('SELECT COUNT(*) FROM actividades WHERE tema_id = :id');
+            $stmtCountPropias->execute([':id' => $temaId]);
+            $totalActPropias = (int) $stmtCountPropias->fetchColumn();
+
+            // Si se intenta reactivar un registro de tema vacío pero existe otro registro del mismo
+            // tema en el curso con el mismo título que sí contiene las actividades/calificaciones,
+            // restaurar el registro que conserva el historial académico y desactivar el duplicado vacío.
+            if ($totalActPropias === 0) {
+                $stmtHermanoConDatos = $pdo->prepare(
+                    'SELECT t.tema_id
+                       FROM temas t
+                      WHERE t.id_asignacion_docente = :curso_id
+                        AND t.tema_id != :tema_id
+                        AND LOWER(TRIM(t.titulo)) = LOWER(TRIM(:titulo))
+                        AND EXISTS (SELECT 1 FROM actividades a WHERE a.tema_id = t.tema_id)
+                      ORDER BY t.activo DESC, t.tema_id ASC
+                      LIMIT 1'
+                );
+                $stmtHermanoConDatos->execute([
+                    ':curso_id' => $temaObjetivo->id_asignacion_docente,
+                    ':tema_id'  => $temaId,
+                    ':titulo'   => $temaObjetivo->titulo,
+                ]);
+                $idHermano = (int) $stmtHermanoConDatos->fetchColumn();
+
+                if ($idHermano > 0) {
+                    $stmtDesactivarVacio = $pdo->prepare('UPDATE temas SET activo = 0 WHERE tema_id = :id_vacio');
+                    $stmtDesactivarVacio->execute([':id_vacio' => $temaId]);
+                    $idTemaRestaurar = $idHermano;
+                }
+            } else {
+                // Si existía algún duplicado vacío con el mismo título en el curso, desactivarlo
+                $stmtDesactivarDuplicadosVacios = $pdo->prepare(
+                    'UPDATE temas t
+                        SET t.activo = 0
+                      WHERE t.id_asignacion_docente = :curso_id
+                        AND t.tema_id != :tema_id
+                        AND LOWER(TRIM(t.titulo)) = LOWER(TRIM(:titulo))
+                        AND NOT EXISTS (SELECT 1 FROM actividades a WHERE a.tema_id = t.tema_id)'
+                );
+                $stmtDesactivarDuplicadosVacios->execute([
+                    ':curso_id' => $temaObjetivo->id_asignacion_docente,
+                    ':tema_id'  => $idTemaRestaurar,
+                    ':titulo'   => $temaObjetivo->titulo,
+                ]);
+            }
+
+            // 1. Reactivar el tema (`temas.activo = 1`)
+            $stmtTema = $pdo->prepare('UPDATE temas SET activo = 1 WHERE tema_id = :id');
+            $stmtTema->execute([':id' => $idTemaRestaurar]);
+
+            // 2. Reactivar en cascada las actividades asociadas al tema respetando el tope del 100%
+            $stmtActividades = $pdo->prepare(
+                'SELECT a.actividad_id,
+                        a.ponderacion,
+                        a.activo,
+                        (SELECT COUNT(*) FROM entregas e WHERE e.actividad_id = a.actividad_id AND e.fecha_anulacion IS NULL) AS total_entregas
+                   FROM actividades a
+                  WHERE a.tema_id = :id
+                  ORDER BY a.activo DESC, total_entregas DESC, a.fecha_publicacion ASC, a.actividad_id ASC
+                  FOR UPDATE'
+            );
+            $stmtActividades->execute([':id' => $idTemaRestaurar]);
+            $listaActividades = $stmtActividades->fetchAll(PDO::FETCH_ASSOC);
+
+            $sumaTotalCandidatas = 0.0;
+            foreach ($listaActividades as $actRow) {
+                $sumaTotalCandidatas += (float) ($actRow['ponderacion'] ?? 0);
+            }
+
+            if ($sumaTotalCandidatas <= 100.001) {
+                $stmtReactivarAct = $pdo->prepare('UPDATE actividades SET activo = 1 WHERE tema_id = :id');
+                $stmtReactivarAct->execute([':id' => $idTemaRestaurar]);
+            } else {
+                $acumulado     = 0.0;
+                $stmtUpdateAct = $pdo->prepare('UPDATE actividades SET activo = :activo WHERE actividad_id = :id_act');
+                foreach ($listaActividades as $actRow) {
+                    $idActRow = (int) $actRow['actividad_id'];
+                    $pondRow  = (float) ($actRow['ponderacion'] ?? 0);
+                    if (($acumulado + $pondRow) <= 100.001) {
+                        $stmtUpdateAct->execute([':activo' => 1, ':id_act' => $idActRow]);
+                        $acumulado += $pondRow;
+                    } else {
+                        $stmtUpdateAct->execute([':activo' => 0, ':id_act' => $idActRow]);
+                    }
+                }
+            }
+
+            // 3. Reactivar los materiales didácticos vinculados al tema y a sus actividades activas
+            $stmtMat = $pdo->prepare(
+                'UPDATE material m
+                 LEFT JOIN actividades a ON a.actividad_id = m.actividad_id
+                    SET m.activo = 1
+                  WHERE m.tema_id = :id
+                    AND (m.actividad_id IS NULL OR a.activo = 1)'
+            );
+            $stmtMat->execute([':id' => $idTemaRestaurar]);
+
+            // 4. Garantizar que todas las entregas vigentes (no anuladas por reemplazo)
+            //    y sus calificaciones asociadas a las actividades del tema estén activas (`activo = 1`)
+            $stmtEntregas = $pdo->prepare(
+                'UPDATE entregas e
+                 INNER JOIN actividades a ON a.actividad_id = e.actividad_id
+                    SET e.activo = 1
+                  WHERE a.tema_id = :id
+                    AND a.activo = 1
+                    AND e.fecha_anulacion IS NULL'
+            );
+            $stmtEntregas->execute([':id' => $idTemaRestaurar]);
+
+            $stmtCalificaciones = $pdo->prepare(
+                'UPDATE calificaciones c
+                 INNER JOIN entregas e ON e.entrega_id = c.entrega_id
+                 INNER JOIN actividades a ON a.actividad_id = e.actividad_id
+                    SET c.activo = 1
+                  WHERE a.tema_id = :id
+                    AND a.activo = 1
+                    AND e.activo = 1'
+            );
+            $stmtCalificaciones->execute([':id' => $idTemaRestaurar]);
+
+            if ($iniciarTransaccionPropia) {
+                $pdo->commit();
+            }
+
+            return true;
+        } catch (Throwable $e) {
+            if ($iniciarTransaccionPropia && $pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            error_log('[PLE Tema::reactivarTema] Error transaccional: ' . $e->getMessage());
+            return false;
+        }
     }
 
     // =========================================================================
@@ -361,6 +520,16 @@ class Tema implements ArrayAccess
                 $stmtExistentes->fetchAll(PDO::FETCH_COLUMN)
             );
 
+            $stmtInactivoLocal = $pdo->prepare(
+                'SELECT tema_id
+                   FROM temas
+                  WHERE id_asignacion_docente = :curso_actual
+                    AND activo = 0
+                    AND LOWER(TRIM(titulo)) = :titulo_norm
+                  ORDER BY tema_id ASC
+                  LIMIT 1'
+            );
+
             foreach ($idsTemasOrigen as $idRaw) {
                 $idTemaOrigen = (int) $idRaw;
                 if ($idTemaOrigen <= 0) {
@@ -377,6 +546,18 @@ class Tema implements ArrayAccess
                     continue;
                 }
                 $titulosExistentes[] = $tituloNorm;
+
+                // Si el curso destino ya tiene un tema desactivado con este título, reactivarlo en cascada
+                // en lugar de crear un tema duplicado vacío que oculte sus entregas y calificaciones previas
+                $stmtInactivoLocal->execute([
+                    ':curso_actual' => $idCursoDestino,
+                    ':titulo_norm'  => $tituloNorm,
+                ]);
+                $idTemaInactivoLocal = (int) $stmtInactivoLocal->fetchColumn();
+                if ($idTemaInactivoLocal > 0) {
+                    self::reactivarTema($pdo, $idTemaInactivoLocal);
+                    continue;
+                }
 
                 $nuevoTema = new self([
                     'id_asignacion_docente' => $idCursoDestino,

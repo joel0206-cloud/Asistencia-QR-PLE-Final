@@ -33,17 +33,53 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $descripcion    = $descripcionRaw !== '' ? $descripcionRaw : null;
 
             if ($cursoValido && $titulo !== '') {
-                // TAREA 1: Cálculo dinámico de orden autoincremental para el curso actual
-                $stmtOrden = $pdo->prepare(
-                    'SELECT COALESCE(MAX(orden), 0) + 1 FROM temas WHERE id_asignacion_docente = :curso_id AND activo = 1'
+                // Verificar si ya existe un tema desactivado (`activo = 0`) con el mismo título en este curso;
+                // de ser así, reactivarlo en cascada para restaurar sus actividades y calificaciones en lugar de crear un duplicado vacío
+                $stmtInactivoPrevio = $pdo->prepare(
+                    'SELECT tema_id
+                       FROM temas
+                      WHERE id_asignacion_docente = :curso_id
+                        AND activo = 0
+                        AND LOWER(TRIM(titulo)) = LOWER(TRIM(:titulo))
+                      ORDER BY tema_id ASC
+                      LIMIT 1'
                 );
-                $stmtOrden->execute([':curso_id' => $idCurso]);
-                $orden = (int) $stmtOrden->fetchColumn();
-                if ($orden <= 0) {
-                    $orden = 1;
-                }
+                $stmtInactivoPrevio->execute([
+                    ':curso_id' => $idCurso,
+                    ':titulo'   => $titulo,
+                ]);
+                $idTemaInactivoPrevio = (int) $stmtInactivoPrevio->fetchColumn();
 
-                Tema::crear($pdo, $idCurso, $titulo, $descripcion, $orden);
+                if ($idTemaInactivoPrevio > 0) {
+                    if ($descripcion !== null) {
+                        $stmtUpdDesc = $pdo->prepare('UPDATE temas SET descripcion = :descripcion WHERE tema_id = :id');
+                        $stmtUpdDesc->execute([
+                            ':descripcion' => $descripcion,
+                            ':id'          => $idTemaInactivoPrevio,
+                        ]);
+                    }
+                    Tema::reactivarTema($pdo, $idTemaInactivoPrevio);
+                    $_SESSION['ple_flash_mensaje'] = sprintf(
+                        'Se ha reactivado el tema "%s" junto con sus actividades, materiales e historial de calificaciones.',
+                        $titulo
+                    );
+                    $_SESSION['ple_flash_tipo'] = 'exito';
+                } else {
+                    // TAREA 1: Cálculo dinámico de orden autoincremental para el curso actual
+                    $stmtOrden = $pdo->prepare(
+                        'SELECT COALESCE(MAX(orden), 0) + 1 FROM temas WHERE id_asignacion_docente = :curso_id AND activo = 1'
+                    );
+                    $stmtOrden->execute([':curso_id' => $idCurso]);
+                    $orden = (int) $stmtOrden->fetchColumn();
+                    if ($orden <= 0) {
+                        $orden = 1;
+                    }
+
+                    if (Tema::crear($pdo, $idCurso, $titulo, $descripcion, $orden)) {
+                        $_SESSION['ple_flash_mensaje'] = sprintf('El tema "%s" se ha creado correctamente.', $titulo);
+                        $_SESSION['ple_flash_tipo']    = 'exito';
+                    }
+                }
             }
             break;
 
@@ -68,7 +104,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $temaObj->orden       = ($ordenNuevo !== false && $ordenNuevo !== null && $ordenNuevo > 0)
                             ? $ordenNuevo
                             : $temaObj->orden;
-                        $temaObj->guardar($pdo);
+                        if ($temaObj->guardar($pdo)) {
+                            $_SESSION['ple_flash_mensaje'] = sprintf('El tema "%s" se ha actualizado correctamente.', $tituloNuevo);
+                            $_SESSION['ple_flash_tipo']    = 'exito';
+                        }
                     }
 
                     $idCurso = $temaObj->id_asignacion_docente;
@@ -87,7 +126,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $temaObj !== null
                     && Curso::perteneceADocente($pdo, $temaObj->id_asignacion_docente, $numeroDocente)
                 ) {
-                    Tema::desactivarTema($pdo, $idTema);
+                    if (Tema::desactivarTema($pdo, $idTema)) {
+                        $_SESSION['ple_flash_mensaje'] = sprintf(
+                            'El tema "%s" fue desactivado. Sus actividades, entregas y calificaciones se conservan intactas para cuando desees reactivarlo.',
+                            $temaObj->titulo
+                        );
+                        $_SESSION['ple_flash_tipo'] = 'exito';
+                    } else {
+                        $_SESSION['ple_flash_mensaje'] = 'No fue posible desactivar el tema seleccionado.';
+                        $_SESSION['ple_flash_tipo']    = 'error';
+                    }
                     $idCurso = $temaObj->id_asignacion_docente;
                 }
             }
@@ -105,7 +153,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $temaObj !== null
                     && Curso::perteneceADocente($pdo, $temaObj->id_asignacion_docente, $numeroDocente)
                 ) {
-                    Tema::reactivarTema($pdo, $idTema);
+                    if (Tema::reactivarTema($pdo, $idTema)) {
+                        $_SESSION['ple_flash_mensaje'] = sprintf(
+                            'El tema "%s" ha sido reactivado junto con todas sus actividades, materiales e historial de calificaciones.',
+                            $temaObj->titulo
+                        );
+                        $_SESSION['ple_flash_tipo'] = 'exito';
+                    } else {
+                        $_SESSION['ple_flash_mensaje'] = 'Ocurrió un error al intentar reactivar el tema.';
+                        $_SESSION['ple_flash_tipo']    = 'error';
+                    }
                     $idCurso = $temaObj->id_asignacion_docente;
                 }
             }
