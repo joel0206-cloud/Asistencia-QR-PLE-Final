@@ -54,8 +54,7 @@ body.portal-alumno {
   background-color: var(--ple-bg-body, #F5F8F6);
   color: var(--ple-text-main, #17251D);
   min-height: 100vh;
-  display: flex;
-  flex-direction: column;
+  display: block;
 }
 
 .ple-workspace {
@@ -1964,8 +1963,80 @@ html[data-theme="oscuro"] .ple-curso-info {
   max-width: 1200px;
   width: 100%;
   margin: 0 auto;
-  padding: 24px;
+  padding: 36px 24px 40px;
+  scroll-margin-top: 90px;
+}
+
+.ple-alumno-main .ple-aula-banner {
+  margin-top: 0.25rem;
+}
+
+/* Acordeón de Unidades en el Portal del Alumno (Contraído por defecto) */
+.ple-alumno-unidad-card {
+  overflow: hidden;
+}
+
+.ple-alumno-unidad-toggle {
+  cursor: pointer;
+  user-select: none;
+  border-radius: 11px;
+  transition: background-color 0.2s ease, border-radius 0.2s ease;
+}
+
+.ple-alumno-unidad-toggle:hover {
+  background-color: #DCF2E4;
+}
+
+.ple-alumno-unidad-toggle:focus-visible {
+  outline: 2px solid var(--ple-primary, #087A3D);
+  outline-offset: -2px;
+}
+
+.ple-alumno-unidad-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
   flex: 1;
+}
+
+.ple-alumno-unidad-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-shrink: 0;
+}
+
+.ple-alumno-unidad-count {
+  background-color: var(--ple-bg-card, #FFFFFF);
+  color: var(--ple-primary, #087A3D);
+  border: 1px solid var(--ple-primary-border, #BCE8CB);
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.28rem 0.75rem;
+}
+
+.ple-alumno-unidad-chevron {
+  flex-shrink: 0;
+  color: var(--ple-primary, #087A3D);
+  transition: transform 0.22s ease;
+}
+
+.ple-alumno-unidad-body {
+  display: none;
+}
+
+.ple-alumno-unidad-card.is-open > .ple-alumno-unidad-toggle {
+  border-bottom: 2px solid var(--ple-primary-border, #BCE8CB);
+  border-radius: 11px 11px 0 0;
+}
+
+.ple-alumno-unidad-card.is-open .ple-alumno-unidad-chevron {
+  transform: rotate(180deg);
+}
+
+.ple-alumno-unidad-card.is-open > .ple-alumno-unidad-body {
+  display: block;
 }
 
 /* =========================================================================
