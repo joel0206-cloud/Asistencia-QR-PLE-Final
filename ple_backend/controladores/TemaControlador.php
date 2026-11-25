@@ -190,7 +190,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $temaOrigenObj = Tema::obtenerPorId($pdo, $idTemaOrigen);
                     if (
                         $temaOrigenObj !== null
-                        && Curso::perteneceADocente($pdo, $temaOrigenObj->id_asignacion_docente, $numeroDocente)
+                        && Curso::perteneceADocente($pdo, $temaOrigenObj->id_asignacion_docente, $numeroDocente, false)
                     ) {
                         $tituloCandidato = mb_strtolower(trim($temaOrigenObj->titulo), 'UTF-8');
                         if (in_array($tituloCandidato, $titulosExistentes, true)) {

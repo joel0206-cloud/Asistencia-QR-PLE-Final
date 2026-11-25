@@ -131,38 +131,74 @@ class AlumnoPLE
     }
 
     /**
-     * Obtiene la lista de alumnos inscritos activamente en un curso determinado.
-     * Resuelve internamente el puente entre `asignaciones_docente` (el curso) y
-     * `asignaciones_alumno` (la inscripción vigente donde `fecha_fin IS NULL`).
+     * Obtiene la lista de alumnos inscritos en un curso determinado.
+     * - En cursos activos ($incluirHistoricos = false y el curso sigue vigente),
+     *   filtra la inscripción vigente donde `aa.fecha_fin IS NULL`.
+     * - En cursos finalizados/históricos ($incluirHistoricos = true o el periodo/asignación
+     *   ya concluyó), no filtra por `aa.fecha_fin IS NULL` para devolver a todos los
+     *   estudiantes que cursaron dicho grupo.
      *
      * @param PDO $pdo Conexión activa
      * @param int $idAsignacionDocente Identificador del curso (`id_asignacion_docente`)
-     * @param bool $soloAlumnosActivos Si es true, filtra alumnos con `a.estado = 'Activo'`
+     * @param bool $soloAlumnosActivos Si es true en cursos vigentes, filtra `a.estado = 'Activo'`
+     * @param bool $incluirHistoricos Si es true, incluye inscripciones históricas con `fecha_fin`
      * @return array<int, self> Arreglo de objetos AlumnoPLE ordenados por apellidos
      */
     public static function obtenerAlumnosPorCurso(
         PDO $pdo,
         int $idAsignacionDocente,
-        bool $soloAlumnosActivos = true
+        bool $soloAlumnosActivos = true,
+        bool $incluirHistoricos = false
     ): array {
-        $sql = self::obtenerSqlBase() . "
+        $hoy = (new DateTimeImmutable('now', new DateTimeZone('America/Mexico_City')))->format('Y-m-d');
+
+        $sql = "
+            SELECT DISTINCT
+                a.*,
+                c.nombre AS nombre_carrera
+            FROM alumnos a
+            LEFT JOIN carreras c ON c.id_carrera = a.id_carrera
             INNER JOIN asignaciones_alumno aa
                 ON aa.matricula = a.matricula
             INNER JOIN asignaciones_docente ad
                 ON ad.id_grupo = aa.id_grupo
                AND ad.id_periodo = aa.id_periodo
+            INNER JOIN grupos g
+                ON g.id_grupo = ad.id_grupo
+            INNER JOIN niveles n
+                ON n.id_nivel = g.id_nivel
+            INNER JOIN periodos_escolares p
+                ON p.id_periodo = ad.id_periodo
             WHERE ad.id_asignacion_docente = :id_asignacion
-              AND aa.fecha_fin IS NULL
+              AND (
+                  :incluir_historicos = 1
+                  OR aa.fecha_fin IS NULL
+                  OR p.estado <> 'Activo'
+                  OR p.fecha_fin < :hoy
+                  OR ad.estado <> 'Activa'
+                  OR g.estado <> 'Activo'
+                  OR n.estado <> 'Activo'
+              )
         ";
 
-        if ($soloAlumnosActivos) {
-            $sql .= " AND a.estado = 'Activo'";
+        if ($soloAlumnosActivos && !$incluirHistoricos) {
+            $sql .= " AND (a.estado = 'Activo' OR p.estado <> 'Activo' OR p.fecha_fin < :hoy_estado OR ad.estado <> 'Activa')";
         }
 
         $sql .= " ORDER BY a.apellido_paterno ASC, a.apellido_materno ASC, a.nombre ASC";
 
+        $params = [
+            ':id_asignacion'      => $idAsignacionDocente,
+            ':incluir_historicos' => $incluirHistoricos ? 1 : 0,
+            ':hoy'                => $hoy,
+        ];
+
+        if ($soloAlumnosActivos && !$incluirHistoricos) {
+            $params[':hoy_estado'] = $hoy;
+        }
+
         $stmt = $pdo->prepare($sql);
-        $stmt->execute([':id_asignacion' => $idAsignacionDocente]);
+        $stmt->execute($params);
         $filas = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
         return array_map(
@@ -173,37 +209,61 @@ class AlumnoPLE
 
     /**
      * Verifica si un alumno específico está inscrito de forma activa en un curso.
-     * Útil como guardia de seguridad antes de permitirle consultar temario o subir entregas.
+     * Por defecto ($requiereActivo = true) exige que el curso cumpla las 5 reglas de vigencia
+     * (asignación Activa, grupo Activo, nivel Activo, periodo Activo y fecha_fin >= hoy),
+     * bloqueando automáticamente entregas o anulaciones cuando el periodo vence.
      *
      * @param PDO $pdo Conexión activa
      * @param string $matricula Matrícula del alumno en sesión
      * @param int $idAsignacionDocente ID del curso que intenta consultar/entregar
+     * @param bool $requiereActivo Si es true, exige que el curso y la inscripción estén vigentes
      */
     public static function estaInscritoEnCurso(
         PDO $pdo,
         string $matricula,
-        int $idAsignacionDocente
+        int $idAsignacionDocente,
+        bool $requiereActivo = true
     ): bool {
+        $hoy = (new DateTimeImmutable('now', new DateTimeZone('America/Mexico_City')))->format('Y-m-d');
+
         $sql = "
             SELECT COUNT(*)
             FROM asignaciones_alumno aa
             INNER JOIN asignaciones_docente ad
                 ON ad.id_grupo = aa.id_grupo
                AND ad.id_periodo = aa.id_periodo
+            INNER JOIN grupos g
+                ON g.id_grupo = ad.id_grupo
+            INNER JOIN niveles n
+                ON n.id_nivel = g.id_nivel
+            INNER JOIN periodos_escolares p
+                ON p.id_periodo = ad.id_periodo
             INNER JOIN alumnos a
                 ON a.matricula = aa.matricula
             WHERE aa.matricula = :matricula
               AND ad.id_asignacion_docente = :id_asignacion
-              AND aa.fecha_fin IS NULL
-              AND ad.estado = 'Activa'
-              AND a.estado = 'Activo'
         ";
 
-        $stmt = $pdo->prepare($sql);
-        $stmt->execute([
+        $params = [
             ':matricula'     => trim($matricula),
             ':id_asignacion' => $idAsignacionDocente,
-        ]);
+        ];
+
+        if ($requiereActivo) {
+            $sql .= "
+              AND aa.fecha_fin IS NULL
+              AND ad.estado = 'Activa'
+              AND g.estado = 'Activo'
+              AND n.estado = 'Activo'
+              AND p.estado = 'Activo'
+              AND p.fecha_fin >= :hoy
+              AND a.estado = 'Activo'
+            ";
+            $params[':hoy'] = $hoy;
+        }
+
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute($params);
 
         return (int) $stmt->fetchColumn() > 0;
     }

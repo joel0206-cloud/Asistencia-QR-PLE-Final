@@ -23,15 +23,15 @@ final class Acta
      *
      * @return array{
      *   unidades: array<int, array{tema_id:int, titulo:string, total_ponderacion:float, completa:bool, actividades: array<int, array{actividad_id:int, titulo:string, ponderacion:float}>}>,
-     *   filas: array<int, array{matricula:string, nombre:string, notas: array<int, float|null>, promedio: float, aprobado: bool}>,
+     *   filas: array<int, array{matricula:string, nombre:string, notas: array<int, float|null>, promedios_unidad: array<int, float>, promedio: float, aprobado: bool}>,
      *   ponderacion_total: float
      * }
      */
-    public static function construir(PDO $pdo, int $cursoId): array
+    public static function construir(PDO $pdo, int $cursoId, bool $esHistorico = false): array
     {
         $unidades = self::obtenerUnidadesConActividades($pdo, $cursoId);
         $notas    = self::obtenerNotasPorAlumno($pdo, $cursoId);
-        $alumnos  = AlumnoPLE::obtenerAlumnosPorCurso($pdo, $cursoId);
+        $alumnos  = AlumnoPLE::obtenerAlumnosPorCurso($pdo, $cursoId, true, $esHistorico);
 
         // Filtrar únicamente las unidades válidas/completas (total_ponderacion == 100%)
         $unidadesValidas = array_values(array_filter(
@@ -44,9 +44,11 @@ final class Acta
         $filas = [];
         foreach ($alumnos as $alumno) {
             $notasAlumno           = $notas[$alumno->matricula] ?? [];
+            $promediosPorUnidad    = [];
             $sumaPromediosUnidades = 0.0;
 
-            foreach ($unidadesValidas as $unidad) {
+            foreach ($unidades as $unidad) {
+                $idTemaUnidad   = (int) $unidad['tema_id'];
                 $promedioUnidad = 0.0;
                 foreach ($unidad['actividades'] as $act) {
                     $idAct       = (int) $act['actividad_id'];
@@ -55,7 +57,12 @@ final class Acta
 
                     $promedioUnidad += $nota * ($ponderacion / 100.0);
                 }
-                $sumaPromediosUnidades += $promedioUnidad;
+
+                $promediosPorUnidad[$idTemaUnidad] = round($promedioUnidad, 2);
+
+                if (!empty($unidad['completa'])) {
+                    $sumaPromediosUnidades += $promedioUnidad;
+                }
             }
 
             $promedio = $totalUnidadesValidas > 0
@@ -63,11 +70,12 @@ final class Acta
                 : 0.0;
 
             $filas[] = [
-                'matricula' => $alumno->matricula,
-                'nombre'    => $alumno->obtenerNombreFormatoLista(),
-                'notas'     => $notasAlumno,
-                'promedio'  => $promedio,
-                'aprobado'  => $promedio >= self::NOTA_APROBATORIA,
+                'matricula'        => $alumno->matricula,
+                'nombre'           => $alumno->obtenerNombreFormatoLista(),
+                'notas'            => $notasAlumno,
+                'promedios_unidad' => $promediosPorUnidad,
+                'promedio'         => $promedio,
+                'aprobado'         => $promedio >= self::NOTA_APROBATORIA,
             ];
         }
 

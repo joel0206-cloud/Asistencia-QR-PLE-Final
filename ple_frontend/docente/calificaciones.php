@@ -24,7 +24,7 @@ if (!$idCurso || $numeroDocente === '' || !Curso::perteneceADocente($pdo, $idCur
 
 $curso          = \Ple\Fachadas\Curso::obtenerPorId($pdo, $idCurso);
 $nombreGrupoRaw = trim((string) ($curso['nombre_grupo'] ?? 'A'));
-$etiquetaGrupo  = (stripos($nombreGrupoRaw, 'grupo') !== false)
+$etiquetaGrupo  = (stripos($nombreGrupoRaw, 'grupo') === 0)
     ? $nombreGrupoRaw
     : ('Grupo ' . $nombreGrupoRaw);
 $tituloCurso    = $curso !== null

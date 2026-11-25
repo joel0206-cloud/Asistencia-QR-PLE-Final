@@ -46,7 +46,7 @@ require __DIR__ . '/partials/layout_docente_inicio.php';
                     <?php foreach ($cursosActivos as $curso): ?>
                         <?php
                         $nombreGrupoRaw = trim((string) ($curso['nombre_grupo'] ?? 'N/A'));
-                        $etiquetaGrupo  = (stripos($nombreGrupoRaw, 'grupo') !== false)
+                        $etiquetaGrupo  = (stripos($nombreGrupoRaw, 'grupo') === 0)
                             ? $nombreGrupoRaw
                             : ('Grupo ' . $nombreGrupoRaw);
                         ?>

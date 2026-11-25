@@ -340,7 +340,10 @@ $tareasInactivasPorTema = $tareasInactivasPorTema ?? [];
                     <?php
                     $idTemaClon        = (int) ($temaClon['tema_id'] ?? 0);
                     $tituloClon        = (string) ($temaClon['titulo'] ?? 'Sin título');
-                    $grupoOrigen       = (string) ($temaClon['nombre_grupo'] ?? 'Grupo previo');
+                    $grupoOrigenRaw    = trim((string) ($temaClon['nombre_grupo'] ?? 'Grupo previo'));
+                    $grupoOrigen       = (stripos($grupoOrigenRaw, 'grupo') === 0)
+                        ? $grupoOrigenRaw
+                        : ('Grupo ' . $grupoOrigenRaw);
                     $periodoOrigen     = (string) ($temaClon['nombre_periodo'] ?? 'Periodo previo');
                     $totalActOrigen    = (int) ($temaClon['total_actividades'] ?? 0);
                     $tituloNormalizado = mb_strtolower(trim($tituloClon), 'UTF-8');
@@ -362,7 +365,7 @@ $tareasInactivasPorTema = $tareasInactivasPorTema ?? [];
                                 <?php endif; ?>
                             </span>
                             <span class="ple-clonar-item-sub">
-                                Grupo <?= htmlspecialchars($grupoOrigen, ENT_QUOTES, 'UTF-8') ?>
+                                <?= htmlspecialchars($grupoOrigen, ENT_QUOTES, 'UTF-8') ?>
                                 (<?= htmlspecialchars($periodoOrigen, ENT_QUOTES, 'UTF-8') ?>) &bull;
                                 <?= $totalActOrigen ?>
                                 <?= $totalActOrigen === 1 ? 'actividad registrada' : 'actividades registradas' ?>

@@ -43,8 +43,12 @@ $_SESSION['ple_curso_activo_id'] = $idCurso;
 
 // 4. Obtener el detalle del curso, sus temas y los temarios clonables de otros grupos del mismo nivel (RF4-8)
 $curso             = \Ple\Fachadas\Curso::obtenerPorId($pdo, $idCurso);
+$nombreGrupoRaw    = trim((string) ($curso['nombre_grupo'] ?? 'A'));
+$etiquetaGrupo     = (stripos($nombreGrupoRaw, 'grupo') === 0)
+    ? $nombreGrupoRaw
+    : ('Grupo ' . $nombreGrupoRaw);
 $tituloCurso       = $curso !== null
-    ? sprintf('%s — Grupo %s', $curso['nivel_idioma'], $curso['nombre_grupo'])
+    ? sprintf('%s — %s', $curso['nivel_idioma'], $etiquetaGrupo)
     : 'Detalle del Curso';
 $totalAlumnosGrupo = (int) ($curso['total_alumnos'] ?? 0);
 $temasAula         = Tema::obtenerPorCurso($pdo, $idCurso);
@@ -255,7 +259,7 @@ require __DIR__ . '/partials/layout_docente_inicio.php';
 ?>
             <div class="ple-aula-banner">
                 <h2><?= htmlspecialchars($curso['nivel_idioma'] ?? 'Curso', ENT_QUOTES, 'UTF-8') ?> &mdash;
-                    <?= htmlspecialchars($curso['nombre_grupo'] ?? 'A', ENT_QUOTES, 'UTF-8') ?></h2>
+                    <?= htmlspecialchars($etiquetaGrupo, ENT_QUOTES, 'UTF-8') ?></h2>
                 <p>Gestión del Aula Virtual</p>
             </div>
 

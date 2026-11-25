@@ -1,0 +1,266 @@
+<?php
+/**
+ * PLATAFORMA DE LENGUAS EXTRANJERAS (PLE)
+ * Archivo: ple_frontend/docente/historial.php
+ *
+ * Responsabilidad: Módulo "Historial (PLE)" de solo lectura para el Docente.
+ * - Sin ?id: Lista los cursos finalizados/concluidos del docente agrupados por
+ *   periodo escolar (del más reciente al más antiguo) con tarjetas de 3 niveles.
+ * - Con ?id: Muestra el detalle de solo lectura con la sábana plana de promedios
+ *   por unidad y promedio final (Aprobado / Reprobado), más opción de Imprimir.
+ */
+
+declare(strict_types=1);
+
+require_once __DIR__ . '/../../includes/auth_docente.php';
+require_once __DIR__ . '/../../config/conexion.php';
+require_once __DIR__ . '/../../ple_backend/fachadas/Curso.php';
+require_once __DIR__ . '/../../ple_backend/modelos/Acta.php';
+
+$idCurso       = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+$numeroDocente = trim((string) ($usuarioSesion['numero_docente'] ?? ''));
+
+$e   = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES, 'UTF-8');
+$fmt = static fn(float $n): string => rtrim(rtrim(number_format($n, 2, '.', ''), '0'), '.');
+
+$seccionActiva = 'ple_historial';
+
+// =============================================================================
+// ESTADO B: Vista de Detalle de Solo Lectura (con ?id=...)
+// =============================================================================
+if ($idCurso && $idCurso > 0) {
+    if ($numeroDocente === '' || !Curso::perteneceADocente($pdo, $idCurso, $numeroDocente, false)) {
+        header('Location: historial.php');
+        exit;
+    }
+
+    $curso = Curso::obtenerPorId($pdo, $idCurso);
+    if ($curso === null) {
+        header('Location: historial.php');
+        exit;
+    }
+
+    $nombreGrupoRaw = trim((string) ($curso['nombre_grupo'] ?? 'A'));
+    $etiquetaGrupo  = (stripos($nombreGrupoRaw, 'grupo') === 0)
+        ? $nombreGrupoRaw
+        : ('Grupo ' . $nombreGrupoRaw);
+
+    $tituloCurso   = sprintf('%s — %s', $curso['nivel_idioma'], $etiquetaGrupo);
+    $nombrePeriodo = trim((string) ($curso['nombre_periodo'] ?? 'Periodo concluido'));
+    $fechaInicio   = trim((string) ($curso['fecha_inicio'] ?? ''));
+    $fechaFin      = trim((string) ($curso['fecha_fin'] ?? ''));
+    $rangoFechas   = ($fechaInicio !== '' && $fechaFin !== '')
+        ? sprintf('%s al %s', $fechaInicio, $fechaFin)
+        : '';
+
+    $acta = Acta::construir($pdo, $idCurso, true);
+
+    $tituloPagina    = $tituloCurso;
+    $subtituloPagina = 'Historial de Calificaciones — Solo lectura';
+    $migasDocente    = [
+        ['texto' => 'Historial (PLE)', 'url' => 'historial.php'],
+        ['texto' => $tituloCurso],
+    ];
+
+    require __DIR__ . '/partials/layout_docente_inicio.php';
+    ?>
+            <div class="ple-toolbar ple-no-print">
+                <a href="historial.php" class="ple-btn-clonar" style="text-decoration: none;">
+                    &larr; Volver al historial
+                </a>
+                <button type="button" class="ple-btn-aula ple-btn-submit" onclick="window.print()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                        <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                        <rect x="6" y="14" width="12" height="8"></rect>
+                    </svg>
+                    Imprimir
+                </button>
+            </div>
+
+            <div class="ple-aula-banner ple-no-print">
+                <div class="ple-historial-banner-top">
+                    <span class="ple-historial-readonly-pill">Solo lectura &mdash; Curso finalizado</span>
+                </div>
+                <h2><?= $e($tituloCurso) ?></h2>
+                <p>
+                    Periodo: <strong><?= $e($nombrePeriodo) ?></strong><?= $rangoFechas !== '' ? ' (' . $e($rangoFechas) . ')' : '' ?>
+                </p>
+            </div>
+
+            <!-- Encabezado visible únicamente al imprimir -->
+            <div class="ple-solo-print">
+                <h2>Historial de Calificaciones — <?= $e($tituloCurso) ?></h2>
+                <p>
+                    Periodo: <?= $e($nombrePeriodo) ?><?= $rangoFechas !== '' ? ' (' . $e($rangoFechas) . ')' : '' ?>
+                    &bull; Solo lectura — Curso finalizado
+                </p>
+            </div>
+
+            <?php if (empty($acta['unidades'])): ?>
+                <div class="ple-empty-state" style="background: var(--ple-bg-card, #FFFFFF); border: 1px solid var(--ple-border, #DDE7E0); border-radius: 12px; padding: 2.5rem 1.5rem; font-style: normal;">
+                    <h3 style="margin: 0 0 0.5rem 0; color: var(--ple-text-main, #17251D);">Sin unidades registradas</h3>
+                    <p style="margin: 0;">Este curso concluyó sin unidades o actividades registradas en la plataforma.</p>
+                </div>
+            <?php elseif (empty($acta['filas'])): ?>
+                <div class="ple-empty-state" style="background: var(--ple-bg-card, #FFFFFF); border: 1px solid var(--ple-border, #DDE7E0); border-radius: 12px; padding: 2.5rem 1.5rem; font-style: normal;">
+                    <h3 style="margin: 0 0 0.5rem 0; color: var(--ple-text-main, #17251D);">Sin alumnos registrados</h3>
+                    <p style="margin: 0;">No se encontraron registros de alumnos inscritos en este curso histórico.</p>
+                </div>
+            <?php else: ?>
+                <div class="ple-acta-wrapper">
+                    <table class="ple-acta-tabla ple-historial-tabla">
+                        <thead>
+                            <tr>
+                                <th class="ple-acta-col-alumno">Alumno</th>
+                                <?php foreach ($acta['unidades'] as $idxUnidad => $unidad): ?>
+                                    <th class="ple-historial-th-unidad">
+                                        <?= $e((string) ($unidad['titulo'] !== '' ? $unidad['titulo'] : ('Unidad ' . ($idxUnidad + 1)))) ?>
+                                    </th>
+                                <?php endforeach; ?>
+                                <th class="ple-acta-th-promedio">Promedio Final</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($acta['filas'] as $fila): ?>
+                                <?php
+                                $promedioFinal = (float) ($fila['promedio'] ?? 0.0);
+                                $esAprobado    = !empty($fila['aprobado']);
+                                ?>
+                                <tr class="ple-acta-fila-alumno">
+                                    <td class="ple-acta-col-alumno">
+                                        <?= $e((string) $fila['nombre']) ?>
+                                        <span class="ple-acta-alumno-matricula"><?= $e((string) $fila['matricula']) ?></span>
+                                    </td>
+
+                                    <?php foreach ($acta['unidades'] as $unidad): ?>
+                                        <?php
+                                        $idTemaCol      = (int) $unidad['tema_id'];
+                                        $promedioUnidad = (float) ($fila['promedios_unidad'][$idTemaCol] ?? 0.0);
+                                        ?>
+                                        <td class="ple-acta-celda-nota">
+                                            <?= $fmt($promedioUnidad) ?>
+                                        </td>
+                                    <?php endforeach; ?>
+
+                                    <td class="ple-acta-col-promedio">
+                                        <span class="ple-historial-promedio-wrap">
+                                            <strong class="ple-historial-promedio-num"><?= $fmt($promedioFinal) ?></strong>
+                                            <span class="ple-nota-badge <?= $esAprobado ? 'aprobado' : 'reprobado' ?>">
+                                                <?= $esAprobado ? 'Aprobado' : 'Reprobado' ?>
+                                            </span>
+                                        </span>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+            <?php endif; ?>
+    <?php
+    require __DIR__ . '/partials/layout_docente_fin.php';
+    exit;
+}
+
+// =============================================================================
+// ESTADO A: Vista de Listado de Cursos Finalizados Agrupados por Periodo
+// =============================================================================
+$cursosFinalizados = $numeroDocente !== ''
+    ? Curso::obtenerFinalizadosPorDocente($pdo, $numeroDocente)
+    : [];
+
+$cursosPorPeriodo = [];
+foreach ($cursosFinalizados as $cursoFin) {
+    $idPer = (int) ($cursoFin['id_periodo'] ?? 0);
+    if (!isset($cursosPorPeriodo[$idPer])) {
+        $cursosPorPeriodo[$idPer] = [
+            'id_periodo'     => $idPer,
+            'nombre_periodo' => (string) ($cursoFin['nombre_periodo'] ?? 'Periodo Escolar'),
+            'fecha_inicio'   => (string) ($cursoFin['fecha_inicio'] ?? ''),
+            'fecha_fin'      => (string) ($cursoFin['fecha_fin'] ?? ''),
+            'cursos'         => [],
+        ];
+    }
+    $cursosPorPeriodo[$idPer]['cursos'][] = $cursoFin;
+}
+
+$tituloPagina    = 'Historial (PLE)';
+$subtituloPagina = 'Cursos concluidos y consulta de calificaciones';
+$migasDocente    = [
+    ['texto' => 'Historial (PLE)'],
+];
+
+require __DIR__ . '/partials/layout_docente_inicio.php';
+?>
+            <div class="banner-header-azul">
+                <h2>Historial de cursos finalizados</h2>
+                <p>Consulta en modo de solo lectura las calificaciones por unidad y el promedio final de tus grupos concluidos.</p>
+            </div>
+
+            <?php if (empty($cursosPorPeriodo)): ?>
+                <div class="ple-empty-state" style="background: var(--ple-bg-card, #FFFFFF); border: 1px solid var(--ple-border, #DDE7E0); border-radius: 14px; padding: 3rem 1.5rem; font-style: normal;">
+                    <h3 style="margin: 0 0 0.5rem 0; color: var(--ple-text-main, #17251D); font-size: 1.15rem;">
+                        Aún no tienes cursos finalizados en el historial
+                    </h3>
+                    <p style="margin: 0; color: var(--ple-text-muted, #66756B); font-size: 0.95rem;">
+                        Los grupos aparecerán aquí automáticamente una vez que concluya la vigencia de su periodo escolar o se cierren las asignaciones.
+                    </p>
+                </div>
+            <?php else: ?>
+                <?php foreach ($cursosPorPeriodo as $bloquePeriodo): ?>
+                    <?php
+                    $totalGruposPeriodo = count($bloquePeriodo['cursos']);
+                    $rangoPeriodo       = ($bloquePeriodo['fecha_inicio'] !== '' && $bloquePeriodo['fecha_fin'] !== '')
+                        ? sprintf('%s a %s', $bloquePeriodo['fecha_inicio'], $bloquePeriodo['fecha_fin'])
+                        : '';
+                    ?>
+                    <section class="ple-historial-periodo-bloque" aria-label="Periodo <?= $e($bloquePeriodo['nombre_periodo']) ?>">
+                        <header class="ple-historial-periodo-header">
+                            <div class="ple-historial-periodo-titulo">
+                                <h3><?= $e($bloquePeriodo['nombre_periodo']) ?></h3>
+                                <?php if ($rangoPeriodo !== ''): ?>
+                                    <span class="ple-historial-periodo-fechas">
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                            <line x1="16" y1="2" x2="16" y2="6"></line>
+                                            <line x1="8" y1="2" x2="8" y2="6"></line>
+                                            <line x1="3" y1="10" x2="21" y2="10"></line>
+                                        </svg>
+                                        <?= $e($rangoPeriodo) ?>
+                                    </span>
+                                <?php endif; ?>
+                            </div>
+                            <span class="ple-badge ple-badge-disabled">
+                                <?= $totalGruposPeriodo ?> <?= $totalGruposPeriodo === 1 ? 'grupo concluido' : 'grupos concluidos' ?>
+                            </span>
+                        </header>
+
+                        <div class="ple-cursos-grid">
+                            <?php foreach ($bloquePeriodo['cursos'] as $curso): ?>
+                                <?php
+                                $nombreGrupoRaw   = trim((string) ($curso['nombre_grupo'] ?? 'N/A'));
+                                $etiquetaGrupo    = (stripos($nombreGrupoRaw, 'grupo') === 0)
+                                    ? $nombreGrupoRaw
+                                    : ('Grupo ' . $nombreGrupoRaw);
+                                $totalAlumnosCard = (int) ($curso['total_alumnos'] ?? 0);
+                                ?>
+                                <article class="ple-curso-card">
+                                    <div class="ple-curso-card-head">
+                                        <div class="ple-curso-card-head-top">
+                                            <span class="ple-curso-nivel"><?= $e((string) ($curso['nivel_idioma'] ?? 'N/A')) ?></span>
+                                            <span class="ple-badge-finalizado">Finalizado</span>
+                                        </div>
+                                        <h3 class="ple-curso-grupo"><?= $e($etiquetaGrupo) ?></h3>
+                                    </div>
+                                    <div class="ple-curso-info">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                                        <span><?= $totalAlumnosCard ?> <?= $totalAlumnosCard === 1 ? 'estudiante' : 'estudiantes' ?></span>
+                                    </div>
+                                    <a href="historial.php?id=<?= (int) $curso['id_curso'] ?>" class="ple-curso-btn">Ver historial &rarr;</a>
+                                </article>
+                            <?php endforeach; ?>
+                        </div>
+                    </section>
+                <?php endforeach; ?>
+            <?php endif; ?>
+<?php require __DIR__ . '/partials/layout_docente_fin.php'; ?>

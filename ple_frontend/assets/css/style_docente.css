@@ -2540,6 +2540,106 @@ html[data-theme="oscuro"] .ple-curso-info {
 }
 
 /* =========================================================================
+   Módulo Historial (PLE) - Agrupación por Periodo, Badge Finalizado y Tabla
+   ========================================================================= */
+.ple-historial-periodo-bloque {
+  margin-bottom: 2.25rem;
+}
+
+.ple-historial-periodo-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding-bottom: 0.75rem;
+  margin-bottom: 1.15rem;
+  border-bottom: 2px solid var(--ple-border, #DDE7E0);
+}
+
+.ple-historial-periodo-titulo {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+}
+
+.ple-historial-periodo-titulo h3 {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--ple-text-main, #17251D);
+}
+
+.ple-historial-periodo-fechas {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--ple-text-muted, #66756B);
+}
+
+.ple-curso-card-head-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.ple-badge-finalizado {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.73rem;
+  font-weight: 600;
+  background-color: var(--ple-bg-body, #F5F8F6);
+  color: var(--ple-text-muted, #66756B);
+  border: 1px solid var(--ple-border-subtle, #C9D9CF);
+}
+
+.ple-historial-banner-top {
+  margin-bottom: 0.65rem;
+}
+
+.ple-historial-readonly-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  background-color: rgba(255, 255, 255, 0.18);
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+.ple-acta-tabla thead th.ple-historial-th-unidad {
+  text-align: center;
+  min-width: 110px;
+  background-color: var(--ple-primary-light, #E9F7EE);
+  color: var(--ple-primary, #087A3D);
+  border-left: 1px solid var(--ple-border, #DDE7E0);
+}
+
+.ple-historial-promedio-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.ple-historial-promedio-num {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--ple-text-main, #17251D);
+  font-variant-numeric: tabular-nums;
+}
+
+/* =========================================================================
    Impresión / PDF nativo (window.print): solo queda la tabla al 100%
    ========================================================================= */
 @media print {

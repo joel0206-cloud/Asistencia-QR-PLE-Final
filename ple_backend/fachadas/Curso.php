@@ -25,8 +25,10 @@ class Curso implements ArrayAccess
     public readonly string $nombreDocente;
     public readonly int $idGrupo;
     public readonly string $nombreGrupo;
+    public readonly string $estadoGrupo;
     public readonly int $idNivel;
     public readonly string $nombreNivel;
+    public readonly string $estadoNivel;
     public readonly int $idPeriodo;
     public readonly string $nombrePeriodo;
     public readonly string $fechaInicioPeriodo;
@@ -47,9 +49,11 @@ class Curso implements ArrayAccess
         $this->nombreDocente       = trim((string) ($fila['nombre_docente'] ?? ''));
         $this->idGrupo             = (int) $fila['id_grupo'];
         $this->nombreGrupo         = (string) $fila['nombre_grupo'];
+        $this->estadoGrupo         = (string) ($fila['estado_grupo'] ?? 'Activo');
         $this->idNivel             = (int) $fila['id_nivel'];
         // Nota de compatibilidad: En la BD original la columna se llama `nombre_level`
         $this->nombreNivel         = (string) $fila['nombre_level'];
+        $this->estadoNivel         = (string) ($fila['estado_nivel'] ?? 'Activo');
         $this->idPeriodo           = (int) $fila['id_periodo'];
         $this->nombrePeriodo       = (string) $fila['nombre_periodo'];
         $this->fechaInicioPeriodo  = (string) $fila['fecha_inicio'];
@@ -64,6 +68,14 @@ class Curso implements ArrayAccess
     // =========================================================================
 
     /**
+     * Devuelve la fecha actual en zona horaria America/Mexico_City en formato 'Y-m-d'.
+     */
+    public static function obtenerFechaHoyMexico(): string
+    {
+        return (new DateTimeImmutable('now', new DateTimeZone('America/Mexico_City')))->format('Y-m-d');
+    }
+
+    /**
      * Devuelve una etiqueta legible para encabezados y tarjetas de la PLE.
      * Ejemplo: "Nivel A1-1 — Grupo A-R"
      */
@@ -73,12 +85,23 @@ class Curso implements ArrayAccess
     }
 
     /**
-     * Indica si el curso se encuentra operativo tanto en su asignación como en su periodo.
+     * Indica si el curso se encuentra vigente y operativo cumpliendo las 5 reglas:
+     * 1. ad.estado = 'Activa'
+     * 2. g.estado  = 'Activo'
+     * 3. n.estado  = 'Activo'
+     * 4. p.estado  = 'Activo'
+     * 5. p.fecha_fin >= fecha actual (America/Mexico_City)
      */
     public function estaActivo(): bool
     {
+        $hoy = self::obtenerFechaHoyMexico();
+
         return $this->estadoAsignacion === 'Activa'
-            && $this->estadoPeriodo === 'Activo';
+            && $this->estadoGrupo === 'Activo'
+            && $this->estadoNivel === 'Activo'
+            && $this->estadoPeriodo === 'Activo'
+            && $this->fechaFinPeriodo !== ''
+            && $this->fechaFinPeriodo >= $hoy;
     }
 
     // =========================================================================
@@ -98,8 +121,10 @@ class Curso implements ArrayAccess
             'nombre_docente'                    => $this->nombreDocente,
             'id_grupo'                          => $this->idGrupo,
             'nombre_grupo'                      => $this->nombreGrupo,
+            'estado_grupo'                      => $this->estadoGrupo,
             'id_nivel'                          => $this->idNivel,
             'nivel_idioma', 'nombre_nivel'      => 'Nivel ' . $this->nombreNivel,
+            'estado_nivel'                      => $this->estadoNivel,
             'nombre_curso'                      => $this->obtenerTituloCurso(),
             'id_periodo'                        => $this->idPeriodo,
             'nombre_periodo'                    => $this->nombrePeriodo,
@@ -140,8 +165,10 @@ class Curso implements ArrayAccess
                 ad.id_periodo,
                 ad.estado AS estado_asignacion,
                 g.nombre_grupo,
+                g.estado AS estado_grupo,
                 n.id_nivel,
                 n.nombre_level,
+                n.estado AS estado_nivel,
                 p.nombre AS nombre_periodo,
                 p.fecha_inicio,
                 p.fecha_fin,
@@ -155,7 +182,12 @@ class Curso implements ArrayAccess
                     FROM asignaciones_alumno aa
                     WHERE aa.id_grupo = ad.id_grupo
                     AND aa.id_periodo = ad.id_periodo
-                    AND aa.fecha_fin IS NULL
+                    AND (
+                        aa.fecha_fin IS NULL
+                        OR p.estado <> 'Activo'
+                        OR p.fecha_fin < :hoy_alumnos
+                        OR ad.estado <> 'Activa'
+                    )
                 ) AS total_alumnos
             FROM asignaciones_docente ad
             INNER JOIN grupos g ON g.id_grupo = ad.id_grupo
@@ -174,13 +206,17 @@ class Curso implements ArrayAccess
      */
     public static function obtenerPorId(PDO $pdo, int $idAsignacionDocente): ?self
     {
+        $hoy = self::obtenerFechaHoyMexico();
         $sql = self::obtenerSqlBase() . "
             WHERE ad.id_asignacion_docente = :id_asignacion
             LIMIT 1
         ";
 
         $stmt = $pdo->prepare($sql);
-        $stmt->execute([':id_asignacion' => $idAsignacionDocente]);
+        $stmt->execute([
+            ':id_asignacion' => $idAsignacionDocente,
+            ':hoy_alumnos'   => $hoy,
+        ]);
         $fila = $stmt->fetch(PDO::FETCH_ASSOC);
 
         if (!$fila) {
@@ -201,7 +237,7 @@ class Curso implements ArrayAccess
 
     /**
      * Obtiene todos los cursos asignados a un docente en particular.
-     * Por defecto filtra únicamente asignaciones activas en periodos activos.
+     * Por defecto filtra únicamente asignaciones activas en periodos activos y vigentes por fecha.
      *
      * @param PDO $pdo Conexión activa
      * @param string $numeroDocente Número identificador del docente en sesión
@@ -213,6 +249,12 @@ class Curso implements ArrayAccess
         string $numeroDocente,
         bool $soloActivos = true
     ): array {
+        $hoy    = self::obtenerFechaHoyMexico();
+        $params = [
+            ':numero_docente' => $numeroDocente,
+            ':hoy_alumnos'    => $hoy,
+        ];
+
         $sql = self::obtenerSqlBase() . "
             WHERE ad.numero_docente = :numero_docente
         ";
@@ -223,13 +265,53 @@ class Curso implements ArrayAccess
                 AND g.estado = 'Activo'
                 AND n.estado = 'Activo'
                 AND p.estado = 'Activo'
+                AND p.fecha_fin >= :hoy
             ";
+            $params[':hoy'] = $hoy;
         }
 
         $sql .= " ORDER BY p.fecha_inicio DESC, n.nombre_level ASC, g.nombre_grupo ASC";
 
         $stmt = $pdo->prepare($sql);
-        $stmt->execute([':numero_docente' => $numeroDocente]);
+        $stmt->execute($params);
+        $filas = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        return array_map(
+            static fn(array $fila): self => new self($fila),
+            $filas
+        );
+    }
+
+    /**
+     * Obtiene únicamente los cursos finalizados/históricos del docente
+     * (aquellos donde el periodo venció por fecha, fue cerrado o la asignación/grupo/nivel dejó de estar activo),
+     * ordenados del periodo más reciente al más antiguo.
+     *
+     * @param PDO $pdo Conexión activa
+     * @param string $numeroDocente Número identificador del docente en sesión
+     * @return array<int, self>
+     */
+    public static function obtenerFinalizadosPorDocente(PDO $pdo, string $numeroDocente): array
+    {
+        $hoy = self::obtenerFechaHoyMexico();
+        $sql = self::obtenerSqlBase() . "
+            WHERE ad.numero_docente = :numero_docente
+              AND (
+                  p.estado <> 'Activo'
+                  OR p.fecha_fin < :hoy
+                  OR ad.estado <> 'Activa'
+                  OR g.estado <> 'Activo'
+                  OR n.estado <> 'Activo'
+              )
+            ORDER BY p.fecha_fin DESC, p.id_periodo DESC, n.nombre_level ASC, g.nombre_grupo ASC
+        ";
+
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute([
+            ':numero_docente' => $numeroDocente,
+            ':hoy_alumnos'    => $hoy,
+            ':hoy'            => $hoy,
+        ]);
         $filas = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
         return array_map(
@@ -260,6 +342,7 @@ class Curso implements ArrayAccess
      */
     public static function obtenerCursoActivoPorAlumno(PDO $pdo, string $matricula): ?self
     {
+        $hoy = self::obtenerFechaHoyMexico();
         $sql = self::obtenerSqlBase() . "
             INNER JOIN asignaciones_alumno aa
                 ON aa.id_grupo = ad.id_grupo
@@ -267,12 +350,19 @@ class Curso implements ArrayAccess
             WHERE aa.matricula = :matricula
                 AND aa.fecha_fin IS NULL
                 AND ad.estado = 'Activa'
+                AND g.estado = 'Activo'
+                AND n.estado = 'Activo'
                 AND p.estado = 'Activo'
+                AND p.fecha_fin >= :hoy
             LIMIT 1
         ";
 
         $stmt = $pdo->prepare($sql);
-        $stmt->execute([':matricula' => $matricula]);
+        $stmt->execute([
+            ':matricula'   => $matricula,
+            ':hoy_alumnos' => $hoy,
+            ':hoy'         => $hoy,
+        ]);
         $fila = $stmt->fetch(PDO::FETCH_ASSOC);
 
         if (!$fila) {
@@ -284,24 +374,27 @@ class Curso implements ArrayAccess
 
     /**
      * Verifica si un curso pertenece legítimamente a un docente determinado.
-     * Útil como guardia de autorización antes de permitir crear temas o calificar.
+     * Por defecto ($requiereActivo = true) exige que el curso esté vigente y activo;
+     * para consultas de solo lectura en Historial se puede pasar $requiereActivo = false.
      *
      * @param PDO $pdo Conexión activa
      * @param int $idAsignacionDocente ID del curso
      * @param string $numeroDocente Identificador del docente en sesión
+     * @param bool $requiereActivo Si es true, exige que el curso siga vigente/activo
      */
     public static function perteneceADocente(
         PDO $pdo,
         int $idAsignacionDocente,
-        string $numeroDocente
+        string $numeroDocente,
+        bool $requiereActivo = true
     ): bool {
         $curso = self::obtenerPorId($pdo, $idAsignacionDocente);
 
-        if ($curso === null) {
+        if ($curso === null || $curso->numeroDocente !== $numeroDocente) {
             return false;
         }
 
-        return $curso->numeroDocente === $numeroDocente && $curso->estaActivo();
+        return $requiereActivo ? $curso->estaActivo() : true;
     }
 }
 

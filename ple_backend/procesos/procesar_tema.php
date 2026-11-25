@@ -140,7 +140,10 @@ try {
                 );
             }
 
-            if (!Curso::perteneceADocente($pdo, $cursoDestinoId, $numeroDocente)) {
+            if (
+                !Curso::perteneceADocente($pdo, $cursoOrigenId, $numeroDocente, false)
+                || !Curso::perteneceADocente($pdo, $cursoDestinoId, $numeroDocente, true)
+            ) {
                 responderJsonTema(
                     false,
                     'No tiene permisos para modificar el temario del curso destino.',
