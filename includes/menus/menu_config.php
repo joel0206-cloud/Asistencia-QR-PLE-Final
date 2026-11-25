@@ -462,6 +462,19 @@ if (!function_exists('menuGlobalObtenerCatalogoRoles')) {
                                 'estado'    => 'activo',
                                 'tooltip'   => 'Mi perfil',
                             ],
+                            // Acceso módulo PLE
+                            [
+                                'id'         => 'doc_ple',
+                                'etiqueta'   => 'Plataforma PLE',
+                                'ruta'       => 'ple_frontend/docente/index.php',
+                                'icono_svg'  => menuGlobalObtenerIconoSvg('niveles'),
+                                'rol'        => MENU_ROL_DOCENTE,
+                                'seccion'    => 'ple',
+                                'tipo'       => 'link',
+                                'estado'     => 'activo',
+                                'tooltip'    => 'Plataforma PLE',
+                                'aria_label' => 'Plataforma de Lenguas Extranjeras (PLE)',
+                            ],
                         ],
                     ],
                     [

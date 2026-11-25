@@ -147,6 +147,22 @@ require __DIR__ . '/Cabecera.php';
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
       </div>
     </a>
+
+    <!-- Acceso módulo PLE -->
+    <a href="../ple_frontend/docente/index.php" class="quick-card card-ple" title="Plataforma de Lenguas Extranjeras (PLE)">
+      <div class="quick-card-icon teal">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+        </svg>
+      </div>
+      <div class="quick-card-info">
+        <h4>PLATAFORMA PLE</h4>
+      </div>
+      <div class="quick-card-arrow" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+      </div>
+    </a>
   </div>
 </section>
 
