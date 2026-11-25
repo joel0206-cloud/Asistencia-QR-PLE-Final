@@ -30,7 +30,7 @@
   box-sizing: border-box;
 }
 
-body:not(.portal-docente) {
+body:not(.portal-docente):not(.portal-alumno) {
   margin: 0;
   padding: 0;
   font-family: var(--ple-font-family);
@@ -43,8 +43,19 @@ body:not(.portal-docente) {
   transition: grid-template-columns 0.3s ease;
 }
 
-body:not(.portal-docente).sidebar-collapsed {
+body:not(.portal-docente):not(.portal-alumno).sidebar-collapsed {
   grid-template-columns: 76px 1fr;
+}
+
+body.portal-alumno {
+  margin: 0;
+  padding: 0;
+  font-family: var(--ple-font-family);
+  background-color: var(--ple-bg-body, #F5F8F6);
+  color: var(--ple-text-main, #17251D);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
 }
 
 .ple-workspace {
@@ -631,8 +642,8 @@ html[data-theme="oscuro"] .ple-curso-info {
 }
 
 @media (max-width: 992px) {
-  body:not(.portal-docente),
-  body:not(.portal-docente).sidebar-collapsed {
+  body:not(.portal-docente):not(.portal-alumno),
+  body:not(.portal-docente):not(.portal-alumno).sidebar-collapsed {
     grid-template-columns: 1fr;
   }
 
@@ -1833,18 +1844,143 @@ html[data-theme="oscuro"] .ple-curso-info {
 }
 
 /* =========================================================================
+   Portal del Alumno (RF6): Barra Superior Institucional y Layout Principal
+   ========================================================================= */
+.ple-alumno-header {
+  background-color: var(--ple-bg-card, #FFFFFF);
+  border-bottom: 1px solid var(--ple-border, #DDE7E0);
+  box-shadow: 0 2px 6px rgba(7, 59, 37, 0.04);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  width: 100%;
+}
+
+.ple-alumno-header-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0.75rem 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.ple-alumno-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.ple-alumno-brand-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background-color: var(--ple-primary-light, #E9F7EE);
+  color: var(--ple-primary, #087A3D);
+  border: 1px solid var(--ple-primary-border, #BCE8CB);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ple-alumno-brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.ple-alumno-brand-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--ple-text-main, #17251D);
+}
+
+.ple-alumno-brand-subtitle {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--ple-text-muted, #66756B);
+}
+
+.ple-alumno-nav {
+  display: flex;
+  align-items: center;
+}
+
+.ple-alumno-nav-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.ple-alumno-nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.55rem 0.95rem;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--ple-text-main, #17251D);
+  text-decoration: none;
+  border: 1px solid transparent;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.ple-alumno-nav-link:hover {
+  background-color: var(--ple-primary-light, #E9F7EE);
+  color: var(--ple-primary, #087A3D);
+}
+
+.ple-alumno-nav-link.active {
+  background-color: var(--ple-primary, #087A3D);
+  color: #FFFFFF;
+  border-color: var(--ple-primary, #087A3D);
+}
+
+.ple-alumno-nav-link.active:hover {
+  background-color: var(--ple-primary-hover, #066331);
+  color: #FFFFFF;
+}
+
+.ple-alumno-nav-logout {
+  color: var(--ple-text-muted, #66756B);
+  border-color: var(--ple-border, #DDE7E0);
+}
+
+.ple-alumno-nav-logout:hover {
+  background-color: #FEF2F2;
+  color: #DC2626;
+  border-color: #FECACA;
+}
+
+.ple-alumno-main {
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 24px;
+  flex: 1;
+}
+
+/* =========================================================================
    Portal del Alumno (RF6): Detalle de Tarea (Grid 3fr / 2fr) y Panel "Tu trabajo"
    ========================================================================= */
 .ple-alumno-hr {
   border: none;
-  border-top: 1px solid #e2e8f0;
+  border-top: 1px solid var(--ple-border, #DDE7E0);
   margin: 0.75rem 0;
 }
 
 .ple-material-apoyo-box {
   margin-top: 1.25rem;
   padding-top: 1rem;
-  border-top: 1px dashed #cbd5e1;
+  border-top: 1px dashed var(--ple-border-subtle, #C9D9CF);
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
@@ -1854,7 +1990,7 @@ html[data-theme="oscuro"] .ple-curso-info {
   margin: 0;
   font-size: 0.92rem;
   font-weight: 700;
-  color: #334155;
+  color: var(--ple-text-main, #17251D);
   text-transform: uppercase;
   letter-spacing: 0.03em;
 }
@@ -1876,7 +2012,7 @@ html[data-theme="oscuro"] .ple-curso-info {
   margin: 0;
   font-size: 1.1rem;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--ple-text-main, #17251D);
 }
 
 .ple-badge-estado-alumno {
@@ -1889,27 +2025,27 @@ html[data-theme="oscuro"] .ple-curso-info {
 }
 
 .ple-badge-estado-alumno.pendiente {
-  background-color: #f1f5f9;
-  color: #475569;
-  border: 1px solid #cbd5e1;
+  background-color: var(--ple-bg-body, #F5F8F6);
+  color: var(--ple-text-muted, #66756B);
+  border: 1px solid var(--ple-border-subtle, #C9D9CF);
 }
 
 .ple-badge-estado-alumno.entregado {
-  background-color: #dcfce7;
-  color: #15803d;
-  border: 1px solid #bbf7d0;
+  background-color: var(--ple-primary-light, #E9F7EE);
+  color: var(--ple-primary, #087A3D);
+  border: 1px solid var(--ple-primary-border, #BCE8CB);
 }
 
 .ple-badge-estado-alumno.calificado {
-  background-color: #e0f2fe;
-  color: #0284c7;
-  border: 1px solid #bae6fd;
+  background-color: var(--ple-primary-light, #E9F7EE);
+  color: var(--ple-primary, #087A3D);
+  border: 1px solid var(--ple-primary-border, #BCE8CB);
 }
 
 /* Tarjeta de Calificación y Retroalimentación en la Vista del Alumno */
 .ple-calificacion-alumno-card {
-  background-color: #f0f9ff;
-  border: 1px solid #bae6fd;
+  background-color: var(--ple-primary-light, #E9F7EE);
+  border: 1px solid var(--ple-primary-border, #BCE8CB);
   border-radius: 10px;
   padding: 1rem 1.15rem;
   display: flex;
@@ -1926,34 +2062,34 @@ html[data-theme="oscuro"] .ple-curso-info {
 .ple-calificacion-alumno-label {
   font-size: 0.85rem;
   font-weight: 600;
-  color: #0369a1;
+  color: var(--ple-primary, #087A3D);
 }
 
 .ple-calificacion-alumno-nota {
   font-size: 1.35rem;
   font-weight: 800;
-  color: #0284c7;
+  color: var(--ple-primary, #087A3D);
 }
 
 .ple-calificacion-alumno-nota small {
   font-size: 0.82rem;
   font-weight: 600;
-  color: #64748b;
+  color: var(--ple-text-muted, #66756B);
 }
 
 .ple-calificacion-alumno-feedback {
-  background-color: #ffffff;
-  border: 1px solid #e0f2fe;
+  background-color: var(--ple-bg-card, #FFFFFF);
+  border: 1px solid var(--ple-primary-border, #BCE8CB);
   border-radius: 8px;
   padding: 0.65rem 0.85rem;
   font-size: 0.85rem;
-  color: #334155;
+  color: var(--ple-text-main, #17251D);
 }
 
 .ple-calificacion-alumno-feedback strong {
   display: block;
   font-size: 0.78rem;
-  color: #0284c7;
+  color: var(--ple-primary, #087A3D);
   margin-bottom: 0.25rem;
 }
 

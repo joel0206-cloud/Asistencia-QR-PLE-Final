@@ -45,28 +45,6 @@ if ($actividad === null || !AlumnoPLE::estaInscritoEnCurso($pdo, $matriculaAlumn
   exit;
 }
 
-// Formateo de fecha actual en español y datos del alumno para el Topbar
-$diasSemanaTopbar = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
-$mesesTopbar      = ['', 'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
-$diaNomTopbar     = $diasSemanaTopbar[(int) date('w')];
-$diaNumTopbar     = date('j');
-$mesNomTopbar     = $mesesTopbar[(int) date('n')];
-$anioTopbar       = date('Y');
-$fechaHoyEspPle   = "{$diaNomTopbar}, {$diaNumTopbar} de {$mesNomTopbar} de {$anioTopbar}";
-
-$partesNombreTopbar = array_filter([
-    $usuarioSesion['nombre'] ?? ($_SESSION['nombre'] ?? ''),
-    $usuarioSesion['apellido_paterno'] ?? ($_SESSION['apellido_paterno'] ?? ''),
-    $usuarioSesion['apellido_materno'] ?? ($_SESSION['apellido_materno'] ?? ''),
-], static fn($p): bool => is_string($p) && trim($p) !== '');
-
-$nombreCompletoRaw = !empty($partesNombreTopbar)
-    ? implode(' ', $partesNombreTopbar)
-    : (string) ($usuarioSesion['nombre_completo'] ?? 'ALUMNO');
-
-$nombreAlumnoTopbar    = mb_strtoupper(trim($nombreCompletoRaw), 'UTF-8');
-$inicialesAlumnoTopbar = (string) ($usuarioSesion['iniciales'] ?? 'AL');
-
 // TAREA 2: Separación de Fecha y Hora de la actividad
 $partesFechaLimite = explode(' ', trim((string) ($actividad['fecha_limite'] ?? '')));
 $fechaLimpia       = $partesFechaLimite[0] ?? '';
@@ -103,73 +81,13 @@ if ($filaExtension && !empty($filaExtension['nueva_fecha_limite'])) {
 $entregaBloqueadaPorTiempo = ($fechaActual > $fechaLimite)
     && ($permiteEntregaTardia === 0)
     && !$tieneExtensionActiva;
+
+$tituloPaginaAlumno = (string) ($actividad['titulo'] ?? 'Detalle de Tarea') . ' | Portal Alumno PLE';
+require __DIR__ . '/partials/layout_alumno_inicio.php';
 ?>
-<!DOCTYPE html>
-<html lang="es">
-
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="X-UA-Compatible" content="ie=edge">
-  <title><?= htmlspecialchars($actividad['titulo'], ENT_QUOTES, 'UTF-8') ?> | Portal Alumno PLE</title>
-  <link rel="stylesheet" href="../assets/css/style_docente.css">
-</head>
-
-<body>
-  <div class="ple-sidebar-overlay" id="pleOverlay"></div>
-
-  <header class="ple-topbar">
-    <div class="ple-topbar-left">
-      <button type="button" class="ple-menu-btn" aria-label="Alternar menú lateral">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <line x1="3" y1="12" x2="21" y2="12"></line>
-          <line x1="3" y1="6" x2="21" y2="6"></line>
-          <line x1="3" y1="18" x2="21" y2="18"></line>
-        </svg>
-      </button>
-      <div class="ple-topbar-brand" style="display: flex; align-items: center; gap: 0.75rem; margin-left: 1rem;">
-        <h2 style="margin: 0; font-size: 1.25rem; color: #334155;">Plataforma PLE</h2>
-        <span style="font-size: 0.85rem; color: #64748b; margin-top: 0.2rem;">Portal Alumno</span>
-      </div>
-    </div>
-
-    <div class="ple-topbar-right">
-      <div class="ple-user-widget">
-        <!-- 1. Perfil del Alumno (Avatar + Rol + Nombre Completo) -->
-        <div class="ple-user-profile">
-          <div class="ple-avatar" aria-hidden="true">
-            <?= htmlspecialchars($inicialesAlumnoTopbar, ENT_QUOTES, 'UTF-8') ?>
-          </div>
-          <div class="ple-user-info">
-            <span class="ple-user-role">ALUMNO</span>
-            <span class="ple-user-name"><?= htmlspecialchars($nombreAlumnoTopbar, ENT_QUOTES, 'UTF-8') ?></span>
-          </div>
-        </div>
-
-        <!-- 2. Fecha Actual en Español -->
-        <div class="ple-user-date">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-            <line x1="16" y1="2" x2="16" y2="6"></line>
-            <line x1="8" y1="2" x2="8" y2="6"></line>
-            <line x1="3" y1="10" x2="21" y2="10"></line>
-          </svg>
-          <span><?= htmlspecialchars($fechaHoyEspPle, ENT_QUOTES, 'UTF-8') ?></span>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <!-- TAREA 1: Sidebar del Alumno (Solo "Inicio" y "Mis Cursos") -->
-  <?php require_once __DIR__ . '/../includes/sidebar_alumno.php'; ?>
-
-  <div class="ple-content-area">
-    <main class="ple-main-content">
       <div style="margin-bottom: 1.25rem;">
         <a href="index.php" class="ple-btn-clonar" style="text-decoration: none;">
-          &larr; Volver a Mis Cursos
+          &larr; Volver a mis actividades
         </a>
       </div>
 
@@ -180,7 +98,7 @@ $entregaBloqueadaPorTiempo = ($fechaActual > $fechaLimite)
         <div class="ple-tarea-row">
           <!-- Columna Izquierda (3fr - Consumo): Título, Ponderación, Fecha Límite, <hr>, Instrucciones y Material de Apoyo -->
           <div class="ple-tarea-info">
-            <span style="font-size: 0.8rem; font-weight: 700; color: #0284c7; text-transform: uppercase;">
+            <span style="font-size: 0.8rem; font-weight: 700; color: var(--ple-primary, #087A3D); text-transform: uppercase;">
               <?= htmlspecialchars($actividad['tema_titulo'], ENT_QUOTES, 'UTF-8') ?>
             </span>
 
@@ -304,7 +222,7 @@ $entregaBloqueadaPorTiempo = ($fechaActual > $fechaLimite)
                   style="display: flex; flex-direction: column; gap: 1rem;">
                   <div class="ple-form-group" style="margin-bottom: 0;">
                     <label for="archivo_entrega" class="ple-file-dropzone">
-                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0284c7"
+                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--ple-primary, #087A3D)"
                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                         <polyline points="17 8 12 3 7 8"></polyline>
@@ -395,8 +313,6 @@ $entregaBloqueadaPorTiempo = ($fechaActual > $fechaLimite)
           </div>
         </div>
       </article>
-    </main>
-  </div>
 
   <!-- =====================================================================
        TAREA 3: Modal Global de Previsualización de Archivos (#modalPreviewAlumno)
@@ -422,7 +338,7 @@ $entregaBloqueadaPorTiempo = ($fechaActual > $fechaLimite)
         <iframe id="iframePreview" class="ple-preview-iframe" src="about:blank" title="Vista previa del archivo" style="width: 100%; height: 100%; border: none; flex: 1;"></iframe>
 
         <div id="boxDescargaPreview" class="ple-preview-descarga-box" style="display: none;">
-          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="1.8"
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--ple-primary, #087A3D)" stroke-width="1.8"
             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
             <polyline points="14 2 14 8 20 8"></polyline>
@@ -441,27 +357,6 @@ $entregaBloqueadaPorTiempo = ($fechaActual > $fechaLimite)
   </div>
 
   <script>
-    const menuBtn = document.querySelector('.ple-menu-btn');
-    const sidebar = document.querySelector('.ple-sidebar');
-    const overlay = document.getElementById('pleOverlay');
-    const body = document.body;
-
-    if (menuBtn && sidebar && overlay) {
-      menuBtn.addEventListener('click', () => {
-        if (window.innerWidth <= 992) {
-          sidebar.classList.toggle('open');
-          overlay.classList.toggle('open');
-        } else {
-          body.classList.toggle('sidebar-collapsed');
-        }
-      });
-
-      overlay.addEventListener('click', () => {
-        sidebar.classList.remove('open');
-        overlay.classList.remove('open');
-      });
-    }
-
     // TAREA 3: Lógica Vanilla JS para Previsualización de Archivos (.btn-previsualizar)
     const modalPreviewAlumno = document.getElementById('modalPreviewAlumno');
     const iframePreview = document.getElementById('iframePreview');
@@ -543,6 +438,4 @@ $entregaBloqueadaPorTiempo = ($fechaActual > $fechaLimite)
     }
   </script>
   <script src="../assets/js/ple_validaciones.js"></script>
-</body>
-
-</html>
+<?php require __DIR__ . '/partials/layout_alumno_fin.php'; ?>
