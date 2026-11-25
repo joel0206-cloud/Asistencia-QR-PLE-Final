@@ -54,11 +54,62 @@ document.addEventListener('DOMContentLoaded', () => {
   const btnAbrirCrear = document.getElementById('btnAbrirCrearGrupo');
   const btnAbrirCrearVacio = document.getElementById('btnAbrirCrearGrupoVacio');
 
+  /* ==========================================================================
+     Sincronización de Prefijo de Nivel y Vista Previa en Modal de Grupos
+     ========================================================================== */
+  const vincularPrefijoNivel = (selectId, inputId, addonId, previewId) => {
+    const select = document.getElementById(selectId);
+    const input = document.getElementById(inputId);
+    const addon = document.getElementById(addonId);
+    const preview = document.getElementById(previewId);
+
+    if (!select || !input || !addon) return null;
+
+    const actualizar = () => {
+      const opt = select.options[select.selectedIndex];
+      const nivel = opt && opt.value ? (opt.getAttribute('data-nivel') || opt.textContent.replace('(Inactivo)', '').trim()) : '';
+      const val = input.value.trim();
+
+      if (nivel) {
+        addon.textContent = nivel;
+        if (preview) {
+          if (val) {
+            if (val.toLowerCase().startsWith(nivel.toLowerCase())) {
+              preview.textContent = val;
+            } else {
+              preview.textContent = nivel + val;
+            }
+          } else {
+            preview.textContent = nivel + '...';
+          }
+        }
+      } else {
+        addon.textContent = '--';
+        if (preview) {
+          preview.textContent = val || '--...';
+        }
+      }
+    };
+
+    select.addEventListener('change', actualizar);
+    input.addEventListener('input', actualizar);
+    return actualizar;
+  };
+
+  const syncCrear = vincularPrefijoNivel('crearIdNivel', 'crearNombreGrupo', 'addonNivelCrear', 'previewValorCrear');
+  const syncEditar = vincularPrefijoNivel('editarIdNivel', 'editarNombreGrupo', 'addonNivelEditar', 'previewValorEditar');
+
   if (btnAbrirCrear) {
-    btnAbrirCrear.addEventListener('click', () => abrirModal(modalCrear));
+    btnAbrirCrear.addEventListener('click', () => {
+      if (syncCrear) syncCrear();
+      abrirModal(modalCrear);
+    });
   }
   if (btnAbrirCrearVacio) {
-    btnAbrirCrearVacio.addEventListener('click', () => abrirModal(modalCrear));
+    btnAbrirCrearVacio.addEventListener('click', () => {
+      if (syncCrear) syncCrear();
+      abrirModal(modalCrear);
+    });
   }
 
   // Cierre genérico por botones con data-close-modal o clic en backdrop
@@ -93,7 +144,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const idGrupo = btn.getAttribute('data-id');
     const idNivel = btn.getAttribute('data-id-nivel');
-    const nombreGrupo = btn.getAttribute('data-nombre');
+    const nombreGrupo = btn.getAttribute('data-nombre') || '';
 
     const inputId = document.getElementById('editarIdGrupo');
     const selectNivel = document.getElementById('editarIdNivel');
@@ -101,8 +152,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (inputId) inputId.value = idGrupo;
     if (selectNivel) selectNivel.value = idNivel;
-    if (inputNombre) inputNombre.value = nombreGrupo;
 
+    if (selectNivel && inputNombre) {
+      const opt = selectNivel.querySelector(`option[value="${idNivel}"]`);
+      const nivelNombre = opt ? (opt.getAttribute('data-nivel') || opt.textContent.replace('(Inactivo)', '').trim()) : '';
+      if (nivelNombre && nombreGrupo.toLowerCase().startsWith(nivelNombre.toLowerCase())) {
+        inputNombre.value = nombreGrupo.slice(nivelNombre.length);
+      } else {
+        inputNombre.value = nombreGrupo;
+      }
+    }
+
+    if (syncEditar) syncEditar();
     abrirModal(modalEditar);
   });
 

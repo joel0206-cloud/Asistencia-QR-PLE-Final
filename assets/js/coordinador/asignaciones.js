@@ -95,6 +95,119 @@ document.addEventListener('DOMContentLoaded', () => {
     formAccion.submit();
   };
 
+  // --------------------------------------------------------------------------
+  // Lógica Institucional del Selector de Días de Clase (Checkboxes + Atajos)
+  // --------------------------------------------------------------------------
+  const ordenDiasCanonico = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+
+  const normalizarCadenaDia = (str) => {
+    return (str || '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .trim();
+  };
+
+  const sincronizarDiasDocente = () => {
+    const inputDias = document.getElementById('diasSemanaDocente');
+    const resumen = document.getElementById('diasResumenTexto');
+    const chks = document.querySelectorAll('.chk-dia-semana');
+    if (!chks.length) return;
+
+    const seleccionados = [];
+    chks.forEach((chk) => {
+      const card = chk.closest('.dia-checkbox-card');
+      if (chk.checked) {
+        if (card) card.classList.add('checked');
+        seleccionados.push(chk.value);
+      } else {
+        if (card) card.classList.remove('checked');
+      }
+    });
+
+    // Ordenar de acuerdo con el orden canónico institucional
+    seleccionados.sort((a, b) => {
+      const idxA = ordenDiasCanonico.indexOf(a);
+      const idxB = ordenDiasCanonico.indexOf(b);
+      return (idxA !== -1 ? idxA : 99) - (idxB !== -1 ? idxB : 99);
+    });
+
+    let textoFinal = '';
+    if (seleccionados.length === 5 &&
+        seleccionados.every((d, i) => d === ordenDiasCanonico[i])) {
+      textoFinal = 'Lunes a Viernes';
+    } else if (seleccionados.length > 0) {
+      textoFinal = seleccionados.join(', ');
+    }
+
+    if (inputDias) {
+      inputDias.value = textoFinal;
+      // Disparar evento para que el sistema de validaciones actualice el estado
+      inputDias.dispatchEvent(new Event('input', { bubbles: true }));
+      if (window.ValidacionQR && typeof window.ValidacionQR.validarCampo === 'function') {
+        window.ValidacionQR.validarCampo(inputDias);
+      }
+    }
+
+    if (resumen) {
+      if (textoFinal !== '') {
+        resumen.textContent = `Días seleccionados: ${textoFinal}`;
+        resumen.classList.add('con-seleccion');
+      } else {
+        resumen.textContent = 'Ningún día seleccionado.';
+        resumen.classList.remove('con-seleccion');
+      }
+    }
+  };
+
+  const establecerDiasDocente = (textoDias) => {
+    const chks = document.querySelectorAll('.chk-dia-semana');
+    if (!chks.length) return;
+
+    const textoNorm = normalizarCadenaDia(textoDias);
+
+    if (!textoNorm) {
+      chks.forEach((chk) => {
+        chk.checked = false;
+        const card = chk.closest('.dia-checkbox-card');
+        if (card) card.classList.remove('checked');
+      });
+      sincronizarDiasDocente();
+      return;
+    }
+
+    const esLunesViernes = textoNorm.includes('lunes a viernes') || textoNorm.includes('l-v') || textoNorm.includes('lunes-viernes');
+
+    chks.forEach((chk) => {
+      const diaNorm = normalizarCadenaDia(chk.value);
+      let debeEstarMarcado = false;
+
+      if (esLunesViernes) {
+        debeEstarMarcado = ['lunes', 'martes', 'miercoles', 'jueves', 'viernes'].includes(diaNorm);
+      } else {
+        // Coincidencia exacta o contenida como palabra
+        const regex = new RegExp(`\\b${diaNorm}\\b`, 'i');
+        debeEstarMarcado = regex.test(textoNorm) || textoNorm.includes(diaNorm);
+      }
+
+      chk.checked = debeEstarMarcado;
+      const card = chk.closest('.dia-checkbox-card');
+      if (card) {
+        if (debeEstarMarcado) card.classList.add('checked');
+        else card.classList.remove('checked');
+      }
+    });
+
+    sincronizarDiasDocente();
+  };
+
+  // Escuchar cambios en los checkboxes de días
+  document.querySelectorAll('.chk-dia-semana').forEach((chk) => {
+    chk.addEventListener('change', () => {
+      sincronizarDiasDocente();
+    });
+  });
+
   // 1. Abrir Modal para Asignar Docente Nuevo a Grupo
   const btnAbrirCrear = document.getElementById('abrirCrearAsignacion');
   if (btnAbrirCrear) {
@@ -111,6 +224,18 @@ document.addEventListener('DOMContentLoaded', () => {
       if (fgPeriodo) fgPeriodo.style.display = '';
       if (fgGrupo) fgGrupo.style.display = '';
 
+      establecerDiasDocente('');
+
+      const inputInicio = document.getElementById('horaInicioDocente');
+      const inputFin = document.getElementById('horaFinDocente');
+      if (inputInicio) inputInicio.value = '07:00:00';
+      if (inputFin) inputFin.value = '09:00:00';
+
+      const pIni = document.getElementById('pickerInicio');
+      const pFin = document.getElementById('pickerFin');
+      if (pIni && typeof pIni._cargarHora === 'function') pIni._cargarHora('07:00:00');
+      if (pFin && typeof pFin._cargarHora === 'function') pFin._cargarHora('09:00:00');
+
       abrirModal(modalDocente);
     });
   }
@@ -123,6 +248,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const id = boton.dataset.id;
     const docenteActual = boton.dataset.docente || '';
     const grupoNombre = boton.dataset.grupo || '';
+    const dias = boton.dataset.dias || '';
+    const inicio = boton.dataset.inicio || '';
+    const fin = boton.dataset.fin || '';
 
     const titulo = document.getElementById('tituloDocente');
     const accion = document.getElementById('accionDocente');
@@ -130,11 +258,23 @@ document.addEventListener('DOMContentLoaded', () => {
     const fgPeriodo = document.getElementById('periodoDocente')?.closest('.form-group');
     const fgGrupo = document.getElementById('grupoDocente')?.closest('.form-group');
 
-    if (titulo) titulo.textContent = `Reasignar Docente — ${grupoNombre}`;
+    if (titulo) titulo.textContent = `Reasignar Docente / Horario — ${grupoNombre}`;
     if (accion) accion.value = 'reasignar_docente';
     if (idAsig) idAsig.value = id;
     if (fgPeriodo) fgPeriodo.style.display = 'none';
     if (fgGrupo) fgGrupo.style.display = 'none';
+
+    establecerDiasDocente(dias);
+
+    const inputInicio = document.getElementById('horaInicioDocente');
+    const inputFin = document.getElementById('horaFinDocente');
+    if (inputInicio) inputInicio.value = inicio ? inicio.substring(0, 5) : '07:00';
+    if (inputFin) inputFin.value = fin ? fin.substring(0, 5) : '09:00';
+
+    const pIni = document.getElementById('pickerInicio');
+    const pFin = document.getElementById('pickerFin');
+    if (pIni && typeof pIni._cargarHora === 'function') pIni._cargarHora(inicio || '07:00:00');
+    if (pFin && typeof pFin._cargarHora === 'function') pFin._cargarHora(fin || '09:00:00');
 
     abrirModal(modalDocente);
   });
@@ -233,7 +373,158 @@ document.addEventListener('DOMContentLoaded', () => {
     }[c]));
   };
 
-  // 4. Gestión de Alumnos del Grupo
+  // 4. Gestión de Selector de Hora Compacto (2 Flechas + Segmentos de Hora/Minuto + Toggle AM/PM)
+  const configurarTimeSpinner = (pickerId, inputHiddenId, valorDefault = '07:00') => {
+    const contenedor = document.getElementById(pickerId);
+    const hidden = document.getElementById(inputHiddenId);
+    if (!contenedor || !hidden) return;
+
+    const segHora = contenedor.querySelector('.time-segment[data-unit="hora"]');
+    const segMinuto = contenedor.querySelector('.time-segment[data-unit="minuto"]');
+    const btnAmpm = contenedor.querySelector('.btn-ampm-pill');
+    const menuAmpm = contenedor.querySelector('.ampm-dropdown-menu');
+    const displayBox = contenedor.querySelector('.time-compact-display');
+
+    let unidadActiva = 'hora'; // 'hora' o 'minuto'
+
+    const seleccionarUnidad = (unidad) => {
+      unidadActiva = unidad;
+      if (segHora) segHora.classList.toggle('active', unidad === 'hora');
+      if (segMinuto) segMinuto.classList.toggle('active', unidad === 'minuto');
+    };
+
+    if (segHora) {
+      segHora.addEventListener('click', (e) => {
+        e.stopPropagation();
+        seleccionarUnidad('hora');
+        cerrarMenuAmpm();
+      });
+    }
+
+    if (segMinuto) {
+      segMinuto.addEventListener('click', (e) => {
+        e.stopPropagation();
+        seleccionarUnidad('minuto');
+        cerrarMenuAmpm();
+      });
+    }
+
+    const cerrarMenuAmpm = () => {
+      if (menuAmpm) menuAmpm.classList.remove('show');
+      if (btnAmpm) btnAmpm.classList.remove('is-open');
+    };
+
+    if (btnAmpm && menuAmpm) {
+      btnAmpm.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const isOpen = menuAmpm.classList.toggle('show');
+        btnAmpm.classList.toggle('is-open', isOpen);
+      });
+
+      menuAmpm.querySelectorAll('.ampm-opt').forEach((opt) => {
+        opt.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const val = opt.dataset.val;
+          btnAmpm.textContent = val;
+          menuAmpm.querySelectorAll('.ampm-opt').forEach((o) => {
+            o.classList.toggle('selected', o.dataset.val === val);
+          });
+          cerrarMenuAmpm();
+          actualizarHidden();
+        });
+      });
+    }
+
+    document.addEventListener('click', (e) => {
+      if (menuAmpm && !contenedor.contains(e.target)) {
+        cerrarMenuAmpm();
+      }
+    });
+
+    const actualizarHidden = () => {
+      let h = parseInt(segHora ? segHora.textContent : '12', 10) || 12;
+      const m = segMinuto ? segMinuto.textContent.trim().padStart(2, '0') : '00';
+      const ap = btnAmpm ? btnAmpm.textContent.trim().toUpperCase() : 'AM';
+      if (ap === 'PM' && h < 12) h += 12;
+      if (ap === 'AM' && h === 12) h = 0;
+      hidden.value = `${String(h).padStart(2, '0')}:${m}:00`;
+    };
+
+    const cargarDesde24h = (hora24) => {
+      if (!hora24) {
+        hora24 = valorDefault;
+      }
+      const partes = hora24.split(':');
+      let h24 = parseInt(partes[0], 10) || 0;
+      const m = (partes[1] || '00').substring(0, 2);
+      const ap = h24 >= 12 ? 'PM' : 'AM';
+      let h12 = h24 % 12;
+      if (h12 === 0) h12 = 12;
+
+      if (segHora) segHora.textContent = String(h12).padStart(2, '0');
+      if (segMinuto) segMinuto.textContent = m.padStart(2, '0');
+      if (btnAmpm) btnAmpm.textContent = ap;
+
+      if (menuAmpm) {
+        menuAmpm.querySelectorAll('.ampm-opt').forEach((o) => {
+          o.classList.toggle('selected', o.dataset.val === ap);
+        });
+      }
+      actualizarHidden();
+    };
+
+    // Control de incremento/decremento mediante las dos flechas
+    const ajustarValor = (direccion) => {
+      if (unidadActiva === 'hora' && segHora) {
+        let h = parseInt(segHora.textContent, 10) || 12;
+        if (direccion === 'up') {
+          h = h >= 12 ? 1 : h + 1;
+        } else {
+          h = h <= 1 ? 12 : h - 1;
+        }
+        segHora.textContent = String(h).padStart(2, '0');
+      } else if (unidadActiva === 'minuto' && segMinuto) {
+        let m = parseInt(segMinuto.textContent, 10) || 0;
+        if (direccion === 'up') {
+          m = (m + 5) % 60;
+        } else {
+          m = m <= 0 ? 55 : m - 5;
+        }
+        segMinuto.textContent = String(m).padStart(2, '0');
+      }
+      actualizarHidden();
+    };
+
+    contenedor.querySelectorAll('.btn-arrow-compact').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        const action = btn.dataset.action;
+        ajustarValor(action);
+      });
+    });
+
+    // Rueda del ratón sobre la caja del reloj
+    if (displayBox) {
+      displayBox.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        if (e.deltaY < 0) {
+          ajustarValor('up');
+        } else if (e.deltaY > 0) {
+          ajustarValor('down');
+        }
+      });
+    }
+
+    cargarDesde24h(hidden.value || valorDefault);
+    contenedor._cargarHora = cargarDesde24h;
+  };
+
+  configurarTimeSpinner('pickerInicio', 'horaInicioDocente', '07:00');
+  configurarTimeSpinner('pickerFin', 'horaFinDocente', '09:00');
+
+  // 5. Gestión de Alumnos del Grupo
   // La gestión integral del modal #modalAlumnos, carga AJAX, inscripciones manuales,
   // carga masiva por CSV y acciones de baja/transferencia ha sido modularizada en:
   // - assets/js/coordinador/asignaciones-modal-alumnos.js

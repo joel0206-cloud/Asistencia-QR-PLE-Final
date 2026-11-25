@@ -20,6 +20,13 @@ require_once __DIR__ . '/ExportadorGrupos.php';
 // 1. Manejo de descargas (XLSX, PDF, CSV) antes de enviar encabezados o contenido HTML
 manejarExportacionesGrupos($pdo);
 
+// 2. Redirección canónica a la pestaña unificada de Grupos en Gestión de Niveles
+$paramsRedir = $_GET;
+unset($paramsRedir['exportar'], $paramsRedir['tab']);
+$queryString = !empty($paramsRedir) ? '&' . http_build_query($paramsRedir) : '';
+header('Location: ../niveles/Index.php?tab=grupos' . $queryString);
+exit;
+
 // 2. Control estricto de caché
 header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 header('Pragma: no-cache');
@@ -45,7 +52,7 @@ if (!in_array($filtroEstado, ['Activo', 'Inactivo'], true)) {
 // 7. Carga de datos para la vista con paginación SQL
 $pagina = max(1, (int) ($_GET['pagina'] ?? 1));
 $totalGruposFiltrados = contarGrupos($pdo, $busqueda, $filtroNivel, $filtroEstado);
-$paginacionGrupos = calcularParametrosPaginacion($totalGruposFiltrados, $pagina, 15);
+$paginacionGrupos = calcularParametrosPaginacion($totalGruposFiltrados, $pagina, 5);
 $grupos = obtenerGrupos($pdo, $busqueda, $filtroNivel, $filtroEstado, $paginacionGrupos['por_pagina'], $paginacionGrupos['desplazamiento']);
 $stats = obtenerEstadisticasGrupos($pdo);
 $nivelesActivos = obtenerNivelesParaSelector($pdo, true);
@@ -89,7 +96,8 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCoordinador
     </script>
 
     <!-- Estilos del Sistema -->
-    <link rel="stylesheet" href="../../assets/css/coordinador/global/panel_coordinador.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/global/panel_coordinador.css') ?>">
+    <link rel="stylesheet" href="../../assets/css/coordinador/panel_coordinador.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/panel_coordinador.css') ?>">
+    <link rel="stylesheet" href="../../assets/css/compartido/menu.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/menu.css') ?>">
     <link rel="stylesheet" href="../../assets/css/compartido/validaciones.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/validaciones.css') ?>">
     <link rel="stylesheet" href="../../assets/css/coordinador/grupos.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/grupos.css') ?>">
     <link rel="stylesheet" href="../../assets/css/compartido/modo_oscuro.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/modo_oscuro.css') ?>">
@@ -101,7 +109,7 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCoordinador
     <div class="dashboard-wrapper preload" id="dashboardWrapper">
     <?php
     $seccionActiva = 'grupos';
-    require_once __DIR__ . '/../menu.php';
+    require_once __DIR__ . '/../../menu.php';
     ?>
 
         <!-- ==================================================================
@@ -472,7 +480,7 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCoordinador
 
     <!-- Scripts de Interacción -->
     <script src="../../assets/js/compartido/validaciones.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/compartido/validaciones.js') ?>"></script>
-    <script src="../../assets/js/coordinador/global/panel_coordinador.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/global/panel_coordinador.js') ?>"></script>
+    <script src="../../assets/js/coordinador/panel_coordinador.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/panel_coordinador.js') ?>"></script>
     <script src="../../assets/js/compartido/busqueda_automatica.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/compartido/busqueda_automatica.js') ?>"></script>
     <script src="../../assets/js/coordinador/grupos.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/grupos.js') ?>"></script>
 </body>

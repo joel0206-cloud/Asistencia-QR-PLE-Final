@@ -25,8 +25,9 @@ if (estaAutenticado()) {
     }
 }
 
-$errores = [];
-$correoVal = '';
+$errores = $_SERVER['REQUEST_METHOD'] === 'GET' ? (array) ($_SESSION['login_errores'] ?? []) : [];
+$correoVal = $_SERVER['REQUEST_METHOD'] === 'GET' ? (string) ($_SESSION['login_correo'] ?? '') : '';
+unset($_SESSION['login_errores'], $_SESSION['login_correo']);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // 1. Validar Token CSRF
@@ -127,6 +128,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
     }
+    if (!empty($errores)) {
+        $_SESSION['login_errores'] = $errores;
+        $_SESSION['login_correo'] = $correoVal;
+        redirigirPRG('login.php');
+    }
 }
 
 // Generar nuevo token CSRF
@@ -146,7 +152,7 @@ $csrfToken = $_SESSION['csrf_token'];
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/compartido/validaciones.css?v=<?= obtenerVersionRecurso(__DIR__ . '/assets/css/compartido/validaciones.css') ?>">
-  <link rel="stylesheet" href="assets/css/compartido/global/login.css?v=<?= obtenerVersionRecurso(__DIR__ . '/assets/css/compartido/global/login.css') ?>">
+  <link rel="stylesheet" href="assets/css/compartido/login.css?v=<?= obtenerVersionRecurso(__DIR__ . '/assets/css/compartido/login.css') ?>">
   <link rel="stylesheet" href="assets/css/compartido/mobile.css?v=<?= obtenerVersionRecurso(__DIR__ . '/assets/css/compartido/mobile.css') ?>">
 </head>
 
@@ -184,6 +190,7 @@ $csrfToken = $_SESSION['csrf_token'];
 
     <?php if (!empty($errores)): ?>
       <div class="alert" role="alert">
+        <button type="button" class="alert-close" data-dismiss-alert aria-label="Cerrar mensaje">&times;</button>
         <?php foreach ($errores as $error): ?>
           <span>• <?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></span>
         <?php endforeach; ?>
@@ -240,6 +247,7 @@ $csrfToken = $_SESSION['csrf_token'];
   </div>
 
   <script src="assets/js/compartido/validaciones.js"></script>
+  <script src="assets/js/compartido/mensajes_efimeros.js?v=<?= obtenerVersionRecurso(__DIR__ . '/assets/js/compartido/mensajes_efimeros.js') ?>"></script>
 </body>
 
 </html>

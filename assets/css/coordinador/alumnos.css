@@ -651,7 +651,107 @@
 }
 
 .tabla-alumnos {
-  min-width: 1320px;
+  min-width: 1440px;
+}
+
+.tabla-alumnos th,
+.data-table th {
+  padding: 0.95rem 0.85rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted, #865d86);
+  border-bottom: 1px solid var(--border-color, #fce7f3);
+  background: #fdf4f8;
+  white-space: nowrap;
+}
+
+.tabla-alumnos td,
+.data-table td {
+  padding: 0.95rem 0.85rem;
+  font-size: 0.88rem;
+  color: var(--text-main, #27102a);
+  border-bottom: 1px solid #fdf2f8;
+  vertical-align: middle;
+}
+
+/* Distribución equitativa y balanceada de columnas */
+.tabla-alumnos .col-num {
+  width: 50px;
+  min-width: 50px;
+  text-align: center;
+}
+
+.tabla-alumnos .col-mat {
+  width: 110px;
+  min-width: 110px;
+  text-align: center;
+}
+
+.tabla-alumnos .col-nombre {
+  width: 215px;
+  min-width: 195px;
+  text-align: left;
+}
+
+.tabla-alumnos .col-correo {
+  width: 220px;
+  min-width: 200px;
+  text-align: left;
+}
+
+.tabla-alumnos .col-telefono {
+  width: 135px;
+  min-width: 130px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.tabla-alumnos .col-carrera {
+  width: 90px;
+  min-width: 85px;
+  text-align: center;
+}
+
+.tabla-alumnos .col-semestre {
+  width: 85px;
+  min-width: 80px;
+  text-align: center;
+}
+
+.tabla-alumnos .col-grupo {
+  width: 95px;
+  min-width: 90px;
+  text-align: center;
+}
+
+.tabla-alumnos .col-sede {
+  width: 130px;
+  min-width: 120px;
+  text-align: center;
+}
+
+.tabla-alumnos .col-ingles {
+  width: 145px;
+  min-width: 135px;
+  text-align: center;
+}
+
+.tabla-alumnos .col-estado {
+  width: 105px;
+  min-width: 95px;
+  text-align: center;
+}
+
+.tabla-alumnos .col-acciones {
+  width: 110px;
+  min-width: 105px;
+  text-align: center;
+}
+
+.tabla-alumnos .col-acciones .table-actions-cell {
+  justify-content: center;
 }
 
 .grupo-ingles-tag,
@@ -709,27 +809,7 @@ html[data-theme="oscuro"] .grupo-ingles-sin-inscribir {
   border-color: #dc2626;
 }
 
-.tabla-alumnos th,
-.data-table th {
-  padding: 0.95rem 1.15rem;
-  font-size: 0.78rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--text-muted, #865d86);
-  border-bottom: 1px solid var(--border-color, #fce7f3);
-  background: #fdf4f8;
-  white-space: nowrap;
-}
 
-.tabla-alumnos td,
-.data-table td {
-  padding: 1rem 1.15rem;
-  font-size: 0.88rem;
-  color: var(--text-main, #27102a);
-  border-bottom: 1px solid #fdf2f8;
-  vertical-align: middle;
-}
 
 .tabla-alumnos tbody tr,
 .data-table tbody tr {
@@ -768,6 +848,13 @@ html[data-theme="oscuro"] .grupo-ingles-sin-inscribir {
   border: 1px solid #fbcfe8;
   display: inline-block;
   white-space: nowrap;
+}
+
+.telefono-col {
+  white-space: nowrap !important;
+  display: inline-block;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
 }
 
 .nombre-col {
@@ -824,7 +911,7 @@ html[data-theme="oscuro"] .grupo-ingles-sin-inscribir {
   color: #1e293b;
   border: 1px solid #cbd5e1;
   max-width: none;
-  cursor: help;
+  cursor: default;
 }
 
 .texto-tenue {

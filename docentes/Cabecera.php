@@ -11,8 +11,8 @@ if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
 $nombreVistaDocente = (string) ($usuarioSesion['nombre_completo'] ?? 'Docente');
 $inicialesVistaDocente = (string) ($usuarioSesion['iniciales'] ?? 'DC');
 $numeroVistaDocente = (string) ($usuarioSesion['numero_docente'] ?? 'docente');
-$rutaCssDocente = __DIR__ . '/../assets/css/docente/global/panel_docente.css';
-$rutaJsDocente = __DIR__ . '/../assets/js/docente/global/panel_docente.js';
+$rutaCssDocente = __DIR__ . '/../assets/css/docente/panel_docente.css';
+$rutaJsDocente = __DIR__ . '/../assets/js/docente/panel_docente.js';
 $sidebarColapsadoDocente = isset($_COOKIE['asistencia_qr_docente_sidebar_colapsado'])
     && $_COOKIE['asistencia_qr_docente_sidebar_colapsado'] === 'true';
 $dirDocentesCabecera = str_replace('\\', '/', realpath(__DIR__) ?: __DIR__);
@@ -36,7 +36,16 @@ $urlRutaInicio       = $estaEnRaizCabecera ? 'panel_docente.php' : '../panel_doc
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="<?= $urlBaseAssets ?>assets/css/docente/global/panel_docente.css?v=<?= htmlspecialchars(obtenerVersionRecurso($rutaCssDocente), ENT_QUOTES, 'UTF-8') ?>">
+  <link rel="stylesheet" href="<?= $urlBaseAssets ?>assets/css/docente/panel_docente.css?v=<?= htmlspecialchars(obtenerVersionRecurso($rutaCssDocente), ENT_QUOTES, 'UTF-8') ?>">
+  <link rel="stylesheet" href="<?= $urlBaseAssets ?>assets/css/compartido/menu.css?v=<?= htmlspecialchars(obtenerVersionRecurso(__DIR__ . '/../assets/css/compartido/menu.css'), ENT_QUOTES, 'UTF-8') ?>">
+  <?php if (!empty($cssModuloDocente)): ?>
+  <link rel="stylesheet" href="<?= $urlBaseAssets ?>assets/css/docente/<?= htmlspecialchars(basename($cssModuloDocente), ENT_QUOTES, 'UTF-8') ?>?v=<?= htmlspecialchars(obtenerVersionRecurso($cssModuloDocente), ENT_QUOTES, 'UTF-8') ?>">
+  <?php endif; ?>
+  <?php if (!empty($cssCompartidosExtra) && is_array($cssCompartidosExtra)): ?>
+    <?php foreach ($cssCompartidosExtra as $rutaCssExtra): ?>
+  <link rel="stylesheet" href="<?= $urlBaseAssets ?>assets/css/compartido/<?= htmlspecialchars(basename($rutaCssExtra), ENT_QUOTES, 'UTF-8') ?>?v=<?= htmlspecialchars(obtenerVersionRecurso($rutaCssExtra), ENT_QUOTES, 'UTF-8') ?>">
+    <?php endforeach; ?>
+  <?php endif; ?>
   <link rel="stylesheet" href="<?= $urlBaseAssets ?>assets/css/compartido/modo_oscuro.css?v=<?= htmlspecialchars(obtenerVersionRecurso(__DIR__ . '/../assets/css/compartido/modo_oscuro.css'), ENT_QUOTES, 'UTF-8') ?>">
   <link rel="stylesheet" href="<?= $urlBaseAssets ?>assets/css/compartido/validaciones.css?v=<?= htmlspecialchars(obtenerVersionRecurso(__DIR__ . '/../assets/css/compartido/validaciones.css'), ENT_QUOTES, 'UTF-8') ?>">
   <link rel="stylesheet" href="<?= $urlBaseAssets ?>assets/css/compartido/filtros.css?v=<?= htmlspecialchars(obtenerVersionRecurso(__DIR__ . '/../assets/css/compartido/filtros.css'), ENT_QUOTES, 'UTF-8') ?>">
@@ -44,7 +53,7 @@ $urlRutaInicio       = $estaEnRaizCabecera ? 'panel_docente.php' : '../panel_doc
 </head>
 <body class="preload portal-docente">
   <div class="dashboard-wrapper preload" id="dashboardWrapper">
-    <?php require __DIR__ . '/menu.php'; ?>
+    <?php require_once __DIR__ . '/../menu.php'; ?>
     <main class="main-content <?= $sidebarColapsadoDocente ? 'sidebar-collapsed' : '' ?>" id="mainContent">
       <header class="top-header">
         <div class="header-left">

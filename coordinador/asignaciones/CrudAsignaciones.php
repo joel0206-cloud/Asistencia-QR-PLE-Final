@@ -83,7 +83,7 @@ function validarContextoAsignable(PDO $pdo, int $periodo, int $grupo): ?string
  * Crea una nueva asignación de docente a un grupo en un periodo escolar.
  * Regla: Un grupo solo puede tener un docente activo por periodo escolar.
  */
-function crearAsignacionDocente(PDO $pdo, int $periodo, int $grupo, string $docente): array
+function crearAsignacionDocente(PDO $pdo, int $periodo, int $grupo, string $docente, string $diasSemana = '', string $horaInicio = '', string $horaFin = ''): array
 {
     if ($periodo <= 0 || $grupo <= 0 || trim($docente) === '') {
         return resultadoAsignacion(false, 'Debe seleccionar un periodo escolar, un grupo y un docente válidos.');
@@ -115,19 +115,26 @@ function crearAsignacionDocente(PDO $pdo, int $periodo, int $grupo, string $doce
         return resultadoAsignacion(false, 'El grupo seleccionado ya cuenta con un docente activo asignado en este periodo.');
     }
 
+    $diasVal = trim($diasSemana) !== '' ? trim($diasSemana) : null;
+    $horaIniVal = trim($horaInicio) !== '' ? trim($horaInicio) : null;
+    $horaFinVal = trim($horaFin) !== '' ? trim($horaFin) : null;
+
     try {
-        $insert = $pdo->prepare("INSERT INTO asignaciones_docente (numero_docente, id_grupo, id_periodo, estado) 
-                                 VALUES (:docente, :grupo, :periodo, 'Activa')");
+        $insert = $pdo->prepare("INSERT INTO asignaciones_docente (numero_docente, id_grupo, id_periodo, dias_semana, hora_inicio, hora_fin, estado) 
+                                 VALUES (:docente, :grupo, :periodo, :dias_semana, :hora_inicio, :hora_fin, 'Activa')");
         $insert->execute([
-            ':docente' => $docente,
-            ':grupo'   => $grupo,
-            ':periodo' => $periodo,
+            ':docente'     => $docente,
+            ':grupo'       => $grupo,
+            ':periodo'     => $periodo,
+            ':dias_semana' => $diasVal,
+            ':hora_inicio' => $horaIniVal,
+            ':hora_fin'    => $horaFinVal,
         ]);
 
         return resultadoAsignacion(true, '', 'la asignación para el grupo', $nombreDescriptivo, 'crear');
     } catch (PDOException $e) {
         error_log('[BD Error] crearAsignacionDocente: ' . $e->getMessage());
-        if ($e->getCode() === '23000') {
+        if (($e->errorInfo[0] ?? '') === '23000') {
             return resultadoAsignacion(false, 'El grupo ya cuenta con una asignación activa en este periodo escolar.');
         }
         return resultadoAsignacion(false, 'No fue posible registrar la asignación docente debido a un error interno.');
@@ -137,15 +144,15 @@ function crearAsignacionDocente(PDO $pdo, int $periodo, int $grupo, string $doce
 /**
  * Reasigna el docente de un grupo actualizando el registro activo.
  */
-function reasignarDocente(PDO $pdo, int $idAsignacionDocente, string $nuevoDocente): array
+function reasignarDocente(PDO $pdo, int $idAsignacionDocente, string $nuevoDocente, string $diasSemana = '', string $horaInicio = '', string $horaFin = ''): array
 {
     $actual = obtenerAsignacionPorId($pdo, $idAsignacionDocente);
     if (!$actual || $actual['estado'] !== 'Activa') {
         return resultadoAsignacion(false, 'La asignación docente seleccionada no existe o ya no se encuentra activa.');
     }
 
-    if (trim($nuevoDocente) === '' || $nuevoDocente === $actual['numero_docente']) {
-        return resultadoAsignacion(false, 'Seleccione un docente activo diferente al actualmente asignado.');
+    if (trim($nuevoDocente) === '') {
+        return resultadoAsignacion(false, 'Debe especificar un docente activo.');
     }
 
     $errorContexto = validarContextoAsignable($pdo, (int) $actual['id_periodo'], (int) $actual['id_grupo']);
@@ -161,15 +168,25 @@ function reasignarDocente(PDO $pdo, int $idAsignacionDocente, string $nuevoDocen
 
     $nombreDescriptivo = $actual['nombre_level'] . ' - ' . $actual['nombre_grupo'];
 
+    $diasVal = trim($diasSemana) !== '' ? trim($diasSemana) : ($actual['dias_semana'] ?? null);
+    $horaIniVal = trim($horaInicio) !== '' ? trim($horaInicio) : ($actual['hora_inicio'] ?? null);
+    $horaFinVal = trim($horaFin) !== '' ? trim($horaFin) : ($actual['hora_fin'] ?? null);
+
     try {
-        // Actualizar directamente el docente asignado en el registro existente
+        // Actualizar directamente el docente asignado y horario en el registro existente
         $upd = $pdo->prepare("UPDATE asignaciones_docente 
-                                 SET numero_docente = :docente 
+                                 SET numero_docente = :docente,
+                                     dias_semana = :dias_semana,
+                                     hora_inicio = :hora_inicio,
+                                     hora_fin = :hora_fin
                                WHERE id_asignacion_docente = :id 
                                  AND estado = 'Activa'");
         $upd->execute([
-            ':docente' => $nuevoDocente,
-            ':id'      => $idAsignacionDocente,
+            ':docente'     => $nuevoDocente,
+            ':dias_semana' => $diasVal,
+            ':hora_inicio' => $horaIniVal,
+            ':hora_fin'    => $horaFinVal,
+            ':id'          => $idAsignacionDocente,
         ]);
 
         return resultadoAsignacion(true, '', 'la reasignación docente para el grupo', $nombreDescriptivo, 'editar');
@@ -321,7 +338,7 @@ function inscribirAlumnos(PDO $pdo, int $periodo, int $grupo, array $matriculas)
         error_log('[BD Error] inscribirAlumnos: ' . $e->getMessage());
 
         // Control defensivo de duplicidad (1062) ante operaciones simultáneas en la base de datos
-        if ($e instanceof PDOException && ($e->getCode() === '23000' || ($e->errorInfo[1] ?? 0) === 1062)) {
+        if ($e instanceof PDOException && (($e->errorInfo[0] ?? '') === '23000' || ($e->errorInfo[1] ?? 0) === 1062)) {
             return resultadoAsignacion(false, 'Uno o más alumnos ya cuentan con una asignación activa registrada en el sistema o fueron inscritos de manera concurrente.');
         }
 

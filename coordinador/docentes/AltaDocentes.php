@@ -186,8 +186,14 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     }
 }
 
-// Recuperación de vista previa de importación (Etapa 1)
-$vistaPreviaDocentes = $_SESSION['docentes_importacion_previa'] ?? null;
+// Mostrar la vista previa una vez tras el PRG y descartar resultados antiguos.
+$vistaPreviaDocentes = !empty($_SESSION['docentes_importacion_previa_pendiente'])
+    ? ($_SESSION['docentes_importacion_previa'] ?? null)
+    : null;
+unset($_SESSION['docentes_importacion_previa'], $_SESSION['docentes_importacion_previa_pendiente']);
+if ($vistaPreviaDocentes === null) {
+    unset($_SESSION['docentes_importacion_confirmacion']);
+}
 
 // Determinación de la pestaña activa inicial (Filtrar y Descargar Información va primero por defecto)
 $tabParam = trim((string) ($_GET['tab'] ?? ''));
@@ -213,7 +219,7 @@ if (!in_array($filtroEstadoDocentes, ['Activo', 'Inactivo'], true)) {
 $paginaDocentes = max(1, (int) ($_GET['pagina_doc'] ?? 1));
 $totalDocentesCatalogo = contarDocentes($pdo);
 $totalDocentes = contarDocentes($pdo, $busquedaDocentes, $filtroEstadoDocentes);
-$pagDocentes = calcularParametrosPaginacion($totalDocentes, $paginaDocentes, 15);
+$pagDocentes = calcularParametrosPaginacion($totalDocentes, $paginaDocentes, 5);
 $todosDocentes = obtenerDocentes($pdo, $busquedaDocentes, $filtroEstadoDocentes, $pagDocentes['por_pagina'], $pagDocentes['desplazamiento']);
 
 $paramsDocentes = [];
@@ -279,7 +285,8 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCompleto, 0
         } catch (e) {}
       })();
     </script>
-    <link rel="stylesheet" href="../../assets/css/coordinador/global/panel_coordinador.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/global/panel_coordinador.css') ?>">
+    <link rel="stylesheet" href="../../assets/css/coordinador/panel_coordinador.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/panel_coordinador.css') ?>">
+    <link rel="stylesheet" href="../../assets/css/compartido/menu.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/menu.css') ?>">
     <link rel="stylesheet" href="../../assets/css/compartido/validaciones.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/validaciones.css') ?>">
     <link rel="stylesheet" href="../../assets/css/coordinador/alta_docentes.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/alta_docentes.css') ?>">
     <link rel="stylesheet" href="../../assets/css/coordinador/asignaciones.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/asignaciones.css') ?>">
@@ -293,7 +300,7 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCompleto, 0
     <div class="dashboard-wrapper preload" id="dashboardWrapper">
         <?php
         $seccionActiva = ($tabActivo === 'asignaciones') ? 'asignaciones' : 'docentes';
-        require_once __DIR__ . '/../menu.php';
+        require_once __DIR__ . '/../../menu.php';
         ?>
 
         <!-- ==================================================================
@@ -479,7 +486,7 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCompleto, 0
         window.gruposAsignables = <?= json_encode($gruposAsignables, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
     </script>
     <script src="../../assets/js/compartido/validaciones.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/compartido/validaciones.js') ?>"></script>
-    <script src="../../assets/js/coordinador/global/panel_coordinador.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/global/panel_coordinador.js') ?>"></script>
+    <script src="../../assets/js/coordinador/panel_coordinador.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/panel_coordinador.js') ?>"></script>
     <script src="../../assets/js/compartido/busqueda_automatica.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/compartido/busqueda_automatica.js') ?>"></script>
     <script src="../../assets/js/coordinador/alta_docentes.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/alta_docentes.js') ?>"></script>
     <script src="../../assets/js/coordinador/asignaciones-modal-alumnos.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/asignaciones-modal-alumnos.js') ?>"></script>

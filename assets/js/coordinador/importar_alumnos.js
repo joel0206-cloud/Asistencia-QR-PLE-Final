@@ -63,6 +63,7 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   const actualizarEstadoArchivo = (archivo) => {
+    if (formImportacion) formImportacion.classList.toggle('ia-file-ready', Boolean(archivo));
     if (!archivo) {
       if (dropzoneEmpty) dropzoneEmpty.style.display = 'block';
       if (dropzonePreview) dropzonePreview.style.display = 'none';
@@ -183,21 +184,29 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Descarte manual de alertas con botón de cerrar
+  const limpiarResultadosTransitorios = () => {
+    document.getElementById('vistaPreviaImportacionAlumnos')?.remove();
+    document.getElementById('alertaImportacionAlumnos')?.remove();
+  };
+
+  // Descarte manual de resultados de importación
   document.addEventListener('click', (e) => {
     const btnDismiss = e.target.closest('[data-dismiss-alert]');
     if (!btnDismiss) return;
-    const alertBox = btnDismiss.closest('.ia-alert');
+    const alertBox = btnDismiss.closest('.ia-alert, #vistaPreviaImportacionAlumnos');
     if (alertBox) {
       alertBox.remove();
     }
   });
 
-  // Limpieza preventiva ante navegación en el historial (bfcache / back-forward cache)
+  // Descartar el resultado al salir de la página o cambiar de pestaña.
+  window.addEventListener('pagehide', limpiarResultadosTransitorios);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) limpiarResultadosTransitorios();
+  });
+
+  // Evitar que el historial del navegador restaure resultados ya vistos.
   window.addEventListener('pageshow', (event) => {
-    if (event.persisted) {
-      const alertaImport = document.getElementById('alertaImportacionAlumnos');
-      if (alertaImport) alertaImport.remove();
-    }
+    if (event.persisted) limpiarResultadosTransitorios();
   });
 });

@@ -97,6 +97,21 @@ function notificarActualizacionExitosa(string $tipoRegistro, string $nombreRegis
 }
 
 /**
+ * Notificación: Finalización Exitosa
+ * Regla: Color verde.
+ * Clase: toast-success.
+ * Mensaje: "Se ha finalizado correctamente [tipo y nombre del registro]."
+ */
+function notificarFinalizacionExitosa(string $tipoRegistro = '', string $nombreRegistro = '', array $detalles = []): void
+{
+    $sufijo = trim($tipoRegistro . ' ' . $nombreRegistro);
+    $msg = $sufijo !== ''
+        ? "Pase de lista finalizada ({$sufijo})."
+        : "Pase de lista finalizada.";
+    agregarMensajeFlash('success', $msg, $detalles);
+}
+
+/**
  * Notificación: Desactivación Exitosa
  * Regla: Color rojo.
  * Mensaje: "Se ha desactivado correctamente [tipo y nombre del registro]."
@@ -192,7 +207,7 @@ function renderizarContenedorNotificaciones(): string
         }
         $html .= '            <div class="toast-popup-text">' . $textoFormateado . '</div>' . "\n";
         $html .= '        </div>' . "\n";
-        $html .= '        <button type="button" class="toast-popup-close" aria-label="Cerrar notificación">' . "\n";
+        $html .= '        <button type="button" class="toast-popup-close" data-dismiss-alert aria-label="Cerrar mensaje">' . "\n";
         $html .= '            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>' . "\n";
         $html .= '        </button>' . "\n";
         $html .= '    </div>' . "\n";

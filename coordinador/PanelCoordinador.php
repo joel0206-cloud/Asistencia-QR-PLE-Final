@@ -12,7 +12,7 @@ require_once __DIR__ . '/../includes/notificaciones.php';
 $usuarioNombre   = $usuarioSesion['nombre'];
 $usuarioApellido = $usuarioSesion['apellido_paterno'];
 $usuarioEmail    = $usuarioSesion['correo'];
-$nombreCompleto  = $usuarioSesion['nombre_completo'];
+$nombreCoordinador = $usuarioSesion['nombre_completo'];
 $iniciales       = $usuarioSesion['iniciales'];
 
 // Buffer para requerir la conexión limpiamente sin interferir en la salida HTML
@@ -23,39 +23,6 @@ $msgConexion = ob_get_clean();
 $dbNombre = isset($db) ? $db : 'control_asistencia_ingles';
 $dbConectada = isset($pdo) && ($pdo instanceof PDO);
 
-// Construcción segura del nombre del coordinador a mostrar en la interfaz
-$partesNombre = array_filter([
-  $usuarioSesion['nombre'] ?? '',
-  $usuarioSesion['apellido_paterno'] ?? '',
-  $usuarioSesion['apellido_materno'] ?? ''
-], fn($p) => is_string($p) && trim($p) !== '');
-
-if (!empty($partesNombre)) {
-  $nombreCoordinador = implode(' ', $partesNombre);
-} else {
-  $nombreCoordinador = $nombreCompleto;
-  // Si la sesión no contiene apellidos y hay conexión PDO, consultar de forma segura
-  if ($dbConectada && !empty($usuarioSesion['numero_docente'])) {
-    try {
-      $stmtNom = $pdo->prepare("SELECT nombre, apellido_paterno, apellido_materno FROM usuarios WHERE numero_docente = :num LIMIT 1");
-      $stmtNom->execute([':num' => $usuarioSesion['numero_docente']]);
-      $uRow = $stmtNom->fetch(PDO::FETCH_ASSOC);
-      if ($uRow) {
-        $dbPartes = array_filter([
-          $uRow['nombre'] ?? '',
-          $uRow['apellido_paterno'] ?? '',
-          $uRow['apellido_materno'] ?? ''
-        ], fn($v) => is_string($v) && trim($v) !== '');
-        if (!empty($dbPartes)) {
-          $nombreCoordinador = implode(' ', $dbPartes);
-        }
-      }
-    } catch (PDOException $e) {
-      // Silencioso: conserva el nombre seguro
-    }
-  }
-}
-
 // Inicializar métricas reales desde la base de datos
 $totalDocentes = 0;
 $totalAlumnos = 0;
@@ -63,6 +30,7 @@ $totalCarreras = 0;
 $totalNiveles = 0;
 $totalGrupos = 0;
 $totalPeriodos = 0;
+$totalPeriodosArchivados = 0;
 $totalAsignaciones = 0;
 $asistenciasHoy = 0;
 $incidenciasHoy = 0;
@@ -77,24 +45,37 @@ if ($dbConectada) {
     $stmtAlumnos = $pdo->query("SELECT COUNT(*) FROM alumnos");
     $totalAlumnos = (int) $stmtAlumnos->fetchColumn();
 
-    // 3. Carreras activas registradas
-    $stmtCarreras = $pdo->query("SELECT COUNT(*) FROM carreras WHERE estado = 'Activo'");
+    // 3. Total de carreras del módulo, sin excluir las inactivas
+    $stmtCarreras = $pdo->query("SELECT COUNT(*) FROM carreras");
     $totalCarreras = (int) $stmtCarreras->fetchColumn();
 
-    // 4. Niveles registrados activos
-    $stmtNiveles = $pdo->query("SELECT COUNT(*) FROM niveles WHERE estado = 'Activo'");
+    // 4. Total de niveles del módulo
+    $stmtNiveles = $pdo->query("SELECT COUNT(*) FROM niveles");
     $totalNiveles = (int) $stmtNiveles->fetchColumn();
 
-    // 3. Grupos activos registrados
-    $stmtGrupos = $pdo->query("SELECT COUNT(*) FROM grupos WHERE estado = 'Activo'");
+    // 5. Total de grupos del módulo (excluyendo grupos de periodos cerrados en historial)
+    $stmtGrupos = $pdo->query("SELECT COUNT(*) FROM grupos g 
+      WHERE NOT EXISTS (
+        SELECT 1 FROM asignaciones_docente ad 
+        JOIN periodos_escolares p ON p.id_periodo = ad.id_periodo 
+        WHERE ad.id_grupo = g.id_grupo AND p.estado = 'Cerrado'
+      ) AND NOT EXISTS (
+        SELECT 1 FROM asignaciones_alumno aa 
+        JOIN periodos_escolares p2 ON p2.id_periodo = aa.id_periodo 
+        WHERE aa.id_grupo = g.id_grupo AND p2.estado = 'Cerrado'
+      )");
     $totalGrupos = (int) $stmtGrupos->fetchColumn();
 
-    // 4. Periodos escolares activos registrados
+    // 6. Periodos Escolares Activos (Vigentes)
     $stmtPeriodos = $pdo->query("SELECT COUNT(*) FROM periodos_escolares WHERE estado = 'Activo'");
     $totalPeriodos = (int) $stmtPeriodos->fetchColumn();
 
-    // 5. Asignaciones académicas activas (grupos con docente asignado)
-    $stmtAsignaciones = $pdo->query("SELECT COUNT(*) FROM asignaciones_docente WHERE estado = 'Activa'");
+    // 6.1 Periodos Escolares Terminados (Historial)
+    $stmtHistorial = $pdo->query("SELECT COUNT(*) FROM periodos_escolares WHERE estado = 'Cerrado'");
+    $totalPeriodosArchivados = (int) $stmtHistorial->fetchColumn();
+
+    // 7. Total de asignaciones vigentes del periodo activo
+    $stmtAsignaciones = $pdo->query("SELECT COUNT(*) FROM asignaciones_docente ad JOIN periodos_escolares p ON p.id_periodo = ad.id_periodo WHERE p.estado = 'Activo'");
     $totalAsignaciones = (int) $stmtAsignaciones->fetchColumn();
 
     // 4. Asistencias de hoy con estado 'Asistencia'
@@ -131,7 +112,8 @@ if ($dbConectada) {
   </script>
 
   <!-- Estilos del Panel con Paleta Rosa y Armonías -->
-  <link rel="stylesheet" href="../assets/css/coordinador/global/panel_coordinador.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../assets/css/coordinador/global/panel_coordinador.css') ?>">
+  <link rel="stylesheet" href="../assets/css/coordinador/panel_coordinador.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../assets/css/coordinador/panel_coordinador.css') ?>">
+  <link rel="stylesheet" href="../assets/css/compartido/menu.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../assets/css/compartido/menu.css') ?>">
   <link rel="stylesheet" href="../assets/css/compartido/modo_oscuro.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../assets/css/compartido/modo_oscuro.css') ?>">
   <link rel="stylesheet" href="../assets/css/compartido/mobile.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../assets/css/compartido/mobile.css') ?>">
 </head>
@@ -141,7 +123,7 @@ if ($dbConectada) {
   <div class="dashboard-wrapper preload" id="dashboardWrapper">
     <?php
     $seccionActiva = 'inicio';
-    require_once __DIR__ . '/menu.php';
+    require_once __DIR__ . '/../menu.php';
     ?>
 
     <!-- ==========================================================================
@@ -198,9 +180,12 @@ if ($dbConectada) {
              3. Área de Bienvenida
              ==================================================================== -->
         <section class="welcome-card">
+          <div class="welcome-bg-image" style="background-image: url('../assets/img/logo/edificio.webp?v=<?= htmlspecialchars(obtenerVersionRecurso(__DIR__ . '/../assets/img/logo/edificio.webp'), ENT_QUOTES, 'UTF-8') ?>');" aria-hidden="true"></div>
+          <div class="welcome-overlay" aria-hidden="true"></div>
           <img src="../assets/img/logo/logo_tec.webp?v=<?= htmlspecialchars(obtenerVersionRecurso(__DIR__ . '/../assets/img/logo/logo_tec.webp'), ENT_QUOTES, 'UTF-8') ?>" alt="Logo del Instituto Tecnológico Superior de Jesús Carranza" class="welcome-logo" width="64" height="64">
           <div class="welcome-content">
             <h2>Bienvenido al Panel del Coordinador</h2>
+            <p>Aquí puedes administrar docentes, alumnos, periodos y consultar las asistencias.</p>
           </div>
         </section>
 
@@ -261,7 +246,7 @@ if ($dbConectada) {
           <!-- Tarjeta: Gestión de Carreras (Módulo Activo) -->
           <a href="carreras/Index.php" class="info-card interactive-card" id="cardCarreras"
             data-module-name="Gestión de Carreras"
-            aria-label="Gestión de Carreras: <?= number_format($totalCarreras) ?> carreras activas registradas. Clic para abrir el módulo de gestión de carreras.">
+            aria-label="Gestión de Carreras: <?= number_format($totalCarreras) ?> carreras registradas. Clic para abrir el módulo de gestión de carreras.">
             <div class="card-top">
               <div class="card-meta">
                 <h3>Carreras Académicas</h3>
@@ -285,7 +270,7 @@ if ($dbConectada) {
           <!-- Tarjeta 2: Gestión de Niveles (Módulo Activo) -->
           <a href="niveles/Index.php" class="info-card interactive-card" id="cardNiveles"
             data-module-name="Gestión de Niveles"
-            aria-label="Gestión de Niveles: <?= number_format($totalNiveles) ?> niveles activos registrados.">
+            aria-label="Gestión de Niveles: <?= number_format($totalNiveles) ?> niveles registrados.">
             <div class="card-top">
               <div class="card-meta">
                 <h3>Niveles de Inglés</h3>
@@ -335,7 +320,7 @@ if ($dbConectada) {
           <!-- Tarjeta 4: Periodos Escolares (Módulo Activo) -->
           <a href="periodos/Index.php" class="info-card interactive-card" id="cardPeriodos"
             data-module-name="Periodos Escolares"
-            aria-label="Periodos Escolares: <?= number_format($totalPeriodos) ?> periodos activos registrados.">
+            aria-label="Periodos Escolares: <?= number_format($totalPeriodos) ?> periodos activos.">
             <div class="card-top">
               <div class="card-meta">
                 <h3>Periodos Escolares</h3>
@@ -358,10 +343,35 @@ if ($dbConectada) {
             <span class="card-nav-arrow" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg></span>
           </a>
 
+          <!-- Tarjeta 5: Historial de Periodos Terminados -->
+          <a href="historial/Index.php" class="info-card interactive-card" id="cardHistorial"
+            data-module-name="Historial de Periodos"
+            aria-label="Historial de Periodos: <?= number_format($totalPeriodosArchivados) ?> periodos archivados.">
+            <div class="card-top">
+              <div class="card-meta">
+                <h3>Historial de Periodos</h3>
+              </div>
+            </div>
+            <div class="card-metric-row">
+              <div class="card-icon-box" style="background: rgba(219, 39, 119, 0.12); color: #db2777;">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <polyline points="12 6 12 12 14 14"></polyline>
+                  <path d="M3.05 11a9 9 0 0 1 .5-2m17.4 0a9 9 0 0 1 .5 2"></path>
+                </svg>
+              </div>
+              <div class="card-value-box">
+                <span class="card-value"><?= number_format($totalPeriodosArchivados) ?></span>
+              </div>
+            </div>
+            <span class="card-nav-arrow" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg></span>
+          </a>
+
           <!-- Tarjeta: Asignaciones Académicas (Módulo Integrado en Docentes) -->
           <a href="docentes/AltaDocentes.php#asignaciones" class="info-card interactive-card" id="cardAsignaciones"
             data-module-name="Asignaciones Académicas"
-            aria-label="Asignaciones Académicas: <?= number_format($totalAsignaciones) ?> grupos asignados. Clic para gestionar asignaciones.">
+            aria-label="Asignaciones Académicas: <?= number_format($totalAsignaciones) ?> asignaciones registradas. Clic para gestionar asignaciones.">
             <div class="card-top">
               <div class="card-meta">
                 <h3>Asignaciones</h3>
@@ -455,7 +465,7 @@ if ($dbConectada) {
   <?= renderizarContenedorNotificaciones() ?>
 
   <!-- Scripts del Panel -->
-  <script src="../assets/js/coordinador/global/panel_coordinador.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../assets/js/coordinador/global/panel_coordinador.js') ?>"></script>
+  <script src="../assets/js/coordinador/panel_coordinador.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../assets/js/coordinador/panel_coordinador.js') ?>"></script>
 </body>
 
 </html>

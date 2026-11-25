@@ -24,13 +24,15 @@ function obtenerResumenDocente(PDO $pdo, string $numeroDocente): array
                 COUNT(DISTINCT aa.matricula) AS alumnos
            FROM asignaciones_docente ad
            INNER JOIN grupos g ON g.id_grupo = ad.id_grupo
+           INNER JOIN periodos_escolares p ON p.id_periodo = ad.id_periodo
            LEFT JOIN asignaciones_alumno aa
              ON aa.id_grupo = ad.id_grupo
             AND aa.id_periodo = ad.id_periodo
             AND aa.fecha_fin IS NULL
           WHERE ad.numero_docente = :docente
             AND ad.estado = 'Activa'
-            AND g.estado = 'Activo'"
+            AND g.estado = 'Activo'
+            AND p.estado = 'Activo'"
     );
     $stmt->execute([':docente' => $numeroDocente]);
     $fila = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
@@ -44,7 +46,8 @@ function obtenerResumenDocente(PDO $pdo, string $numeroDocente): array
         $stmtHoy = $pdo->prepare(
             "SELECT a.estado_asistencia, COUNT(*) AS total
                FROM asistencias a
-               INNER JOIN asignaciones_docente ad ON ad.id_asignacion_docente = a.id_asignacion_docente
+               INNER JOIN sesiones_asistencia s ON s.id_sesion = a.id_sesion
+               INNER JOIN asignaciones_docente ad ON ad.id_asignacion_docente = s.id_asignacion_docente
               WHERE ad.numero_docente = :docente
                 AND DATE(a.fecha_registro) = CURDATE()
               GROUP BY a.estado_asistencia"
@@ -59,7 +62,7 @@ function obtenerResumenDocente(PDO $pdo, string $numeroDocente): array
                 $asistenciasHoy += $cant;
             } elseif ($est === 'falta') {
                 $faltasHoy += $cant;
-            } elseif ($est === 'justificado' || $est === 'justificante' || $est === 'retardo') {
+            } elseif ($est === 'justificado' || $est === 'justificante' || $est === 'retardo' || $est === 'permiso') {
                 $justificacionesHoy += $cant;
             }
         }
@@ -84,9 +87,7 @@ function contarGruposDocente(PDO $pdo, string $numeroDocente, string $busqueda =
               INNER JOIN grupos g ON g.id_grupo = ad.id_grupo
               INNER JOIN niveles n ON n.id_nivel = g.id_nivel
               INNER JOIN periodos_escolares p ON p.id_periodo = ad.id_periodo
-             WHERE ad.numero_docente = :docente
-               AND ad.estado = 'Activa'
-               AND g.estado = 'Activo'";
+             WHERE ad.numero_docente = :docente";
     $params = [':docente' => $numeroDocente];
 
     if ($busqueda !== '') {
@@ -96,6 +97,8 @@ function contarGruposDocente(PDO $pdo, string $numeroDocente, string $busqueda =
     if ($periodo > 0) {
         $sql .= ' AND ad.id_periodo = :periodo';
         $params[':periodo'] = $periodo;
+    } else {
+        $sql .= " AND ad.estado = 'Activa' AND g.estado = 'Activo' AND p.estado = 'Activo'";
     }
     if ($nivel > 0) {
         $sql .= ' AND n.id_nivel = :nivel';
@@ -109,11 +112,14 @@ function contarGruposDocente(PDO $pdo, string $numeroDocente, string $busqueda =
 
 function obtenerGruposDocente(PDO $pdo, string $numeroDocente, string $busqueda, int $periodo, int $nivel, int $limite, int $desplazamiento): array
 {
-    $sql = "SELECT ad.id_asignacion_docente, ad.id_grupo, ad.id_periodo, ad.fecha_asignacion,
+    $sql = "SELECT ad.id_asignacion_docente, ad.id_grupo, ad.id_periodo, ad.dias_semana, ad.hora_inicio, ad.hora_fin, ad.fecha_asignacion, ad.estado AS estado_asignacion,
                    g.nombre_grupo, g.estado AS estado_grupo,
                    n.nombre_level,
                    p.nombre AS nombre_periodo, p.fecha_inicio, p.fecha_fin, p.estado AS estado_periodo,
-                   COUNT(aa.id_asignacion_alumno) AS total_alumnos
+                   COUNT(aa.id_asignacion_alumno) AS total_alumnos,
+                   (SELECT s.id_sesion FROM sesiones_asistencia s 
+                     WHERE s.id_asignacion_docente = ad.id_asignacion_docente AND s.estado = 'Iniciada' AND p.estado = 'Activo'
+                     LIMIT 1) AS id_sesion_activa
               FROM asignaciones_docente ad
               INNER JOIN grupos g ON g.id_grupo = ad.id_grupo
               INNER JOIN niveles n ON n.id_nivel = g.id_nivel
@@ -121,10 +127,8 @@ function obtenerGruposDocente(PDO $pdo, string $numeroDocente, string $busqueda,
               LEFT JOIN asignaciones_alumno aa
                 ON aa.id_grupo = ad.id_grupo
                AND aa.id_periodo = ad.id_periodo
-               AND aa.fecha_fin IS NULL
-             WHERE ad.numero_docente = :docente
-               AND ad.estado = 'Activa'
-               AND g.estado = 'Activo'";
+               AND (aa.fecha_fin IS NULL OR p.estado = 'Cerrado')
+             WHERE ad.numero_docente = :docente";
     $params = [':docente' => $numeroDocente];
 
     if ($busqueda !== '') {
@@ -134,13 +138,15 @@ function obtenerGruposDocente(PDO $pdo, string $numeroDocente, string $busqueda,
     if ($periodo > 0) {
         $sql .= ' AND ad.id_periodo = :periodo';
         $params[':periodo'] = $periodo;
+    } else {
+        $sql .= " AND ad.estado = 'Activa' AND g.estado = 'Activo' AND p.estado = 'Activo'";
     }
     if ($nivel > 0) {
         $sql .= ' AND n.id_nivel = :nivel';
         $params[':nivel'] = $nivel;
     }
 
-    $sql .= ' GROUP BY ad.id_asignacion_docente, ad.id_grupo, ad.id_periodo, ad.fecha_asignacion, g.nombre_grupo, g.estado, n.nombre_level, p.nombre, p.fecha_inicio, p.fecha_fin, p.estado';
+    $sql .= ' GROUP BY ad.id_asignacion_docente, ad.id_grupo, ad.id_periodo, ad.fecha_asignacion, ad.estado, g.nombre_grupo, g.estado, n.nombre_level, p.nombre, p.fecha_inicio, p.fecha_fin, p.estado';
     $sql .= ' ORDER BY p.fecha_inicio DESC, n.nombre_level ASC, g.nombre_grupo ASC LIMIT :limite OFFSET :desplazamiento';
 
     $stmt = $pdo->prepare($sql);
@@ -158,9 +164,8 @@ function obtenerPeriodosDocente(PDO $pdo, string $numeroDocente): array
     $stmt = $pdo->prepare(
         "SELECT DISTINCT p.id_periodo, p.nombre, p.estado, p.fecha_inicio
            FROM asignaciones_docente ad
-           INNER JOIN grupos g ON g.id_grupo = ad.id_grupo
            INNER JOIN periodos_escolares p ON p.id_periodo = ad.id_periodo
-          WHERE ad.numero_docente = :docente AND ad.estado = 'Activa' AND g.estado = 'Activo'
+          WHERE ad.numero_docente = :docente
           ORDER BY p.fecha_inicio DESC"
     );
     $stmt->execute([':docente' => $numeroDocente]);
@@ -174,7 +179,7 @@ function obtenerNivelesDocente(PDO $pdo, string $numeroDocente): array
            FROM asignaciones_docente ad
            INNER JOIN grupos g ON g.id_grupo = ad.id_grupo
            INNER JOIN niveles n ON n.id_nivel = g.id_nivel
-          WHERE ad.numero_docente = :docente AND ad.estado = 'Activa' AND g.estado = 'Activo'
+          WHERE ad.numero_docente = :docente
           ORDER BY n.nombre_level ASC"
     );
     $stmt->execute([':docente' => $numeroDocente]);
@@ -189,6 +194,7 @@ function obtenerGrupoDocente(PDO $pdo, string $numeroDocente, int $idAsignacion)
 
     $stmt = $pdo->prepare(
         "SELECT ad.id_asignacion_docente, ad.id_grupo, ad.id_periodo, ad.fecha_asignacion,
+                ad.dias_semana, ad.hora_inicio, ad.hora_fin, ad.estado AS estado_asignacion,
                 g.nombre_grupo, g.estado AS estado_grupo, n.nombre_level,
                 p.nombre AS nombre_periodo, p.fecha_inicio, p.fecha_fin, p.estado AS estado_periodo
            FROM asignaciones_docente ad
@@ -197,8 +203,6 @@ function obtenerGrupoDocente(PDO $pdo, string $numeroDocente, int $idAsignacion)
            INNER JOIN periodos_escolares p ON p.id_periodo = ad.id_periodo
           WHERE ad.id_asignacion_docente = :asignacion
             AND ad.numero_docente = :docente
-            AND ad.estado = 'Activa'
-            AND g.estado = 'Activo'
           LIMIT 1"
     );
     $stmt->execute([':asignacion' => $idAsignacion, ':docente' => $numeroDocente]);
@@ -208,13 +212,14 @@ function obtenerGrupoDocente(PDO $pdo, string $numeroDocente, int $idAsignacion)
 
 function contarAlumnosGrupoDocente(PDO $pdo, array $grupo, string $busqueda = ''): int
 {
-    $sql = "SELECT COUNT(*)
+    $esPeriodoCerrado = (($grupo['estado_periodo'] ?? '') !== 'Activo');
+    $condicionFechaFin = $esPeriodoCerrado ? '' : ' AND aa.fecha_fin IS NULL';
+    $sql = "SELECT COUNT(DISTINCT aa.matricula)
               FROM asignaciones_alumno aa
               INNER JOIN alumnos a ON a.matricula = aa.matricula
               LEFT JOIN carreras c ON c.id_carrera = a.id_carrera
              WHERE aa.id_grupo = :grupo
-               AND aa.id_periodo = :periodo
-               AND aa.fecha_fin IS NULL";
+               AND aa.id_periodo = :periodo" . $condicionFechaFin;
     $params = [':grupo' => (int) $grupo['id_grupo'], ':periodo' => (int) $grupo['id_periodo']];
     if ($busqueda !== '') {
         $sql .= ' AND (a.matricula LIKE :busqueda_matricula OR a.nombre LIKE :busqueda_nombre OR a.apellido_paterno LIKE :busqueda_paterno OR a.apellido_materno LIKE :busqueda_materno OR c.nombre LIKE :busqueda_carrera)';
@@ -229,15 +234,17 @@ function contarAlumnosGrupoDocente(PDO $pdo, array $grupo, string $busqueda = ''
 
 function obtenerAlumnosGrupoDocente(PDO $pdo, array $grupo, string $busqueda, int $limite, int $desplazamiento): array
 {
-    $sql = "SELECT a.matricula,
+    $esPeriodoCerrado = (($grupo['estado_periodo'] ?? '') !== 'Activo');
+    $condicionFechaFin = $esPeriodoCerrado ? '' : ' AND aa.fecha_fin IS NULL';
+    $sql = "SELECT DISTINCT a.matricula,
+                   a.apellido_paterno, a.apellido_materno, a.nombre,
                    CONCAT(a.nombre, ' ', a.apellido_paterno, IFNULL(CONCAT(' ', a.apellido_materno), '')) AS nombre_completo,
                    c.nombre AS nombre_carrera, a.semestre_actual, a.grupo_academico
               FROM asignaciones_alumno aa
               INNER JOIN alumnos a ON a.matricula = aa.matricula
               LEFT JOIN carreras c ON c.id_carrera = a.id_carrera
              WHERE aa.id_grupo = :grupo
-               AND aa.id_periodo = :periodo
-               AND aa.fecha_fin IS NULL";
+               AND aa.id_periodo = :periodo" . $condicionFechaFin;
     $params = [':grupo' => (int) $grupo['id_grupo'], ':periodo' => (int) $grupo['id_periodo']];
     if ($busqueda !== '') {
         $sql .= ' AND (a.matricula LIKE :busqueda_matricula OR a.nombre LIKE :busqueda_nombre OR a.apellido_paterno LIKE :busqueda_paterno OR a.apellido_materno LIKE :busqueda_materno OR c.nombre LIKE :busqueda_carrera)';

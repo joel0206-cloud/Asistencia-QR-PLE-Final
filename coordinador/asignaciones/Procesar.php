@@ -48,6 +48,29 @@ if (!csrfAsignacionesValido($_POST['csrf_token'] ?? null)) {
 
 $accion = (string) ($_POST['accion'] ?? '');
 
+/**
+ * Extrae y normaliza los días de clase recibidos vía POST (array o string).
+ */
+function normalizarDiasSemanaPost(): string {
+    if (!empty($_POST['dias_seleccionados']) && is_array($_POST['dias_seleccionados'])) {
+        $orden = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+        $sel = array_map('trim', $_POST['dias_seleccionados']);
+        $filtrados = [];
+        foreach ($orden as $d) {
+            if (in_array($d, $sel, true)) {
+                $filtrados[] = $d;
+            }
+        }
+        if (!empty($filtrados)) {
+            if ($filtrados === ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes']) {
+                return 'Lunes a Viernes';
+            }
+            return implode(', ', $filtrados);
+        }
+    }
+    return trim((string) ($_POST['dias_semana'] ?? ''));
+}
+
 switch ($accion) {
     case 'validar_csv_alumnos':
         header('Content-Type: application/json; charset=UTF-8');
@@ -79,16 +102,22 @@ switch ($accion) {
         break;
 
     case 'crear_docente':
-        $periodo = (int) ($_POST['id_periodo'] ?? 0);
-        $grupo   = (int) ($_POST['id_grupo'] ?? 0);
-        $docente = trim((string) ($_POST['numero_docente'] ?? ''));
-        $r = crearAsignacionDocente($pdo, $periodo, $grupo, $docente);
+        $periodo    = (int) ($_POST['id_periodo'] ?? 0);
+        $grupo      = (int) ($_POST['id_grupo'] ?? 0);
+        $docente    = trim((string) ($_POST['numero_docente'] ?? ''));
+        $diasSemana = normalizarDiasSemanaPost();
+        $horaInicio = trim((string) ($_POST['hora_inicio'] ?? ''));
+        $horaFin    = trim((string) ($_POST['hora_fin'] ?? ''));
+        $r = crearAsignacionDocente($pdo, $periodo, $grupo, $docente, $diasSemana, $horaInicio, $horaFin);
         break;
 
     case 'reasignar_docente':
         $idAsignacion = (int) ($_POST['id_asignacion_docente'] ?? 0);
         $docente      = trim((string) ($_POST['numero_docente'] ?? ''));
-        $r = reasignarDocente($pdo, $idAsignacion, $docente);
+        $diasSemana   = normalizarDiasSemanaPost();
+        $horaInicio   = trim((string) ($_POST['hora_inicio'] ?? ''));
+        $horaFin      = trim((string) ($_POST['hora_fin'] ?? ''));
+        $r = reasignarDocente($pdo, $idAsignacion, $docente, $diasSemana, $horaInicio, $horaFin);
         break;
 
     case 'toggle_docente':

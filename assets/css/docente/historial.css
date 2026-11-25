@@ -1,0 +1,991 @@
+/**
+ * ASISTENCIA QR - Portal Docente
+ * Estilos específicos para el Historial de Pases de Lista y Asistencias
+ * Archivo: assets/css/docente/historial.css
+ */
+
+.teacher-history-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.teacher-history-page > *,
+#panelHistorialClases,
+#panelReportesAcademicos,
+#panelHistorialGeneral {
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+#panelHistorialClases > section + section,
+#panelReportesAcademicos > section + section,
+#panelReportesAcademicos > div + section,
+#panelReportesAcademicos > section + div,
+#panelHistorialGeneral > section + section,
+#panelHistorialGeneral > div + section,
+#panelHistorialGeneral > section + div {
+  margin-top: 1.15rem;
+}
+
+/* ==========================================================================
+   Encabezado del Historial y Contador Rápido
+   ========================================================================== */
+.teacher-history-heading {
+  padding: 1.5rem 1.8rem;
+}
+
+.teacher-history-heading-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  width: 100%;
+}
+
+.teacher-history-heading-content h2 {
+  margin: 0.35rem 0 0.25rem;
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--text-color);
+}
+
+.teacher-history-heading-content p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+
+.history-quick-stats {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.quick-stat-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem 1.4rem;
+  background: var(--bg-hover, rgba(16, 185, 129, 0.08));
+  border: 1px solid var(--border-color, rgba(16, 185, 129, 0.2));
+  border-radius: 12px;
+  min-width: 140px;
+}
+
+.quick-stat-num {
+  font-size: 1.65rem;
+  font-weight: 800;
+  color: var(--primary, #087A3D);
+  line-height: 1.1;
+}
+
+.quick-stat-lbl {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-top: 0.2rem;
+}
+
+/* ==========================================================================
+   Formulario de Filtros de Historial
+   ========================================================================== */
+.teacher-history-filter-form {
+  width: 100%;
+}
+
+.filter-inputs-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.filter-field-search {
+  flex: 1 1 14rem;
+  min-width: min(100%, 14rem);
+}
+
+.filter-field-search input[type="search"] {
+  width: 100%;
+  height: 42px;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: var(--bg-card);
+  color: var(--text-color);
+  font-family: inherit;
+  font-size: 0.9rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.filter-field-search input[type="search"]:focus {
+  outline: none;
+  border-color: var(--primary, #087A3D);
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+}
+
+.filter-field-select {
+  flex: 0 1 auto;
+  min-width: 11rem;
+}
+
+.filter-field-select select {
+  width: 100%;
+  height: 42px;
+  padding: 0.5rem 2rem 0.5rem 0.85rem;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: var(--bg-card);
+  color: var(--text-color);
+  font-family: inherit;
+  font-size: 0.88rem;
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 14px;
+}
+
+.filter-field-select select:focus {
+  outline: none;
+  border-color: var(--primary, #087A3D);
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+}
+
+.filter-buttons-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+
+/* ==========================================================================
+   Barra de Acciones de Exportación (Estandarizada según Skill)
+   ========================================================================== */
+.export-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.export-label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-right: 0.25rem;
+}
+
+.btn-export {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  height: 36px;
+  padding: 0 0.85rem;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-export svg {
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.btn-export:hover svg {
+  transform: scale(1.1);
+}
+
+.btn-export:is(.excel, .btn-xlsx) {
+  background: rgba(16, 185, 129, 0.12);
+  color: #059669;
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.btn-export:is(.excel, .btn-xlsx):hover {
+  background: #059669;
+  color: #ffffff !important;
+  border-color: #059669;
+  box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25);
+}
+
+.btn-export:is(.pdf, .btn-pdf) {
+  background: rgba(239, 68, 68, 0.12);
+  color: #dc2626;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.btn-export:is(.pdf, .btn-pdf):hover {
+  background: #dc2626;
+  color: #ffffff !important;
+  border-color: #dc2626;
+  box-shadow: 0 4px 12px rgba(220, 38, 38, 0.25);
+}
+
+.btn-export:is(.csv, .btn-csv) {
+  background: rgba(148, 163, 184, 0.12);
+  color: #475569;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+}
+
+.btn-export:is(.csv, .btn-csv):hover {
+  background: #475569;
+  color: #ffffff !important;
+  border-color: #475569;
+  box-shadow: 0 4px 12px rgba(71, 85, 105, 0.25);
+}
+
+/* ==========================================================================
+   Celdas y Alineación de Tabla Histórica
+   ========================================================================== */
+.teacher-history-table th,
+.teacher-history-table td {
+  text-align: center !important;
+  vertical-align: middle;
+}
+
+.history-date-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.history-main-date {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--text-color);
+}
+
+.history-main-date svg {
+  color: var(--primary, #087A3D);
+  flex-shrink: 0;
+}
+
+.history-time-range {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.history-time-range svg {
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.history-group-cell {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+  justify-content: center;
+}
+
+.teacher-history-table .teacher-horario-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.teacher-history-table .teacher-horario-dias,
+.teacher-history-table .teacher-horario-horas {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+}
+
+/* Badge de Total de Alumnos en Grupo */
+.history-total-alumnos-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.75rem;
+  background: var(--bg-hover, rgba(100, 116, 139, 0.08));
+  border: 1px solid var(--border-color, rgba(100, 116, 139, 0.2));
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-color);
+  white-space: nowrap;
+}
+
+.history-total-alumnos-badge svg {
+  color: var(--primary, #087A3D);
+  flex-shrink: 0;
+}
+
+.history-total-alumnos-badge strong {
+  font-weight: 800;
+  color: var(--text-color);
+}
+
+/* Desglose de Asistencias (Presentes, Faltas, Permisos, Retardos) con Tooltip */
+.attendance-breakdown-pills {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.breakdown-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  min-width: 2.2rem;
+  height: 28px;
+  padding: 0 0.55rem;
+  border-radius: 6px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: default;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.breakdown-pill:hover {
+  transform: translateY(-1px);
+}
+
+/* Tooltip elegante al pasar el cursor */
+.breakdown-pill[data-tooltip]::before {
+  content: '';
+  position: absolute;
+  bottom: calc(100% + 2px);
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  border-width: 5px 5px 0 5px;
+  border-style: solid;
+  border-color: rgba(15, 23, 42, 0.95) transparent transparent transparent;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+  pointer-events: none;
+  z-index: 31;
+}
+
+.breakdown-pill[data-tooltip]::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: calc(100% + 7px);
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  background: rgba(15, 23, 42, 0.95);
+  color: #ffffff;
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 0.35rem 0.6rem;
+  border-radius: 6px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+  z-index: 30;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.breakdown-pill[data-tooltip]:hover::before,
+.breakdown-pill[data-tooltip]:hover::after {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%) translateY(0);
+}
+
+.pill-presentes {
+  background: rgba(16, 185, 129, 0.15);
+  color: #059669;
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.pill-retardos {
+  background: rgba(245, 158, 11, 0.15);
+  color: #d97706;
+  border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+.pill-faltas {
+  background: rgba(239, 68, 68, 0.15);
+  color: #dc2626;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.pill-permisos {
+  background: rgba(99, 102, 241, 0.12);
+  color: #4f46e5;
+  border: 1px solid rgba(99, 102, 241, 0.28);
+}
+
+.teacher-history-table .teacher-class-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 99px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  margin: 0 auto;
+}
+
+.teacher-history-table .teacher-class-status.is-open {
+  background: rgba(16, 185, 129, 0.12);
+  color: #059669;
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.teacher-history-table .teacher-class-status.is-closed {
+  background: rgba(148, 163, 184, 0.12);
+  color: #475569;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+}
+
+.teacher-history-table .teacher-class-status.is-open .teacher-status-dot {
+  background: #10b981;
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25);
+}
+
+.teacher-history-table .teacher-class-status.is-closed .teacher-status-dot {
+  background: #64748b;
+}
+
+.teacher-history-table .teacher-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* Acciones compactas y alineadas */
+.history-actions-flex {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+}
+
+.teacher-history-table .teacher-table-action,
+.teacher-classes-table .teacher-table-action {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0.35rem !important;
+  min-height: 32px !important;
+  height: 32px !important;
+  padding: 0 0.75rem !important;
+  font-size: 0.8rem !important;
+  font-weight: 700 !important;
+  border-radius: 6px !important;
+  white-space: nowrap !important;
+  transition: all 0.2s ease !important;
+}
+
+.action-btn-mini {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  height: 32px;
+  min-height: 32px;
+  padding: 0 0.75rem;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-mini-xlsx {
+  background: rgba(16, 185, 129, 0.1);
+  color: #059669;
+  border: 1px solid rgba(16, 185, 129, 0.28);
+}
+
+.btn-mini-xlsx:hover {
+  background: #059669;
+  color: #ffffff !important;
+  border-color: #059669;
+}
+
+/* ==========================================================================
+   Modo Oscuro
+   ========================================================================== */
+html[data-theme="oscuro"] .quick-stat-box {
+  background: rgba(16, 185, 129, 0.08);
+  border-color: rgba(16, 185, 129, 0.25);
+}
+
+html[data-theme="oscuro"] .quick-stat-num {
+  color: #34d399;
+}
+
+html[data-theme="oscuro"] .btn-export:is(.excel, .btn-xlsx) {
+  background: rgba(16, 185, 129, 0.16) !important;
+  color: #34d399 !important;
+  border-color: rgba(52, 211, 153, 0.35) !important;
+}
+
+html[data-theme="oscuro"] .btn-export:is(.excel, .btn-xlsx):hover {
+  background: #059669 !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="oscuro"] .btn-export:is(.pdf, .btn-pdf) {
+  background: rgba(239, 68, 68, 0.16) !important;
+  color: #f87171 !important;
+  border-color: rgba(248, 113, 113, 0.35) !important;
+}
+
+html[data-theme="oscuro"] .btn-export:is(.pdf, .btn-pdf):hover {
+  background: #dc2626 !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="oscuro"] .btn-export:is(.csv, .btn-csv) {
+  background: rgba(148, 163, 184, 0.16) !important;
+  color: #e2e8f0 !important;
+  border-color: rgba(148, 163, 184, 0.35) !important;
+}
+
+html[data-theme="oscuro"] .btn-export:is(.csv, .btn-csv):hover {
+  background: #475569 !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="oscuro"] .history-total-alumnos-badge {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: var(--text-color);
+}
+
+html[data-theme="oscuro"] .history-total-alumnos-badge svg {
+  color: #34d399;
+}
+
+html[data-theme="oscuro"] .pill-presentes {
+  background: rgba(16, 185, 129, 0.2);
+  color: #34d399;
+  border-color: rgba(16, 185, 129, 0.4);
+}
+
+html[data-theme="oscuro"] .pill-retardos {
+  background: rgba(245, 158, 11, 0.2);
+  color: #fbbf24;
+  border-color: rgba(245, 158, 11, 0.4);
+}
+
+html[data-theme="oscuro"] .pill-faltas {
+  background: rgba(239, 68, 68, 0.2);
+  color: #f87171;
+  border-color: rgba(239, 68, 68, 0.4);
+}
+
+html[data-theme="oscuro"] .pill-permisos {
+  background: rgba(99, 102, 241, 0.2);
+  color: #a5b4fc;
+  border-color: rgba(99, 102, 241, 0.4);
+}
+
+html[data-theme="oscuro"] .btn-mini-xlsx {
+  background: rgba(16, 185, 129, 0.15);
+  color: #34d399;
+  border-color: rgba(16, 185, 129, 0.35);
+}
+
+html[data-theme="oscuro"] .btn-mini-xlsx:hover {
+  background: #059669;
+  color: #ffffff !important;
+}
+
+html[data-theme="oscuro"] .breakdown-pill[data-tooltip]::after {
+  background: rgba(15, 23, 42, 0.98);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #f8fafc;
+}
+
+html[data-theme="oscuro"] .breakdown-pill[data-tooltip]::before {
+  border-color: rgba(15, 23, 42, 0.98) transparent transparent transparent;
+}
+
+html[data-theme="oscuro"] .teacher-history-table .teacher-class-status.is-open {
+  background: rgba(16, 185, 129, 0.18);
+  color: #34d399;
+  border-color: rgba(52, 211, 153, 0.4);
+}
+
+html[data-theme="oscuro"] .teacher-history-table .teacher-class-status.is-closed {
+  background: rgba(148, 163, 184, 0.16);
+  color: #94a3b8;
+  border-color: rgba(148, 163, 184, 0.3);
+}
+
+html[data-theme="oscuro"] .teacher-history-table .teacher-class-status.is-closed .teacher-status-dot {
+  background: #94a3b8;
+}
+
+html[data-theme="oscuro"] .teacher-history-table .teacher-table-action,
+html[data-theme="oscuro"] .teacher-classes-table .teacher-table-action {
+  background: rgba(16, 185, 129, 0.15) !important;
+  color: #34d399 !important;
+  border-color: rgba(52, 211, 153, 0.35) !important;
+}
+
+html[data-theme="oscuro"] .teacher-history-table .teacher-table-action:hover,
+html[data-theme="oscuro"] .teacher-classes-table .teacher-table-action:hover {
+  background: #059669 !important;
+  color: #ffffff !important;
+  border-color: #059669 !important;
+}
+
+/* ==========================================================================
+   Pestañas Superiores de Navegación NAV (Historial y Reportes)
+   ========================================================================== */
+.teacher-top-nav-tabs {
+  display: flex;
+  gap: 0.5rem;
+  border-bottom: 2px solid var(--border-color, #e5e7eb);
+  margin-bottom: 1.5rem;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.teacher-top-nav-tabs::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.teacher-top-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.25rem;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text-muted, #64748b);
+  background: transparent;
+  border: none;
+  border-bottom: 3px solid transparent;
+  border-radius: 8px 8px 0 0;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+  margin-bottom: -2px;
+  text-decoration: none;
+}
+
+.teacher-top-nav-btn:hover {
+  color: var(--primary, #087A3D);
+  background: var(--bg-hover, rgba(8, 122, 61, 0.06));
+}
+
+.teacher-top-nav-btn.active {
+  color: var(--primary, #087A3D);
+  background: rgba(8, 122, 61, 0.08);
+  border-bottom-color: var(--primary, #087A3D);
+}
+
+.teacher-top-nav-btn svg {
+  flex-shrink: 0;
+}
+
+.teacher-tab-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.15rem 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  border-radius: 9999px;
+  background: var(--border-color, #e2e8f0);
+  color: var(--text-color, #1e293b);
+  line-height: 1;
+}
+
+.teacher-top-nav-btn.active .teacher-tab-badge {
+  background: var(--primary, #087A3D);
+  color: #ffffff;
+}
+
+.teacher-tab-badge.badge-risk {
+  background: #ef4444;
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   Tarjetas KPI de Reporte Académico
+   ========================================================================== */
+.academic-report-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+  width: 100%;
+}
+
+.academic-kpi-card {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  background: var(--card-bg, #ffffff);
+  border: 1px solid var(--border-color, #e2e8f0);
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.academic-kpi-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+
+.academic-kpi-icon.icon-blue {
+  background: rgba(14, 165, 233, 0.12);
+  color: #0284c7;
+}
+
+.academic-kpi-icon.icon-green {
+  background: rgba(16, 185, 129, 0.12);
+  color: #059669;
+}
+
+.academic-kpi-icon.icon-purple {
+  background: rgba(139, 92, 246, 0.12);
+  color: #7c3aed;
+}
+
+.academic-kpi-icon.icon-red {
+  background: rgba(239, 68, 68, 0.12);
+  color: #dc2626;
+}
+
+.academic-kpi-data {
+  display: flex;
+  flex-direction: column;
+}
+
+.academic-kpi-value {
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: var(--text-color, #0f172a);
+  line-height: 1.2;
+}
+
+.academic-kpi-label {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-muted, #64748b);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* ==========================================================================
+   Semáforo y Estado Académico
+   ========================================================================== */
+.academic-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.65rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  border-radius: 9999px;
+  line-height: 1.2;
+}
+
+.academic-status-badge.status-regular {
+  background: rgba(16, 185, 129, 0.15);
+  color: #065f46;
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.academic-status-badge.status-riesgo {
+  background: rgba(245, 158, 11, 0.15);
+  color: #92400e;
+  border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+.academic-status-badge.status-critico {
+  background: rgba(239, 68, 68, 0.15);
+  color: #991b1b;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.academic-progress-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-width: 90px;
+}
+
+.academic-progress-bar {
+  flex: 1;
+  height: 6px;
+  background: var(--border-color, #e2e8f0);
+  border-radius: 9999px;
+  overflow: hidden;
+}
+
+.academic-progress-fill {
+  height: 100%;
+  border-radius: 9999px;
+  transition: width 0.3s ease;
+}
+
+.academic-progress-fill.fill-regular {
+  background: #10b981;
+}
+
+.academic-progress-fill.fill-riesgo {
+  background: #f59e0b;
+}
+
+.academic-progress-fill.fill-critico {
+  background: #ef4444;
+}
+
+.academic-progress-text {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-color, #0f172a);
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   Observaciones e Incidencias en Tabla
+   ========================================================================== */
+.academic-obs-cell {
+  max-width: 280px;
+  font-size: 0.8rem;
+  color: var(--text-color, #334155);
+  line-height: 1.4;
+}
+
+.academic-obs-empty {
+  color: var(--text-muted, #94a3b8);
+  font-style: italic;
+  font-size: 0.78rem;
+}
+
+.academic-obs-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  background: rgba(14, 165, 233, 0.08);
+  border: 1px solid rgba(14, 165, 233, 0.2);
+  color: #0369a1;
+  padding: 0.2rem 0.5rem;
+  border-radius: 6px;
+  font-size: 0.76rem;
+  line-height: 1.3;
+  word-break: break-word;
+}
+
+/* Modo oscuro para nuevos componentes */
+html[data-theme="oscuro"] .teacher-top-nav-btn {
+  color: #94a3b8;
+}
+
+html[data-theme="oscuro"] .teacher-top-nav-btn:hover {
+  color: #34d399;
+  background: rgba(16, 185, 129, 0.08);
+}
+
+html[data-theme="oscuro"] .teacher-top-nav-btn.active {
+  color: #34d399;
+  border-bottom-color: #34d399;
+  background: rgba(16, 185, 129, 0.12);
+}
+
+html[data-theme="oscuro"] .teacher-tab-badge {
+  background: rgba(255, 255, 255, 0.1);
+  color: #f1f5f9;
+}
+
+html[data-theme="oscuro"] .academic-kpi-card {
+  background: #1e293b;
+  border-color: #334155;
+}
+
+html[data-theme="oscuro"] .academic-kpi-value {
+  color: #f8fafc;
+}
+
+html[data-theme="oscuro"] .academic-kpi-label {
+  color: #94a3b8;
+}
+
+html[data-theme="oscuro"] .academic-status-badge.status-regular {
+  background: rgba(16, 185, 129, 0.2);
+  color: #34d399;
+  border-color: rgba(52, 211, 153, 0.4);
+}
+
+html[data-theme="oscuro"] .academic-status-badge.status-riesgo {
+  background: rgba(245, 158, 11, 0.2);
+  color: #fbbf24;
+  border-color: rgba(251, 191, 36, 0.4);
+}
+
+html[data-theme="oscuro"] .academic-status-badge.status-critico {
+  background: rgba(239, 68, 68, 0.2);
+  color: #f87171;
+  border-color: rgba(248, 113, 113, 0.4);
+}
+
+html[data-theme="oscuro"] .academic-progress-text {
+  color: #f8fafc;
+}
+
+html[data-theme="oscuro"] .academic-obs-tag {
+  background: rgba(14, 165, 233, 0.15);
+  border-color: rgba(14, 165, 233, 0.35);
+  color: #38bdf8;
+}
+

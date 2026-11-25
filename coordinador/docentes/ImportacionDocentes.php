@@ -234,6 +234,8 @@ function procesarSubidaArchivoDocentes(PDO $pdo, bool $rolDisponible): ?array
         'errores_count'      => count($erroresFilas),
         'errores'            => $erroresFilas,
     ];
+    $_SESSION['docentes_importacion_confirmacion'] = $_SESSION['docentes_importacion_previa'];
+    $_SESSION['docentes_importacion_previa_pendiente'] = true;
 
     return [
         'tipo'    => 'vista_previa',
@@ -258,11 +260,12 @@ function procesarConfirmacionImportacionDocentes(PDO $pdo, bool $rolDisponible):
         ];
     }
 
-    $previa = $_SESSION['docentes_importacion_previa'] ?? null;
+    $previa = $_SESSION['docentes_importacion_confirmacion'] ?? null;
     $tokenConfirmacionEnviado = campoPost('token_confirmacion');
 
     if (!$previa || !is_array($previa) || !hash_equals((string) ($previa['token_confirmacion'] ?? ''), $tokenConfirmacionEnviado)) {
         unset($_SESSION['docentes_importacion_previa']);
+        unset($_SESSION['docentes_importacion_confirmacion'], $_SESSION['docentes_importacion_previa_pendiente']);
         return [
             'tipo' => 'error',
             'mensaje' => 'La sesión de vista previa expiró o no es válida. Por favor suba el archivo nuevamente.',
@@ -272,6 +275,7 @@ function procesarConfirmacionImportacionDocentes(PDO $pdo, bool $rolDisponible):
     $filasValidas = (array) ($previa['filas_validas'] ?? []);
     if (empty($filasValidas)) {
         unset($_SESSION['docentes_importacion_previa']);
+        unset($_SESSION['docentes_importacion_confirmacion'], $_SESSION['docentes_importacion_previa_pendiente']);
         return [
             'tipo' => 'error',
             'mensaje' => 'No hay docentes válidos para importar.',
@@ -322,14 +326,38 @@ function procesarConfirmacionImportacionDocentes(PDO $pdo, bool $rolDisponible):
                 'contrasena'      => $doc['contrasena_plana'],
             ];
         }
-        $pdo->commit();
+        if (!$pdo->commit()) {
+            throw new RuntimeException('No se pudo confirmar la transacción de docentes.');
+        }
     } catch (Throwable $e) {
-        $pdo->rollBack();
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
         error_log('[ImportacionDocentes] Fallo en confirmación de docentes: ' . $e->getMessage());
         unset($_SESSION['docentes_importacion_previa']);
+        unset($_SESSION['docentes_importacion_confirmacion'], $_SESSION['docentes_importacion_previa_pendiente']);
         return [
             'tipo' => 'error',
             'mensaje' => 'Error inesperado al registrar docentes en la base de datos.',
+        ];
+    }
+
+    // Antes de mostrar contraseñas provisionales, comprobar que cada alta
+    // se puede consultar en la misma base de datos después del commit.
+    try {
+        $stmtPersistencia = $pdo->prepare('SELECT COUNT(*) FROM usuarios WHERE numero_identificador = :numero');
+        foreach ($docentesRegistrados as $docenteRegistrado) {
+            $stmtPersistencia->execute([':numero' => $docenteRegistrado['numero_docente']]);
+            if ((int) $stmtPersistencia->fetchColumn() !== 1) {
+                throw new RuntimeException('El docente importado no está disponible tras confirmar la transacción.');
+            }
+        }
+    } catch (Throwable $e) {
+        error_log('[ImportacionDocentes] No se pudo verificar la importación: ' . $e->getMessage());
+        unset($_SESSION['docentes_importacion_previa'], $_SESSION['docentes_importacion_confirmacion'], $_SESSION['docentes_importacion_previa_pendiente']);
+        return [
+            'tipo' => 'error',
+            'mensaje' => 'No fue posible verificar los docentes guardados. Revise el directorio antes de volver a importar el archivo.',
         ];
     }
 
@@ -337,6 +365,7 @@ function procesarConfirmacionImportacionDocentes(PDO $pdo, bool $rolDisponible):
     $totalDuplicados = $duplicadosOmitidos + (int) ($previa['duplicados_count'] ?? 0);
     $erroresPrevios = (array) ($previa['errores'] ?? []);
     unset($_SESSION['docentes_importacion_previa']);
+    unset($_SESSION['docentes_importacion_confirmacion'], $_SESSION['docentes_importacion_previa_pendiente']);
 
     return [
         'tipo'             => $exitosos > 0 ? 'exito' : 'sin_cambios',
@@ -356,7 +385,11 @@ function procesarConfirmacionImportacionDocentes(PDO $pdo, bool $rolDisponible):
 function procesarImportacionDocentes(PDO $pdo, bool $rolDisponible): ?array
 {
     if (isset($_POST['accion_cancelar_importacion_docentes'])) {
-        unset($_SESSION['docentes_importacion_previa']);
+        $token = campoPost('csrf_token');
+        if ($token === '' || !hash_equals((string) ($_SESSION[CSRF_CLAVE_ALTA] ?? ''), $token)) {
+            return ['tipo' => 'error', 'mensaje' => 'La sesión del formulario expiró. Intente nuevamente.'];
+        }
+        unset($_SESSION['docentes_importacion_previa'], $_SESSION['docentes_importacion_confirmacion'], $_SESSION['docentes_importacion_previa_pendiente']);
         return null;
     }
 

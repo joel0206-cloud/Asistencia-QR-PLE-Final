@@ -29,7 +29,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $paramsRetorno['estado'] = $est;
     }
 
-    $urlRetorno = 'Index.php' . (!empty($paramsRetorno) ? '?' . http_build_query($paramsRetorno) : '');
+    $urlRetorno = '../niveles/Index.php?tab=grupos' . (!empty($paramsRetorno) ? '&' . http_build_query($paramsRetorno) : '');
 
     /** @var PDO $pdo */
     $mensajeAccion = procesarEdicionGrupo($pdo);
@@ -82,7 +82,7 @@ if (!isset($todosNiveles)) {
             </button>
         </div>
 
-        <form action="Editar.php" method="POST" id="formEditarGrupo" class="form-validable" data-validar-form novalidate>
+        <form action="../grupos/Editar.php" method="POST" id="formEditarGrupo" class="form-validable" data-validar-form novalidate>
             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
             <input type="hidden" name="accion_editar_grupo" value="1">
             <input type="hidden" name="id_grupo" id="editarIdGrupo" value="">
@@ -96,7 +96,7 @@ if (!isset($todosNiveles)) {
                     <select name="id_nivel" id="editarIdNivel" class="form-control" required data-validar="select" data-etiqueta="el nivel académico">
                         <option value="">-- Seleccione el nivel --</option>
                         <?php foreach ($todosNiveles as $niv): ?>
-                            <option value="<?= (int) $niv['id_nivel'] ?>">
+                            <option value="<?= (int) $niv['id_nivel'] ?>" data-nivel="<?= htmlspecialchars($niv['nombre_level'], ENT_QUOTES, 'UTF-8') ?>">
                                 <?= htmlspecialchars($niv['nombre_level'], ENT_QUOTES, 'UTF-8') ?> <?= $niv['estado'] === 'Inactivo' ? '(Inactivo)' : '' ?>
                             </option>
                         <?php endforeach; ?>
@@ -106,10 +106,18 @@ if (!isset($todosNiveles)) {
 
                 <div class="form-group">
                     <label for="editarNombreGrupo">Nombre del Grupo *</label>
-                    <input type="text" name="nombre_grupo" id="editarNombreGrupo" class="form-control"
-                        maxlength="30" required data-validar="grupo"
-                        placeholder="Nombre del grupo">
-                    <span class="form-help">Máximo 30 caracteres. Se valida duplicidad dentro del nivel seleccionado.</span>
+                    <div class="grupo-input-wrapper">
+                        <span class="input-group-addon" id="addonNivelEditar" aria-hidden="true">--</span>
+                        <input type="text" name="nombre_grupo" id="editarNombreGrupo" class="form-control input-with-addon"
+                            maxlength="30" required data-validar="grupo"
+                            placeholder="Nombre del grupo"
+                            autocomplete="off">
+                    </div>
+                    <div class="grupo-preview-container" id="previewContainerEditar">
+                        <span class="preview-label">Identificador del grupo:</span>
+                        <span class="preview-badge" id="previewValorEditar">--...</span>
+                    </div>
+                    <span class="form-help">Máximo 30 caracteres. El código del nivel se integra automáticamente.</span>
                 </div>
             </div>
 

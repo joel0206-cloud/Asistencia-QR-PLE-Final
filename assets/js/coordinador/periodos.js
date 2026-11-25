@@ -177,10 +177,10 @@ document.addEventListener('DOMContentLoaded', () => {
       if (btnToggle) {
         const id = btnToggle.getAttribute('data-id');
         const nombre = btnToggle.getAttribute('data-nombre') || 'este periodo';
-        const estadoActual = btnToggle.getAttribute('data-estado');
         const docentes = parseInt(btnToggle.getAttribute('data-docentes') || '0', 10);
         const alumnos = parseInt(btnToggle.getAttribute('data-alumnos') || '0', 10);
         const alumnosActivos = parseInt(btnToggle.getAttribute('data-alumnos-activos') || '0', 10);
+        const grupos = parseInt(btnToggle.getAttribute('data-grupos') || '0', 10);
 
         const inputId = document.getElementById('toggle_id_periodo');
         const txtMensaje = document.getElementById('togglePeriodoMensaje');
@@ -188,68 +188,35 @@ document.addEventListener('DOMContentLoaded', () => {
         const iconToggle = document.getElementById('toggleEstadoIcon');
         const infoAsignaciones = document.getElementById('toggleInfoAsignaciones');
         const infoAsignacionesTexto = document.getElementById('toggleInfoAsignacionesTexto');
-        const contenedorReapertura = document.getElementById('contenedorConfirmarReapertura');
-        const checkReapertura = document.getElementById('checkConfirmarReapertura');
         const btnConfirm = document.getElementById('btnConfirmarToggle');
 
         if (inputId) inputId.value = id || '';
-        const esDesactivar = (estadoActual === 'Activo');
-        const accionCap = esDesactivar ? 'Desactivar' : 'Activar';
 
         if (tituloModalTexto) {
-          tituloModalTexto.textContent = 'Confirmar ' + accionCap + ' Periodo';
+          tituloModalTexto.textContent = 'Terminar Periodo Escolar';
         }
 
-        if (estadoActual === 'Activo') {
-          // Operación: Desactivar / Cerrar periodo activo (Rojo semántico / btn-danger)
-          if (iconToggle) {
-            iconToggle.style.color = '#dc2626';
-          }
-          if (txtMensaje) {
-            txtMensaje.innerHTML = '¿Está seguro de que desea desactivar el periodo escolar «<strong>' + nombre + '</strong>»?';
-          }
-          if (contenedorReapertura) contenedorReapertura.style.display = 'none';
-          if (checkReapertura) {
-            checkReapertura.checked = false;
-            checkReapertura.required = false;
-          }
+        if (iconToggle) {
+          iconToggle.style.color = '#dc2626';
+        }
 
-          if (infoAsignaciones && infoAsignacionesTexto) {
-            infoAsignaciones.style.display = 'block';
-            infoAsignaciones.className = 'confirmar-detalle-box warning-info';
-            if (alumnosActivos > 0) {
-              infoAsignacionesTexto.innerHTML = `Este periodo cuenta con <strong>${docentes} docente(s)</strong> y <strong>${alumnos} alumno(s)</strong> en su historial. Al cerrarlo, se finalizarán formalmente <strong>${alumnosActivos} asignación(es) activa(s) de alumno(s)</strong> estableciendo su fecha de fin, permitiéndoles inscribirse en futuros ciclos escolares sin perder su historial académico previo.`;
-            } else if (docentes > 0 || alumnos > 0) {
-              infoAsignacionesTexto.innerHTML = `Este periodo cuenta con <strong>${docentes} docente(s)</strong> y <strong>${alumnos} alumno(s)</strong> registrados. No cuenta con asignaciones activas de alumnos pendientes de cierre. Se conservará íntegro todo el historial.`;
-            } else {
-              infoAsignacionesTexto.innerHTML = `Este periodo escolar no cuenta actualmente con asignaciones de docentes ni alumnos registradas.`;
-            }
-          }
+        if (txtMensaje) {
+          txtMensaje.innerHTML = '¿Está seguro de que desea terminar definitivamente el periodo escolar «<strong>' + nombre + '</strong>»?';
+        }
 
-          if (btnConfirm) {
-            btnConfirm.textContent = 'Sí, Desactivar Periodo';
-            btnConfirm.className = 'btn-danger';
+        if (infoAsignaciones && infoAsignacionesTexto) {
+          infoAsignaciones.style.display = 'block';
+          infoAsignaciones.className = 'confirmar-detalle-box warning-info';
+          if (alumnosActivos > 0 || docentes > 0 || grupos > 0) {
+            infoAsignacionesTexto.innerHTML = `Este periodo cuenta con <strong>${grupos} grupo(s)</strong>, <strong>${docentes} docente(s)</strong> y <strong>${alumnos} alumno(s)</strong> registrados. Al terminarlo, se liberarán <strong>${alumnosActivos} alumno(s)</strong> para inscribirse a nuevos niveles/grupos en el siguiente ciclo, se desactivarán las asignaciones y grupos vigentes, y todo el ciclo se archivará en el <strong>Historial</strong> para su consulta permanente.`;
+          } else {
+            infoAsignacionesTexto.innerHTML = `Este periodo escolar no cuenta actualmente con asignaciones de docentes ni alumnos registradas.`;
           }
-        } else {
-          // Operación: Activar / Reabrir periodo cerrado (Verde semántico / btn-success-confirm)
-          if (iconToggle) {
-            iconToggle.style.color = '#059669';
-          }
-          if (txtMensaje) {
-            txtMensaje.innerHTML = '¿Está seguro de que desea activar el periodo escolar «<strong>' + nombre + '</strong>»?';
-          }
-          if (infoAsignaciones) infoAsignaciones.style.display = 'none';
+        }
 
-          if (contenedorReapertura) contenedorReapertura.style.display = 'block';
-          if (checkReapertura) {
-            checkReapertura.checked = false;
-            checkReapertura.required = true;
-          }
-
-          if (btnConfirm) {
-            btnConfirm.textContent = 'Sí, Activar Periodo';
-            btnConfirm.className = 'btn-success-confirm';
-          }
+        if (btnConfirm) {
+          btnConfirm.textContent = 'Sí, Terminar Periodo';
+          btnConfirm.className = 'btn-danger';
         }
 
         abrirModal(modalToggle);

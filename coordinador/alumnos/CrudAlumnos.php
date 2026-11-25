@@ -132,32 +132,65 @@ function procesarCreacionAlumno(PDO $pdo): array
         $errores[] = 'El semestre actual es obligatorio y debe ser un número entero entre 1 y 9.';
     }
 
-    // Validación de Grupo Académico de Origen (Obligatorio)
-    if ($grupoAcademico === '') {
-        $errores[] = 'El grupo académico de origen es obligatorio (ej. 101, 302-A).';
-    } elseif (mb_strlen($grupoAcademico, 'UTF-8') > 30) {
-        $errores[] = 'El grupo académico no puede superar los 30 caracteres.';
-    }
-
     // Validación de Carrera (Llave Foránea Obligatoria y en estado Activo para nuevas altas)
+    $carrera = null;
     if ($idCarrera <= 0) {
         $errores[] = 'Debe seleccionar una carrera válida para el alumno.';
     } else {
-        $stmtCar = $pdo->prepare('SELECT estado FROM carreras WHERE id_carrera = :id LIMIT 1');
+        $stmtCar = $pdo->prepare('SELECT id_carrera, nombre, codigo_terminacion, estado FROM carreras WHERE id_carrera = :id LIMIT 1');
         $stmtCar->execute([':id' => $idCarrera]);
-        $estadoCar = $stmtCar->fetchColumn();
-        if ($estadoCar === false) {
+        $carrera = $stmtCar->fetch(PDO::FETCH_ASSOC);
+        if (!$carrera) {
             $errores[] = 'La carrera seleccionada no existe en el catálogo del sistema.';
-        } elseif ($estadoCar !== 'Activo') {
+        } elseif ($carrera['estado'] !== 'Activo') {
             $errores[] = 'No es posible asignar una carrera inactiva a un nuevo alumno.';
         }
     }
 
-    // Validación de Modalidad (Obligatoria: Escolarizado o Sabatino)
+    // Validación de Modalidad (Escolarizado = A, Sayula = C, Matías = E)
+    $modalidadesValidas = ['Escolarizado', 'Sayula', 'Matías', 'Matias'];
     if ($sedeModalidad === '') {
         $errores[] = 'La modalidad de cursado es obligatoria.';
-    } elseif (!in_array($sedeModalidad, ['Escolarizado', 'Sabatino'], true)) {
-        $errores[] = 'La modalidad seleccionada no es válida (debe ser Escolarizado o Sabatino).';
+    } elseif (!in_array($sedeModalidad, $modalidadesValidas, true)) {
+        $errores[] = 'La modalidad seleccionada no es válida (debe ser Escolarizado, Sayula o Matías).';
+    }
+
+    $mapSede = ['Escolarizado' => 'A', 'Sayula' => 'C', 'Matías' => 'E', 'Matias' => 'E'];
+    $letraSede = $mapSede[$sedeModalidad] ?? '';
+
+    // Determinación y Resolución del Grupo Académico
+    $idGrupoValido = null;
+    $grupoAcademicoInput = trim((string) ($_POST['grupo_academico'] ?? ''));
+
+    if (empty($errores) && !empty($carrera) && !empty($carrera['codigo_terminacion']) && $letraSede !== '') {
+        $term = (string) $carrera['codigo_terminacion'];
+        $codigoVisual = sprintf('%d%s - %s', $semestreActual, $term, $letraSede);
+
+        $stmtGA = $pdo->prepare('SELECT id_grupo_academico, codigo, estado FROM grupos_academicos 
+                                  WHERE id_carrera = :carrera AND semestre = :semestre AND sede = :sede LIMIT 1');
+        $stmtGA->execute([
+            ':carrera'  => $idCarrera,
+            ':semestre' => $semestreActual,
+            ':sede'     => $letraSede,
+        ]);
+        $ga = $stmtGA->fetch(PDO::FETCH_ASSOC);
+
+        if ($ga) {
+            $idGrupoValido = (int) $ga['id_grupo_academico'];
+            if ($grupoAcademicoInput === '') {
+                $grupoAcademicoInput = $codigoVisual;
+            }
+        } elseif ($grupoAcademicoInput === '') {
+            $grupoAcademicoInput = $codigoVisual;
+        }
+    }
+
+    if ($grupoAcademicoInput === '') {
+        $errores[] = 'El grupo académico es obligatorio.';
+    } elseif (mb_strlen($grupoAcademicoInput, 'UTF-8') > 30) {
+        $errores[] = 'El grupo académico no puede superar los 30 caracteres.';
+    } else {
+        $grupoAcademico = $grupoAcademicoInput;
     }
 
     if (!in_array($estado, ['Activo', 'Inactivo'], true)) {
@@ -185,6 +218,7 @@ function procesarCreacionAlumno(PDO $pdo): array
             telefono,
             semestre_actual,
             grupo_academico,
+            id_grupo_academico,
             id_carrera,
             sede_modalidad,
             estado,
@@ -198,6 +232,7 @@ function procesarCreacionAlumno(PDO $pdo): array
             :telefono,
             :semestre_actual,
             :grupo_academico,
+            :id_grupo_academico,
             :id_carrera,
             :sede_modalidad,
             :estado,
@@ -213,6 +248,7 @@ function procesarCreacionAlumno(PDO $pdo): array
             ':telefono'             => $telefono,
             ':semestre_actual'      => $semestreActual,
             ':grupo_academico'      => $grupoAcademico,
+            ':id_grupo_academico'   => $idGrupoValido,
             ':id_carrera'           => $idCarrera,
             ':sede_modalidad'       => $sedeModalidad !== '' ? $sedeModalidad : null,
             ':estado'               => $estado,
@@ -228,7 +264,10 @@ function procesarCreacionAlumno(PDO $pdo): array
     } catch (PDOException $e) {
         error_log('[BD Error] Error en procesarCreacionAlumno: ' . $e->getMessage());
 
-        if ($e->getCode() === '23000') {
+        $sqlState = (string) ($e->errorInfo[0] ?? $e->getCode());
+        $driverCode = (int) ($e->errorInfo[1] ?? 0);
+
+        if ($sqlState === '23000' || $driverCode === 1062) {
             return [
                 'exito'   => false,
                 'mensaje' => "La matrícula '{$matricula}' ya se encuentra registrada.",
@@ -292,9 +331,11 @@ function procesarEdicionAlumno(PDO $pdo): array
     $telefono = trim((string) ($_POST['telefono'] ?? ''));
     $semestreActual = (int) ($_POST['semestre_actual'] ?? 0);
     $grupoAcademico = strtoupper(trim((string) ($_POST['grupo_academico'] ?? '')));
+    $idGrupoAcademico = (int) ($_POST['id_grupo_academico'] ?? 0);
     $idCarrera = (int) ($_POST['id_carrera'] ?? 0);
     $sedeModalidad = trim((string) ($_POST['sede_modalidad'] ?? ''));
     $errores = [];
+    $idGrupoValido = null;
 
     if ($nombre === '') {
         $errores[] = 'El nombre del alumno es obligatorio.';
@@ -340,30 +381,62 @@ function procesarEdicionAlumno(PDO $pdo): array
         $errores[] = 'El semestre actual es obligatorio y debe ser un número entero entre 1 y 9.';
     }
 
-    if ($grupoAcademico === '') {
-        $errores[] = 'El grupo académico de origen es obligatorio.';
-    } elseif (mb_strlen($grupoAcademico, 'UTF-8') > 30) {
-        $errores[] = 'El grupo académico no puede superar los 30 caracteres.';
-    }
-
+    // Validación de Carrera
+    $carrera = null;
     if ($idCarrera <= 0) {
         $errores[] = 'Debe seleccionar una carrera válida.';
     } else {
-        $stmtCar = $pdo->prepare('SELECT estado FROM carreras WHERE id_carrera = :id LIMIT 1');
+        $stmtCar = $pdo->prepare('SELECT id_carrera, nombre, codigo_terminacion, estado FROM carreras WHERE id_carrera = :id LIMIT 1');
         $stmtCar->execute([':id' => $idCarrera]);
-        $estadoCar = $stmtCar->fetchColumn();
-        if ($estadoCar === false) {
+        $carrera = $stmtCar->fetch(PDO::FETCH_ASSOC);
+        if (!$carrera) {
             $errores[] = 'La carrera seleccionada no existe en el catálogo del sistema.';
-        } elseif ($estadoCar !== 'Activo' && (int) ($alumnoActual['id_carrera'] ?? 0) !== $idCarrera) {
+        } elseif ($carrera['estado'] !== 'Activo' && (int) ($alumnoActual['id_carrera'] ?? 0) !== $idCarrera) {
             $errores[] = 'No es posible cambiar la carrera del alumno a una carrera inactiva.';
         }
     }
 
-    // Validación de Modalidad (Obligatoria: Escolarizado o Sabatino)
+    // Validación de Modalidad (Escolarizado = A, Sayula = C, Matías = E; conservación de Sabatino heredado)
+    $modalidadesValidas = ['Escolarizado', 'Sayula', 'Matías', 'Matias'];
+    if (($alumnoActual['sede_modalidad'] ?? '') === 'Sabatino') {
+        $modalidadesValidas[] = 'Sabatino';
+    }
+
     if ($sedeModalidad === '') {
         $errores[] = 'La modalidad de cursado es obligatoria.';
-    } elseif (!in_array($sedeModalidad, ['Escolarizado', 'Sabatino'], true)) {
-        $errores[] = 'La modalidad seleccionada no es válida (debe ser Escolarizado o Sabatino).';
+    } elseif (!in_array($sedeModalidad, $modalidadesValidas, true)) {
+        $errores[] = 'La modalidad seleccionada no es válida (debe ser Escolarizado, Sayula o Matías).';
+    }
+
+    $mapSede = ['Escolarizado' => 'A', 'Sayula' => 'C', 'Matías' => 'E', 'Matias' => 'E'];
+    $letraSede = $mapSede[$sedeModalidad] ?? '';
+
+    // Validación y Actualización del Grupo Académico
+    $grupoAcademicoInput = trim(preg_replace('/\s*\(Dato heredado\)/i', '', (string) ($_POST['grupo_academico'] ?? '')));
+    if ($grupoAcademicoInput === '') {
+        $errores[] = 'El grupo académico es obligatorio.';
+    } elseif (mb_strlen($grupoAcademicoInput, 'UTF-8') > 30) {
+        $errores[] = 'El grupo académico no puede superar los 30 caracteres.';
+    } else {
+        $grupoAcademico = $grupoAcademicoInput;
+    }
+
+    // Vinculación opcional con catálogo institucional si coincide
+    $idGrupoValido = null;
+    if (empty($errores) && !empty($carrera)) {
+        if (!empty($carrera['codigo_terminacion']) && $letraSede !== '') {
+            $stmtGA = $pdo->prepare('SELECT id_grupo_academico, codigo, estado FROM grupos_academicos 
+                                      WHERE id_carrera = :carrera AND semestre = :semestre AND sede = :sede LIMIT 1');
+            $stmtGA->execute([
+                ':carrera'  => $idCarrera,
+                ':semestre' => $semestreActual,
+                ':sede'     => $letraSede,
+            ]);
+            $ga = $stmtGA->fetch(PDO::FETCH_ASSOC);
+            if ($ga) {
+                $idGrupoValido = (int) $ga['id_grupo_academico'];
+            }
+        }
     }
 
     $nombreCompleto = trim($nombre . ' ' . $apellidoPaterno . ' ' . $apellidoMaterno);
@@ -411,6 +484,7 @@ function procesarEdicionAlumno(PDO $pdo): array
             telefono = :telefono,
             semestre_actual = :semestre_actual,
             grupo_academico = :grupo_academico,
+            id_grupo_academico = :id_grupo_academico,
             id_carrera = :id_carrera,
             sede_modalidad = :sede_modalidad
             WHERE matricula = :matricula');
@@ -423,6 +497,7 @@ function procesarEdicionAlumno(PDO $pdo): array
             ':telefono'             => $telefono,
             ':semestre_actual'      => $semestreActual,
             ':grupo_academico'      => $grupoAcademico,
+            ':id_grupo_academico'   => $idGrupoValido,
             ':id_carrera'           => $idCarrera,
             ':sede_modalidad'       => $sedeModalidad !== '' ? $sedeModalidad : null,
             ':matricula'            => $matricula,

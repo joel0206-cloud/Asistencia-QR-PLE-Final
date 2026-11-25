@@ -29,7 +29,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $paramsRetorno['estado'] = $est;
     }
 
-    $urlRetorno = 'Index.php' . (!empty($paramsRetorno) ? '?' . http_build_query($paramsRetorno) : '');
+    $urlRetorno = '../niveles/Index.php?tab=grupos' . (!empty($paramsRetorno) ? '&' . http_build_query($paramsRetorno) : '');
 
     /** @var PDO $pdo */
     $mensajeAccion = procesarToggleEstadoGrupo($pdo);
@@ -82,7 +82,7 @@ if (!isset($csrfToken)) {
             </button>
         </div>
 
-        <form action="Estado.php" method="POST">
+        <form action="../grupos/Estado.php" method="POST">
             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
             <input type="hidden" name="accion_toggle_estado" value="1">
             <input type="hidden" name="id_grupo" id="confirmarIdGrupo" value="">

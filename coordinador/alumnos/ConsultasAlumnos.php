@@ -2,24 +2,24 @@
 /**
  * ASISTENCIA QR - Módulo de Alumnos
  * Archivo: ConsultasAlumnos.php
- * Responsabilidad: Capa de acceso a datos y consultas preparadas (solo lectura) para el catálogo de alumnos y carreras.
+ * Responsabilidad: Capa de acceso a datos y consultas preparadas (solo lectura) para el catálogo de alumnos, carreras y grupos académicos.
  */
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/../../includes/reportes_academicos_helper.php';
+
 /**
  * Obtiene el listado de alumnos con su carrera asociada y estado de asignaciones, aplicando filtros y búsqueda.
- *
- * @param PDO $pdo Instancia de conexión PDO.
- * @param string $busqueda Término de búsqueda (matrícula, nombre o apellidos).
- * @param string $filtroCarrera Identificador de carrera o '' para todas.
- * @param string $filtroEstado Estado del alumno: 'Activo', 'Inactivo' o '' para todos.
- * @param string $filtroGrupo ID del grupo de inglés o '' para todos.
- * @param string $filtroInscripcion 'inscrito', 'no_inscrito' o '' para todos.
- * @return array{0: string, 1: array} SQL WHERE y parámetros.
  */
-function construirFiltroAlumnos(string $busqueda, string $filtroCarrera, string $filtroEstado, string $filtroGrupo = '', string $filtroInscripcion = ''): array
-{
+function construirFiltroAlumnos(
+    string $busqueda,
+    string $filtroCarrera,
+    string $filtroEstado,
+    string $filtroGrupo = '',
+    string $filtroInscripcion = '',
+    int $filtroGrupoAcad = 0
+): array {
     $where = ' WHERE 1=1';
     $params = [];
 
@@ -53,6 +53,11 @@ function construirFiltroAlumnos(string $busqueda, string $filtroCarrera, string 
         $params[':estado'] = $filtroEstado;
     }
 
+    if ($filtroGrupoAcad > 0) {
+        $where .= ' AND a.id_grupo_academico = :id_grupo_acad';
+        $params[':id_grupo_acad'] = $filtroGrupoAcad;
+    }
+
     $filtroGrupoLimpio = trim($filtroGrupo);
     if ($filtroGrupoLimpio !== '') {
         if (!ctype_digit($filtroGrupoLimpio) || (int) $filtroGrupoLimpio <= 0) {
@@ -72,25 +77,42 @@ function construirFiltroAlumnos(string $busqueda, string $filtroCarrera, string 
         }
     }
 
-    if ($filtroInscripcion === 'inscrito') {
+    $filtroInscripcionLimpio = strtolower(trim($filtroInscripcion));
+    if ($filtroInscripcionLimpio === 'inscrito') {
         $where .= ' AND EXISTS (SELECT 1 FROM asignaciones_alumno ai WHERE ai.matricula = a.matricula AND ai.fecha_fin IS NULL)';
-    } elseif ($filtroInscripcion === 'no_inscrito') {
+    } elseif ($filtroInscripcionLimpio === 'no_inscrito') {
         $where .= ' AND NOT EXISTS (SELECT 1 FROM asignaciones_alumno ai WHERE ai.matricula = a.matricula AND ai.fecha_fin IS NULL)';
     }
 
     return [$where, $params];
 }
 
-function contarAlumnos(PDO $pdo, string $busqueda = '', string $filtroCarrera = '', string $filtroEstado = '', string $filtroGrupo = '', string $filtroInscripcion = ''): int
+function contarAlumnos(PDO $pdo, string $busqueda = '', string $filtroCarrera = '', string $filtroEstado = '', string $filtroGrupo = '', string $filtroInscripcion = '', int $filtroGrupoAcad = 0): int
 {
-    [$where, $params] = construirFiltroAlumnos($busqueda, $filtroCarrera, $filtroEstado, $filtroGrupo, $filtroInscripcion);
-    $stmt = $pdo->prepare('SELECT COUNT(*) FROM alumnos a' . $where);
-    $stmt->execute($params);
+    $sql = 'SELECT COUNT(*) FROM alumnos a';
+    [$where, $params] = construirFiltroAlumnos($busqueda, $filtroCarrera, $filtroEstado, $filtroGrupo, $filtroInscripcion, $filtroGrupoAcad);
+    $sql .= $where;
+
+    $stmt = $pdo->prepare($sql);
+    foreach ($params as $nombre => $valor) {
+        $stmt->bindValue($nombre, $valor, is_int($valor) ? PDO::PARAM_INT : PDO::PARAM_STR);
+    }
+    $stmt->execute();
+
     return (int) $stmt->fetchColumn();
 }
 
-function obtenerAlumnos(PDO $pdo, string $busqueda = '', string $filtroCarrera = '', string $filtroEstado = '', ?int $limite = null, int $desplazamiento = 0, string $filtroGrupo = '', string $filtroInscripcion = ''): array
-{
+function obtenerAlumnos(
+    PDO $pdo,
+    string $busqueda = '',
+    string $filtroCarrera = '',
+    string $filtroEstado = '',
+    ?int $limite = null,
+    int $desplazamiento = 0,
+    string $filtroGrupo = '',
+    string $filtroInscripcion = '',
+    int $filtroGrupoAcad = 0
+): array {
     $sql = 'SELECT a.matricula,
                    a.nombre,
                    a.apellido_paterno,
@@ -99,6 +121,8 @@ function obtenerAlumnos(PDO $pdo, string $busqueda = '', string $filtroCarrera =
                    a.telefono,
                    a.semestre_actual,
                    a.grupo_academico,
+                   a.id_grupo_academico,
+                   ga.codigo AS codigo_grupo_academico_fk,
                    a.id_carrera,
                    a.sede_modalidad,
                    a.imagen_alumno,
@@ -108,7 +132,12 @@ function obtenerAlumnos(PDO $pdo, string $busqueda = '', string $filtroCarrera =
                    c.estado AS estado_carrera,
                    (SELECT COUNT(*) FROM asignaciones_alumno aa WHERE aa.matricula = a.matricula AND aa.asignacion_activa = 1) AS tiene_asignacion_activa,
                    (SELECT COUNT(*) FROM asignaciones_alumno aa WHERE aa.matricula = a.matricula) AS total_asignaciones_historicas,
-                   (SELECT CONCAT(n.nombre_level, " / ", g.nombre_grupo)
+                   (SELECT CASE 
+                           WHEN UPPER(REPLACE(g.nombre_grupo, " ", "")) = UPPER(REPLACE(n.nombre_level, " ", "")) THEN n.nombre_level
+                           WHEN g.nombre_grupo LIKE CONCAT(n.nombre_level, "%") THEN g.nombre_grupo
+                           WHEN g.nombre_grupo LIKE CONCAT(SUBSTRING_INDEX(n.nombre_level, "-", 1), "%") THEN g.nombre_grupo
+                           ELSE CONCAT(n.nombre_level, " - ", g.nombre_grupo)
+                         END
                       FROM asignaciones_alumno aa 
                       INNER JOIN grupos g ON g.id_grupo = aa.id_grupo
                       INNER JOIN niveles n ON n.id_nivel = g.id_nivel
@@ -116,9 +145,10 @@ function obtenerAlumnos(PDO $pdo, string $busqueda = '', string $filtroCarrera =
                      ORDER BY aa.id_asignacion_alumno DESC
                      LIMIT 1) AS nombre_grupo_ingles
               FROM alumnos a
-         LEFT JOIN carreras c ON a.id_carrera = c.id_carrera';
+         LEFT JOIN carreras c ON a.id_carrera = c.id_carrera
+         LEFT JOIN grupos_academicos ga ON a.id_grupo_academico = ga.id_grupo_academico';
 
-    [$where, $params] = construirFiltroAlumnos($busqueda, $filtroCarrera, $filtroEstado, $filtroGrupo, $filtroInscripcion);
+    [$where, $params] = construirFiltroAlumnos($busqueda, $filtroCarrera, $filtroEstado, $filtroGrupo, $filtroInscripcion, $filtroGrupoAcad);
     $sql .= $where;
 
     $sql .= ' ORDER BY a.apellido_paterno ASC, a.apellido_materno ASC, a.nombre ASC, a.matricula ASC';
@@ -141,11 +171,7 @@ function obtenerAlumnos(PDO $pdo, string $busqueda = '', string $filtroCarrera =
 }
 
 /**
- * Obtiene un alumno por su matrícula única (clave primaria).
- *
- * @param PDO $pdo Instancia de conexión PDO.
- * @param string $matricula Matrícula del alumno.
- * @return array|null Datos del alumno o null si no existe.
+ * Obtiene un alumno por su matrícula única.
  */
 function obtenerAlumnoPorMatricula(PDO $pdo, string $matricula): ?array
 {
@@ -162,6 +188,9 @@ function obtenerAlumnoPorMatricula(PDO $pdo, string $matricula): ?array
                                   a.telefono,
                                   a.semestre_actual,
                                   a.grupo_academico,
+                                  a.id_grupo_academico,
+                                  ga.codigo AS codigo_grupo_academico_fk,
+                                  ga.sede AS sede_grupo_academico,
                                   a.id_carrera,
                                   a.sede_modalidad,
                                   a.imagen_alumno,
@@ -170,6 +199,7 @@ function obtenerAlumnoPorMatricula(PDO $pdo, string $matricula): ?array
                                   c.nombre AS nombre_carrera
                              FROM alumnos a
                         LEFT JOIN carreras c ON a.id_carrera = c.id_carrera
+                        LEFT JOIN grupos_academicos ga ON a.id_grupo_academico = ga.id_grupo_academico
                             WHERE a.matricula = :matricula
                             LIMIT 1');
     $stmt->execute([':matricula' => $matriculaLimpia]);
@@ -180,10 +210,6 @@ function obtenerAlumnoPorMatricula(PDO $pdo, string $matricula): ?array
 
 /**
  * Verifica si ya existe un alumno con la matrícula proporcionada.
- *
- * @param PDO $pdo Instancia de conexión PDO.
- * @param string $matricula Matrícula a verificar.
- * @return bool True si existe, false en caso contrario.
  */
 function existeMatriculaAlumno(PDO $pdo, string $matricula): bool
 {
@@ -200,14 +226,10 @@ function existeMatriculaAlumno(PDO $pdo, string $matricula): bool
 
 /**
  * Obtiene el catálogo de carreras disponibles.
- *
- * @param PDO $pdo Instancia de conexión PDO.
- * @param bool $soloActivas Si es true, retorna solo carreras activas.
- * @return array Lista asociativa de carreras.
  */
 function obtenerCarreras(PDO $pdo, bool $soloActivas = true): array
 {
-    $sql = 'SELECT id_carrera, nombre, nombre AS nombre_carrera, estado FROM carreras';
+    $sql = 'SELECT id_carrera, nombre, nombre AS nombre_carrera, codigo_terminacion, estado FROM carreras';
     if ($soloActivas) {
         $sql .= " WHERE estado = 'Activo'";
     }
@@ -218,10 +240,36 @@ function obtenerCarreras(PDO $pdo, bool $soloActivas = true): array
 }
 
 /**
+ * Obtiene todos los grupos académicos activos para carga inicial dinámica en frontend.
+ */
+function obtenerGruposAcademicosActivos(PDO $pdo): array
+{
+    $stmt = $pdo->query("SELECT ga.id_grupo_academico, ga.id_carrera, ga.semestre, ga.sede, ga.codigo, ga.nombre_descriptivo, c.nombre AS carrera
+                           FROM grupos_academicos ga
+                           JOIN carreras c ON c.id_carrera = ga.id_carrera
+                          WHERE ga.estado = 'Activo'
+                          ORDER BY ga.id_carrera, ga.semestre, ga.sede");
+    return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+}
+
+/**
+ * Obtiene grupos académicos activos filtrados por carrera y semestre.
+ */
+function obtenerGruposAcademicosPorCarreraYSemestre(PDO $pdo, int $idCarrera, int $semestre): array
+{
+    if ($idCarrera <= 0 || $semestre < 1 || $semestre > 9) {
+        return [];
+    }
+    $stmt = $pdo->prepare("SELECT id_grupo_academico, id_carrera, semestre, sede, codigo, nombre_descriptivo
+                             FROM grupos_academicos
+                            WHERE id_carrera = :carrera AND semestre = :semestre AND estado = 'Activo'
+                            ORDER BY sede ASC, codigo ASC");
+    $stmt->execute([':carrera' => $idCarrera, ':semestre' => $semestre]);
+    return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+}
+
+/**
  * Obtiene grupos de inglés activos con docente activo y alumnos inscritos.
- *
- * @param PDO $pdo Instancia de conexión PDO.
- * @return array<int, array{id_grupo:int, nombre_grupo:string, nombre_level:string}> Grupos filtrables.
  */
 function obtenerGruposInglesAlumnos(PDO $pdo): array
 {
@@ -243,10 +291,6 @@ function obtenerGruposInglesAlumnos(PDO $pdo): array
 
 /**
  * Cuenta la cantidad de asignaciones y asistencias asociadas a un alumno.
- *
- * @param PDO $pdo Instancia de conexión PDO.
- * @param string $matricula Matrícula del alumno.
- * @return array{asignaciones: int, asistencias: int, total: int}
  */
 function contarDependenciasAlumno(PDO $pdo, string $matricula): array
 {
@@ -272,9 +316,6 @@ function contarDependenciasAlumno(PDO $pdo, string $matricula): array
 
 /**
  * Obtiene métricas generales sobre los alumnos registrados en el sistema.
- *
- * @param PDO $pdo Instancia de conexión PDO.
- * @return array{total: int, activos: int, inactivos: int, carreras_representadas: int, total_alumnos: int, alumnos_activos: int, alumnos_inactivos: int, carreras_con_alumnos: int, con_asignacion: int}
  */
 function obtenerEstadisticasAlumnos(PDO $pdo): array
 {
@@ -310,14 +351,12 @@ function obtenerEstadisticasAlumnos(PDO $pdo): array
             $stats['inactivos']              = $inactivos;
             $stats['carreras_representadas'] = $carreras;
 
-            // Alias de compatibilidad bidireccional
             $stats['total_alumnos']          = $total;
             $stats['alumnos_activos']        = $activos;
             $stats['alumnos_inactivos']      = $inactivos;
             $stats['carreras_con_alumnos']   = $carreras;
         }
 
-        // Alumnos con asignación de inglés activa en el ciclo
         $stmtAsig = $pdo->query('SELECT COUNT(DISTINCT matricula) FROM asignaciones_alumno WHERE asignacion_activa = 1');
         $stats['con_asignacion'] = (int) $stmtAsig->fetchColumn();
     } catch (PDOException $e) {

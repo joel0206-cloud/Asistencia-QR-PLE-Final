@@ -51,7 +51,8 @@ function obtenerPeriodos(PDO $pdo, string $busqueda = '', string $filtroEstado =
                    p.estado,
                    (SELECT COUNT(*) FROM asignaciones_docente ad WHERE ad.id_periodo = p.id_periodo) AS total_docentes,
                    (SELECT COUNT(*) FROM asignaciones_alumno aa WHERE aa.id_periodo = p.id_periodo) AS total_alumnos,
-                   (SELECT COUNT(*) FROM asignaciones_alumno aa WHERE aa.id_periodo = p.id_periodo AND aa.fecha_fin IS NULL) AS total_alumnos_activos
+                   (SELECT COUNT(*) FROM asignaciones_alumno aa WHERE aa.id_periodo = p.id_periodo AND aa.fecha_fin IS NULL) AS total_alumnos_activos,
+                   (SELECT COUNT(DISTINCT ad.id_grupo) FROM asignaciones_docente ad WHERE ad.id_periodo = p.id_periodo) AS total_grupos
               FROM periodos_escolares p
              WHERE 1=1';
 
@@ -146,7 +147,7 @@ function existeNombrePeriodo(PDO $pdo, string $nombre, ?int $excluirId = null): 
 function contarAsignacionesPeriodo(PDO $pdo, int $idPeriodo): array
 {
     if ($idPeriodo <= 0) {
-        return ['docentes' => 0, 'alumnos' => 0, 'alumnos_activos' => 0, 'total' => 0];
+        return ['docentes' => 0, 'alumnos' => 0, 'alumnos_activos' => 0, 'grupos' => 0, 'sesiones_iniciadas' => 0, 'total' => 0];
     }
 
     $stmtDoc = $pdo->prepare('SELECT COUNT(*) FROM asignaciones_docente WHERE id_periodo = :id');
@@ -161,11 +162,28 @@ function contarAsignacionesPeriodo(PDO $pdo, int $idPeriodo): array
     $stmtAluAct->execute([':id' => $idPeriodo]);
     $alumnosActivos = (int) $stmtAluAct->fetchColumn();
 
+    // Contar grupos distintos asociados a las asignaciones de este periodo
+    $stmtGrupos = $pdo->prepare('SELECT COUNT(DISTINCT id_grupo) FROM asignaciones_docente WHERE id_periodo = :id');
+    $stmtGrupos->execute([':id' => $idPeriodo]);
+    $grupos = (int) $stmtGrupos->fetchColumn();
+
+    // Contar sesiones de asistencia que sigan con estado 'Iniciada'
+    $stmtSes = $pdo->prepare('
+        SELECT COUNT(*) 
+          FROM sesiones_asistencia sa
+          JOIN asignaciones_docente ad ON ad.id_asignacion_docente = sa.id_asignacion_docente
+         WHERE ad.id_periodo = :id AND sa.estado = "Iniciada"
+    ');
+    $stmtSes->execute([':id' => $idPeriodo]);
+    $sesionesIniciadas = (int) $stmtSes->fetchColumn();
+
     return [
-        'docentes'        => $docentes,
-        'alumnos'         => $alumnos,
-        'alumnos_activos' => $alumnosActivos,
-        'total'           => $docentes + $alumnos,
+        'docentes'           => $docentes,
+        'alumnos'            => $alumnos,
+        'alumnos_activos'    => $alumnosActivos,
+        'grupos'             => $grupos,
+        'sesiones_iniciadas' => $sesionesIniciadas,
+        'total'              => $docentes + $alumnos,
     ];
 }
 

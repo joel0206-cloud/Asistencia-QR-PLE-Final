@@ -1,18 +1,17 @@
-# Asistente de IA (entorno local del IDE, memoria y agentes)
+# Entornos locales del IDE (caché interna no compartida)
 .gemini/
-.agents/
 .codex/
-AGENTS.md
-GEMINI.md
-docs/ai-context/
+# Nota: .agents/, AGENTS.md, GEMINI.md y docs/ai-context/ se versionan en Git
+# para compartir las skills, reglas y arquitectura RBAC con todo el equipo.
 
 # Variables de entorno y credenciales sensibles locales
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
 
 # Archivos de bloqueo de instalación local
 config/.coord_instalado.lock
+config/*.lock
 
 # Archivos del sistema y editores
 .DS_Store
@@ -20,6 +19,14 @@ Thumbs.db
 .vscode/
 .idea/
 
-# Logs y volcados temporales
+# Logs, respaldos de base de datos y volcados temporales (raíz y subcarpetas)
 *.log
-database/respaldo_*.sql
+respaldo_*.sql
+**/respaldo_*
+database/respaldo_*
+backup_*.sql
+**/backup_*
+dump_*.sql
+*.sql.gz
+*.sql.bak
+*.bak

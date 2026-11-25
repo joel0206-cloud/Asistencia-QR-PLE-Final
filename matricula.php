@@ -25,13 +25,9 @@ if (estaAutenticado()) {
     }
 }
 
-// Alerta de expiración proveniente de activar_cuenta.php
-if (isset($_GET['expirado']) && $_GET['expirado'] === '1') {
-    notificarError('El tiempo límite de 30 segundos ha expirado. Por favor, ingresa tu matrícula nuevamente para iniciar un nuevo proceso.');
-}
-
-$errores = [];
-$matriculaVal = '';
+$errores = $_SERVER['REQUEST_METHOD'] === 'GET' ? (array) ($_SESSION['matricula_errores'] ?? []) : [];
+$matriculaVal = $_SERVER['REQUEST_METHOD'] === 'GET' ? (string) ($_SESSION['matricula_valor'] ?? '') : '';
+unset($_SESSION['matricula_errores'], $_SESSION['matricula_valor']);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $tokenRecibido = (string) ($_POST['csrf_token'] ?? '');
@@ -79,10 +75,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         if ($passLegacy !== '0' && $passLegacy !== '') {
                             $errores[] = 'El estudiante presenta un registro de contraseña previo. Por favor acude a la coordinación para su verificación.';
                         } else {
-                            // 4. Iniciar temporizador de 240 segundos en la sesión del servidor
+                            // 4. Conservar la matrícula validada durante el proceso de activación
                             $_SESSION['activacion_alumno'] = [
-                                'matricula'   => $matricula,
-                                'iniciado_en' => time(),
+                                'matricula' => $matricula,
                             ];
 
                             redirigirPRG('activar_cuenta.php');
@@ -94,6 +89,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
             }
         }
+    }
+    if (!empty($errores)) {
+        $_SESSION['matricula_errores'] = $errores;
+        $_SESSION['matricula_valor'] = $matriculaVal;
+        redirigirPRG('matricula.php');
     }
 }
 
@@ -114,7 +114,7 @@ $csrfToken = $_SESSION['csrf_token'];
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/compartido/validaciones.css?v=<?= obtenerVersionRecurso(__DIR__ . '/assets/css/compartido/validaciones.css') ?>">
-  <link rel="stylesheet" href="assets/css/compartido/global/login.css?v=<?= obtenerVersionRecurso(__DIR__ . '/assets/css/compartido/global/login.css') ?>">
+  <link rel="stylesheet" href="assets/css/compartido/login.css?v=<?= obtenerVersionRecurso(__DIR__ . '/assets/css/compartido/login.css') ?>">
   <link rel="stylesheet" href="assets/css/compartido/mobile.css?v=<?= obtenerVersionRecurso(__DIR__ . '/assets/css/compartido/mobile.css') ?>">
 </head>
 
@@ -156,9 +156,10 @@ $csrfToken = $_SESSION['csrf_token'];
     <?= renderizarContenedorNotificaciones() ?>
 
     <?php if (!empty($errores)): ?>
-      <div class="alert" role="alert">
+      <div class="alert alert-matricula" role="alert">
+        <button type="button" class="alert-close" data-dismiss-alert aria-label="Cerrar mensaje">&times;</button>
         <?php foreach ($errores as $error): ?>
-          <span>• <?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></span>
+          <span><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></span>
         <?php endforeach; ?>
       </div>
     <?php endif; ?>
@@ -188,22 +189,7 @@ $csrfToken = $_SESSION['csrf_token'];
   </div>
 
   <script src="assets/js/compartido/validaciones.js"></script>
-  <script>
-    document.addEventListener('DOMContentLoaded', function () {
-      document.querySelectorAll('.toast-popup').forEach(function (toastEl) {
-        var closeBtn = toastEl.querySelector('.toast-popup-close');
-        var cerrar = function () {
-          toastEl.style.opacity = '0';
-          toastEl.style.transform = 'translateY(-6px)';
-          setTimeout(function () {
-            if (toastEl.parentElement) toastEl.remove();
-          }, 300);
-        };
-        if (closeBtn) closeBtn.addEventListener('click', cerrar);
-        setTimeout(cerrar, 6000);
-      });
-    });
-  </script>
+  <script src="assets/js/compartido/mensajes_efimeros.js?v=<?= obtenerVersionRecurso(__DIR__ . '/assets/js/compartido/mensajes_efimeros.js') ?>"></script>
 </body>
 
 </html>

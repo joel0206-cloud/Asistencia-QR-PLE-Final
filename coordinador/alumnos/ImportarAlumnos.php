@@ -21,6 +21,15 @@
 
 declare(strict_types=1);
 
+/** Clave de comparación para nombres de carrera con acentos o espacios variables. */
+function normalizarCarreraImportacion(string $nombre): string
+{
+    $nombre = preg_replace('/\s+/u', ' ', trim($nombre)) ?? trim($nombre);
+    return strtr(mb_strtolower($nombre, 'UTF-8'), [
+        'á' => 'a', 'é' => 'e', 'í' => 'i', 'ó' => 'o', 'ú' => 'u', 'ü' => 'u',
+    ]);
+}
+
 require_once __DIR__ . '/../../includes/auth_coordinador.php';
 require_once __DIR__ . '/../../config/conexion.php';
 require_once __DIR__ . '/../../includes/notificaciones.php';
@@ -214,7 +223,13 @@ function esEncabezadoImportacionAlumnos(array $fila): bool
 // Cancelación de vista previa
 // -----------------------------------------------------------------------------
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['accion_cancelar_previa'])) {
+    if (!validarCsrfAlumnos((string) ($_POST['csrf_token'] ?? ''))) {
+        notificarError('El token de seguridad ha expirado. Por favor recargue e intente nuevamente.');
+        redirigirPRG('ImportarAlumnos.php');
+    }
     unset($_SESSION['alumnos_importacion_previa']);
+    unset($_SESSION['alumnos_importacion_confirmacion']);
+    unset($_SESSION['alumnos_importacion_previa_pendiente']);
     redirigirPRG('ImportarAlumnos.php');
 }
 
@@ -228,12 +243,14 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['accion_confir
         redirigirPRG('ImportarAlumnos.php');
     }
 
-    $previa = $_SESSION['alumnos_importacion_previa'] ?? null;
+    $previa = $_SESSION['alumnos_importacion_confirmacion'] ?? null;
     $tokenConfirmacionEnviado = (string) ($_POST['token_confirmacion'] ?? '');
 
     if (!$previa || !is_array($previa) || !hash_equals((string) ($previa['token_confirmacion'] ?? ''), $tokenConfirmacionEnviado)) {
         notificarError('La sesión de vista previa expiró o no es válida. Por favor suba el archivo nuevamente.');
         unset($_SESSION['alumnos_importacion_previa']);
+        unset($_SESSION['alumnos_importacion_confirmacion']);
+        unset($_SESSION['alumnos_importacion_previa_pendiente']);
         redirigirPRG('ImportarAlumnos.php');
     }
 
@@ -241,20 +258,23 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['accion_confir
     if (empty($filasValidas)) {
         notificarError('No hay registros válidos para importar.');
         unset($_SESSION['alumnos_importacion_previa']);
+        unset($_SESSION['alumnos_importacion_confirmacion']);
+        unset($_SESSION['alumnos_importacion_previa_pendiente']);
         redirigirPRG('ImportarAlumnos.php');
     }
 
     $exitosos = 0;
     $omitidosDuplicados = 0;
     $erroresInsercion = [];
+    $matriculasInsertadas = [];
 
     $stmtVerif = $pdo->prepare('SELECT COUNT(*) FROM alumnos WHERE matricula = :mat');
     $stmtInsert = $pdo->prepare('INSERT INTO alumnos (
         matricula, nombre, apellido_paterno, apellido_materno, correo_institucional, telefono,
-        semestre_actual, grupo_academico, id_carrera, sede_modalidad, estado, contrasena
+        semestre_actual, grupo_academico, id_grupo_academico, id_carrera, sede_modalidad, estado, contrasena
     ) VALUES (
         :matricula, :nombre, :apellido_paterno, :apellido_materno, :correo_institucional, :telefono,
-        :semestre_actual, :grupo_academico, :id_carrera, :sede_modalidad, :estado, :contrasena
+        :semestre_actual, :grupo_academico, :id_grupo_academico, :id_carrera, :sede_modalidad, :estado, :contrasena
     )');
 
     $pdo->beginTransaction();
@@ -275,24 +295,49 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['accion_confir
                 ':telefono'             => $item['telefono'],
                 ':semestre_actual'      => $item['semestre_actual'],
                 ':grupo_academico'      => $item['grupo_academico'],
+                ':id_grupo_academico'   => !empty($item['id_grupo_academico']) ? (int) $item['id_grupo_academico'] : null,
                 ':id_carrera'           => $item['id_carrera'],
                 ':sede_modalidad'       => $item['sede_modalidad'],
                 ':estado'               => 'Activo',
                 ':contrasena'           => '0',
             ]);
             $exitosos++;
+            $matriculasInsertadas[] = $item['matricula'];
         }
-        $pdo->commit();
+        if (!$pdo->commit()) {
+            throw new RuntimeException('No se pudo confirmar la transacción de alumnos.');
+        }
     } catch (Throwable $e) {
-        $pdo->rollBack();
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
         error_log('[ImportarAlumnos] Error crítico en confirmación: ' . $e->getMessage());
         notificarError('Ocurrió un error inesperado al registrar los alumnos en la base de datos.');
         unset($_SESSION['alumnos_importacion_previa']);
+        unset($_SESSION['alumnos_importacion_confirmacion']);
+        unset($_SESSION['alumnos_importacion_previa_pendiente']);
+        redirigirPRG('ImportarAlumnos.php');
+    }
+
+    // El resumen de éxito solo debe reflejar filas consultables tras el commit.
+    try {
+        foreach ($matriculasInsertadas as $matriculaInsertada) {
+            $stmtVerif->execute([':mat' => $matriculaInsertada]);
+            if ((int) $stmtVerif->fetchColumn() !== 1) {
+                throw new RuntimeException('La matrícula importada no está disponible tras confirmar la transacción.');
+            }
+        }
+    } catch (Throwable $e) {
+        error_log('[ImportarAlumnos] No se pudo verificar la importación: ' . $e->getMessage());
+        notificarError('No fue posible verificar los alumnos guardados. Revise el directorio antes de volver a importar el archivo.');
+        unset($_SESSION['alumnos_importacion_previa'], $_SESSION['alumnos_importacion_confirmacion'], $_SESSION['alumnos_importacion_previa_pendiente']);
         redirigirPRG('ImportarAlumnos.php');
     }
 
     $nombreArchivo = (string) ($previa['archivo'] ?? 'archivo');
     unset($_SESSION['alumnos_importacion_previa']);
+    unset($_SESSION['alumnos_importacion_confirmacion']);
+    unset($_SESSION['alumnos_importacion_previa_pendiente']);
 
     if ($exitosos > 0) {
         notificarCreacionExitosa('los registros de', "{$exitosos} alumnos importados");
@@ -344,11 +389,21 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['accion_import
     }
 
     $carreraMap = [];
+    $carreraMapNormalizado = [];
     $carreraNombresMap = [];
     foreach ($carrerasBD as $c) {
-        $carreraMap[(string) $c['id_carrera']] = (int) $c['id_carrera'];
-        $carreraMap[mb_strtolower(trim($c['nombre_carrera']), 'UTF-8')] = (int) $c['id_carrera'];
-        $carreraNombresMap[(int) $c['id_carrera']] = trim($c['nombre_carrera']);
+        $idCarrera = (int) $c['id_carrera'];
+        $carreraMap[(string) $idCarrera] = $idCarrera;
+        $carreraMap[mb_strtolower(trim($c['nombre_carrera']), 'UTF-8')] = $idCarrera;
+        $carreraNombresMap[$idCarrera] = trim($c['nombre_carrera']);
+
+        $nombreNormalizado = normalizarCarreraImportacion((string) $c['nombre_carrera']);
+        if (array_key_exists($nombreNormalizado, $carreraMapNormalizado)
+            && $carreraMapNormalizado[$nombreNormalizado] !== $idCarrera) {
+            $carreraMapNormalizado[$nombreNormalizado] = null;
+        } else {
+            $carreraMapNormalizado[$nombreNormalizado] = $idCarrera;
+        }
 
         $nomUpper = mb_strtoupper(trim($c['nombre_carrera']), 'UTF-8');
         if (str_contains($nomUpper, 'SISTEMAS')) {
@@ -366,6 +421,28 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['accion_import
         if (str_contains($nomUpper, 'FORESTAL')) {
             $carreraMap['igf'] = (int) $c['id_carrera'];
         }
+    }
+
+    $carrerasInfoMap = [];
+    foreach ($carrerasBD as $c) {
+        $carrerasInfoMap[(int) $c['id_carrera']] = [
+            'nombre' => $c['nombre_carrera'] ?? ($c['nombre'] ?? ''),
+            'terminacion' => $c['codigo_terminacion'] ?? null
+        ];
+    }
+
+    $stmtGA = $pdo->query("SELECT id_grupo_academico, id_carrera, semestre, sede, codigo FROM grupos_academicos WHERE estado = 'Activo'");
+    $gruposAcademicosMap = [];
+    while ($g = $stmtGA->fetch(PDO::FETCH_ASSOC)) {
+        $codLimpio = strtoupper((string) preg_replace('/[\s\-]+/', '', (string) $g['codigo']));
+        $clave = $g['id_carrera'] . '_' . $g['semestre'] . '_' . $codLimpio;
+        $gruposAcademicosMap[$clave] = [
+            'id' => (int) $g['id_grupo_academico'],
+            'codigo' => (string) $g['codigo'],
+            'sede' => (string) $g['sede'],
+            'semestre' => (int) $g['semestre'],
+            'id_carrera' => (int) $g['id_carrera']
+        ];
     }
 
     $filasRaw = [];
@@ -493,7 +570,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['accion_import
 
         // Resolución de Carrera
         $carreraKey = mb_strtolower($carreraRaw, 'UTF-8');
-        $idCarreraResuelta = $carreraMap[$carreraRaw] ?? $carreraMap[$carreraKey] ?? null;
+        $idCarreraResuelta = $carreraMap[$carreraRaw]
+            ?? $carreraMap[$carreraKey]
+            ?? $carreraMapNormalizado[normalizarCarreraImportacion($carreraRaw)]
+            ?? null;
         if ($idCarreraResuelta === null) {
             $filaErrores[] = "Carrera '{$carreraRaw}' no encontrada en el catálogo";
         }
@@ -511,18 +591,68 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['accion_import
             }
         }
 
-        // Grupo
+        // Normalización y Validación de Grupo Académico
+        $idGrupoAcademicoResuelto = null;
+        $tipoGrupoValidacion = 'Libre';
+        $claveGpo = '';
+
         if ($gpo === '') {
             $filaErrores[] = 'Grupo académico obligatorio';
         } elseif (mb_strlen($gpo, 'UTF-8') > 30) {
             $filaErrores[] = 'Grupo excede 30 caracteres';
+        } else {
+            // Normalizar formatos admitidos (ej: 302-A, 302 A, 302 - A, 302A -> 302 - A)
+            $gpoNormalizado = $gpo;
+            if (preg_match('/^([1-9][0-9]{2})[\s\-]*([A-Za-z])$/', $gpo, $mGpo)) {
+                $gpoNormalizado = $mGpo[1] . ' - ' . strtoupper($mGpo[2]);
+            }
+
+            $carInfo = $carrerasInfoMap[$idCarreraResuelta] ?? null;
+            $terminacionConfirmada = $carInfo['terminacion'] ?? null;
+
+            if (!empty($terminacionConfirmada)) {
+                $codLimpio = strtoupper((string) preg_replace('/[\s\-]+/', '', $gpoNormalizado));
+                $claveGpo = $idCarreraResuelta . '_' . $semestre . '_' . $codLimpio;
+
+                if (isset($gruposAcademicosMap[$claveGpo])) {
+                    $idGrupoAcademicoResuelto = $gruposAcademicosMap[$claveGpo]['id'];
+                    $gpo = sprintf('%s - %s', substr($codLimpio, 0, 3), substr($codLimpio, 3, 1));
+                    $tipoGrupoValidacion = 'Institucional';
+                } else {
+                    $carreraNom = $carInfo['nombre'] ?? 'la carrera';
+                    $filaErrores[] = "Grupo '{$gpo}' no válido para {$carreraNom} en {$semestre}° semestre (formato oficial esperado: {$semestre}{$terminacionConfirmada} - A/C/E)";
+                }
+            } else {
+                // Carrera sin terminación institucional oficial confirmada (admitir formato libre)
+                $gpo = $gpoNormalizado;
+                $idGrupoAcademicoResuelto = null;
+                $tipoGrupoValidacion = 'Libre';
+            }
         }
 
-        // Modalidad
-        if ($modalidad === '') {
-            $modalidad = 'Escolarizado';
-        } elseif (!in_array($modalidad, ['Escolarizado', 'Sabatino'], true)) {
-            $filaErrores[] = "Modalidad '{$modalidad}' no válida (debe ser Escolarizado o Sabatino)";
+        // Modalidad (Escolarizado = A, Sayula = C, Matías = E)
+        $modalidadNorm = $modalidad;
+        if (in_array(strtoupper($modalidad), ['A', 'ESCOLARIZADO', 'CARRANZA'], true)) {
+            $modalidadNorm = 'Escolarizado';
+        } elseif (in_array(strtoupper($modalidad), ['C', 'SAYULA', 'SAYULA DE ALEMAN', 'SAYULA DE ALEMÁN'], true)) {
+            $modalidadNorm = 'Sayula';
+        } elseif (in_array(strtoupper($modalidad), ['E', 'MATIAS', 'MATÍAS', 'MATIAS ROMERO', 'MATÍAS ROMERO'], true)) {
+            $modalidadNorm = 'Matías';
+        } elseif (in_array($modalidad, ['Escolarizado', 'Sayula', 'Matías', 'Matias', 'Sabatino'], true)) {
+            $modalidadNorm = ($modalidad === 'Matias') ? 'Matías' : $modalidad;
+        } else {
+            $filaErrores[] = "Modalidad '{$modalidad}' no válida (debe ser Escolarizado, Sayula o Matías)";
+        }
+        $modalidad = $modalidadNorm;
+
+        // Comprobar coincidencia entre sede del grupo y modalidad
+        if ($tipoGrupoValidacion === 'Institucional' && $claveGpo !== '' && isset($gruposAcademicosMap[$claveGpo])) {
+            $mapSedeLetra = ['Escolarizado' => 'A', 'Sayula' => 'C', 'Matías' => 'E'];
+            $letraModalidad = $mapSedeLetra[$modalidad] ?? '';
+            $sedeGrupo = $gruposAcademicosMap[$claveGpo]['sede'];
+            if ($letraModalidad !== '' && $sedeGrupo !== $letraModalidad) {
+                $filaErrores[] = "La sede del grupo ({$sedeGrupo}) no coincide con la modalidad de la fila ({$modalidad})";
+            }
         }
 
         if (!empty($filaErrores)) {
@@ -550,6 +680,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['accion_import
             'nombre_carrera'       => $carreraNombresMap[$idCarreraResuelta] ?? 'Carrera #' . $idCarreraResuelta,
             'semestre_actual'      => $semestre,
             'grupo_academico'      => $gpo,
+            'id_grupo_academico'   => $idGrupoAcademicoResuelto,
+            'tipo_grupo'           => $tipoGrupoValidacion,
             'sede_modalidad'       => $modalidad,
         ];
     }
@@ -563,12 +695,21 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['accion_import
         'errores_count'      => count($erroresFilas),
         'errores'            => $erroresFilas,
     ];
+    $_SESSION['alumnos_importacion_confirmacion'] = $_SESSION['alumnos_importacion_previa'];
+    $_SESSION['alumnos_importacion_previa_pendiente'] = true;
 
     redirigirPRG('ImportarAlumnos.php');
 }
 
-// Recuperar vista previa si existe en sesión
-$vistaPrevia = $_SESSION['alumnos_importacion_previa'] ?? null;
+// Mostrar únicamente la vista previa generada por la carga más reciente.
+$vistaPrevia = !empty($_SESSION['alumnos_importacion_previa_pendiente'])
+    ? ($_SESSION['alumnos_importacion_previa'] ?? null)
+    : null;
+unset($_SESSION['alumnos_importacion_previa']);
+unset($_SESSION['alumnos_importacion_previa_pendiente']);
+if ($vistaPrevia === null) {
+    unset($_SESSION['alumnos_importacion_confirmacion']);
+}
 
 // Recuperar resultado posterior si existe en sesión
 $resultadoImportacion = $_SESSION['alumnos_resultado_importacion'] ?? null;
@@ -598,7 +739,8 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCoordinador
   </script>
 
   <!-- Estilos Globales, de Módulo y Específicos de Importación -->
-  <link rel="stylesheet" href="../../assets/css/coordinador/global/panel_coordinador.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/global/panel_coordinador.css') ?>">
+  <link rel="stylesheet" href="../../assets/css/coordinador/panel_coordinador.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/panel_coordinador.css') ?>">
+  <link rel="stylesheet" href="../../assets/css/compartido/menu.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/menu.css') ?>">
   <link rel="stylesheet" href="../../assets/css/compartido/validaciones.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/validaciones.css') ?>">
   <link rel="stylesheet" href="../../assets/css/coordinador/alumnos.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/alumnos.css') ?>">
   <link rel="stylesheet" href="../../assets/css/coordinador/importar_alumnos.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/importar_alumnos.css') ?>">
@@ -611,7 +753,7 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCoordinador
     <!-- Menú lateral compartido -->
     <?php
     $seccionActiva = 'alumnos';
-    require_once __DIR__ . '/../menu.php';
+    require_once __DIR__ . '/../../menu.php';
     ?>
 
     <!-- Contenido Principal -->
@@ -645,7 +787,7 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCoordinador
         </div>
       </header>
 
-      <div class="ia-importar-container">
+      <div class="ia-importar-container<?= $vistaPrevia !== null ? ' ia-importar-container--preview' : '' ?>">
         <!-- Breadcrumb -->
         <nav class="ia-breadcrumb" aria-label="Ruta de navegación">
           <ol class="breadcrumb-list">
@@ -683,7 +825,7 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCoordinador
           </div>
         </div>
 
-        <?php renderizarContenedorNotificaciones(); ?>
+        <?= renderizarContenedorNotificaciones() ?>
 
         <!-- ==============================================================
              VISTA PREVIA DE IMPORTACIÓN (ETAPA 1 RESULTADO)
@@ -696,9 +838,12 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCoordinador
           $totalErrores = (int) ($vistaPrevia['errores_count'] ?? 0);
           $nombreArch = (string) ($vistaPrevia['archivo'] ?? 'archivo');
           ?>
-          <section class="ia-card" style="margin-bottom: 2rem; border-color: #fbcfe8;">
+          <section class="ia-card" id="vistaPreviaImportacionAlumnos" style="margin-bottom: 2rem; border-color: #fbcfe8;">
             <header class="ia-card-header" style="border-bottom: 1px solid #fbcfe8; padding-bottom: 1rem;">
-              <span class="ia-card-badge" style="background: #fdf2f8; color: #be185d;">Etapa de Vista Previa</span>
+              <div class="ia-preview-header-top">
+                <span class="ia-card-badge" style="background: #fdf2f8; color: #be185d;">Etapa de Vista Previa</span>
+                <button type="button" class="ia-alert-close-btn" data-dismiss-alert aria-label="Cerrar mensaje" title="Cerrar mensaje">&times;</button>
+              </div>
               <h3>Vista Previa de Importación: <?= htmlspecialchars($nombreArch, ENT_QUOTES, 'UTF-8') ?></h3>
               <p>Revise el balance de registros antes de guardar en la base de datos. Ningún dato ha sido insertado aún.</p>
             </header>
@@ -706,7 +851,7 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCoordinador
             <div class="ia-stats-grid" style="margin: 1.5rem 0;">
               <div class="ia-stat-card success">
                 <span class="ia-stat-num"><?= $totalValidas ?></span>
-                <span class="ia-stat-lbl">Válidos para Importar</span>
+                <span class="ia-stat-lbl">Pendientes de confirmar</span>
               </div>
               <div class="ia-stat-card warning">
                 <span class="ia-stat-num"><?= $totalOmitidas ?></span>
@@ -718,11 +863,26 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCoordinador
               </div>
             </div>
 
+            <div class="ia-actions" style="margin-top: 1.5rem; justify-content: flex-end; gap: 1rem;">
+              <form action="ImportarAlumnos.php" method="POST" style="display: inline-flex; gap: 1rem;">
+                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($tokenCsrf, ENT_QUOTES, 'UTF-8') ?>">
+                <button type="submit" name="accion_cancelar_previa" class="ia-btn-secundario">
+                  Descartar y subir otro archivo
+                </button>
+                <?php if ($totalValidas > 0): ?>
+                  <input type="hidden" name="token_confirmacion" value="<?= htmlspecialchars((string) ($vistaPrevia['token_confirmacion'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
+                  <button type="submit" name="accion_confirmar_importacion" class="ia-btn-submit">
+                    Confirmar y guardar <?= $totalValidas ?> alumnos
+                  </button>
+                <?php endif; ?>
+              </form>
+            </div>
+
             <?php if ($totalValidas > 0): ?>
               <div style="margin: 1rem 0;">
-                <h4 style="margin: 0 0 0.5rem; color: #0f172a; font-size: 0.95rem;">Registros listos para registrarse (Primeros <?= min(20, $totalValidas) ?> de <?= $totalValidas ?>):</h4>
-                <div class="ia-table-wrap" style="max-height: 320px; overflow-y: auto;">
-                  <table class="ia-table">
+                <h4 class="ia-preview-table-title">Registros listos para registrarse (Primeros <?= min(20, $totalValidas) ?> de <?= $totalValidas ?>):</h4>
+                <div class="ia-table-wrap ia-preview-table-wrap">
+                  <table class="ia-table ia-preview-table">
                     <thead>
                       <tr>
                         <th>#</th>
@@ -746,7 +906,14 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCoordinador
                           <td><?= htmlspecialchars($fVal['telefono'], ENT_QUOTES, 'UTF-8') ?></td>
                           <td><?= htmlspecialchars($fVal['nombre_carrera'], ENT_QUOTES, 'UTF-8') ?></td>
                           <td><?= (int) $fVal['semestre_actual'] ?>°</td>
-                          <td><?= htmlspecialchars($fVal['grupo_academico'], ENT_QUOTES, 'UTF-8') ?></td>
+                          <td>
+                            <?= htmlspecialchars($fVal['grupo_academico'], ENT_QUOTES, 'UTF-8') ?>
+                            <?php if (($fVal['tipo_grupo'] ?? '') === 'Institucional'): ?>
+                              <span style="display: inline-block; font-size: 0.68rem; background: rgba(16, 185, 129, 0.2); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.4); padding: 1px 6px; border-radius: 4px; margin-left: 4px; font-weight: 600;">Oficial</span>
+                            <?php else: ?>
+                              <span style="display: inline-block; font-size: 0.68rem; background: rgba(245, 158, 11, 0.2); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.4); padding: 1px 6px; border-radius: 4px; margin-left: 4px; font-weight: 600;">Libre</span>
+                            <?php endif; ?>
+                          </td>
                           <td><?= htmlspecialchars($fVal['sede_modalidad'], ENT_QUOTES, 'UTF-8') ?></td>
                         </tr>
                       <?php endforeach; ?>
@@ -769,20 +936,6 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCoordinador
               </details>
             <?php endif; ?>
 
-            <div class="ia-actions" style="margin-top: 1.5rem; justify-content: flex-end; gap: 1rem;">
-              <form action="ImportarAlumnos.php" method="POST" style="display: inline-flex; gap: 1rem;">
-                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($tokenCsrf, ENT_QUOTES, 'UTF-8') ?>">
-                <button type="submit" name="accion_cancelar_previa" class="ia-btn-secundario">
-                  Descartar y subir otro archivo
-                </button>
-                <?php if ($totalValidas > 0): ?>
-                  <input type="hidden" name="token_confirmacion" value="<?= htmlspecialchars((string) ($vistaPrevia['token_confirmacion'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
-                  <button type="submit" name="accion_confirmar_importacion" class="ia-btn-submit">
-                    Confirmar e Importar <?= $totalValidas ?> Alumnos
-                  </button>
-                <?php endif; ?>
-              </form>
-            </div>
           </section>
         <?php endif; ?>
 
@@ -809,7 +962,7 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCoordinador
                 </svg>
               <?php endif; ?>
               <h3>Resumen de procesamiento: <?= htmlspecialchars((string) $resultadoImportacion['archivo'], ENT_QUOTES, 'UTF-8') ?></h3>
-              <button type="button" class="ia-alert-close-btn" data-dismiss-alert aria-label="Cerrar resultado de importación" title="Cerrar mensaje">&times;</button>
+              <button type="button" class="ia-alert-close-btn" data-dismiss-alert aria-label="Cerrar mensaje" title="Cerrar mensaje">&times;</button>
             </div>
             <?php if ($exitosos > 0): ?>
               <p>El archivo fue procesado con éxito. A continuación se detalla el balance de los registros evaluados:</p>
@@ -848,6 +1001,7 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCoordinador
         <?php endif; ?>
 
         <!-- Tarjeta de Carga de Archivo -->
+        <?php if ($vistaPrevia === null): ?>
         <section class="ia-card">
           <header class="ia-card-header">
             <span class="ia-card-badge">Modalidad por archivo</span>
@@ -912,7 +1066,7 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCoordinador
             <p class="ia-error-msg" id="archivoAlumnosError" role="alert"></p>
 
             <!-- Guía de Columnas y Descarga de Plantillas -->
-            <div class="ia-guide">
+            <div class="ia-guide" id="guiaColumnasAlumnos">
               <div class="ia-guide-header">
                 <h4>Estructura requerida de columnas en el archivo</h4>
                 <div class="ia-template-btns">
@@ -1013,13 +1167,14 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCoordinador
             </div>
           </form>
         </section>
+        <?php endif; ?>
       </div>
     </main>
   </div>
 
   <!-- Scripts -->
   <script src="../../assets/js/compartido/validaciones.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/compartido/validaciones.js') ?>"></script>
-  <script src="../../assets/js/coordinador/global/panel_coordinador.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/global/panel_coordinador.js') ?>"></script>
+  <script src="../../assets/js/coordinador/panel_coordinador.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/panel_coordinador.js') ?>"></script>
   <script src="../../assets/js/coordinador/importar_alumnos.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/importar_alumnos.js') ?>"></script>
 </body>
 

@@ -1,6 +1,6 @@
 <?php
 /**
- * ASISTENCIA QR - Módulo de Carreras
+ * ASISTENCIA QR - Módulo de Carreras y Grupos Académicos
  * Archivo: Editar.php
  * Responsabilidad: Controlador de procesamiento POST para actualización de carreras y vista modal accesible de edición.
  */
@@ -63,7 +63,7 @@ if (!isset($csrfToken)) {
                     <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
                     <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
                 </svg>
-                <span>Editar Nombre de Carrera</span>
+                <span>Editar Carrera y Terminación</span>
             </h3>
             <button type="button" class="modal-close-btn" data-close-modal aria-label="Cerrar ventana">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -93,6 +93,22 @@ if (!isset($csrfToken)) {
                         <span id="charCountEditarCarrera">0 / 120</span>
                     </div>
                 </div>
+
+                <div class="form-group" style="margin-top: 1rem;">
+                    <label for="editarCodigoTerminacion">
+                        Terminación Institucional <span style="font-weight: normal; color: var(--text-muted); font-size: 0.82rem;">(Opcional, 2 dígitos)</span>
+                    </label>
+                    <input type="text" name="codigo_terminacion" id="editarCodigoTerminacion" class="modal-input"
+                        maxlength="2" pattern="\d{2}" placeholder="Ej. 02" autocomplete="off"
+                        style="max-width: 140px; letter-spacing: 2px; font-family: monospace; font-size: 1rem; font-weight: 700;">
+                    <div class="input-hint" id="hintEditarTerminacion">
+                        <span>Dos dígitos oficiales para códigos de grupos. Dejar vacío si aún no está confirmada.</span>
+                    </div>
+                    <!-- Advertencia de protección cuando la carrera ya tiene grupos registrados -->
+                    <div id="alertaTerminacionBloqueada" style="display: none; margin-top: 0.5rem; padding: 0.65rem 0.85rem; border-radius: 8px; background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.35); font-size: 0.82rem; color: #f59e0b; line-height: 1.4;">
+                        ⚠️ <strong>Terminación protegida:</strong> Esta carrera ya tiene grupos académicos vinculados. No es posible cambiar la terminación directamente para evitar invalidar los códigos institucionales ya generados.
+                    </div>
+                </div>
             </div>
 
             <div class="modal-footer">
@@ -102,4 +118,3 @@ if (!isset($csrfToken)) {
         </form>
     </div>
 </div>
-

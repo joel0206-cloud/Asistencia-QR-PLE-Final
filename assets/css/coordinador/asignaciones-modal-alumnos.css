@@ -341,14 +341,33 @@ html[data-theme="oscuro"] .alumno-item-actions .btn-baja-alumno:hover {
 }
 
 .modal-subtab-btn:hover {
-  color: #be185d;
-  background: rgba(190, 24, 93, 0.04);
+  color: #db2777;
+  background: rgba(219, 39, 119, 0.06);
 }
 
 .modal-subtab-btn.active {
-  color: #be185d;
-  border-bottom-color: #be185d;
-  background: rgba(190, 24, 93, 0.06);
+  color: #db2777;
+  border-bottom-color: #db2777;
+  background: rgba(219, 39, 119, 0.08);
+}
+
+html[data-theme="oscuro"] .modal-subtabs-nav {
+  border-bottom-color: rgba(255, 255, 255, 0.1);
+}
+
+html[data-theme="oscuro"] .modal-subtab-btn {
+  color: #94a3b8;
+}
+
+html[data-theme="oscuro"] .modal-subtab-btn:hover {
+  color: #f472b6;
+  background: rgba(244, 114, 182, 0.08);
+}
+
+html[data-theme="oscuro"] .modal-subtab-btn.active {
+  color: #f472b6;
+  border-bottom-color: #f472b6;
+  background: rgba(244, 114, 182, 0.12);
 }
 
 .modal-subtab-panel {
@@ -422,6 +441,20 @@ html[data-theme="oscuro"] .alumno-item-actions .btn-baja-alumno:hover {
   font-weight: 700;
 }
 
+html[data-theme="oscuro"] .counter-badge {
+  background: #1e293b;
+  color: #94a3b8;
+  border: 1px solid #334155;
+}
+
+html[data-theme="oscuro"] .counter-badge.has-selected {
+  background: rgba(244, 114, 182, 0.16) !important;
+  color: #fbcfe8 !important;
+  border: 1px solid rgba(244, 114, 182, 0.4) !important;
+  font-weight: 700;
+  text-shadow: 0 0 1px rgba(251, 207, 232, 0.5);
+}
+
 .btn-inscribir-action {
   display: inline-flex;
   align-items: center;
@@ -438,6 +471,30 @@ html[data-theme="oscuro"] .alumno-item-actions .btn-baja-alumno:hover {
   opacity: 0.55;
   cursor: not-allowed;
   filter: grayscale(0.5);
+}
+
+html[data-theme="oscuro"] .btn-inscribir-action {
+  background: #db2777 !important;
+  color: #ffffff !important;
+  border: 1px solid #be185d !important;
+  box-shadow: 0 2px 8px rgba(219, 39, 119, 0.4);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+html[data-theme="oscuro"] .btn-inscribir-action:hover:not(:disabled) {
+  background: #e11d48 !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(225, 29, 72, 0.5);
+}
+
+html[data-theme="oscuro"] .btn-inscribir-action:disabled {
+  background: #334155 !important;
+  color: #64748b !important;
+  border-color: #475569 !important;
+  box-shadow: none !important;
+  opacity: 0.65;
+  filter: none;
 }
 
 /* Tabla de alumnos disponibles */

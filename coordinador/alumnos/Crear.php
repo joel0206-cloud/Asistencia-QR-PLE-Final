@@ -120,7 +120,8 @@ $carrerasActivas = isset($pdo) ? obtenerCarreras($pdo, true) : array_values(arra
               <select id="crear_id_carrera" name="id_carrera" data-validar="select" data-etiqueta="una carrera" required>
                 <option value="">-- Seleccione una carrera --</option>
                 <?php foreach ($carrerasActivas as $c): ?>
-                  <option value="<?= (int) $c['id_carrera'] ?>">
+                  <option value="<?= (int) $c['id_carrera'] ?>"
+                    data-terminacion="<?= htmlspecialchars((string) ($c['codigo_terminacion'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
                     <?= htmlspecialchars($c['nombre_carrera'], ENT_QUOTES, 'UTF-8') ?>
                   </option>
                 <?php endforeach; ?>
@@ -129,14 +130,12 @@ $carrerasActivas = isset($pdo) ? obtenerCarreras($pdo, true) : array_values(arra
 
             <div class="form-grupo col-4">
               <label for="crear_semestre_actual">Semestre <span class="campo-obligatorio">*</span></label>
-              <input type="number" id="crear_semestre_actual" name="semestre_actual" min="1" max="9" step="1" value="1"
-                data-validar="semestre" required>
-            </div>
-
-            <div class="form-grupo col-4">
-              <label for="crear_grupo_academico">Grupo <span class="campo-obligatorio">*</span></label>
-              <input type="text" id="crear_grupo_academico" name="grupo_academico" maxlength="30"
-                data-validar="grupo" placeholder="Ej. 902 - E" required>
+              <select id="crear_semestre_actual" name="semestre_actual" data-validar="select" data-etiqueta="el semestre" required>
+                <option value="">-- Semestre --</option>
+                <?php for ($s = 1; $s <= 9; $s++): ?>
+                  <option value="<?= $s ?>" <?= $s === 1 ? 'selected' : '' ?>><?= $s ?>° Semestre</option>
+                <?php endfor; ?>
+              </select>
             </div>
 
             <div class="form-grupo col-4">
@@ -144,8 +143,18 @@ $carrerasActivas = isset($pdo) ? obtenerCarreras($pdo, true) : array_values(arra
               <select id="crear_sede_modalidad" name="sede_modalidad" data-validar="select" data-etiqueta="la modalidad" required>
                 <option value="">-- Seleccione modalidad --</option>
                 <option value="Escolarizado" selected>Escolarizado</option>
-                <option value="Sabatino">Sabatino</option>
+                <option value="Matías">Matías</option>
+                <option value="Sayula">Sayula</option>
               </select>
+            </div>
+
+            <div class="form-grupo col-4" id="contenedor_crear_grupo">
+              <label for="crear_grupo_academico">Grupo Académico <span class="campo-obligatorio">*</span></label>
+              <input type="text" id="crear_grupo_academico" name="grupo_academico" maxlength="30"
+                placeholder="Ej. 102 - A"
+                data-validar="grupo_academico" data-etiqueta="el grupo académico"
+                autocomplete="off" required>
+              <input type="hidden" id="crear_id_grupo_academico" name="id_grupo_academico" value="">
             </div>
           </div>
         </div>

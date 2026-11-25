@@ -10,6 +10,49 @@
 
 html[data-theme="oscuro"] {
   color-scheme: dark;
+  --text-primary: var(--text-main, #f8fafc);
+  --text-secondary: var(--text-muted, #b4c0d3);
+}
+
+html[data-theme="oscuro"] .module-header-action h2,
+html[data-theme="oscuro"] .historial-detalle-titulo {
+  color: var(--text-main, #f8fafc) !important;
+}
+
+html[data-theme="oscuro"] .module-header-action p,
+html[data-theme="oscuro"] .historial-detalle-subtitulo {
+  color: var(--text-muted, #b4c0d3) !important;
+}
+
+html[data-theme="oscuro"] .historial-tab-btn:not(.active) {
+  color: var(--text-muted, #b4c0d3) !important;
+}
+
+html[data-theme="oscuro"] .historial-tab-btn:hover:not(.active) {
+  background-color: var(--bg-hover, rgba(255, 255, 255, 0.08)) !important;
+  color: var(--text-main, #f8fafc) !important;
+}
+
+/* Breadcrumbs en Modo Oscuro */
+html[data-theme="oscuro"] .breadcrumb-nav {
+  color: var(--text-muted, #b4c0d3) !important;
+}
+
+html[data-theme="oscuro"] .breadcrumb-link {
+  color: #f472b6 !important;
+}
+
+html[data-theme="oscuro"] .breadcrumb-link:hover {
+  color: #fb7185 !important;
+}
+
+html[data-theme="oscuro"] .breadcrumb-separator {
+  color: var(--border-subtle, #334155) !important;
+}
+
+html[data-theme="oscuro"] .breadcrumb-item.active,
+html[data-theme="oscuro"] .breadcrumb-current {
+  color: var(--text-muted, #b4c0d3) !important;
 }
 
 /* --------------------------------------------------------------------------
@@ -560,6 +603,19 @@ html[data-theme="oscuro"] .btn-action-sm.alumnos:hover {
   color: #fbcfe8 !important;
 }
 
+html[data-theme="oscuro"] .btn-table-action.view {
+  background: rgba(236, 72, 153, 0.16) !important;
+  color: #f472b6 !important;
+  border-color: rgba(236, 72, 153, 0.35) !important;
+}
+
+html[data-theme="oscuro"] .btn-table-action.view:hover {
+  background: rgba(236, 72, 153, 0.28) !important;
+  color: #fbcfe8 !important;
+  border-color: #f472b6 !important;
+  transform: translateY(-1px);
+}
+
 html[data-theme="oscuro"] .btn-table-action.toggle-activate,
 html[data-theme="oscuro"] .btn-accion-tabla.activar,
 html[data-theme="oscuro"] .btn-action-sm.activar {
@@ -829,6 +885,9 @@ html[data-theme="oscuro"] .alumnos-group-summary {
   border-radius: 18px;
   width: 100%;
   max-width: 520px;
+  max-height: calc(100dvh - 2rem);
+  display: flex;
+  flex-direction: column;
   box-shadow: 0 22px 45px -10px rgba(0, 0, 0, 0.32);
   overflow: hidden;
   transform: scale(0.96) translateY(8px);
@@ -840,6 +899,7 @@ html[data-theme="oscuro"] .alumnos-group-summary {
 }
 
 .ajustes-modal-header {
+  flex: 0 0 auto;
   padding: 1.25rem 1.5rem;
   border-bottom: 1px solid var(--border-color, #e2e8f0);
   display: flex;
@@ -907,7 +967,9 @@ html[data-theme="oscuro"] .alumnos-group-summary {
 }
 
 .ajustes-modal-body {
+  min-height: 0;
   padding: 1.5rem;
+  overflow-y: auto;
 }
 
 .ajustes-section-label {
@@ -1041,6 +1103,7 @@ html[data-theme="oscuro"] .alumnos-group-summary {
 }
 
 .ajustes-modal-footer {
+  flex: 0 0 auto;
   padding: 1rem 1.5rem;
   background: var(--bg-body);
   border-top: 1px solid var(--border-color);
@@ -1050,6 +1113,32 @@ html[data-theme="oscuro"] .alumnos-group-summary {
   gap: 0.75rem;
   flex-wrap: wrap;
 }
+
+.ajustes-seguridad-card {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-height: 72px;
+  margin-top: 1rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  background: var(--bg-body);
+  color: var(--text-main);
+  text-decoration: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.ajustes-seguridad-card:hover {
+  border-color: var(--primary);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1);
+  transform: translateY(-2px);
+}
+
+.ajustes-seguridad-card:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.ajustes-seguridad-icon { display: grid; place-items: center; width: 42px; height: 42px; flex: 0 0 42px; border: 1px solid var(--primary-border); border-radius: 11px; background: var(--primary-light); color: var(--primary); }
+.ajustes-seguridad-title { flex: 1; font-size: 0.92rem; font-weight: 700; }
+.ajustes-seguridad-arrow { flex: 0 0 auto; color: var(--primary); }
 
 .btn-cerrar-ajustes {
   display: inline-flex;
@@ -1138,37 +1227,128 @@ html[data-theme="oscuro"] .paginacion-alumnos .pag-indicador strong {
 
 
 /* ==========================================================================
-   Paginación Condicional Centralizada Modo Oscuro
+   Paginación Condicional Centralizada Modo Oscuro (Cápsula Institucional)
    ========================================================================== */
 html[data-theme="oscuro"] .paginacion-tabla {
-  background: var(--bg-card, #131926) !important;
-  border-top-color: var(--border-color, #1e293b) !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="oscuro"] .paginacion-capsula {
+  background: var(--bg-card, #181f2e) !important;
+  border: 1px solid var(--border-color, #2a344b) !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45) !important;
+}
+
+html[data-theme="oscuro"] .table-footer .paginacion-capsula {
+  background: var(--bg-card, #181f2e) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
 }
 
 html[data-theme="oscuro"] .paginacion-tabla .pag-btn {
-  background-color: #1e293b !important;
-  border-color: rgba(255, 255, 255, 0.4) !important;
-  color: #f8fafc !important;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4) !important;
+  color: #e2e8f0 !important;
+  background: transparent !important;
+  border-color: transparent !important;
 }
 
 html[data-theme="oscuro"] .paginacion-tabla a.pag-btn:hover {
-  background-color: var(--primary, #db2777) !important;
-  border-color: var(--primary, #db2777) !important;
+  background: transparent !important;
+  border-color: transparent !important;
+  color: #f472b6 !important;
+  font-weight: 700;
+  box-shadow: none !important;
+  transform: translateY(-1px);
+}
+
+html[data-theme="oscuro"] .paginacion-tabla .pag-btn.activo {
+  background: var(--primary, #ec4899) !important;
+  border-color: var(--primary, #ec4899) !important;
   color: #ffffff !important;
-  box-shadow: 0 4px 12px rgba(219, 39, 119, 0.45) !important;
+  box-shadow: 0 2px 10px rgba(236, 72, 153, 0.45) !important;
 }
 
 html[data-theme="oscuro"] .paginacion-tabla .pag-btn.disabled {
-  background-color: transparent !important;
-  border-color: rgba(148, 163, 184, 0.2) !important;
-  color: rgba(148, 163, 184, 0.4) !important;
+  color: #64748b !important;
+  opacity: 0.55 !important;
+  background: transparent !important;
+  border-color: transparent !important;
 }
 
-html[data-theme="oscuro"] .paginacion-tabla .pag-indicador {
-  color: #94a3b8 !important;
+html[data-theme="oscuro"] .paginacion-tabla .pag-elipsis {
+  color: #64748b !important;
 }
 
-html[data-theme="oscuro"] .paginacion-tabla .pag-indicador strong {
-  color: #fdf2f8 !important;
+/* Soporte de Modo Oscuro para el Hero Institucional del Panel del Coordinador */
+html[data-theme="oscuro"] .welcome-card {
+  background: #151a24 !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
 }
+
+html[data-theme="oscuro"] .welcome-card .welcome-bg-image {
+  width: 70% !important;
+  background-position: right 30% top 32% !important;
+  opacity: 1 !important;
+  filter: saturate(1.15) brightness(0.96) !important;
+}
+
+html[data-theme="oscuro"] .welcome-card .welcome-overlay {
+  background: linear-gradient(
+    90deg,
+    #151a24 0%,
+    #151a24 30%,
+    rgba(21, 26, 36, 0.94) 42%,
+    rgba(28, 20, 34, 0.55) 62%,
+    rgba(80, 25, 60, 0.15) 80%,
+    rgba(0, 0, 0, 0.05) 100%
+  ) !important;
+}
+
+html[data-theme="oscuro"] .welcome-card .welcome-content h2 {
+  color: #f8fafc !important;
+}
+
+html[data-theme="oscuro"] .welcome-card .welcome-content p {
+  color: #cbd5e1 !important;
+}
+
+/* Soporte de Modo Oscuro para el Hero Institucional del Panel del Docente */
+html[data-theme="oscuro"] .teacher-hero-unified-card {
+  background: #14211c !important;
+  border-color: rgba(36, 59, 49, 0.8) !important;
+}
+
+html[data-theme="oscuro"] .teacher-hero-unified-card .teacher-hero-bg-image {
+  width: 70% !important;
+  background-position: right 30% top 32% !important;
+  opacity: 1 !important;
+  filter: saturate(1.15) brightness(0.96) !important;
+}
+
+html[data-theme="oscuro"] .teacher-hero-unified-card .teacher-hero-overlay {
+  background: linear-gradient(
+    90deg,
+    #14211c 0%,
+    #14211c 30%,
+    rgba(20, 33, 28, 0.94) 42%,
+    rgba(20, 42, 33, 0.55) 62%,
+    rgba(16, 185, 129, 0.12) 80%,
+    rgba(0, 0, 0, 0.05) 100%
+  ) !important;
+}
+
+html[data-theme="oscuro"] .teacher-hero-unified-card .brand-headings h2 {
+  color: #ffffff !important;
+  font-weight: 800 !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65) !important;
+}
+
+html[data-theme="oscuro"] .teacher-hero-unified-card .brand-tagline {
+  color: #ffffff !important;
+  font-style: normal !important;
+  font-weight: 700 !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65) !important;
+}
+
+

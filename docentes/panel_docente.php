@@ -30,13 +30,16 @@ require __DIR__ . '/Cabecera.php';
 <!-- 1. Banner Institucional con Bienvenida Integrada (Desktop/Laptop/Tablet) -->
 <section class="teacher-welcome-container" aria-label="Bienvenida al portal docente">
   <div class="teacher-hero-unified-card">
-    <!-- Lado Izquierdo: Logotipo y Nombre Institucional -->
+    <div class="teacher-hero-bg-image" style="background-image: url('../assets/img/logo/edificio.webp?v=<?= htmlspecialchars(obtenerVersionRecurso(__DIR__ . '/../assets/img/logo/edificio.webp'), ENT_QUOTES, 'UTF-8') ?>');" aria-hidden="true"></div>
+    <div class="teacher-hero-overlay" aria-hidden="true"></div>
+    <!-- Lado Izquierdo: Logotipo y Saludo de Bienvenida -->
     <div class="teacher-hero-brand">
       <div class="brand-crest" aria-hidden="true">
         <img src="../assets/img/logo/logo_tec.webp?v=<?= htmlspecialchars(obtenerVersionRecurso(__DIR__ . '/../assets/img/logo/logo_tec.webp'), ENT_QUOTES, 'UTF-8') ?>" alt="Logo del Instituto Tecnológico Superior de Jesús Carranza" class="brand-crest-img" width="56" height="56">
       </div>
       <div class="brand-headings">
-        <h2>INSTITUTO TECNOLÓGICO SUPERIOR DE JESÚS CARRANZA</h2>
+        <h2>Bienvenido al Panel del Docente</h2>
+        <p class="brand-tagline">Aquí puedes consultar tus grupos, registrar asistencias y revisar tu historial.</p>
       </div>
     </div>
 
@@ -91,7 +94,7 @@ require __DIR__ . '/Cabecera.php';
     </a>
 
     <!-- Tarjeta: Pasar Asistencia -->
-    <a href="grupos/Index.php" class="quick-card card-asistencia">
+    <a href="grupos/Index.php?tab=asistencia" class="quick-card card-asistencia">
       <div class="quick-card-icon blue">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <line x1="8" y1="6" x2="21" y2="6"></line>
@@ -111,7 +114,7 @@ require __DIR__ . '/Cabecera.php';
     </a>
 
     <!-- Tarjeta: Historial -->
-    <a href="grupos/Index.php" class="quick-card card-historial">
+    <a href="historial/Index.php" class="quick-card card-historial">
       <div class="quick-card-icon purple">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
@@ -129,7 +132,7 @@ require __DIR__ . '/Cabecera.php';
     </a>
 
     <!-- Tarjeta: Reportes -->
-    <a href="grupos/Index.php" class="quick-card card-reportes">
+    <a href="historial/Index.php?tab=reportes" class="quick-card card-reportes">
       <div class="quick-card-icon amber">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <line x1="18" y1="20" x2="18" y2="10"></line>
@@ -139,23 +142,6 @@ require __DIR__ . '/Cabecera.php';
       </div>
       <div class="quick-card-info">
         <h4>REPORTES</h4>
-      </div>
-      <div class="quick-card-arrow" aria-hidden="true">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
-      </div>
-    </a>
-
-    <!-- 5. Tarjeta: Plataforma PLE (Inglés) -->
-    <a href="../ple_frontend/docente/index.php" class="quick-card card-ple">
-      <div class="quick-card-icon blue">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="10"></circle>
-          <line x1="2" y1="12" x2="22" y2="12"></line>
-          <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
-        </svg>
-      </div>
-      <div class="quick-card-info">
-        <h4>Plataforma PLE (Inglés)</h4>
       </div>
       <div class="quick-card-arrow" aria-hidden="true">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
@@ -254,23 +240,14 @@ require __DIR__ . '/Cabecera.php';
               <strong><?= number_format((int) $g['total_alumnos']) ?> alumnos inscritos</strong>
             </p>
           </div>
-          <div class="class-item-actions" style="display: flex; gap: 0.65rem; flex-wrap: wrap;">
-            <a href="grupos/DetalleGrupo.php?id=<?= (int) $g['id_asignacion_docente'] ?>" class="btn-class-action" title="Pasar asistencia del grupo <?= htmlspecialchars((string) $g['nombre_grupo'], ENT_QUOTES, 'UTF-8') ?>">
+          <div class="class-item-actions">
+            <a href="clases/Index.php?id_asignacion=<?= (int) $g['id_asignacion_docente'] ?>" class="btn-class-action" title="Crear clase para pasar asistencia del grupo <?= htmlspecialchars((string) $g['nombre_grupo'], ENT_QUOTES, 'UTF-8') ?>">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
                 <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
                 <polyline points="9 14 11 16 15 12"></polyline>
               </svg>
               <span>Pasar asistencia</span>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
-            </a>
-
-            <a href="../ple_frontend/docente/aula.php?id=<?= (int) $g['id_grupo'] ?>" class="btn-class-action" title="Ir al Aula Virtual del grupo <?= htmlspecialchars((string) $g['nombre_grupo'], ENT_QUOTES, 'UTF-8') ?>">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
-                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
-              </svg>
-              <span>Ir al Aula Virtual</span>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
             </a>
           </div>
@@ -281,3 +258,4 @@ require __DIR__ . '/Cabecera.php';
 </section>
 
 <?php require __DIR__ . '/Pie.php'; ?>
+

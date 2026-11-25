@@ -1,0 +1,1957 @@
+/* ===========================================================================
+   Portal Docente - Identidad Institucional Verde y Blanca
+   ASISTENCIA QR - Sistema de Diseño Responsivo Unificado con el Coordinador
+   ========================================================================== */
+
+:root {
+  /* Tonos institucionales verdes */
+  --sidebar-bg: #073B25;
+  --sidebar-bg-end: #05291A;
+  --sidebar-hover: #0C4D32;
+  --sidebar-active: #149447;
+  --sidebar-text: #D9F5E4;
+  --sidebar-text-bright: #FFFFFF;
+  --sidebar-border: rgba(187, 247, 208, 0.16);
+
+  --primary: #087A3D;             /* Verde institucional */
+  --primary-hover: #066331;       /* Verde institucional oscuro al hover */
+  --primary-light: #E9F7EE;       /* Verde claro institucional */
+  --primary-border: #BCE8CB;      /* Borde verde institucional suave */
+  --primary-active: #149447;      /* Verde activo */
+  --primary-accent: #20B95A;      /* Verde acento */
+  --welcome-green: #075B35;       /* Verde de bienvenida */
+  --primary-gradient: linear-gradient(135deg, #073B25 0%, #087A3D 50%, #149447 100%);
+
+  /* Fondos y Estructura */
+  --bg-body: #F5F8F6;             /* Fondo general */
+  --bg-card: #FFFFFF;             /* Superficies blancas */
+  --border-color: #DDE7E0;        /* Bordes suaves */
+  --border-subtle: #C9D9CF;       /* Bordes acentuados */
+
+  /* Textos */
+  --text-main: #17251D;           /* Texto principal de alta legibilidad */
+  --text-muted: #66756B;          /* Texto secundario */
+
+  /* Estados semánticos */
+  --status-active-bg: #E9F7EE;
+  --status-active-color: #087A3D;
+  --status-active-border: #BCE8CB;
+
+  --status-pending-bg: #FFF5DD;
+  --status-pending-color: #B45309;
+  --status-pending-border: #FDE68A;
+
+  --status-danger-bg: #FDECEC;
+  --status-danger-color: #DC2626;
+  --status-danger-border: #FECACA;
+
+  /* Sombras verdes institucionales */
+  --shadow-sm: 0 1px 3px 0 rgba(7, 59, 37, 0.05);
+  --shadow-md: 0 4px 10px -1px rgba(7, 59, 37, 0.08), 0 2px 4px -2px rgba(7, 59, 37, 0.04);
+  --shadow-lg: 0 12px 22px -3px rgba(7, 59, 37, 0.12), 0 4px 6px -4px rgba(7, 59, 37, 0.06);
+
+  --font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --sidebar-width: 270px;
+  --sidebar-collapsed-width: 76px;
+  --header-height: 70px;
+  --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ==========================================================================
+   Variables de Identidad del Docente en Tema Oscuro (Acento Verde)
+   ========================================================================== */
+html[data-theme="oscuro"] {
+  --primary: #10b981;
+  --primary-hover: #059669;
+  --primary-light: rgba(16, 185, 129, 0.16);
+  --primary-border: rgba(52, 211, 153, 0.34);
+  --primary-active: #10b981;
+  --primary-accent: #34d399;
+  --bg-body: #0d1512;
+  --bg-card: #14211c;
+  --bg-elevated: #1c2e27;
+  --bg-input: #101a16;
+  --border-color: #243b31;
+  --border-subtle: #314f42;
+  --text-main: #f8fafc;
+  --text-muted: #a7c0b4;
+  --row-hover-bg: rgba(16, 185, 129, 0.08);
+  --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 4px 12px -1px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 12px 24px -3px rgba(0, 0, 0, 0.55);
+}
+
+html[data-theme="oscuro"] .section-title-tag,
+html[data-theme="oscuro"] .upcoming-icon {
+  background-color: rgba(16, 185, 129, 0.16) !important;
+  color: #34d399 !important;
+  border-color: rgba(52, 211, 153, 0.34) !important;
+}
+
+/* Neutralización de transiciones durante la carga inicial de página (evita parpadeo/FOUC) */
+.preload,
+.preload *,
+body.preload,
+body.preload * {
+  -webkit-transition: none !important;
+  -moz-transition: none !important;
+  -ms-transition: none !important;
+  -o-transition: none !important;
+  transition: none !important;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-family);
+  background-color: var(--bg-body);
+  color: var(--text-main);
+  line-height: 1.5;
+  min-height: 100vh;
+  overflow-x: clip;
+}
+
+/* ==========================================================================
+   Estructura Principal (Layout)
+   ========================================================================== */
+.dashboard-wrapper {
+  display: flex;
+  min-height: 100vh;
+  position: relative;
+}
+
+/* ==========================================================================
+   Menú Lateral (Sidebar)
+   Estilos centralizados en: assets/css/compartido/menu.css
+   ========================================================================== */
+/* ==========================================================================
+   Contenido Principal (Main Area)
+   ========================================================================== */
+.main-content {
+  flex: 1;
+  min-width: 0;
+  max-width: 100%;
+  margin-left: var(--sidebar-width);
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  transition: var(--transition);
+}
+
+.main-content.sidebar-collapsed {
+  margin-left: var(--sidebar-collapsed-width, 76px);
+}
+
+/* Encabezado Superior (Header) */
+.top-header {
+  height: var(--header-height);
+  background-color: #ffffff;
+  border-bottom: 1px solid var(--border-color);
+  padding: 0 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 900;
+  box-shadow: var(--shadow-sm);
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.menu-toggle-btn {
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 0.45rem;
+  color: var(--primary);
+  cursor: pointer;
+  display: none;
+  transition: var(--transition);
+}
+
+.menu-toggle-btn:hover {
+  background-color: var(--primary-light);
+  border-color: var(--primary);
+}
+
+.menu-toggle-btn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.header-title-box h1 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-main);
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+}
+
+.header-title-box p {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+/* Identidad del Docente en Encabezado Superior */
+.header-user-badge {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.4rem 1.15rem 0.4rem 0.5rem;
+  background: var(--primary-light);
+  border: 1px solid var(--border-color);
+  border-radius: 24px;
+  transition: var(--transition);
+  flex-shrink: 0;
+}
+
+.header-user-badge:hover {
+  border-color: var(--primary-border);
+  background: #ffffff;
+  box-shadow: var(--shadow-sm);
+}
+
+.header-user-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary), var(--primary-active));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.85rem;
+  flex-shrink: 0;
+  box-shadow: 0 2px 6px rgba(8, 122, 61, 0.25);
+}
+
+.header-user-details {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  line-height: 1.2;
+}
+
+.header-user-role {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.header-user-name {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-main);
+  white-space: nowrap;
+  max-width: none;
+  overflow: visible;
+  text-overflow: clip;
+}
+
+.header-date-badge {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+}
+
+.header-date-badge svg {
+  color: var(--primary);
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   Cuerpo del Dashboard
+   ========================================================================== */
+.dashboard-body {
+  padding: 2rem;
+  flex: 1;
+  min-width: 0;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+/* Área de bienvenida */
+.welcome-card {
+  background: var(--primary-gradient);
+  color: #ffffff;
+  border-radius: 18px;
+  padding: 2rem 2.25rem;
+  box-shadow: 0 12px 26px -8px rgba(7, 59, 37, 0.35);
+  position: relative;
+  overflow: hidden;
+}
+
+.welcome-card::after {
+  content: "";
+  position: absolute;
+  right: -50px;
+  bottom: -50px;
+  width: 240px;
+  height: 240px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.16) 0%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.welcome-content {
+  position: relative;
+  z-index: 1;
+  max-width: 740px;
+}
+
+.welcome-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  padding: 0.25rem 0.85rem;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  margin-bottom: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #fff;
+  backdrop-filter: blur(4px);
+}
+
+.welcome-content h2 {
+  font-size: 1.7rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+  line-height: 1.25;
+}
+
+.welcome-content p {
+  color: #E9F7EE;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+/* ==========================================================================
+   Sección y Encabezados Comunes
+   ========================================================================== */
+.section-title-box {
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 0.85rem;
+  margin-bottom: 1.25rem;
+}
+
+.section-title-tag {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--primary);
+  background: var(--primary-light);
+  border: 1px solid var(--primary-border);
+  padding: 0.2rem 0.65rem;
+  border-radius: 20px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 0.45rem;
+}
+
+.section-title-box h3 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-bottom: 0.25rem;
+}
+
+.section-title-box p {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.status-badge-pending {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: #B45309;
+  background-color: #FFF5DD;
+  padding: 0.2rem 0.55rem;
+  border-radius: 6px;
+  font-weight: 600;
+  border: 1px solid #FDE68A;
+  font-size: 0.72rem;
+}
+
+.status-badge-pending span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: #F59E0B;
+}
+
+
+/* ==========================================================================
+   Sección de Resumen: Actividad Académica
+   ========================================================================== */
+.overview-section {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  padding: 1.75rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.summary-card {
+  background: #FAFBFB;
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  transition: none;
+  cursor: pointer;
+}
+
+.summary-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.6rem;
+}
+
+.summary-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #FFFFFF;
+  border: 1px solid var(--border-color);
+  color: var(--primary);
+  box-shadow: 0 2px 4px rgba(7, 59, 37, 0.04);
+}
+
+.summary-status-tag {
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: #B45309;
+  background: #FFF5DD;
+  border: 1px solid #FDE68A;
+  padding: 0.15rem 0.45rem;
+  border-radius: 4px;
+}
+
+.summary-value-box {
+  margin-bottom: 0.35rem;
+}
+
+.summary-value {
+  font-size: 1.55rem;
+  font-weight: 800;
+  color: var(--text-main);
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.summary-title {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-main);
+  margin-bottom: 0.2rem;
+}
+
+.summary-note {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+/* ==========================================================================
+   Sección de Agenda: Próximas Clases
+   ========================================================================== */
+.upcoming-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  padding: 1.75rem;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.upcoming-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.upcoming-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--primary-light);
+  border: 1px solid var(--primary-border);
+  color: var(--primary);
+  flex-shrink: 0;
+}
+
+.upcoming-titles h3 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.upcoming-desc {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+  max-width: 680px;
+}
+
+.upcoming-badge-wrapper {
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   Notificación Toast
+   ========================================================================== */
+.action-toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: var(--sidebar-bg-end);
+  color: #ffffff;
+  padding: 0.85rem 1.25rem;
+  border-radius: 10px;
+  box-shadow: 0 10px 25px rgba(5, 41, 26, 0.35);
+  font-size: 0.85rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  z-index: 2000;
+  transform: translateY(100px);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.3s ease, opacity 0.3s ease;
+  border-left: 4px solid var(--primary-accent);
+}
+
+.action-toast.show {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+/* ==========================================================================
+   Contenedor Centralizado de Notificaciones Flash (includes/notificaciones.php)
+   ========================================================================== */
+.toast-container {
+  position: fixed;
+  top: 1.5rem;
+  right: 1.5rem;
+  z-index: 99999;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-width: 460px;
+  width: calc(100% - 2.5rem);
+  pointer-events: none;
+}
+
+.toast-popup {
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+  padding: 0.95rem 1.25rem;
+  border-radius: 12px;
+  font-size: 0.92rem;
+  font-weight: 500;
+  line-height: 1.45;
+  box-shadow: 0 10px 25px -5px rgba(7, 59, 37, 0.12), 0 8px 10px -6px rgba(7, 59, 37, 0.08);
+  transform: translateX(120%);
+  opacity: 0;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease;
+  position: relative;
+}
+
+.toast-popup.show {
+  transform: translateX(0);
+  opacity: 1;
+}
+
+.toast-popup-icon {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1px;
+}
+
+.toast-popup-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.toast-popup-content {
+  flex: 1;
+  word-break: break-word;
+}
+
+.toast-popup-title {
+  font-weight: 700;
+  font-size: 0.96rem;
+  margin-bottom: 0.35rem;
+  line-height: 1.3;
+}
+
+.toast-popup-text {
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.toast-popup-close {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 0.25rem;
+  line-height: 1;
+  opacity: 0.65;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: inherit;
+}
+
+.toast-popup-close:hover {
+  opacity: 1;
+  transform: scale(1.15);
+}
+
+/* Variantes institucionales */
+.toast-popup.toast-success,
+.toast-popup.exito {
+  background-color: #E9F7EE;
+  color: #087A3D;
+  border: 1px solid #BCE8CB;
+}
+
+.toast-popup.toast-success .toast-popup-icon,
+.toast-popup.exito .toast-popup-icon {
+  color: #087A3D;
+}
+
+.toast-popup.toast-info,
+.toast-popup.info {
+  background-color: #EFF6FF;
+  color: #1D4ED8;
+  border: 1px solid #BFDBFE;
+}
+
+.toast-popup.toast-info .toast-popup-icon,
+.toast-popup.info .toast-popup-icon {
+  color: #1D4ED8;
+}
+
+.toast-popup.toast-warning,
+.toast-popup.aviso {
+  background-color: #FFF5DD;
+  color: #B45309;
+  border: 1px solid #FDE68A;
+}
+
+.toast-popup.toast-warning .toast-popup-icon,
+.toast-popup.aviso .toast-popup-icon {
+  color: #B45309;
+}
+
+.toast-popup.toast-danger,
+.toast-popup.error {
+  background-color: #FDECEC;
+  color: #DC2626;
+  border: 1px solid #FECACA;
+}
+
+.toast-popup.toast-danger .toast-popup-icon,
+.toast-popup.error .toast-popup-icon {
+  color: #DC2626;
+}
+
+/* ==========================================================================
+   Responsividad (Media Queries)
+   ========================================================================== */
+@media (max-width: 1100px) {
+  .summary-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+
+@media (max-width: 860px) {
+  .main-content,
+  .main-content.sidebar-collapsed {
+    margin-left: 0 !important;
+  }
+
+  .menu-toggle-btn {
+    display: inline-flex;
+  }
+
+  .top-header {
+    padding: 0 1.25rem;
+  }
+
+  .dashboard-body {
+    padding: 1.25rem;
+    gap: 1.5rem;
+  }
+
+  .welcome-card {
+    padding: 1.5rem;
+  }
+
+  .welcome-content h2 {
+    font-size: 1.35rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .summary-grid,
+  .summary-columns-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .summary-col:not(:last-child)::after {
+    display: none;
+  }
+
+  .summary-col {
+    padding: 0.75rem 0.5rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .header-user-details {
+    display: none;
+  }
+
+  .header-user-badge {
+    padding: 0.2rem;
+    border-radius: 50%;
+  }
+
+  .header-user-avatar {
+    width: 32px;
+    height: 32px;
+    font-size: 0.78rem;
+  }
+
+  .upcoming-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 480px) {
+  .summary-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .header-date-badge span {
+    display: none;
+  }
+
+  .header-date-badge {
+    border: 1px solid var(--border-color);
+    border-radius: 50%;
+    padding: 0.35rem;
+  }
+
+  .header-title-box h1 {
+    font-size: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/* ===========================================================================
+   Vistas funcionales del docente: grupos, alumnos y perfil
+   ========================================================================== */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+.teacher-overview, .teacher-list-card, .teacher-profile-card, .teacher-filter-card, .teacher-quick-card, .teacher-detail-hero, .teacher-page-heading {
+  background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 16px; box-shadow: var(--shadow-sm);
+}
+.teacher-overview, .teacher-list-card, .teacher-profile-card, .teacher-detail-hero, .teacher-page-heading { padding: 1.5rem; }
+.teacher-page-heading h2, .teacher-detail-hero h2 { font-size: 1.5rem; margin: 0.2rem 0; color: var(--text-main); }
+.teacher-page-heading p, .teacher-detail-hero p, .teacher-list-header p { color: var(--text-muted); }
+.teacher-metrics-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.teacher-metric-card { display: flex; align-items: center; gap: 0.75rem; padding: 0.95rem; border: 1px solid var(--border-color); border-radius: 12px; color: var(--text-main); text-decoration: none; background: var(--bg-card); transition: none; }
+.teacher-metric-card strong { display: block; font-size: 1.5rem; line-height: 1; color: var(--primary); }
+.teacher-metric-card small { display: block; margin-top: 0.28rem; color: var(--text-muted); font-weight: 600; }
+.teacher-metric-icon { display: grid; place-items: center; width: 38px; height: 38px; flex: 0 0 38px; border-radius: 10px; background: var(--primary-light); color: var(--primary); font-size: 1.2rem; }
+.teacher-quick-card { display: flex; align-items: center; justify-content: space-between; gap: 1.25rem; padding: 1.5rem; }
+.teacher-quick-card h3 { margin: 0.15rem 0; color: var(--text-main); }
+.teacher-quick-card p { color: var(--text-muted); }
+.teacher-primary-link, .teacher-primary-button { display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; border: 0; border-radius: 9px; background: var(--primary); color: #fff; font-family: inherit; font-weight: 700; text-decoration: none; cursor: pointer; padding: 0.72rem 1rem; white-space: nowrap; transition: var(--transition); }
+.teacher-primary-link:hover, .teacher-primary-button:hover { background: var(--primary-hover); box-shadow: var(--shadow-md); }
+.teacher-filter-card { padding: 1rem; }
+.teacher-filter-form, .teacher-detail-search { display: flex; align-items: end; gap: 0.8rem; flex-wrap: wrap; }
+.teacher-filter-form label:not(.teacher-search-field) { display: grid; gap: 0.35rem; font-size: 0.78rem; font-weight: 700; color: var(--text-muted); }
+.teacher-search-field { flex: 1 1 250px; }
+.teacher-search-field input, .teacher-filter-form select { width: 100%; min-height: 42px; border: 1px solid var(--border-subtle); border-radius: 8px; padding: 0.65rem 0.75rem; font: inherit; color: var(--text-main); background: var(--bg-input, var(--bg-card)); }
+.teacher-search-field input:focus, .teacher-filter-form select:focus { outline: 2px solid var(--primary-border); border-color: var(--primary); }
+.teacher-secondary-link, .teacher-back-link { color: var(--primary); font-weight: 700; text-decoration: none; }
+.teacher-secondary-link:hover, .teacher-back-link:hover { text-decoration: underline; }
+.teacher-list-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+.teacher-list-header h3 { color: var(--text-main); }
+.teacher-table-scroll { overflow-x: auto; border: 1px solid var(--border-color); border-radius: 10px; }
+.teacher-data-table { width: 100%; min-width: 680px; border-collapse: collapse; }
+.teacher-data-table th, .teacher-data-table td { padding: 0.85rem 0.9rem; border-bottom: 1px solid var(--border-color); text-align: left; font-size: 0.88rem; }
+.teacher-data-table th { color: var(--text-muted); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.04em; background: var(--primary-light); }
+.teacher-data-table tbody tr:last-child td { border-bottom: 0; }
+.teacher-data-table tbody tr:hover { background: var(--row-hover-bg, var(--primary-light)); }
+
+/* Listados funcionales: la superficie, cabecera y acciones siguen el mismo patrón del coordinador. */
+.teacher-list-card { min-width: 0; padding: 0; overflow: hidden; }
+.teacher-list-card .teacher-list-header { margin: 0; padding: 1.2rem 1.4rem; border-bottom: 1px solid var(--border-color); }
+.teacher-list-card .teacher-list-header h3 { margin: 0 0 0.2rem; font-weight: 800; }
+.teacher-list-card .teacher-list-header p { margin: 0; }
+.teacher-list-card .teacher-table-scroll { max-width: 100%; border: 0; border-radius: 0; -webkit-overflow-scrolling: touch; }
+.teacher-list-card .teacher-data-table { min-width: 720px; color: var(--text-main); }
+.teacher-list-card .teacher-data-table th,
+.teacher-list-card .teacher-data-table td { padding: 0.95rem 1rem; vertical-align: middle; }
+.teacher-list-card .teacher-data-table th { background: var(--bg-body); border-bottom: 1px solid var(--border-color); color: var(--text-muted); font-size: 0.78rem; font-weight: 800; letter-spacing: 0.04em; white-space: nowrap; }
+.teacher-list-card .teacher-data-table td { font-size: 0.9rem; border-bottom-color: var(--border-color); }
+.teacher-list-card .teacher-data-table tbody tr:last-child td { border-bottom: 0; }
+.teacher-list-card .teacher-data-table tbody tr:hover { background: var(--row-hover-bg, var(--primary-light)); }
+.teacher-list-card .teacher-number-column,
+.teacher-list-card .teacher-row-number { width: 4.5rem; min-width: 4.5rem; text-align: center; font-weight: 800; }
+.teacher-list-card .teacher-row-number { color: var(--text-main); white-space: nowrap; }
+.teacher-list-card .teacher-actions-column { min-width: 150px; text-align: center; }
+.teacher-list-card .teacher-data-tag { display: inline-flex; align-items: center; max-width: 100%; padding: 0.27rem 0.55rem; border: 1px solid currentColor; border-radius: 7px; background: transparent; font-size: 0.82rem; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+.teacher-list-card .teacher-data-tag-primary { color: var(--primary); }
+.teacher-list-card .teacher-data-tag-info { color: #0369a1; }
+.teacher-list-card .teacher-data-tag-neutral { color: var(--text-muted); }
+html[data-theme="oscuro"] .teacher-list-card .teacher-data-tag-info { color: #7dd3fc; }
+.teacher-list-card .paginacion-tabla { padding: 1rem; border-top: 1px solid var(--border-color); }
+.teacher-list-card .pag-btn { min-height: 44px; }
+.teacher-list-card .pag-btn:not(.disabled):hover { border-color: var(--primary); background: var(--primary-light); }
+.teacher-list-card .pag-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.portal-docente .teacher-filter-card .teacher-primary-button,
+.portal-docente .teacher-filter-card .teacher-secondary-link { min-height: 44px; }
+.teacher-breadcrumb { color: var(--text-muted); font-size: 0.84rem; }
+.teacher-breadcrumb .breadcrumb-list { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+.teacher-breadcrumb .breadcrumb-list > li { display: inline-flex; align-items: center; gap: 0.5rem; }
+.teacher-breadcrumb .breadcrumb-link { color: var(--primary); font-weight: 600; text-decoration: none; }
+.teacher-breadcrumb .breadcrumb-link:hover { text-decoration: underline; }
+.teacher-breadcrumb .breadcrumb-separator { color: var(--border-color); }
+.teacher-breadcrumb .breadcrumb-current { color: var(--text-muted); font-weight: 600; overflow-wrap: anywhere; }
+.teacher-status-active { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.2rem 0.55rem; border: 1px solid #10b981; border-radius: 99px; background: transparent; color: #047857; font-size: 0.75rem; font-weight: 700; }
+.teacher-status-dot { width: 7px; height: 7px; border-radius: 50%; background: #10b981; }
+html[data-theme="oscuro"] .teacher-status-active { border-color: #34d399; color: #34d399; }
+.teacher-table-action { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; min-height: 44px; padding: 0.45rem 0.75rem; border: 1px solid var(--primary); border-radius: 8px; background: rgba(8, 122, 61, 0.1); color: var(--primary); font-weight: 700; text-decoration: none; white-space: nowrap; }
+.teacher-table-action:hover { background: rgba(8, 122, 61, 0.18); text-decoration: underline; }
+html[data-theme="oscuro"] .teacher-table-action { background: rgba(16, 185, 129, 0.15); }
+html[data-theme="oscuro"] .teacher-table-action:hover { background: rgba(16, 185, 129, 0.28); }
+.teacher-table-action svg { flex: 0 0 auto; }
+.teacher-table-action:focus-visible,
+.teacher-back-link:focus-visible,
+.teacher-primary-link:focus-visible,
+.teacher-primary-button:focus-visible,
+.teacher-secondary-link:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+.teacher-empty-state { padding: 2.2rem 1.2rem; border: 1px dashed var(--border-subtle); border-radius: 12px; text-align: center; color: var(--text-muted); }
+.teacher-empty-state strong { display: block; color: var(--text-main); margin-bottom: 0.35rem; }
+.teacher-error-state { border-color: var(--status-danger-border); background: var(--status-danger-bg); }
+.teacher-detail-hero {
+  position: relative;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.08) 0%, var(--bg-card) 100%);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  padding: 1.5rem 1.75rem;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 1.25rem;
+  overflow: hidden;
+}
+
+html[data-theme="oscuro"] .teacher-detail-hero {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.12) 0%, rgba(26, 38, 30, 0.95) 100%);
+  border-color: rgba(52, 211, 153, 0.22);
+}
+
+.teacher-detail-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1.15rem;
+}
+
+.teacher-detail-hero .teacher-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 38px;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: var(--bg-card);
+  color: var(--primary);
+  font-weight: 600;
+  font-size: 0.88rem;
+  text-decoration: none;
+  transition: all 0.2s ease;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.teacher-detail-hero .teacher-back-link:hover {
+  background: var(--primary-light);
+  border-color: var(--primary);
+  color: var(--primary-hover);
+  transform: translateX(-2px);
+}
+
+html[data-theme="oscuro"] .teacher-detail-hero .teacher-back-link {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #34d399;
+}
+
+html[data-theme="oscuro"] .teacher-detail-hero .teacher-back-link:hover {
+  background: rgba(16, 185, 129, 0.2);
+  border-color: #34d399;
+  color: #6ee7b7;
+}
+
+.teacher-detail-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.tag-level {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-radius: 8px;
+  background: var(--primary-light);
+  color: var(--primary);
+  border: 1px solid var(--primary-border);
+}
+
+.teacher-detail-main {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+}
+
+.teacher-detail-info {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.teacher-detail-title {
+  font-size: 1.85rem;
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--text-main);
+  margin: 0 0 0.4rem 0;
+  letter-spacing: -0.02em;
+}
+
+.teacher-detail-periodo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  font-weight: 500;
+  margin: 0;
+}
+
+.teacher-detail-stats {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+}
+
+.detail-stat-pill {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 1rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+}
+
+html[data-theme="oscuro"] .detail-stat-pill {
+  background: rgba(18, 27, 22, 0.85);
+  border-color: rgba(52, 211, 153, 0.2);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+.stat-pill-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--primary-light);
+  color: var(--primary);
+  flex-shrink: 0;
+}
+
+html[data-theme="oscuro"] .stat-pill-icon {
+  background: rgba(16, 185, 129, 0.2);
+  color: #34d399;
+}
+
+.stat-pill-content {
+  display: flex;
+  flex-direction: column;
+}
+
+.stat-pill-label {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.stat-pill-val {
+  font-size: 1.15rem;
+  color: var(--text-main);
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.stat-pill-horario {
+  font-size: 0.92rem;
+  color: var(--primary);
+}
+
+html[data-theme="oscuro"] .stat-pill-horario {
+  color: #34d399;
+}
+
+/* Celda de Horario y Días en la tabla de grupos */
+.teacher-horario-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 175px;
+}
+
+.teacher-horario-dias {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: var(--text-main);
+}
+
+.teacher-horario-dias svg {
+  color: var(--primary);
+  flex-shrink: 0;
+}
+
+.teacher-horario-horas {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.teacher-horario-horas svg {
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+html[data-theme="oscuro"] .teacher-horario-dias {
+  color: #f1f5f9;
+}
+
+html[data-theme="oscuro"] .teacher-horario-dias svg {
+  color: #34d399;
+}
+
+html[data-theme="oscuro"] .teacher-horario-horas {
+  color: #94a3b8;
+}
+.teacher-profile-card { max-width: 760px; }
+.teacher-profile-summary { display: flex; align-items: center; gap: 1rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--border-color); }
+.teacher-profile-summary h3 { color: var(--text-main); margin-bottom: 0.35rem; }
+.teacher-profile-large-avatar { width: 62px; height: 62px; display: grid; place-items: center; border-radius: 50%; color: #fff; background: var(--primary-gradient); font-weight: 800; font-size: 1.1rem; }
+.teacher-profile-data { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1.25rem; }
+.teacher-profile-data div { padding: 0.85rem; border: 1px solid var(--border-color); border-radius: 10px; }
+.teacher-profile-data dt { color: var(--text-muted); font-size: 0.78rem; font-weight: 700; }
+.teacher-profile-data dd { margin: 0.35rem 0 0; color: var(--text-main); font-weight: 600; overflow-wrap: anywhere; }
+.paginacion-tabla { display: flex; justify-content: center; align-items: center; gap: 0.35rem; padding: 0; background: transparent !important; border: none !important; box-shadow: none !important; }
+.pag-btn { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.45rem 0.7rem; border: 1px solid var(--border-color); border-radius: 8px; color: var(--primary); background: var(--bg-card); text-decoration: none; font-weight: 700; }
+.pag-btn.disabled { opacity: 0.5; }
+
+
+
+/* ===========================================================================
+   Nuevo Panel Principal del Docente: Tarjetas Institucionales, Accesos y Métricas
+   ========================================================================== */
+.teacher-welcome-container {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+/* Tarjeta Banner Institucional */
+/* ===========================================================================
+   Tarjeta Hero Unificada Institucional + Bienvenida (Laptop y Computadora)
+   ========================================================================== */
+.teacher-hero-unified-card {
+  position: relative;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 18px;
+  padding: 1.5rem 2rem;
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  min-height: 120px;
+  transition: var(--transition);
+}
+
+/* Capa de fondo con la imagen del edificio enfocada en el letrero */
+.teacher-hero-bg-image {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 70%;
+  background-position: right 30% top 32%;
+  background-size: cover;
+  background-repeat: no-repeat;
+  filter: saturate(1.12) contrast(1.04);
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Efecto duotono verde y degradado suave para preservar legibilidad institucional */
+.teacher-hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    #ffffff 0%,
+    #ffffff 32%,
+    rgba(255, 255, 255, 0.94) 44%,
+    rgba(236, 253, 245, 0.55) 62%,
+    rgba(209, 250, 229, 0.18) 80%,
+    rgba(16, 185, 129, 0.05) 100%
+  );
+  z-index: 2;
+  pointer-events: none;
+}
+
+.teacher-hero-brand {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  flex: 1 1 auto;
+  min-width: 0;
+  transition: var(--transition);
+}
+
+.teacher-hero-brand .brand-crest {
+  width: 62px;
+  height: 62px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  flex-shrink: 0;
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.08));
+  transition: var(--transition);
+}
+
+.teacher-hero-brand .brand-crest-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.teacher-hero-brand .brand-headings {
+  min-width: 0;
+  flex: 1 1 auto;
+  max-width: 620px;
+}
+
+.teacher-hero-brand .brand-headings h2 {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  margin: 0;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+  transition: var(--transition);
+}
+
+.teacher-hero-brand .brand-tagline {
+  margin: 0.25rem 0 0;
+  font-size: 0.95rem;
+  font-style: normal;
+  color: #ffffff;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+  transition: var(--transition);
+}
+
+.teacher-hero-user {
+  display: none !important;
+}
+
+.teacher-hero-user .teacher-avatar-large {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: var(--primary-gradient);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 4px 10px rgba(8, 122, 61, 0.22);
+}
+
+.teacher-hero-user .welcome-header-row {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-bottom: 0.2rem;
+}
+
+.teacher-hero-user .welcome-label {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--primary);
+  letter-spacing: 0.05em;
+  margin: 0;
+}
+
+.teacher-hero-user .teacher-role-badge {
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 0.15rem 0.55rem;
+  border-radius: 12px;
+  background: var(--primary-light);
+  color: var(--primary);
+  border: 1px solid var(--primary-border);
+  letter-spacing: 0.04em;
+}
+
+.teacher-hero-user .teacher-fullname {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--text-main);
+  margin: 0 0 0.25rem;
+  line-height: 1.2;
+}
+
+.teacher-hero-user .teacher-date-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.teacher-hero-user .teacher-date-indicator svg {
+  color: var(--primary);
+}
+
+.teacher-brand-logo {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.brand-crest {
+  width: 68px;
+  height: 68px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.brand-crest-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.brand-headings h2 {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--primary);
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  margin: 0;
+}
+
+.brand-tagline {
+  margin: 0.35rem 0 0;
+  font-size: 0.92rem;
+  font-style: italic;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+/* Tarjeta de Bienvenida del Docente */
+.teacher-profile-welcome {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 18px;
+  padding: 1.5rem 1.75rem;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  position: relative;
+  overflow: hidden;
+}
+
+/* En pantallas grandes (>= 768px laptop/desktop) se oculta la tarjeta redundante de bienvenida para mantener limpia la laptop */
+.teacher-profile-welcome-mobile-only {
+  display: none !important;
+}
+
+
+
+.teacher-profile-welcome::after {
+  content: "";
+  position: absolute;
+  right: -20px;
+  top: -20px;
+  width: 140px;
+  height: 140px;
+  background: radial-gradient(circle, rgba(16, 185, 129, 0.12) 0%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.teacher-avatar-large {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--primary-gradient);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(8, 122, 61, 0.25);
+}
+
+.teacher-welcome-data {
+  flex: 1;
+}
+
+.welcome-header-row {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 0.25rem;
+}
+
+.welcome-label {
+  display: inline-block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--primary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0;
+}
+
+.teacher-fullname {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--text-main);
+  margin: 0 0 0.4rem;
+  line-height: 1.2;
+}
+
+.teacher-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+}
+
+.teacher-role-badge {
+  display: inline-flex;
+  align-items: center;
+  background: var(--primary-light);
+  color: var(--primary);
+  border: 1px solid var(--primary-border);
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.2rem 0.65rem;
+  border-radius: 20px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.teacher-date-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.teacher-date-indicator svg {
+  color: var(--primary);
+}
+
+/* ===========================================================================
+   Accesos Rápidos
+   ========================================================================== */
+.quick-access-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 1.25rem;
+}
+
+.quick-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  padding: 1.25rem 1.15rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  text-decoration: none;
+  color: inherit;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  position: relative;
+}
+
+.quick-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--primary-border);
+}
+
+.quick-card-icon {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.quick-card-icon.green {
+  background: #087A3D;
+  color: #ffffff;
+  box-shadow: 0 4px 10px rgba(8, 122, 61, 0.3);
+}
+
+.quick-card-icon.teal {
+  background: #0f766e;
+  color: #ffffff;
+  box-shadow: 0 4px 10px rgba(15, 118, 110, 0.3);
+}
+
+.quick-card-icon.blue {
+  background: #1D4ED8;
+  color: #ffffff;
+  box-shadow: 0 4px 10px rgba(29, 78, 216, 0.3);
+}
+
+.quick-card-icon.purple {
+  background: #6D28D9;
+  color: #ffffff;
+  box-shadow: 0 4px 10px rgba(109, 40, 217, 0.3);
+}
+
+.quick-card-icon.amber {
+  background: #D97706;
+  color: #ffffff;
+  box-shadow: 0 4px 10px rgba(217, 119, 6, 0.3);
+}
+
+.quick-card-info {
+  flex: 1;
+}
+
+.quick-card-info h4 {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--text-main);
+  margin: 0;
+  letter-spacing: 0.02em;
+}
+
+.quick-card-arrow {
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.quick-card:hover .quick-card-arrow {
+  transform: translateX(3px);
+  color: var(--primary);
+}
+
+/* ===========================================================================
+   Resumen del Día (Diseño de Tarjeta Unificada con Columnas y Separadores)
+   ========================================================================== */
+.summary-wrapper-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 18px;
+  padding: 1.5rem 1.75rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.summary-card-header {
+  margin-bottom: 1.5rem;
+}
+
+.summary-card-title {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: var(--primary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin: 0 0 0.4rem;
+}
+
+.summary-title-line {
+  width: 32px;
+  height: 3px;
+  background: var(--primary);
+  border-radius: 2px;
+}
+
+.summary-columns-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  align-items: center;
+}
+
+.summary-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 0.5rem 1rem;
+  position: relative;
+}
+
+/* Divisores verticales sutiles entre columnas (como en la foto) */
+.summary-col:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 15%;
+  height: 70%;
+  width: 1px;
+  background-color: var(--border-color);
+}
+
+html:not([data-theme="oscuro"]) .summary-col:not(:last-child)::after {
+  width: 2px;
+}
+
+html:not([data-theme="oscuro"]) .summary-col.col-success::after { background-color: #087A3D; }
+html:not([data-theme="oscuro"]) .summary-col.col-warning::after { background-color: #D97706; }
+html:not([data-theme="oscuro"]) .summary-col.col-danger::after { background-color: #DC2626; }
+
+.summary-badge-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  margin-bottom: 0.65rem;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+}
+
+.summary-badge-icon.bg-success {
+  background: #087A3D;
+}
+
+.summary-badge-icon.bg-warning {
+  background: #D97706;
+}
+
+.summary-badge-icon.bg-danger {
+  background: #DC2626;
+}
+
+.summary-badge-icon.bg-info {
+  background: #1D4ED8;
+}
+
+.summary-count {
+  font-size: 1.85rem;
+  font-weight: 800;
+  line-height: 1.1;
+  margin-bottom: 0.25rem;
+}
+
+.summary-count.color-success { color: #087A3D; }
+.summary-count.color-warning { color: #D97706; }
+.summary-count.color-danger { color: #DC2626; }
+.summary-count.color-info { color: #1D4ED8; }
+
+html[data-theme="oscuro"] .summary-count.color-success { color: #34d399; }
+html[data-theme="oscuro"] .summary-count.color-warning { color: #fbbf24; }
+html[data-theme="oscuro"] .summary-count.color-danger { color: #f87171; }
+html[data-theme="oscuro"] .summary-count.color-info { color: #60a5fa; }
+
+.summary-caption {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-bottom: 0.65rem;
+}
+
+/* Barra de acento inferior pequeña debajo de cada texto */
+.summary-accent-bar {
+  width: 38px;
+  height: 3px;
+  border-radius: 2px;
+}
+
+.summary-accent-bar.bar-success { background: #087A3D; }
+.summary-accent-bar.bar-warning { background: #D97706; }
+.summary-accent-bar.bar-danger { background: #DC2626; }
+.summary-accent-bar.bar-info { background: #1D4ED8; }
+
+html[data-theme="oscuro"] .summary-accent-bar.bar-success { background: #34d399; }
+html[data-theme="oscuro"] .summary-accent-bar.bar-warning { background: #fbbf24; }
+html[data-theme="oscuro"] .summary-accent-bar.bar-danger { background: #f87171; }
+html[data-theme="oscuro"] .summary-accent-bar.bar-info { background: #60a5fa; }
+
+/* ===========================================================================
+   Próximas Clases y Grupos Asignados
+   ========================================================================== */
+.teacher-classes-section .section-title-box {
+  margin-bottom: 1.15rem;
+}
+
+.teacher-classes-section .section-title-box h3 {
+  font-size: 1.1rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-main);
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.teacher-classes-section .section-title-box h3::after {
+  content: "";
+  display: block;
+  width: 38px;
+  height: 3px;
+  background: var(--primary);
+  border-radius: 2px;
+}
+
+.classes-cards-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.class-item-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  padding: 1.15rem 1.4rem;
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.class-item-card:hover {
+  border-color: var(--primary-border);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+.class-badge-time {
+  background: #087A3D;
+  background-image: linear-gradient(135deg, #098844 0%, #066332 100%);
+  color: #ffffff;
+  padding: 0.65rem 0.85rem;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 82px;
+  height: 68px;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(8, 122, 61, 0.28);
+}
+
+.badge-time-start,
+.badge-time-end {
+  font-size: 0.95rem;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+}
+
+.badge-time-sep {
+  font-size: 0.8rem;
+  font-weight: 700;
+  opacity: 0.85;
+  line-height: 0.9;
+  margin: 1px 0;
+}
+
+.badge-level {
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.badge-sub {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  opacity: 0.9;
+}
+
+.class-item-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.class-title {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--text-main);
+  margin: 0 0 0.35rem;
+  letter-spacing: -0.01em;
+}
+
+.class-meta {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.class-item-actions {
+  flex-shrink: 0;
+}
+
+.btn-class-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  background: var(--primary-light);
+  color: var(--primary);
+  border: 1px solid var(--primary-border);
+  border-radius: 14px;
+  padding: 0.75rem 1.25rem;
+  font-size: 0.92rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.btn-class-action svg {
+  flex-shrink: 0;
+}
+
+.btn-class-action:hover {
+  background: var(--primary);
+  color: #ffffff;
+  border-color: var(--primary);
+  box-shadow: 0 6px 16px rgba(8, 122, 61, 0.25);
+  transform: translateY(-1px);
+}
+
+/* ==========================================================================
+   Estandarización Global de Paginación para todo el Portal Docente
+   ========================================================================== */
+.paginacion-tabla {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 1.5rem 0 0.5rem;
+  width: 100%;
+}
+
+.paginacion-capsula {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.65rem;
+  background: var(--bg-card, #ffffff);
+  border: 1px solid var(--border-color, rgba(16, 185, 129, 0.2));
+  border-radius: 9999px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.paginacion-tabla .pag-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 0.65rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-color, #1e293b);
+  border-radius: 9999px;
+  text-decoration: none;
+  transition: all 0.2s ease;
+  background: transparent;
+  border: 1px solid transparent;
+}
+
+.paginacion-tabla a.pag-btn:hover {
+  background: rgba(16, 185, 129, 0.12) !important;
+  color: #10b981 !important;
+  border-color: rgba(16, 185, 129, 0.3) !important;
+  transform: translateY(-1px);
+}
+
+.paginacion-tabla .pag-btn.activo {
+  background: #10b981 !important;
+  color: #ffffff !important;
+  border-color: #10b981 !important;
+  font-weight: 700;
+  box-shadow: 0 3px 10px rgba(16, 185, 129, 0.35) !important;
+  cursor: default;
+}
+
+.paginacion-tabla .pag-btn.disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  pointer-events: none;
+  color: var(--text-muted, #94a3b8) !important;
+}
+
+.paginacion-tabla .pag-elipsis {
+  padding: 0 0.4rem;
+  color: var(--text-muted, #94a3b8);
+  font-weight: 700;
+}
+
+html[data-theme="oscuro"] .paginacion-capsula {
+  background: #0f172a !important;
+  border-color: #1e293b !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25) !important;
+}
+
+html[data-theme="oscuro"] .paginacion-tabla .pag-btn {
+  color: #94a3b8 !important;
+}
+
+html[data-theme="oscuro"] .paginacion-tabla a.pag-btn:hover {
+  background: rgba(16, 185, 129, 0.15) !important;
+  color: #34d399 !important;
+  border-color: rgba(52, 211, 153, 0.35) !important;
+}
+
+html[data-theme="oscuro"] .paginacion-tabla .pag-btn.activo {
+  background: #10b981 !important;
+  color: #ffffff !important;
+  border-color: #10b981 !important;
+  box-shadow: 0 3px 12px rgba(16, 185, 129, 0.4) !important;
+}
+

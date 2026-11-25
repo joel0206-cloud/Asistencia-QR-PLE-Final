@@ -29,14 +29,15 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $paramsRetorno['estado'] = $est;
     }
 
-    $urlRetorno = 'Index.php' . (!empty($paramsRetorno) ? '?' . http_build_query($paramsRetorno) : '');
+    $urlRetorno = '../niveles/Index.php?tab=grupos' . (!empty($paramsRetorno) ? '&' . http_build_query($paramsRetorno) : '');
 
     $nombreGrupo = trim((string) ($_POST['nombre_grupo'] ?? ''));
     /** @var PDO $pdo */
     $resCreacion = procesarCreacionGrupo($pdo);
 
     if ($resCreacion['exito'] !== null) {
-        notificarCreacionExitosa('el grupo', $nombreGrupo !== '' ? $nombreGrupo : 'Grupo');
+        $nombreNotif = !empty($resCreacion['nombre_final']) ? (string) $resCreacion['nombre_final'] : ($nombreGrupo !== '' ? $nombreGrupo : 'Grupo');
+        notificarCreacionExitosa('el grupo', $nombreNotif);
     } elseif (!empty($resCreacion['errores'])) {
         notificarError(implode('. ', $resCreacion['errores']));
     } else {
@@ -77,9 +78,11 @@ if (!isset($nivelesActivos)) {
     <div class="modal-content">
         <div class="modal-header">
             <h3 id="tituloModalCrear">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--primary);">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--primary);">
+                    <path d="M17 21v-2a4 4 0 0 0-3-3.87"></path>
+                    <path d="M9 21v-2a4 4 0 0 1 3-3.87"></path>
                     <rect x="3" y="4" width="18" height="12" rx="2"></rect>
-                    <line x1="12" y1="8" x2="12" y2="12"></line>
+                    <line x1="8" y1="10" x2="16" y2="10"></line>
                 </svg>
                 Registrar Nuevo Grupo
             </h3>
@@ -91,7 +94,7 @@ if (!isset($nivelesActivos)) {
             </button>
         </div>
 
-        <form action="Crear.php" method="POST" id="formCrearGrupo" class="form-validable" data-validar-form novalidate>
+        <form action="../grupos/Crear.php" method="POST" id="formCrearGrupo" class="form-validable" data-validar-form novalidate>
             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
             <input type="hidden" name="accion_crear_grupo" value="1">
             <input type="hidden" name="busqueda_actual" value="<?= htmlspecialchars((string) ($busqueda ?? ''), ENT_QUOTES, 'UTF-8') ?>">
@@ -104,7 +107,7 @@ if (!isset($nivelesActivos)) {
                     <select name="id_nivel" id="crearIdNivel" class="form-control" required data-validar="select" data-etiqueta="el nivel académico">
                         <option value="">-- Seleccione el nivel --</option>
                         <?php foreach ($nivelesActivos as $niv): ?>
-                            <option value="<?= (int) $niv['id_nivel'] ?>" <?= ((string) $niv['id_nivel'] === ($valoresFormCrear['id_nivel'] ?? '')) ? 'selected' : '' ?>>
+                            <option value="<?= (int) $niv['id_nivel'] ?>" data-nivel="<?= htmlspecialchars($niv['nombre_level'], ENT_QUOTES, 'UTF-8') ?>" <?= ((string) $niv['id_nivel'] === ($valoresFormCrear['id_nivel'] ?? '')) ? 'selected' : '' ?>>
                                 <?= htmlspecialchars($niv['nombre_level'], ENT_QUOTES, 'UTF-8') ?>
                             </option>
                         <?php endforeach; ?>
@@ -114,11 +117,19 @@ if (!isset($nivelesActivos)) {
 
                 <div class="form-group">
                     <label for="crearNombreGrupo">Nombre del Grupo *</label>
-                    <input type="text" name="nombre_grupo" id="crearNombreGrupo" class="form-control"
-                        maxlength="30" required data-validar="grupo"
-                        placeholder="Ej. Grupo A, Grupo B, B1-1 REPITE..."
-                        value="<?= htmlspecialchars((string) ($valoresFormCrear['nombre_grupo'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
-                    <span class="form-help">Puede introducir cualquier formato institucional (máximo 30 caracteres).</span>
+                    <div class="grupo-input-wrapper">
+                        <span class="input-group-addon" id="addonNivelCrear" aria-hidden="true">--</span>
+                        <input type="text" name="nombre_grupo" id="crearNombreGrupo" class="form-control input-with-addon"
+                            maxlength="30" required data-validar="grupo"
+                            placeholder="Ej. REPITE, A, Grupo B..."
+                            autocomplete="off"
+                            value="<?= htmlspecialchars((string) ($valoresFormCrear['nombre_grupo'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
+                    </div>
+                    <div class="grupo-preview-container" id="previewContainerCrear">
+                        <span class="preview-label">Identificador del grupo:</span>
+                        <span class="preview-badge" id="previewValorCrear">--...</span>
+                    </div>
+                    <span class="form-help">El código del nivel se integra automáticamente al identificador oficial del grupo (ej. A1-2REPITE).</span>
                 </div>
             </div>
 

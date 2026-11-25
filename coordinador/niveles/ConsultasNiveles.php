@@ -22,7 +22,6 @@ function contarNiveles(PDO $pdo, string $busqueda = '', string $filtroEstado = '
 {
     $sql = 'SELECT COUNT(DISTINCT n.id_nivel)
               FROM niveles n
-         LEFT JOIN grupos g ON g.id_nivel = n.id_nivel
              WHERE 1=1';
 
     $params = [];
@@ -39,17 +38,19 @@ function contarNiveles(PDO $pdo, string $busqueda = '', string $filtroEstado = '
     }
 
     if ($filtroGrupos === 'con_grupos') {
-        $sql .= ' GROUP BY n.id_nivel HAVING COUNT(g.id_grupo) > 0';
-        $sqlCount = 'SELECT COUNT(*) FROM (' . $sql . ') AS t_niveles_con_grupos';
-        $stmt = $pdo->prepare($sqlCount);
-        $stmt->execute($params);
-        return (int) $stmt->fetchColumn();
+        $sql .= ' AND EXISTS (
+            SELECT 1 FROM grupos g
+            JOIN asignaciones_docente ad ON ad.id_grupo = g.id_grupo
+            JOIN periodos_escolares p ON p.id_periodo = ad.id_periodo
+            WHERE g.id_nivel = n.id_nivel AND g.estado = "Activo" AND p.estado = "Activo"
+        )';
     } elseif ($filtroGrupos === 'sin_grupos') {
-        $sql .= ' GROUP BY n.id_nivel HAVING COUNT(g.id_grupo) = 0';
-        $sqlCount = 'SELECT COUNT(*) FROM (' . $sql . ') AS t_niveles_sin_grupos';
-        $stmt = $pdo->prepare($sqlCount);
-        $stmt->execute($params);
-        return (int) $stmt->fetchColumn();
+        $sql .= ' AND NOT EXISTS (
+            SELECT 1 FROM grupos g
+            JOIN asignaciones_docente ad ON ad.id_grupo = g.id_grupo
+            JOIN periodos_escolares p ON p.id_periodo = ad.id_periodo
+            WHERE g.id_nivel = n.id_nivel AND g.estado = "Activo" AND p.estado = "Activo"
+        )';
     }
 
     $stmt = $pdo->prepare($sql);
@@ -57,15 +58,31 @@ function contarNiveles(PDO $pdo, string $busqueda = '', string $filtroEstado = '
 
     return (int) $stmt->fetchColumn();
 }
+
 function obtenerNiveles(PDO $pdo, string $busqueda = '', string $filtroEstado = '', ?int $limite = null, int $desplazamiento = 0, string $filtroGrupos = ''): array
 {
     $sql = 'SELECT n.id_nivel,
                    n.nombre_level,
                    n.estado,
-                   COUNT(g.id_grupo) AS total_grupos,
-                   SUM(CASE WHEN g.estado = "Activo" THEN 1 ELSE 0 END) AS grupos_activos
+                   (
+                       SELECT COUNT(DISTINCT g.id_grupo)
+                         FROM grupos g
+                         JOIN asignaciones_docente ad ON ad.id_grupo = g.id_grupo
+                         JOIN periodos_escolares p ON p.id_periodo = ad.id_periodo
+                        WHERE g.id_nivel = n.id_nivel
+                          AND g.estado = "Activo"
+                          AND p.estado = "Activo"
+                   ) AS total_grupos,
+                   (
+                       SELECT COUNT(DISTINCT g.id_grupo)
+                         FROM grupos g
+                         JOIN asignaciones_docente ad ON ad.id_grupo = g.id_grupo
+                         JOIN periodos_escolares p ON p.id_periodo = ad.id_periodo
+                        WHERE g.id_nivel = n.id_nivel
+                          AND g.estado = "Activo"
+                          AND p.estado = "Activo"
+                   ) AS grupos_activos
               FROM niveles n
-         LEFT JOIN grupos g ON g.id_nivel = n.id_nivel
              WHERE 1=1';
 
     $params = [];
@@ -81,12 +98,20 @@ function obtenerNiveles(PDO $pdo, string $busqueda = '', string $filtroEstado = 
         $params[':estado'] = $filtroEstado;
     }
 
-    $sql .= ' GROUP BY n.id_nivel, n.nombre_level, n.estado';
-
     if ($filtroGrupos === 'con_grupos') {
-        $sql .= ' HAVING COUNT(g.id_grupo) > 0';
+        $sql .= ' AND EXISTS (
+            SELECT 1 FROM grupos g
+            JOIN asignaciones_docente ad ON ad.id_grupo = g.id_grupo
+            JOIN periodos_escolares p ON p.id_periodo = ad.id_periodo
+            WHERE g.id_nivel = n.id_nivel AND g.estado = "Activo" AND p.estado = "Activo"
+        )';
     } elseif ($filtroGrupos === 'sin_grupos') {
-        $sql .= ' HAVING COUNT(g.id_grupo) = 0';
+        $sql .= ' AND NOT EXISTS (
+            SELECT 1 FROM grupos g
+            JOIN asignaciones_docente ad ON ad.id_grupo = g.id_grupo
+            JOIN periodos_escolares p ON p.id_periodo = ad.id_periodo
+            WHERE g.id_nivel = n.id_nivel AND g.estado = "Activo" AND p.estado = "Activo"
+        )';
     }
 
     $sql .= ' ORDER BY n.id_nivel ASC';
@@ -110,10 +135,6 @@ function obtenerNiveles(PDO $pdo, string $busqueda = '', string $filtroEstado = 
 
 /**
  * Obtiene un nivel específico por su identificador primario.
- *
- * @param PDO $pdo Instancia de conexión PDO.
- * @param int $idNivel Identificador primario.
- * @return array|null Datos del nivel o null si no existe.
  */
 function obtenerNivelPorId(PDO $pdo, int $idNivel): ?array
 {
@@ -171,9 +192,13 @@ function contarGruposAsociados(PDO $pdo, int $idNivel, bool $soloActivos = false
         return 0;
     }
 
-    $sql = 'SELECT COUNT(*) FROM grupos WHERE id_nivel = :id';
+    $sql = 'SELECT COUNT(DISTINCT g.id_grupo)
+              FROM grupos g
+              JOIN asignaciones_docente ad ON ad.id_grupo = g.id_grupo
+              JOIN periodos_escolares p ON p.id_periodo = ad.id_periodo
+             WHERE g.id_nivel = :id AND p.estado = "Activo"';
     if ($soloActivos) {
-        $sql .= ' AND estado = "Activo"';
+        $sql .= ' AND g.estado = "Activo"';
     }
 
     $stmt = $pdo->prepare($sql);
@@ -209,8 +234,14 @@ function obtenerEstadisticasNiveles(PDO $pdo): array
             $stats['inactivos'] = (int) ($row['inactivos'] ?? 0);
         }
 
-        // Niveles que tienen al menos un grupo asignado
-        $stmtGrupos = $pdo->query('SELECT COUNT(DISTINCT id_nivel) FROM grupos');
+        // Niveles que tienen al menos un grupo asignado en el ciclo escolar activo
+        $stmtGrupos = $pdo->query('
+            SELECT COUNT(DISTINCT g.id_nivel) 
+              FROM grupos g
+              JOIN asignaciones_docente ad ON ad.id_grupo = g.id_grupo
+              JOIN periodos_escolares p ON p.id_periodo = ad.id_periodo
+             WHERE g.estado = "Activo" AND p.estado = "Activo"
+        ');
         $stats['con_grupos'] = (int) $stmtGrupos->fetchColumn();
     } catch (PDOException $e) {
         error_log('[BD Error] Error en obtenerEstadisticasNiveles: ' . $e->getMessage());

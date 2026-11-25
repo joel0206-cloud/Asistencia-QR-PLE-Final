@@ -19,6 +19,7 @@ require_once __DIR__ . '/ExportadorAsignaciones.php';
 require_once __DIR__ . '/PlantillaInscripcionCsv.php';
 require_once __DIR__ . '/InscripcionManual.php';
 require_once __DIR__ . '/InscripcionCsv.php';
+require_once __DIR__ . '/../../includes/reportes_academicos_helper.php';
 
 // Atender descargas oficiales en CSV, XLSX o PDF antes de emitir HTML
 manejarExportacionesAsignaciones($pdo);
@@ -61,7 +62,7 @@ if (!in_array($estado, ['Activa', 'Inactiva'], true)) {
 // Consultas para la vista con paginación SQL
 $pagina = max(1, (int) ($_GET['pagina'] ?? 1));
 $totalAsignacionesFiltradas = contarAsignaciones($pdo, $busqueda, $periodo, $nivel, $grupo, $docente, $estado);
-$paginacionAsig = calcularParametrosPaginacion($totalAsignacionesFiltradas, $pagina, 15);
+$paginacionAsig = calcularParametrosPaginacion($totalAsignacionesFiltradas, $pagina, 5);
 $asignaciones  = obtenerAsignaciones($pdo, $busqueda, $periodo, $nivel, $grupo, $docente, $estado, $paginacionAsig['por_pagina'], $paginacionAsig['desplazamiento']);
 $stats         = obtenerEstadisticasAsignaciones($pdo);
 $periodos      = obtenerPeriodosAsignables($pdo);
@@ -109,7 +110,8 @@ $exportPrefix = $queryStringExport !== '' ? '&' . $queryStringExport : '';
   </script>
 
   <!-- Estilos Globales del Panel y Específicos del Módulo -->
-  <link rel="stylesheet" href="../../assets/css/coordinador/global/panel_coordinador.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/global/panel_coordinador.css') ?>">
+  <link rel="stylesheet" href="../../assets/css/coordinador/panel_coordinador.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/panel_coordinador.css') ?>">
+  <link rel="stylesheet" href="../../assets/css/compartido/menu.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/menu.css') ?>">
   <link rel="stylesheet" href="../../assets/css/compartido/validaciones.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/validaciones.css') ?>">
   <link rel="stylesheet" href="../../assets/css/coordinador/asignaciones.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/asignaciones.css') ?>">
   <link rel="stylesheet" href="../../assets/css/coordinador/asignaciones-modal-alumnos.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/coordinador/asignaciones-modal-alumnos.css') ?>">
@@ -122,7 +124,7 @@ $exportPrefix = $queryStringExport !== '' ? '&' . $queryStringExport : '';
   <div class="dashboard-wrapper preload" id="dashboardWrapper">
     <?php
     $seccionActiva = 'asignaciones';
-    require_once __DIR__ . '/../menu.php';
+    require_once __DIR__ . '/../../menu.php';
     ?>
 
     <!-- Contenido Principal -->
@@ -381,6 +383,7 @@ $exportPrefix = $queryStringExport !== '' ? '&' . $queryStringExport : '';
                   <th scope="col" style="width: 60px;">#</th>
                   <th scope="col">Periodo Escolar</th>
                   <th scope="col">Nivel / Grupo</th>
+                  <th scope="col">Horario y Días</th>
                   <th scope="col">Maestro Asignado</th>
                   <th scope="col">Alumnos</th>
                   <th scope="col">Estado</th>
@@ -390,7 +393,7 @@ $exportPrefix = $queryStringExport !== '' ? '&' . $queryStringExport : '';
               <tbody>
                 <?php if (empty($asignaciones)): ?>
                   <tr>
-                    <td colspan="7" class="empty-state">
+                    <td colspan="8" class="empty-state">
                       <div class="empty-state-content">
                         <div class="empty-state-icon">
                           <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
@@ -404,6 +407,13 @@ $exportPrefix = $queryStringExport !== '' ? '&' . $queryStringExport : '';
                   </tr>
                 <?php else: ?>
                   <?php $numAsig = $paginacionAsig['desplazamiento'] + 1; foreach ($asignaciones as $a): ?>
+                    <?php
+                    $tieneHorarioA = !empty($a['hora_inicio']) && !empty($a['hora_fin']);
+                    $textoHorasA = $tieneHorarioA
+                        ? substr((string) $a['hora_inicio'], 0, 5) . ' - ' . substr((string) $a['hora_fin'], 0, 5) . ' hrs'
+                        : 'Horario libre';
+                    $textoDiasA = !empty($a['dias_semana']) ? (string) $a['dias_semana'] : 'Días no especificados';
+                    ?>
                     <tr data-id-asignacion="<?= (int) $a['id_asignacion_docente'] ?>">
                       <td style="font-weight: 700; color: var(--text-muted);">
                         <?= $numAsig++ ?>
@@ -415,7 +425,19 @@ $exportPrefix = $queryStringExport !== '' ? '&' . $queryStringExport : '';
                         </div>
                       </td>
                       <td>
-                        <span class="nivel-grupo-en-linea"><span class="badge-nivel"><?= htmlspecialchars($a['nombre_level'], ENT_QUOTES, 'UTF-8') ?></span><span aria-hidden="true">/</span><span class="grupo-nombre"><?= htmlspecialchars($a['nombre_grupo'], ENT_QUOTES, 'UTF-8') ?></span></span>
+                        <?= repAcadRenderizarBadgeGrupoNivel($a['nombre_grupo'], $a['nombre_level'], 'badge-nivel') ?>
+                      </td>
+                      <td>
+                        <div class="asig-horario-cell">
+                          <div class="asig-horario-dias">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                            <span><?= htmlspecialchars($textoDiasA, ENT_QUOTES, 'UTF-8') ?></span>
+                          </div>
+                          <div class="asig-horario-horas">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                            <span><?= htmlspecialchars($textoHorasA, ENT_QUOTES, 'UTF-8') ?></span>
+                          </div>
+                        </div>
                       </td>
                       <td>
                         <div class="docente-info">
@@ -444,6 +466,9 @@ $exportPrefix = $queryStringExport !== '' ? '&' . $queryStringExport : '';
                             data-id="<?= $a['id_asignacion_docente'] ?>"
                             data-docente="<?= htmlspecialchars($a['docente_nombre'], ENT_QUOTES, 'UTF-8') ?>"
                             data-grupo="<?= htmlspecialchars($a['nombre_level'] . ' — ' . $a['nombre_grupo'], ENT_QUOTES, 'UTF-8') ?>"
+                            data-dias="<?= htmlspecialchars((string) ($a['dias_semana'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"
+                            data-inicio="<?= htmlspecialchars((string) ($a['hora_inicio'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"
+                            data-fin="<?= htmlspecialchars((string) ($a['hora_fin'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"
                             title="Reasignar docente a este grupo"
                             aria-label="Reasignar docente">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -572,6 +597,84 @@ $exportPrefix = $queryStringExport !== '' ? '&' . $queryStringExport : '';
                 </option>
               <?php endforeach; ?>
             </select>
+          </div>
+
+          <!-- Campos de Horario Institucional Obligatorios: Días de Clase -->
+          <div class="form-group">
+            <label id="lblDiasSemana">Días de Clase *</label>
+
+            <!-- Fila única con los 6 días: L, M, M, J, V, S -->
+            <div class="dias-checkbox-grid dias-fila-unica" role="group" aria-labelledby="lblDiasSemana">
+              <?php
+              $diasCatalogo = [
+                ['dia' => 'Lunes',     'letra' => 'L'],
+                ['dia' => 'Martes',    'letra' => 'M'],
+                ['dia' => 'Miércoles', 'letra' => 'M'],
+                ['dia' => 'Jueves',    'letra' => 'J'],
+                ['dia' => 'Viernes',   'letra' => 'V'],
+                ['dia' => 'Sábado',    'letra' => 'S']
+              ];
+              foreach ($diasCatalogo as $item):
+              ?>
+                <label class="dia-checkbox-card dia-card-compacta" title="<?= $item['dia'] ?>">
+                  <input type="checkbox" name="dias_seleccionados[]" value="<?= $item['dia'] ?>" class="chk-dia-semana" data-dia="<?= $item['dia'] ?>">
+                  <span class="dia-texto"><?= $item['letra'] ?></span>
+                </label>
+              <?php endforeach; ?>
+            </div>
+
+            <!-- Campo sincronizado para validación institucional y persistencia -->
+            <input type="hidden" name="dias_semana" id="diasSemanaDocente" required data-validar="texto" data-etiqueta="al menos un día de clase">
+            <small class="dias-resumen-texto" id="diasResumenTexto">
+              Ningún día seleccionado.
+            </small>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem;">
+            <div class="form-group">
+              <label for="horaInicioDocente">Hora Inicio *</label>
+              <div class="time-picker-compact" id="pickerInicio">
+                <input type="hidden" name="hora_inicio" id="horaInicioDocente" required>
+                <div class="time-compact-display">
+                  <span class="time-segment active" data-unit="hora" title="Clic para seleccionar y ajustar horas">07</span>
+                  <span class="time-compact-sep">:</span>
+                  <span class="time-segment" data-unit="minuto" title="Clic para seleccionar y ajustar minutos">00</span>
+                  <div class="time-ampm-wrapper">
+                    <button type="button" class="btn-ampm-pill" data-unit="ampm" title="Clic para cambiar AM/PM">AM</button>
+                    <div class="ampm-dropdown-menu">
+                      <button type="button" class="ampm-opt" data-val="AM">AM</button>
+                      <button type="button" class="ampm-opt" data-val="PM">PM</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="time-compact-arrows">
+                  <button type="button" class="btn-arrow-compact btn-arrow-up" data-action="up" aria-label="Aumentar">▲</button>
+                  <button type="button" class="btn-arrow-compact btn-arrow-down" data-action="down" aria-label="Disminuir">▼</button>
+                </div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="horaFinDocente">Hora Término *</label>
+              <div class="time-picker-compact" id="pickerFin">
+                <input type="hidden" name="hora_fin" id="horaFinDocente" required>
+                <div class="time-compact-display">
+                  <span class="time-segment active" data-unit="hora" title="Clic para seleccionar y ajustar horas">09</span>
+                  <span class="time-compact-sep">:</span>
+                  <span class="time-segment" data-unit="minuto" title="Clic para seleccionar y ajustar minutos">00</span>
+                  <div class="time-ampm-wrapper">
+                    <button type="button" class="btn-ampm-pill" data-unit="ampm" title="Clic para cambiar AM/PM">AM</button>
+                    <div class="ampm-dropdown-menu">
+                      <button type="button" class="ampm-opt" data-val="AM">AM</button>
+                      <button type="button" class="ampm-opt" data-val="PM">PM</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="time-compact-arrows">
+                  <button type="button" class="btn-arrow-compact btn-arrow-up" data-action="up" aria-label="Aumentar">▲</button>
+                  <button type="button" class="btn-arrow-compact btn-arrow-down" data-action="down" aria-label="Disminuir">▼</button>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -719,7 +822,7 @@ $exportPrefix = $queryStringExport !== '' ? '&' . $queryStringExport : '';
     window.gruposAsignables = <?= json_encode($grupos, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
   </script>
   <script src="../../assets/js/compartido/validaciones.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/compartido/validaciones.js') ?>"></script>
-  <script src="../../assets/js/coordinador/global/panel_coordinador.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/global/panel_coordinador.js') ?>"></script>
+  <script src="../../assets/js/coordinador/panel_coordinador.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/panel_coordinador.js') ?>"></script>
   <script src="../../assets/js/coordinador/asignaciones-modal-alumnos.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/asignaciones-modal-alumnos.js') ?>"></script>
   <script src="../../assets/js/coordinador/asignaciones-inscripcion-manual.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/asignaciones-inscripcion-manual.js') ?>"></script>
   <script src="../../assets/js/coordinador/asignaciones-inscripcion-csv.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/asignaciones-inscripcion-csv.js') ?>"></script>

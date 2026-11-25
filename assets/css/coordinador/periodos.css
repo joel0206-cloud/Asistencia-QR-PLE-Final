@@ -3,32 +3,18 @@
    Archivo: assets/css/coordinador/periodos.css
    ========================================================================== */
 
-/* Contenedor principal de la vista: Longitud ajustada a la referencia visual (~82% centrado) */
+/* Contenedor principal de la vista: Estandarizado al ancho completo del panel de alumnos */
 .periodos-container {
-  width: 82%;
-  max-width: 1650px;
-  margin: 0 auto;
-  padding: 1.5rem 1rem;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 1.5rem clamp(1rem, 2.2vw, 2.5rem);
   box-sizing: border-box;
-}
-
-@media (max-width: 1280px) {
-  .periodos-container {
-    width: 90%;
-  }
-}
-
-@media (max-width: 820px) {
-  .periodos-container {
-    width: 96%;
-    padding: 1.25rem 0.75rem;
-  }
 }
 
 @media (max-width: 640px) {
   .periodos-container {
-    width: 100%;
-    padding: 1rem 0.5rem;
+    padding: 1rem 0.85rem;
   }
 }
 
@@ -509,24 +495,42 @@
   border-radius: 50%;
 }
 
-.status-badge.activo {
+.status-badge.activo,
+.status-badge.status-badge-active {
   background: var(--success-light, #ecfdf5);
   color: var(--success, #065f46);
   border: 1px solid #a7f3d0;
 }
 
-.status-badge.activo .status-dot {
+.status-badge.activo .status-dot,
+.status-badge.status-badge-active .status-dot {
   background: #10b981;
 }
 
-.status-badge.cerrado {
+.status-badge.cerrado,
+.status-badge.status-badge-inactive {
   background: var(--danger-light, #fef2f2);
-  color: var(--danger, #991b1b);
+  color: var(--danger, #dc2626);
   border: 1px solid #fecaca;
 }
 
-.status-badge.cerrado .status-dot {
+.status-badge.cerrado .status-dot,
+.status-badge.status-badge-inactive .status-dot {
   background: #ef4444;
+}
+
+html[data-theme="oscuro"] .status-badge.activo,
+html[data-theme="oscuro"] .status-badge.status-badge-active {
+  background: rgba(16, 185, 129, 0.14);
+  color: #34d399;
+  border-color: rgba(16, 185, 129, 0.35);
+}
+
+html[data-theme="oscuro"] .status-badge.cerrado,
+html[data-theme="oscuro"] .status-badge.status-badge-inactive {
+  background: rgba(239, 68, 68, 0.14);
+  color: #f87171;
+  border-color: rgba(239, 68, 68, 0.35);
 }
 
 .periodo-dates {
@@ -625,6 +629,18 @@
   background: #d1fae5;
   color: #047857;
   border-color: #6ee7b7;
+  transform: translateY(-1px);
+}
+
+.btn-table-action.view {
+  color: var(--primary, #db2777);
+  background: #fdf2f8;
+  border-color: #fbcfe8;
+}
+.btn-table-action.view:hover {
+  background: #fce7f3;
+  color: #be185d;
+  border-color: #f472b6;
   transform: translateY(-1px);
 }
 
@@ -961,4 +977,161 @@
     min-height: 46px;
     height: 46px;
   }
+}
+
+/* Pestañas de Navegación del Módulo Historial (Estilo unificado del sistema - Paleta Coordinador) */
+.historial-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+  border-bottom: 2px solid var(--border-color, #e5e7eb);
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.historial-tabs::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.historial-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.25rem;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text-muted, #64748b);
+  background: transparent;
+  border: none;
+  border-bottom: 3px solid transparent;
+  border-radius: 8px 8px 0 0;
+  margin-bottom: -2px;
+  cursor: pointer;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.historial-tab-btn:hover:not(.active) {
+  color: var(--color-primary, #db2777);
+  background: rgba(219, 39, 119, 0.06);
+}
+
+.historial-tab-btn.active {
+  color: var(--color-primary, #db2777);
+  background: rgba(219, 39, 119, 0.08);
+  border-bottom-color: var(--color-primary, #db2777);
+}
+
+.historial-tab-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 0.45rem;
+  border-radius: 9999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  background: var(--border-color, #e2e8f0);
+  color: var(--text-main, #1e293b);
+  line-height: 1;
+}
+
+.historial-tab-btn.active .historial-tab-badge {
+  background: var(--color-primary, #db2777);
+  color: #ffffff;
+}
+
+html[data-theme="oscuro"] .historial-tab-btn {
+  color: #94a3b8;
+}
+
+html[data-theme="oscuro"] .historial-tab-btn:hover:not(.active) {
+  color: #f472b6;
+  background: rgba(244, 114, 182, 0.08);
+}
+
+html[data-theme="oscuro"] .historial-tab-btn.active {
+  color: #f472b6;
+  background: rgba(244, 114, 182, 0.12);
+  border-bottom-color: #f472b6;
+}
+
+html[data-theme="oscuro"] .historial-tab-badge {
+  background: rgba(255, 255, 255, 0.1);
+  color: #f1f5f9;
+}
+
+html[data-theme="oscuro"] .historial-tab-btn.active .historial-tab-badge {
+  background: #db2777;
+  color: #ffffff;
+}
+
+/* Badges de desglose de asistencias en tabla */
+.asist-badges-row {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  align-items: center;
+}
+
+.asist-mini-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.22rem;
+  padding: 0.18rem 0.5rem;
+  border-radius: 6px;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.asist-mini-badge.presente {
+  background: rgba(16, 185, 129, 0.14);
+  color: #10b981;
+}
+
+.asist-mini-badge.inasistencia {
+  background: rgba(239, 68, 68, 0.14);
+  color: #ef4444;
+}
+
+.asist-mini-badge.retardo {
+  background: rgba(245, 158, 11, 0.14);
+  color: #f59e0b;
+}
+
+.asist-mini-badge.justificado {
+  background: rgba(59, 130, 246, 0.14);
+  color: #3b82f6;
+}
+
+/* Badge estilizado unificado para Grupo y Nivel en Historial */
+.badge-nivel {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.75rem;
+  background: #fdf2f8;
+  color: var(--primary, #e11d48);
+  border: 1px solid var(--primary-border, #fbcfe8);
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 0.86rem;
+  white-space: nowrap;
+}
+
+html[data-theme="oscuro"] .badge-nivel {
+  background: rgba(236, 72, 153, 0.16) !important;
+  color: #f472b6 !important;
+  border-color: rgba(236, 72, 153, 0.35) !important;
 }

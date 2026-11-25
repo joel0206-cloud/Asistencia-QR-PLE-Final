@@ -1,9 +1,8 @@
 <?php
 /**
- * ASISTENCIA QR - Módulo de Carreras
+ * ASISTENCIA QR - Módulo de Carreras y Grupos Académicos
  * Archivo: CrudCarreras.php
- * Responsabilidad: Capa lógica de validación, seguridad CSRF y operaciones de escritura (Alta, Edición y Cambio de Estado).
- * Regla fundamental: Prohibida la eliminación de carreras y garantizada la cero duplicación al cambiar de estado.
+ * Responsabilidad: Capa lógica de validación, seguridad CSRF y operaciones de escritura (Alta, Edición y Cambio de Estado de Carreras y Grupos Académicos).
  */
 
 declare(strict_types=1);
@@ -14,8 +13,6 @@ const CSRF_CLAVE_CARRERAS = 'csrf_token_carreras';
 
 /**
  * Genera u obtiene el token CSRF para el módulo de carreras.
- *
- * @return string Token CSRF activo en la sesión.
  */
 function obtenerCsrfTokenCarreras(): string
 {
@@ -32,9 +29,6 @@ function obtenerCsrfTokenCarreras(): string
 
 /**
  * Valida el token CSRF recibido en una petición POST.
- *
- * @param string $tokenRecibido Token enviado desde el formulario.
- * @return bool True si coincide con el token de sesión.
  */
 function validarCsrfCarreras(string $tokenRecibido): bool
 {
@@ -43,7 +37,7 @@ function validarCsrfCarreras(string $tokenRecibido): bool
     }
 
     $tokenSesion = $_SESSION[CSRF_CLAVE_CARRERAS] ?? '';
-    if (!is_string($tokenSesion) || $tokenSesion === '' || $tokenRecibido === '') {
+    if (!is_string($tokenSesion) || $tokenSesion === '' || !is_string($tokenRecibido) || $tokenRecibido === '') {
         return false;
     }
 
@@ -52,9 +46,6 @@ function validarCsrfCarreras(string $tokenRecibido): bool
 
 /**
  * Procesa el registro de una nueva carrera académica.
- *
- * @param PDO $pdo Instancia PDO.
- * @return array{exito: bool, nombre: string, mensaje: string, errores: array<int, string>}
  */
 function procesarAltaCarrera(PDO $pdo): array
 {
@@ -69,6 +60,8 @@ function procesarAltaCarrera(PDO $pdo): array
     }
 
     $nombre = normalizarNombreCarrera((string) ($_POST['nombre'] ?? ''));
+    $rawTerm = trim((string) ($_POST['codigo_terminacion'] ?? ''));
+    $codigoTerminacion = ($rawTerm !== '') ? $rawTerm : null;
     $errores = [];
 
     if ($nombre === '') {
@@ -86,6 +79,14 @@ function procesarAltaCarrera(PDO $pdo): array
         }
     }
 
+    if ($codigoTerminacion !== null) {
+        if (!preg_match('/^\d{2}$/', $codigoTerminacion)) {
+            $errores[] = 'La terminación institucional debe componerse exactamente de 2 dígitos numéricos (ej. 02, 04).';
+        } elseif (existeCodigoTerminacion($pdo, $codigoTerminacion)) {
+            $errores[] = "La terminación institucional '{$codigoTerminacion}' ya se encuentra asignada a otra carrera.";
+        }
+    }
+
     if (!empty($errores)) {
         return [
             'exito'   => false,
@@ -96,8 +97,11 @@ function procesarAltaCarrera(PDO $pdo): array
     }
 
     try {
-        $stmt = $pdo->prepare('INSERT INTO carreras (nombre, estado) VALUES (:nombre, "Activo")');
-        $stmt->execute([':nombre' => $nombre]);
+        $stmt = $pdo->prepare('INSERT INTO carreras (nombre, codigo_terminacion, estado) VALUES (:nombre, :terminacion, "Activo")');
+        $stmt->execute([
+            ':nombre'      => $nombre,
+            ':terminacion' => $codigoTerminacion,
+        ]);
 
         return [
             'exito'   => true,
@@ -108,12 +112,15 @@ function procesarAltaCarrera(PDO $pdo): array
     } catch (PDOException $e) {
         error_log('[BD Error] Error en procesarAltaCarrera: ' . $e->getMessage());
 
-        if ($e->getCode() === '23000') {
+        $sqlState = (string) ($e->errorInfo[0] ?? $e->getCode());
+        $driverCode = (int) ($e->errorInfo[1] ?? 0);
+
+        if ($sqlState === '23000' || $driverCode === 1062) {
             return [
                 'exito'   => false,
                 'nombre'  => $nombre,
-                'mensaje' => "La carrera '{$nombre}' ya existe en el catálogo.",
-                'errores' => ["La carrera '{$nombre}' ya existe en el catálogo."],
+                'mensaje' => "El nombre o la terminación institucional ya existen en el catálogo.",
+                'errores' => ["El nombre o la terminación institucional ya existen en el catálogo."],
             ];
         }
 
@@ -127,11 +134,7 @@ function procesarAltaCarrera(PDO $pdo): array
 }
 
 /**
- * Procesa la edición del nombre de una carrera existente.
- * Actualiza únicamente el registro correspondiente a su id_carrera sin afectar relaciones.
- *
- * @param PDO $pdo Instancia PDO.
- * @return array{exito: bool, nombre: string, mensaje: string, errores: array<int, string>}
+ * Procesa la edición del nombre y terminación de una carrera existente.
  */
 function procesarEdicionCarrera(PDO $pdo): array
 {
@@ -147,6 +150,8 @@ function procesarEdicionCarrera(PDO $pdo): array
 
     $idCarrera = (int) ($_POST['id_carrera'] ?? 0);
     $nombre = normalizarNombreCarrera((string) ($_POST['nombre'] ?? ''));
+    $rawTerm = trim((string) ($_POST['codigo_terminacion'] ?? ''));
+    $codigoTerminacion = ($rawTerm !== '') ? $rawTerm : null;
     $errores = [];
 
     if ($idCarrera <= 0) {
@@ -173,6 +178,25 @@ function procesarEdicionCarrera(PDO $pdo): array
         }
     }
 
+    // Validación de terminación institucional
+    if ($codigoTerminacion !== null) {
+        if (!preg_match('/^\d{2}$/', $codigoTerminacion)) {
+            $errores[] = 'La terminación institucional debe componerse exactamente de 2 dígitos numéricos (ej. 02, 04).';
+        } elseif (existeCodigoTerminacion($pdo, $codigoTerminacion, $idCarrera)) {
+            $errores[] = "La terminación '{$codigoTerminacion}' ya pertenece a otra carrera.";
+        }
+    }
+
+    // Regla de Integridad de Terminación: Si la carrera ya tiene grupos académicos, no permitir alterar la terminación
+    if ($carreraExistente !== null) {
+        $terminacionOriginal = $carreraExistente['codigo_terminacion'] ?? null;
+        if ($codigoTerminacion !== $terminacionOriginal) {
+            if (carreraTieneGruposAcademicos($pdo, $idCarrera)) {
+                $errores[] = "No se puede cambiar la terminación institucional (original: '{$terminacionOriginal}') porque la carrera ya tiene grupos académicos registrados. Modificarla invalidaría los códigos de los grupos existentes.";
+            }
+        }
+    }
+
     if (!empty($errores)) {
         return [
             'exito'   => false,
@@ -182,8 +206,8 @@ function procesarEdicionCarrera(PDO $pdo): array
         ];
     }
 
-    // Si el nombre es exactamente el mismo, retornar éxito sin consulta innecesaria
-    if ((string) $carreraExistente['nombre'] === $nombre) {
+    // Si los datos son idénticos, evitar consulta innecesaria
+    if ((string) $carreraExistente['nombre'] === $nombre && ($carreraExistente['codigo_terminacion'] ?? null) === $codigoTerminacion) {
         return [
             'exito'   => true,
             'nombre'  => $nombre,
@@ -193,10 +217,11 @@ function procesarEdicionCarrera(PDO $pdo): array
     }
 
     try {
-        $stmt = $pdo->prepare('UPDATE carreras SET nombre = :nombre WHERE id_carrera = :id');
+        $stmt = $pdo->prepare('UPDATE carreras SET nombre = :nombre, codigo_terminacion = :terminacion WHERE id_carrera = :id');
         $stmt->execute([
-            ':nombre' => $nombre,
-            ':id'     => $idCarrera,
+            ':nombre'      => $nombre,
+            ':terminacion' => $codigoTerminacion,
+            ':id'          => $idCarrera,
         ]);
 
         return [
@@ -208,12 +233,15 @@ function procesarEdicionCarrera(PDO $pdo): array
     } catch (PDOException $e) {
         error_log('[BD Error] Error en procesarEdicionCarrera: ' . $e->getMessage());
 
-        if ($e->getCode() === '23000') {
+        $sqlState = (string) ($e->errorInfo[0] ?? $e->getCode());
+        $driverCode = (int) ($e->errorInfo[1] ?? 0);
+
+        if ($sqlState === '23000' || $driverCode === 1062) {
             return [
                 'exito'   => false,
                 'nombre'  => $nombre,
-                'mensaje' => "El nombre '{$nombre}' ya está en uso por otra carrera.",
-                'errores' => ["El nombre '{$nombre}' ya está en uso por otra carrera."],
+                'mensaje' => "El nombre o la terminación institucional ya están en uso por otra carrera.",
+                'errores' => ["El nombre o la terminación institucional ya están en uso por otra carrera."],
             ];
         }
 
@@ -228,11 +256,6 @@ function procesarEdicionCarrera(PDO $pdo): array
 
 /**
  * Procesa el cambio de estado (Activo <-> Inactivo) de una carrera existente.
- * Actualiza exclusivamente la columna `estado` del mismo `id_carrera` sin duplicar filas
- * y conservando intactos todos los alumnos asociados y su historial.
- *
- * @param PDO $pdo Instancia PDO.
- * @return array{exito: bool, mensaje: string, tipo: string, accion: string, nombre: string}
  */
 function procesarToggleEstadoCarrera(PDO $pdo): array
 {
@@ -274,7 +297,6 @@ function procesarToggleEstadoCarrera(PDO $pdo): array
     $nombreCarrera = (string) $carrera['nombre'];
 
     try {
-        // Actualización directa en el mismo registro por su clave primaria id_carrera (cero duplicación)
         $stmt = $pdo->prepare('UPDATE carreras SET estado = :nuevoEstado WHERE id_carrera = :id');
         $stmt->execute([
             ':nuevoEstado' => $nuevoEstado,
@@ -306,3 +328,173 @@ function procesarToggleEstadoCarrera(PDO $pdo): array
     }
 }
 
+// =============================================================================
+// CRUD PARA GRUPOS ACADÉMICOS
+// =============================================================================
+
+/**
+ * Procesa la creación de un nuevo grupo académico institucional.
+ */
+function procesarAltaGrupoAcademico(PDO $pdo): array
+{
+    $token = (string) ($_POST['csrf_token'] ?? '');
+    if (!validarCsrfCarreras($token)) {
+        return [
+            'exito'   => false,
+            'codigo'  => '',
+            'mensaje' => 'Token de seguridad inválido o expirado.',
+            'errores' => ['Token CSRF no válido.'],
+        ];
+    }
+
+    $idCarrera = (int) ($_POST['id_carrera'] ?? 0);
+    $semestre = (int) ($_POST['semestre'] ?? 0);
+    $sede = strtoupper(trim((string) ($_POST['sede'] ?? '')));
+    $nombreDescriptivo = trim((string) ($_POST['nombre_descriptivo'] ?? ''));
+    $errores = [];
+
+    if ($idCarrera <= 0) {
+        $errores[] = 'Debe seleccionar una carrera válida.';
+    }
+
+    $carrera = $idCarrera > 0 ? obtenerCarreraPorId($pdo, $idCarrera) : null;
+    if ($carrera === null) {
+        $errores[] = 'La carrera seleccionada no existe en el sistema.';
+    } elseif (empty($carrera['codigo_terminacion'])) {
+        $errores[] = "La carrera '{$carrera['nombre']}' no cuenta con una terminación institucional configurada. Debe asignarle su terminación (ej. 02, 04) antes de poder crear grupos académicos.";
+    }
+
+    if ($semestre < 1 || $semestre > 9) {
+        $errores[] = 'El semestre debe encontrarse en el rango de 1 a 9.';
+    }
+
+    if (!in_array($sede, ['A', 'C', 'E'], true)) {
+        $errores[] = 'La sede seleccionada no es válida (debe ser A=Escolarizado, C=Sayula o E=Matías).';
+    }
+
+    if (empty($errores)) {
+        $codigoTerm = (string) $carrera['codigo_terminacion'];
+        $codigoCanonico = sprintf('%d%s-%s', $semestre, $codigoTerm, $sede);
+
+        if (existeCodigoGrupoAcademico($pdo, $codigoCanonico)) {
+            $errores[] = "El código de grupo institucional '{$codigoCanonico}' ya se encuentra registrado.";
+        }
+
+        if (existeGrupoPorCarreraSemestreSede($pdo, $idCarrera, $semestre, $sede)) {
+            $errores[] = "Ya existe un grupo para esta carrera, semestre {$semestre} y sede {$sede}.";
+        }
+    }
+
+    if (!empty($errores)) {
+        return [
+            'exito'   => false,
+            'codigo'  => '',
+            'mensaje' => implode(' ', $errores),
+            'errores' => $errores,
+        ];
+    }
+
+    try {
+        if ($nombreDescriptivo === '') {
+            $nombreDescriptivo = sprintf('%s %s', $codigoCanonico, $carrera['nombre']);
+        }
+
+        $stmt = $pdo->prepare('INSERT INTO grupos_academicos (id_carrera, semestre, sede, codigo, nombre_descriptivo, estado)
+                               VALUES (:carrera, :semestre, :sede, :codigo, :nombre, "Activo")');
+        $stmt->execute([
+            ':carrera'  => $idCarrera,
+            ':semestre' => $semestre,
+            ':sede'     => $sede,
+            ':codigo'   => $codigoCanonico,
+            ':nombre'   => $nombreDescriptivo,
+        ]);
+
+        return [
+            'exito'   => true,
+            'codigo'  => $codigoCanonico,
+            'mensaje' => "Se ha creado correctamente el grupo académico institucional {$codigoCanonico}.",
+            'errores' => [],
+        ];
+    } catch (PDOException $e) {
+        error_log('[BD Error] Error en procesarAltaGrupoAcademico: ' . $e->getMessage());
+        return [
+            'exito'   => false,
+            'codigo'  => '',
+            'mensaje' => 'Error en el servidor al intentar crear el grupo académico: ' . $e->getMessage(),
+            'errores' => ['Error en base de datos al insertar el grupo.'],
+        ];
+    }
+}
+
+/**
+ * Procesa el cambio de estado (Activo <-> Inactivo) de un grupo académico.
+ */
+function procesarToggleEstadoGrupoAcademico(PDO $pdo): array
+{
+    $token = (string) ($_POST['csrf_token'] ?? '');
+    if (!validarCsrfCarreras($token)) {
+        return [
+            'exito'   => false,
+            'mensaje' => 'Token de seguridad inválido o expirado.',
+            'tipo'    => 'danger',
+            'accion'  => 'error',
+            'codigo'  => '',
+        ];
+    }
+
+    $idGrupo = (int) ($_POST['id_grupo_academico'] ?? 0);
+    if ($idGrupo <= 0) {
+        return [
+            'exito'   => false,
+            'mensaje' => 'Identificador de grupo inválido.',
+            'tipo'    => 'danger',
+            'accion'  => 'error',
+            'codigo'  => '',
+        ];
+    }
+
+    $grupo = obtenerGrupoAcademicoPorId($pdo, $idGrupo);
+    if ($grupo === null) {
+        return [
+            'exito'   => false,
+            'mensaje' => 'El grupo académico no existe en el catálogo.',
+            'tipo'    => 'danger',
+            'accion'  => 'error',
+            'codigo'  => '',
+        ];
+    }
+
+    $estadoActual = (string) $grupo['estado'];
+    $nuevoEstado = ($estadoActual === 'Activo') ? 'Inactivo' : 'Activo';
+    $codigoGrupo = (string) $grupo['codigo'];
+
+    try {
+        $stmt = $pdo->prepare('UPDATE grupos_academicos SET estado = :nuevoEstado WHERE id_grupo_academico = :id');
+        $stmt->execute([
+            ':nuevoEstado' => $nuevoEstado,
+            ':id'          => $idGrupo,
+        ]);
+
+        $accionTipo = ($nuevoEstado === 'Activo') ? 'activar' : 'desactivar';
+        $mensajeTxt = ($nuevoEstado === 'Activo')
+            ? "Se ha activado correctamente el grupo académico {$codigoGrupo}."
+            : "Se ha desactivado correctamente el grupo académico {$codigoGrupo}.";
+
+        return [
+            'exito'   => true,
+            'mensaje' => $mensajeTxt,
+            'tipo'    => ($accionTipo === 'activar') ? 'success' : 'danger',
+            'accion'  => $accionTipo,
+            'codigo'  => $codigoGrupo,
+        ];
+    } catch (PDOException $e) {
+        error_log('[BD Error] Error en procesarToggleEstadoGrupoAcademico: ' . $e->getMessage());
+        return [
+            'exito'   => false,
+            'mensaje' => 'Error en el servidor al intentar cambiar el estado del grupo.',
+            'tipo'    => 'danger',
+            'accion'  => 'error',
+            'codigo'  => $codigoGrupo,
+        ];
+    }
+}

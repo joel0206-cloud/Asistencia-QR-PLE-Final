@@ -1,0 +1,83 @@
+<?php
+declare(strict_types=1);
+
+if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
+    http_response_code(404);
+    exit;
+}
+
+/**
+ * Componente Centralizado de Navegación del Portal Estudiantil
+ * ASISTENCIA QR - Módulo de Estudiante
+ *
+ * Uso en cualquier vista dentro de estudiante/:
+ *   <?php require_once __DIR__ . '/menu.php'; ?>
+ *
+ * Opcionalmente se puede definir antes del include:
+ *   $seccionActivaAlumno = 'informacion' | 'asistencia';
+ */
+
+$scriptActualAlumno = str_replace('\\', '/', realpath($_SERVER['SCRIPT_FILENAME'] ?? '') ?: ($_SERVER['SCRIPT_FILENAME'] ?? ''));
+$paginaActualAlumno = basename($scriptActualAlumno);
+$dirEstudiante = str_replace('\\', '/', realpath(__DIR__) ?: __DIR__);
+$dirScriptAlumno = dirname($scriptActualAlumno);
+
+$estaEnRaizEstudiante = ($dirScriptAlumno === $dirEstudiante);
+$urlBaseEstudiante = $estaEnRaizEstudiante ? '' : '../';
+$urlBaseRaizAlumno = $estaEnRaizEstudiante ? '../' : '../../';
+
+$rutaMiInformacion = $urlBaseEstudiante . 'mi_informacion.php';
+$rutaAsistenciaQr  = $urlBaseEstudiante . 'asistencia.php';
+$rutaLogoutAlumno  = $urlBaseRaizAlumno . 'config/logout.php';
+
+if (!isset($seccionActivaAlumno) || $seccionActivaAlumno === '') {
+    if ($paginaActualAlumno === 'mi_informacion.php') {
+        $seccionActivaAlumno = 'informacion';
+    } elseif ($paginaActualAlumno === 'asistencia.php') {
+        $seccionActivaAlumno = 'asistencia';
+    } else {
+        $seccionActivaAlumno = '';
+    }
+}
+?>
+<nav class="top-nav-bar student-nav" aria-label="Navegación del portal estudiantil">
+  <span class="student-nav-brand">PORTAL ESTUDIANTIL</span>
+  <ul class="student-nav-list">
+    <li>
+      <a href="<?= htmlspecialchars($rutaMiInformacion, ENT_QUOTES, 'UTF-8') ?>"
+         class="btn-back-link student-nav-link <?= ($seccionActivaAlumno === 'informacion') ? 'active' : '' ?>"
+         <?= ($seccionActivaAlumno === 'informacion') ? 'aria-current="page"' : '' ?>>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+          <circle cx="12" cy="7" r="4"></circle>
+        </svg>
+        <span>Mi Información</span>
+      </a>
+    </li>
+    <li>
+      <a href="<?= htmlspecialchars($rutaAsistenciaQr, ENT_QUOTES, 'UTF-8') ?>"
+         class="btn-back-link student-nav-link student-nav-link--qr <?= ($seccionActivaAlumno === 'asistencia') ? 'active' : '' ?>"
+         <?= ($seccionActivaAlumno === 'asistencia') ? 'aria-current="page"' : '' ?>>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="7"></rect>
+          <rect x="14" y="3" width="7" height="7"></rect>
+          <rect x="14" y="14" width="7" height="7"></rect>
+          <rect x="3" y="14" width="7" height="7"></rect>
+        </svg>
+        <span>Pasar Asistencia</span>
+      </a>
+    </li>
+    <li>
+      <a href="<?= htmlspecialchars($rutaLogoutAlumno, ENT_QUOTES, 'UTF-8') ?>"
+         class="btn-back-link student-nav-link student-nav-link--logout"
+         title="Cerrar sesión del portal estudiantil">
+        <span>Cerrar sesión</span>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+          <polyline points="16 17 21 12 16 7"></polyline>
+          <line x1="21" y1="12" x2="9" y2="12"></line>
+        </svg>
+      </a>
+    </li>
+  </ul>
+</nav>

@@ -3,11 +3,19 @@
    Archivo: assets/css/coordinador/grupos.css
    ========================================================================== */
 
-/* Contenedor principal de la vista */
+/* Contenedor principal de la vista: Estandarizado al ancho completo del panel de alumnos */
 .grupos-container {
-  padding: 1.5rem;
-  max-width: 1400px;
-  margin: 0 auto;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 1.5rem clamp(1rem, 2.2vw, 2.5rem);
+  box-sizing: border-box;
+}
+
+@media (max-width: 640px) {
+  .grupos-container {
+    padding: 1rem 0.85rem;
+  }
 }
 
 /* Barra de Ruta de Navegación (Breadcrumbs) */
@@ -365,17 +373,19 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  padding: 0.95rem 1rem;
+  padding: 0.95rem 0.85rem;
   border-bottom: 1.5px solid var(--border-color);
   white-space: nowrap;
+  text-align: center;
 }
 
 .custom-table td {
-  padding: 0.95rem 1rem;
+  padding: 0.95rem 0.85rem;
   font-size: 0.92rem;
   color: var(--text-main);
   border-bottom: 1px solid var(--border-subtle);
   vertical-align: middle;
+  text-align: center;
 }
 
 /* Distribución Proporcional y Equilibrada de Columnas */
@@ -739,6 +749,61 @@
   color: var(--text-muted);
   margin-top: 0.35rem;
   display: block;
+}
+
+/* Campo con prefijo de nivel para grupos */
+.grupo-input-wrapper {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+}
+
+.input-group-addon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.65rem 0.9rem;
+  background: rgba(225, 29, 72, 0.08);
+  color: var(--primary);
+  font-weight: 700;
+  font-size: 0.92rem;
+  border: 1.5px solid var(--border-color);
+  border-right: none;
+  border-radius: 10px 0 0 10px;
+  min-width: 65px;
+  user-select: none;
+  transition: var(--transition);
+}
+
+.input-with-addon {
+  border-top-left-radius: 0 !important;
+  border-bottom-left-radius: 0 !important;
+}
+
+.grupo-preview-container {
+  margin-top: 0.5rem;
+  padding: 0.5rem 0.85rem;
+  border-radius: 8px;
+  background: rgba(225, 29, 72, 0.06);
+  border: 1px dashed rgba(225, 29, 72, 0.35);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.86rem;
+}
+
+.preview-label {
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
+.preview-badge {
+  color: var(--primary);
+  font-weight: 800;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  letter-spacing: 0.5px;
+  font-size: 0.95rem;
 }
 
 .modal-footer {
