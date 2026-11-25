@@ -50,18 +50,17 @@ require __DIR__ . '/partials/layout_docente_inicio.php';
                             ? $nombreGrupoRaw
                             : ('Grupo ' . $nombreGrupoRaw);
                         ?>
+                        <?php $totalAlumnosCard = (int) ($curso['total_alumnos'] ?? 0); ?>
                         <article class="ple-curso-card">
-                            <div class="ple-curso-header">
-                                <div class="ple-badges">
-                                    <span class="ple-badge"><?= $e((string) ($curso['nivel_idioma'] ?? 'N/A')) ?></span>
-                                    <span class="ple-badge"><?= $e($etiquetaGrupo) ?></span>
-                                </div>
-                                <a href="calificaciones.php?id=<?= (int) $curso['id_curso'] ?>" class="ple-btn-aula">Ver acta
-                                    &rarr;</a>
+                            <div class="ple-curso-card-head">
+                                <span class="ple-curso-nivel"><?= $e((string) ($curso['nivel_idioma'] ?? 'N/A')) ?></span>
+                                <h3 class="ple-curso-grupo"><?= $e($etiquetaGrupo) ?></h3>
                             </div>
-                            <div class="ple-curso-footer">
-                                <span>Alumnos: <?= (int) ($curso['total_alumnos'] ?? 0) ?> estudiantes</span>
+                            <div class="ple-curso-info">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                                <span><?= $totalAlumnosCard ?> <?= $totalAlumnosCard === 1 ? 'estudiante' : 'estudiantes' ?></span>
                             </div>
+                            <a href="calificaciones.php?id=<?= (int) $curso['id_curso'] ?>" class="ple-curso-btn">Ver acta &rarr;</a>
                         </article>
                     <?php endforeach; ?>
                 <?php endif; ?>

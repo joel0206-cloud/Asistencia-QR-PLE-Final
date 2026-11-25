@@ -405,9 +405,100 @@ body.sidebar-collapsed .ple-logout-link span {
 
 .ple-cursos-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   gap: 1.5rem;
   align-items: stretch;
+  width: 100%;
+}
+
+/* Tarjeta de grupo en 3 niveles: encabezado, información y acción */
+.ple-cursos-grid .ple-curso-card {
+  background: var(--ple-bg-card, #FFFFFF);
+  border: 1px solid var(--ple-border, #DDE7E0);
+  border-radius: 14px;
+  padding: 20px;
+  box-shadow: 0 1px 3px rgba(7, 59, 37, 0.06);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 0;
+  overflow: visible;
+}
+
+.ple-curso-card-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ple-curso-nivel {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ple-primary, #087A3D);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.ple-curso-grupo {
+  margin: 0;
+  font-size: 1.45rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--ple-text-main, #17251D);
+}
+
+.ple-curso-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--ple-bg-body, #F5F8F6);
+  border: 1px solid var(--ple-border, #DDE7E0);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--ple-text-muted, #66756B);
+}
+
+.ple-curso-info svg {
+  flex-shrink: 0;
+  color: var(--ple-primary, #087A3D);
+}
+
+.ple-curso-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 0.8rem 1rem;
+  border-radius: 10px;
+  background-color: #087A3D;
+  color: #ffffff;
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 0.2s ease;
+}
+
+.ple-curso-btn:hover {
+  background-color: #066331;
+  color: #ffffff;
+}
+
+html[data-theme="oscuro"] .ple-cursos-grid .ple-curso-card {
+  background: var(--bg-card, #14211c);
+  border-color: var(--border-color, #243b31);
+}
+
+html[data-theme="oscuro"] .ple-curso-grupo {
+  color: var(--text-main, #f8fafc);
+}
+
+html[data-theme="oscuro"] .ple-curso-info {
+  background: var(--bg-input, #101a16);
+  border-color: var(--border-color, #243b31);
+  color: var(--text-muted, #a7c0b4);
 }
 
 .ple-curso-card {

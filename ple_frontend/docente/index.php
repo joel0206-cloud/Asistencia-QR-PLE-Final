@@ -36,44 +36,30 @@ require __DIR__ . '/partials/layout_docente_inicio.php';
                 <p>Selecciona un grupo para gestionar sus actividades.</p>
             </div>
 
-            <div class="ple-main-layout">
-                <!-- Columna Izquierda (1fr): Grid Dinámico de Tarjetas de Curso -->
-                <div class="ple-cursos-grid">
-                    <?php if (empty($cursosActivos)): ?>
-                        <p>No tienes grupos asignados en este periodo.</p>
-                    <?php else: ?>
-                        <?php foreach ($cursosActivos as $curso): ?>
-                            <?php
-                            $nombreGrupoRaw = trim((string) ($curso['nombre_grupo'] ?? 'N/A'));
-                            $etiquetaGrupo  = (stripos($nombreGrupoRaw, 'grupo') !== false)
-                                ? $nombreGrupoRaw
-                                : ('Grupo ' . $nombreGrupoRaw);
-                            ?>
-                            <article class="ple-curso-card">
-                                <div class="ple-curso-header">
-                                    <div class="ple-badges">
-                                        <span
-                                            class="ple-badge"><?= htmlspecialchars($curso['nivel_idioma'] ?? 'N/A', ENT_QUOTES, 'UTF-8') ?></span>
-                                        <span
-                                            class="ple-badge"><?= htmlspecialchars($etiquetaGrupo, ENT_QUOTES, 'UTF-8') ?></span>
-                                    </div>
-                                    <a href="aula.php?id=<?= (int) $curso['id_curso'] ?>" class="ple-btn-aula">Ir al aula
-                                        &rarr;</a>
-                                </div>
-                                <div class="ple-curso-footer">
-                                    <span>Alumnos: <?= (int) ($curso['total_alumnos'] ?? 0) ?> estudiantes</span>
-                                </div>
-                            </article>
-                        <?php endforeach; ?>
-                    <?php endif; ?>
-                </div>
-
-                <!-- Columna Derecha (300px): Panel Lateral Sticky -->
-                <aside class="ple-panel-notificaciones" aria-label="Notificaciones y entregas pendientes">
-                    <h4>Notificaciones / Pendientes</h4>
-                    <div class="ple-empty-state">
-                        No hay entregas pendientes de calificar en este momento.
-                    </div>
-                </aside>
+            <div class="ple-cursos-grid">
+                <?php if (empty($cursosActivos)): ?>
+                    <p>No tienes grupos asignados en este periodo.</p>
+                <?php else: ?>
+                    <?php foreach ($cursosActivos as $curso): ?>
+                        <?php
+                        $nombreGrupoRaw = trim((string) ($curso['nombre_grupo'] ?? 'N/A'));
+                        $etiquetaGrupo  = (stripos($nombreGrupoRaw, 'grupo') !== false)
+                            ? $nombreGrupoRaw
+                            : ('Grupo ' . $nombreGrupoRaw);
+                        $totalAlumnosCard = (int) ($curso['total_alumnos'] ?? 0);
+                        ?>
+                        <article class="ple-curso-card">
+                            <div class="ple-curso-card-head">
+                                <span class="ple-curso-nivel"><?= htmlspecialchars((string) ($curso['nivel_idioma'] ?? 'N/A'), ENT_QUOTES, 'UTF-8') ?></span>
+                                <h3 class="ple-curso-grupo"><?= htmlspecialchars($etiquetaGrupo, ENT_QUOTES, 'UTF-8') ?></h3>
+                            </div>
+                            <div class="ple-curso-info">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                                <span><?= $totalAlumnosCard ?> <?= $totalAlumnosCard === 1 ? 'estudiante' : 'estudiantes' ?></span>
+                            </div>
+                            <a href="aula.php?id=<?= (int) $curso['id_curso'] ?>" class="ple-curso-btn">Ir al aula &rarr;</a>
+                        </article>
+                    <?php endforeach; ?>
+                <?php endif; ?>
             </div>
 <?php require __DIR__ . '/partials/layout_docente_fin.php'; ?>
