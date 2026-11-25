@@ -36,26 +36,17 @@ $acta = Acta::construir($pdo, $idCurso);
 
 $e   = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES, 'UTF-8');
 $fmt = static fn(float $n): string => rtrim(rtrim(number_format($n, 2, '.', ''), '0'), '.');
+
+$seccionActiva   = 'ple_calificaciones';
+$tituloPagina    = $tituloCurso;
+$subtituloPagina = 'Acta de Calificaciones Generales';
+$migasDocente    = [
+    ['texto' => 'Calificaciones (PLE)', 'url' => 'lista_calificaciones.php'],
+    ['texto' => $tituloCurso],
+];
+
+require __DIR__ . '/partials/layout_docente_inicio.php';
 ?>
-<!DOCTYPE html>
-<html lang="es">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Calificaciones Generales | <?= $e($tituloCurso) ?></title>
-    <link rel="stylesheet" href="../assets/css/style_docente.css?v=<?= (int) @filemtime(__DIR__ . '/../assets/css/style_docente.css') ?>">
-</head>
-
-<body>
-    <div class="ple-sidebar-overlay" id="pleOverlay"></div>
-
-    <?php require_once __DIR__ . '/../includes/topbar_docente.php'; ?>
-
-    <?php require_once __DIR__ . '/../includes/sidebar_docente.php'; ?>
-
-    <div class="ple-content-area">
-        <main class="ple-main-content">
             <div class="ple-aula-banner ple-no-print">
                 <h2><?= $e($tituloCurso) ?></h2>
                 <p>Calificaciones Generales</p>
@@ -68,8 +59,8 @@ $fmt = static fn(float $n): string => rtrim(rtrim(number_format($n, 2, '.', ''),
             </div>
 
             <div class="ple-toolbar ple-no-print">
-                <a href="lista_calificaciones.php" class="ple-btn-aula" style="background-color: #0284c7; color: white; padding: 0.5rem 1rem; border-radius: 6px; text-decoration: none; font-weight: 500;">&larr; Cambiar de curso</a>
-                <a href="aula.php?id=<?= $idCurso ?>" class="ple-btn-aula" style="background-color: #0284c7; color: white; padding: 0.5rem 1rem; border-radius: 6px; text-decoration: none; font-weight: 500;">Ir al aula &rarr;</a>
+                <a href="lista_calificaciones.php" class="ple-btn-aula" style="padding: 0.5rem 1rem; border-radius: 6px; text-decoration: none; font-weight: 500;">&larr; Cambiar de curso</a>
+                <a href="aula.php?id=<?= $idCurso ?>" class="ple-btn-aula" style="padding: 0.5rem 1rem; border-radius: 6px; text-decoration: none; font-weight: 500;">Ir al aula &rarr;</a>
             </div>
 
             <!-- Botones de exportación (se ocultan al imprimir) -->
@@ -91,12 +82,12 @@ $fmt = static fn(float $n): string => rtrim(rtrim(number_format($n, 2, '.', ''),
 
             <?php if (empty($acta['unidades'])): ?>
                 <div class="ple-empty-state" style="font-style: normal;">
-                    <h3 style="margin: 0 0 0.5rem 0; color: #334155;">Aún no hay unidades registradas</h3>
+                    <h3 style="margin: 0 0 0.5rem 0; color: #17251D;">Aún no hay unidades registradas</h3>
                     <p style="margin: 0;">Crea unidades y tareas en "Trabajo de clase" para generar el acta.</p>
                 </div>
             <?php elseif (empty($acta['filas'])): ?>
                 <div class="ple-empty-state" style="font-style: normal;">
-                    <h3 style="margin: 0 0 0.5rem 0; color: #334155;">Sin alumnos inscritos</h3>
+                    <h3 style="margin: 0 0 0.5rem 0; color: #17251D;">Sin alumnos inscritos</h3>
                     <p style="margin: 0;">Este curso no tiene alumnos activos asignados.</p>
                 </div>
             <?php else: ?>
@@ -204,86 +195,63 @@ $fmt = static fn(float $n): string => rtrim(rtrim(number_format($n, 2, '.', ''),
                     </table>
                 </div>
             <?php endif; ?>
-        </main>
-    </div>
 
-    <script>
-        const menuBtn = document.querySelector('.ple-menu-btn');
-        const sidebar = document.querySelector('.ple-sidebar');
-        const overlay = document.getElementById('pleOverlay');
+            <script>
+                // TAREA 3: Filtrado dinámico de columnas por Unidad y recálculo del Promedio Final
+                const checkboxesUnidades = document.querySelectorAll('.chk-filtro-unidad');
+                const tablaActa = document.getElementById('tablaActaCalificaciones');
+                const NOTA_APROBATORIA = <?= json_encode(Acta::NOTA_APROBATORIA) ?>;
 
-        if (menuBtn && sidebar && overlay) {
-            menuBtn.addEventListener('click', () => {
-                if (window.innerWidth <= 992) {
-                    sidebar.classList.toggle('open');
-                    overlay.classList.toggle('open');
-                } else {
-                    document.body.classList.toggle('sidebar-collapsed');
+                function formatearPromedio(valor) {
+                    const redondeado = Math.round(valor * 100) / 100;
+                    return Number.isInteger(redondeado) ? String(redondeado) : redondeado.toFixed(2).replace(/\.?0+$/, '');
                 }
-            });
-            overlay.addEventListener('click', () => {
-                sidebar.classList.remove('open');
-                overlay.classList.remove('open');
-            });
-        }
 
-        // TAREA 3: Filtrado dinámico de columnas por Unidad y recálculo del Promedio Final
-        const checkboxesUnidades = document.querySelectorAll('.chk-filtro-unidad');
-        const tablaActa = document.getElementById('tablaActaCalificaciones');
-        const NOTA_APROBATORIA = <?= json_encode(Acta::NOTA_APROBATORIA) ?>;
+                function recalcularActaSegunUnidades() {
+                    if (!tablaActa) return;
 
-        function formatearPromedio(valor) {
-            const redondeado = Math.round(valor * 100) / 100;
-            return Number.isInteger(redondeado) ? String(redondeado) : redondeado.toFixed(2).replace(/\.?0+$/, '');
-        }
+                    let unidadesSeleccionadas = 0;
 
-        function recalcularActaSegunUnidades() {
-            if (!tablaActa) return;
+                    checkboxesUnidades.forEach((chk) => {
+                        const unidadId = chk.value;
+                        const mostrar = chk.checked && !chk.disabled;
+                        if (mostrar) {
+                            unidadesSeleccionadas++;
+                        }
+                        const celdasUnidad = tablaActa.querySelectorAll('[data-unidad-id="' + unidadId + '"]');
+                        celdasUnidad.forEach((celda) => {
+                            celda.style.display = mostrar ? '' : 'none';
+                        });
+                    });
 
-            let unidadesSeleccionadas = 0;
+                    const filasAlumnos = tablaActa.querySelectorAll('tbody tr.ple-acta-fila-alumno');
+                    filasAlumnos.forEach((fila) => {
+                        let sumaPuntosVisibles = 0;
+                        const celdasNotas = fila.querySelectorAll('td.ple-acta-celda-nota');
 
-            checkboxesUnidades.forEach((chk) => {
-                const unidadId = chk.value;
-                const mostrar = chk.checked && !chk.disabled;
-                if (mostrar) {
-                    unidadesSeleccionadas++;
+                        celdasNotas.forEach((td) => {
+                            if (td.style.display !== 'none') {
+                                sumaPuntosVisibles += parseFloat(td.getAttribute('data-puntos-ponderados') || '0') || 0;
+                            }
+                        });
+
+                        const promedioFinal = unidadesSeleccionadas > 0
+                            ? (sumaPuntosVisibles / unidadesSeleccionadas)
+                            : 0;
+
+                        const celdaPromedio = fila.querySelector('td.ple-acta-col-promedio');
+                        if (celdaPromedio) {
+                            celdaPromedio.textContent = formatearPromedio(promedioFinal);
+                            celdaPromedio.classList.toggle('aprobado', promedioFinal >= NOTA_APROBATORIA);
+                            celdaPromedio.classList.toggle('reprobado', promedioFinal < NOTA_APROBATORIA);
+                        }
+                    });
                 }
-                const celdasUnidad = tablaActa.querySelectorAll('[data-unidad-id="' + unidadId + '"]');
-                celdasUnidad.forEach((celda) => {
-                    celda.style.display = mostrar ? '' : 'none';
-                });
-            });
 
-            const filasAlumnos = tablaActa.querySelectorAll('tbody tr.ple-acta-fila-alumno');
-            filasAlumnos.forEach((fila) => {
-                let sumaPuntosVisibles = 0;
-                const celdasNotas = fila.querySelectorAll('td.ple-acta-celda-nota');
-
-                celdasNotas.forEach((td) => {
-                    if (td.style.display !== 'none') {
-                        sumaPuntosVisibles += parseFloat(td.getAttribute('data-puntos-ponderados') || '0') || 0;
-                    }
+                checkboxesUnidades.forEach((chk) => {
+                    chk.addEventListener('change', recalcularActaSegunUnidades);
                 });
 
-                const promedioFinal = unidadesSeleccionadas > 0
-                    ? (sumaPuntosVisibles / unidadesSeleccionadas)
-                    : 0;
-
-                const celdaPromedio = fila.querySelector('td.ple-acta-col-promedio');
-                if (celdaPromedio) {
-                    celdaPromedio.textContent = formatearPromedio(promedioFinal);
-                    celdaPromedio.classList.toggle('aprobado', promedioFinal >= NOTA_APROBATORIA);
-                    celdaPromedio.classList.toggle('reprobado', promedioFinal < NOTA_APROBATORIA);
-                }
-            });
-        }
-
-        checkboxesUnidades.forEach((chk) => {
-            chk.addEventListener('change', recalcularActaSegunUnidades);
-        });
-
-        recalcularActaSegunUnidades();
-    </script>
-</body>
-
-</html>
+                recalcularActaSegunUnidades();
+            </script>
+<?php require __DIR__ . '/partials/layout_docente_fin.php'; ?>

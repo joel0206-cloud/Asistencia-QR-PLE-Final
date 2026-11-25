@@ -24,26 +24,16 @@ $numeroDocente = (string) $usuarioSesion['numero_docente'];
 $cursosActivos = \Ple\Fachadas\Curso::obtenerPorDocente($pdo, $numeroDocente);
 
 $e = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES, 'UTF-8');
+
+$seccionActiva   = 'ple_calificaciones';
+$tituloPagina    = 'Calificaciones (PLE)';
+$subtituloPagina = 'Actas y evaluación por grupo';
+$migasDocente    = [
+    ['texto' => 'Calificaciones (PLE)'],
+];
+
+require __DIR__ . '/partials/layout_docente_inicio.php';
 ?>
-<!DOCTYPE html>
-<html lang="es">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Calificaciones | Portal Docente PLE</title>
-    <link rel="stylesheet" href="../assets/css/style_docente.css?v=<?= (int) @filemtime(__DIR__ . '/../assets/css/style_docente.css') ?>">
-</head>
-
-<body>
-    <div class="ple-sidebar-overlay" id="pleOverlay"></div>
-
-    <?php require_once __DIR__ . '/../includes/topbar_docente.php'; ?>
-
-    <?php require_once __DIR__ . '/../includes/sidebar_docente.php'; ?>
-
-    <div class="ple-content-area">
-        <main class="ple-main-content">
             <div class="banner-header-azul">
                 <h2>Calificaciones generales</h2>
                 <p>Selecciona un grupo para consultar su acta de calificaciones.</p>
@@ -76,30 +66,5 @@ $e = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES, 'UTF-8');
                     <?php endforeach; ?>
                 <?php endif; ?>
             </div>
-        </main>
-    </div>
-
-    <script>
-        const menuBtn = document.querySelector('.ple-menu-btn');
-        const sidebar = document.querySelector('.ple-sidebar');
-        const overlay = document.getElementById('pleOverlay');
-
-        if (menuBtn && sidebar && overlay) {
-            menuBtn.addEventListener('click', () => {
-                if (window.innerWidth <= 992) {
-                    sidebar.classList.toggle('open');
-                    overlay.classList.toggle('open');
-                } else {
-                    document.body.classList.toggle('sidebar-collapsed');
-                }
-            });
-            overlay.addEventListener('click', () => {
-                sidebar.classList.remove('open');
-                overlay.classList.remove('open');
-            });
-        }
-    </script>
-</body>
-
-</html>
+<?php require __DIR__ . '/partials/layout_docente_fin.php'; ?>
 

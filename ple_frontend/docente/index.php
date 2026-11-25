@@ -21,27 +21,16 @@ require_once __DIR__ . '/../../ple_backend/fachadas/Curso.php';
 // 3. Obtener los cursos del docente logueado
 $numeroDocente = (string) $usuarioSesion['numero_docente'];
 $cursosActivos = \Ple\Fachadas\Curso::obtenerPorDocente($pdo, $numeroDocente);
+
+$seccionActiva   = 'ple_cursos';
+$tituloPagina    = 'Mis Cursos (PLE)';
+$subtituloPagina = 'Plataforma de Lenguas Extranjeras';
+$migasDocente    = [
+    ['texto' => 'Mis Cursos (PLE)'],
+];
+
+require __DIR__ . '/partials/layout_docente_inicio.php';
 ?>
-<!DOCTYPE html>
-<html lang="es">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>Portal Docente | Plataforma de Lenguas Extranjeras (PLE)</title>
-    <link rel="stylesheet" href="../assets/css/style_docente.css">
-</head>
-
-<body>
-    <div class="ple-sidebar-overlay" id="pleOverlay"></div>
-
-    <?php require_once __DIR__ . '/../includes/topbar_docente.php'; ?>
-
-    <?php require_once __DIR__ . '/../includes/sidebar_docente.php'; ?>
-
-    <div class="ple-content-area">
-        <main class="ple-main-content">
             <div class="banner-header-azul">
                 <h2>Mis grupos activos</h2>
                 <p>Selecciona un grupo para gestionar sus actividades.</p>
@@ -87,32 +76,4 @@ $cursosActivos = \Ple\Fachadas\Curso::obtenerPorDocente($pdo, $numeroDocente);
                     </div>
                 </aside>
             </div>
-        </main>
-    </div>
-
-    <script>
-        const menuBtn = document.querySelector('.ple-menu-btn');
-        const sidebar = document.querySelector('.ple-sidebar');
-        const overlay = document.getElementById('pleOverlay');
-        const body = document.body;
-
-        function toggleMenu() {
-            if (window.innerWidth <= 992) {
-                // Comportamiento en móvil: mostrar/ocultar con overlay
-                sidebar.classList.toggle('open');
-                overlay.classList.toggle('open');
-            } else {
-                // Comportamiento en escritorio: encoger/expandir tipo Classroom
-                body.classList.toggle('sidebar-collapsed');
-            }
-        }
-
-        menuBtn.addEventListener('click', toggleMenu);
-        overlay.addEventListener('click', () => {
-            sidebar.classList.remove('open');
-            overlay.classList.remove('open');
-        });
-    </script>
-</body>
-
-</html>
+<?php require __DIR__ . '/partials/layout_docente_fin.php'; ?>

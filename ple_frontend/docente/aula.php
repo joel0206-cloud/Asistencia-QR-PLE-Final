@@ -239,28 +239,20 @@ foreach ($entregasCalificadas as $entregaCal) {
 $mensajeFlashPle = isset($_SESSION['ple_flash_mensaje']) ? trim((string) $_SESSION['ple_flash_mensaje']) : '';
 $tipoFlashPle    = isset($_SESSION['ple_flash_tipo']) ? trim((string) $_SESSION['ple_flash_tipo']) : 'exito';
 unset($_SESSION['ple_flash_mensaje'], $_SESSION['ple_flash_tipo']);
+
+$seccionActiva   = 'ple_cursos';
+$tituloPagina    = $tituloCurso;
+$subtituloPagina = 'Gestión del Aula Virtual';
+$migasDocente    = [
+    ['texto' => 'Mis Cursos (PLE)', 'url' => 'index.php'],
+    ['texto' => $tituloCurso],
+];
+$cssExtrasPle    = [
+    '../assets/vendor/flatpickr/flatpickr.min.css',
+];
+
+require __DIR__ . '/partials/layout_docente_inicio.php';
 ?>
-<!DOCTYPE html>
-<html lang="es">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title><?= htmlspecialchars($tituloCurso, ENT_QUOTES, 'UTF-8') ?> | Portal Docente PLE</title>
-    <link rel="stylesheet" href="../assets/vendor/flatpickr/flatpickr.min.css">
-    <link rel="stylesheet" href="../assets/css/style_docente.css">
-</head>
-
-<body>
-    <div class="ple-sidebar-overlay" id="pleOverlay"></div>
-
-    <?php require_once __DIR__ . '/../includes/topbar_docente.php'; ?>
-
-    <?php require_once __DIR__ . '/../includes/sidebar_docente.php'; ?>
-
-    <div class="ple-content-area">
-        <main class="ple-main-content">
             <div class="ple-aula-banner">
                 <h2><?= htmlspecialchars($curso['nivel_idioma'] ?? 'Curso', ENT_QUOTES, 'UTF-8') ?> &mdash;
                     <?= htmlspecialchars($curso['nombre_grupo'] ?? 'A', ENT_QUOTES, 'UTF-8') ?></h2>
@@ -269,7 +261,7 @@ unset($_SESSION['ple_flash_mensaje'], $_SESSION['ple_flash_tipo']);
 
             <?php if ($mensajeFlashPle !== ''): ?>
             <div class="ple-alert" id="alertaFlashPle"
-                style="margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; <?= $tipoFlashPle === 'error' ? 'background-color: #fef2f2; color: #b91c1c; border: 1px solid #fecaca;' : 'background-color: #dcfce7; color: #15803d; border: 1px solid #bbf7d0;' ?>">
+                style="margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; <?= $tipoFlashPle === 'error' ? 'background-color: #FDECEC; color: #DC2626; border: 1px solid #FECACA;' : 'background-color: #E9F7EE; color: #087A3D; border: 1px solid #BCE8CB;' ?>">
                 <span><?= htmlspecialchars($mensajeFlashPle, ENT_QUOTES, 'UTF-8') ?></span>
                 <button type="button" onclick="this.parentElement.remove()" aria-label="Cerrar mensaje"
                     style="background: transparent; border: none; color: inherit; font-size: 1.2rem; font-weight: 700; cursor: pointer; line-height: 1;">&times;</button>
@@ -335,14 +327,10 @@ unset($_SESSION['ple_flash_mensaje'], $_SESSION['ple_flash_tipo']);
 
             <!-- PARTIAL 3: Pestaña "Calificados" (Evaluados, Sin Entregar y Extensiones) -->
             <?php include __DIR__ . '/partials/tab_calificados.php'; ?>
-        </main>
-    </div>
 
-    <!-- PARTIAL 4: Modales del Aula Virtual -->
-    <?php include __DIR__ . '/partials/modals_aula.php'; ?>
+            <!-- PARTIAL 4: Modales del Aula Virtual -->
+            <?php include __DIR__ . '/partials/modals_aula.php'; ?>
 
-    <!-- PARTIAL 5: Scripts de Interactividad (Vanilla JS) -->
-    <?php include __DIR__ . '/partials/aula_scripts.php'; ?>
-</body>
-
-</html>
+            <!-- PARTIAL 5: Scripts de Interactividad (Vanilla JS) -->
+            <?php include __DIR__ . '/partials/aula_scripts.php'; ?>
+<?php require __DIR__ . '/partials/layout_docente_fin.php'; ?>
