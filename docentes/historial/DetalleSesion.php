@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../includes/auth_docente.php';
 require_once __DIR__ . '/../../includes/notificaciones.php';
+require_once __DIR__ . '/../../includes/paginacion.php';
 require_once __DIR__ . '/../../config/conexion.php';
 require_once __DIR__ . '/../clases/ConsultasClases.php';
 require_once __DIR__ . '/../clases/ExportadorSesion.php';
@@ -67,7 +68,7 @@ $tituloPagina = 'Detalle de Pase de Lista';
 $subtituloPagina = 'Consulta histórica de solo lectura · Grupo ' . (string) $sesion['nombre_grupo'];
 $textoMigaTab = $origenTab === 'general' ? 'Periodos Concluidos' : 'Ciclo Activo';
 $migasDocente = [
-    ['texto' => 'Historial', 'url' => 'Index.php?tab=' . urlencode($origenTab)],
+    ['texto' => 'Historial / Reportes', 'url' => 'Index.php?tab=' . urlencode($origenTab)],
     ['texto' => $textoMigaTab, 'url' => 'Index.php?tab=' . urlencode($origenTab)],
     ['texto' => 'Sesión #' . (int) $sesion['id_sesion']],
 ];
@@ -95,11 +96,38 @@ foreach ($alumnos as $al) {
     }
 }
 
-$alumnosFiltrados = $filtroEstado === ''
-    ? $alumnos
-    : array_values(array_filter($alumnos, static function (array $al) use ($filtroEstado): bool {
-        return ((string) ($al['estado_asistencia'] ?? '')) === $filtroEstado;
-    }));
+$busqueda = isset($_GET['busqueda']) ? trim((string) $_GET['busqueda']) : '';
+
+$alumnosFiltrados = array_values(array_filter($alumnos, static function (array $al) use ($filtroEstado, $busqueda): bool {
+    if ($filtroEstado !== '' && ((string) ($al['estado_asistencia'] ?? '')) !== $filtroEstado) {
+        return false;
+    }
+    if ($busqueda !== '') {
+        $term = mb_strtolower($busqueda);
+        $nom = mb_strtolower((string) ($al['nombre_completo'] ?? ''));
+        $mat = mb_strtolower((string) ($al['matricula'] ?? ''));
+        if (!str_contains($nom, $term) && !str_contains($mat, $term)) {
+            return false;
+        }
+    }
+    return true;
+}));
+
+$totalAlumnosFiltrados = count($alumnosFiltrados);
+$pagina = max(1, (int) ($_GET['pagina'] ?? 1));
+$paginacion = calcularParametrosPaginacion($totalAlumnosFiltrados, $pagina, 5);
+$alumnosPaginados = array_slice($alumnosFiltrados, $paginacion['desplazamiento'], $paginacion['por_pagina']);
+
+$paramsFiltro = [
+    'id' => (int) $sesion['id_sesion'],
+    'tab' => $origenTab,
+];
+if ($filtroEstado !== '') {
+    $paramsFiltro['filtro'] = $filtroEstado;
+}
+if ($busqueda !== '') {
+    $paramsFiltro['busqueda'] = $busqueda;
+}
 
 $urlVolverHistorial = 'Index.php?tab=' . urlencode($origenTab);
 $baseUrlDetalle = 'DetalleSesion.php?id=' . (int) $sesion['id_sesion'] . '&tab=' . urlencode($origenTab);
@@ -116,7 +144,7 @@ require __DIR__ . '/../Cabecera.php';
     <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem; width: 100%;">
       <a href="<?= htmlspecialchars($urlVolverHistorial, ENT_QUOTES, 'UTF-8') ?>" class="teacher-back-link">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
-        <span>Volver a Historial (<?= htmlspecialchars($textoMigaTab, ENT_QUOTES, 'UTF-8') ?>)</span>
+        <span>Volver a Historial</span>
       </a>
       <span class="section-title-tag" style="margin: 0;">
         <?= $esPeriodoConcluido ? 'Periodo Concluido · Solo Lectura' : 'Registro Histórico · Solo Lectura' ?>
@@ -124,19 +152,16 @@ require __DIR__ . '/../Cabecera.php';
     </div>
 
     <h2>Grupo <?= htmlspecialchars((string) $sesion['nombre_grupo'], ENT_QUOTES, 'UTF-8') ?></h2>
-    <p>
-      <?= htmlspecialchars((string) $sesion['nombre_periodo'], ENT_QUOTES, 'UTF-8') ?>
+    <p style="margin: 0.25rem 0 0.5rem 0; font-size: 0.88rem; color: var(--text-muted); line-height: 1.5;">
+      <strong><?= htmlspecialchars((string) $sesion['nombre_periodo'], ENT_QUOTES, 'UTF-8') ?></strong>
       <?php if (!empty($sesion['nombre_level'])): ?>
-        · <span class="teacher-data-tag teacher-data-tag-info" style="font-size: 0.76rem;"><?= htmlspecialchars((string) $sesion['nombre_level'], ENT_QUOTES, 'UTF-8') ?></span>
+        · <span class="teacher-data-tag teacher-data-tag-info" style="font-size: 0.74rem; vertical-align: middle;"><?= htmlspecialchars((string) $sesion['nombre_level'], ENT_QUOTES, 'UTF-8') ?></span>
       <?php endif; ?>
-      · Inicio: <strong><?= htmlspecialchars(date('d/m/Y H:i', strtotime((string) $sesion['fecha_hora_inicio'])), ENT_QUOTES, 'UTF-8') ?> hrs</strong>
-      <?php if (!empty($sesion['fecha_hora_fin'])): ?>
-        · Cierre: <strong><?= htmlspecialchars(date('H:i', strtotime((string) $sesion['fecha_hora_fin'])), ENT_QUOTES, 'UTF-8') ?> hrs</strong>
-      <?php endif; ?>
+      · <?= htmlspecialchars(date('d/m/Y H:i', strtotime((string) $sesion['fecha_hora_inicio'])), ENT_QUOTES, 'UTF-8') ?><?= !empty($sesion['fecha_hora_fin']) ? ' a ' . htmlspecialchars(date('H:i', strtotime((string) $sesion['fecha_hora_fin'])), ENT_QUOTES, 'UTF-8') : '' ?> hrs
       <?php if (!empty($sesion['dias_semana'])): ?>
-        · 🕒 <?= htmlspecialchars((string) $sesion['dias_semana'], ENT_QUOTES, 'UTF-8') ?>
+        · <?= htmlspecialchars((string) $sesion['dias_semana'], ENT_QUOTES, 'UTF-8') ?>
         <?php if (!empty($sesion['hora_inicio']) && !empty($sesion['hora_fin'])): ?>
-          (<?= htmlspecialchars(substr((string) $sesion['hora_inicio'], 0, 5) . ' - ' . substr((string) $sesion['hora_fin'], 0, 5) . ' hrs', ENT_QUOTES, 'UTF-8') ?>)
+          (<?= htmlspecialchars(substr((string) $sesion['hora_inicio'], 0, 5) . '-' . substr((string) $sesion['hora_fin'], 0, 5) . 'h', ENT_QUOTES, 'UTF-8') ?>)
         <?php endif; ?>
       <?php endif; ?>
     </p>
@@ -219,10 +244,36 @@ require __DIR__ . '/../Cabecera.php';
   <!-- Listado Nominal de Solo Lectura -->
   <section class="teacher-list-card" aria-labelledby="tituloDetalleHistorico">
     <div class="teacher-list-header">
-      <div>
+      <div class="teacher-list-title-box">
         <h3 id="tituloDetalleHistorico">Registro nominal de asistencia</h3>
-        <p><?= count($alumnosFiltrados) ?> alumno<?= count($alumnosFiltrados) === 1 ? '' : 's' ?> listado<?= count($alumnosFiltrados) === 1 ? '' : 's' ?> · Consulta histórica bloqueada contra modificaciones</p>
+        <p><?= $totalAlumnosFiltrados ?> alumno<?= $totalAlumnosFiltrados === 1 ? '' : 's' ?> listado<?= $totalAlumnosFiltrados === 1 ? '' : 's' ?> · Consulta histórica bloqueada contra modificaciones</p>
       </div>
+
+      <form method="get" action="DetalleSesion.php" class="table-search-form" role="search">
+        <input type="hidden" name="id" value="<?= (int) $sesion['id_sesion'] ?>">
+        <input type="hidden" name="tab" value="<?= htmlspecialchars($origenTab, ENT_QUOTES, 'UTF-8') ?>">
+        <?php if ($filtroEstado !== ''): ?>
+          <input type="hidden" name="filtro" value="<?= htmlspecialchars($filtroEstado, ENT_QUOTES, 'UTF-8') ?>">
+        <?php endif; ?>
+        <div class="search-box">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="search-icon">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="search" name="busqueda" id="busquedaAlumnosInput" class="search-input" value="<?= htmlspecialchars($busqueda, ENT_QUOTES, 'UTF-8') ?>" placeholder="Filtrar por alumno o matrícula…" aria-label="Filtrar alumnos en el detalle histórico" autocomplete="off">
+          <?php if ($busqueda !== ''): ?>
+            <?php
+              $urlLimpiarBusq = 'DetalleSesion.php?id=' . (int) $sesion['id_sesion'] . '&tab=' . urlencode($origenTab) . ($filtroEstado !== '' ? '&filtro=' . urlencode($filtroEstado) : '');
+            ?>
+            <a href="<?= htmlspecialchars($urlLimpiarBusq, ENT_QUOTES, 'UTF-8') ?>" class="search-clear-btn" title="Limpiar filtro" aria-label="Limpiar filtro">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </a>
+          <?php endif; ?>
+        </div>
+      </form>
     </div>
 
     <?php if ($alumnosFiltrados === []): ?>
@@ -231,55 +282,65 @@ require __DIR__ . '/../Cabecera.php';
         <p>Puedes cambiar de pestaña de estado para consultar el resto de alumnos inscritos en la sesión.</p>
       </div>
     <?php else: ?>
-      <div class="attendance-quick-bar">
-        <span class="teacher-class-done">
-          🔒 Modo archivo histórico: <?= $esPeriodoConcluido ? 'El periodo escolar ha concluido y no admite cambios ni pases de lista.' : 'Esta sesión se encuentra cerrada en modo de solo lectura.' ?>
-        </span>
-
-        <div class="quick-search-box">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-          <input type="search" id="inputFiltroDetalleHist" placeholder="Filtrar por alumno o matrícula..." aria-label="Filtrar alumnos en el detalle histórico">
-        </div>
-      </div>
-
       <div class="teacher-table-scroll">
         <table class="teacher-data-table teacher-attendance-table" id="tablaDetalleHistorico">
           <thead>
             <tr>
-              <th scope="col" class="teacher-number-column" style="width: 52px;">#</th>
-              <th scope="col" style="text-align: center; width: 120px;">Matrícula</th>
-              <th scope="col">Nombre del Alumno</th>
-              <th scope="col" style="text-align: center; width: 130px;">Grupo Académico</th>
-              <th scope="col" style="text-align: center; width: 150px;">Estado de Asistencia</th>
-              <th scope="col" style="min-width: 210px;">Observación / Incidencia</th>
-              <th scope="col" style="text-align: center; width: 100px;">Método</th>
-              <th scope="col" style="text-align: center; width: 105px;">Hora Registro</th>
+              <th scope="col" class="teacher-number-column" style="width: 50px;">#</th>
+              <th scope="col" style="text-align: center; width: 120px;">MATRÍCULA</th>
+              <th scope="col">NOMBRE COMPLETO</th>
+              <th scope="col" style="text-align: center; width: 130px;">GRUPO ACADÉMICO</th>
+              <th scope="col" style="text-align: center; width: 150px;">ESTADO</th>
+              <th scope="col" style="min-width: 200px;">OBSERVACIÓN / INCIDENCIA</th>
+              <th scope="col" style="text-align: center; width: 120px;">MÉTODO</th>
+              <th scope="col" style="text-align: center; width: 110px;">HORA REGISTRO</th>
             </tr>
           </thead>
           <tbody>
-            <?php foreach ($alumnosFiltrados as $indice => $alumno): ?>
+            <?php foreach ($alumnosPaginados as $indice => $alumno): ?>
               <?php
                 $estadoActual = (string) ($alumno['estado_asistencia'] ?? 'Sin registro');
                 $slugEstado = strtolower($estadoActual);
                 if (!in_array($slugEstado, ['asistencia', 'falta', 'retardo', 'permiso'], true)) {
                     $slugEstado = 'pendiente';
                 }
+
+                $metodoCrudo = trim((string) ($alumno['metodo_registro'] ?? ''));
+                if (strcasecmp($metodoCrudo, 'QR') === 0) {
+                    $etiquetaMetodo = 'Código QR';
+                    $colorMetodo = 'var(--teacher-accent, #10b981)';
+                } elseif (strcasecmp($metodoCrudo, 'Manual') === 0) {
+                    $etiquetaMetodo = 'Manual';
+                    $colorMetodo = '#60a5fa';
+                } elseif (strcasecmp($metodoCrudo, 'Sistema') === 0) {
+                    $etiquetaMetodo = ($estadoActual === 'Falta') ? 'Sin credencial' : 'Sistema';
+                    $colorMetodo = 'var(--text-muted, #94a3b8)';
+                } else {
+                    $etiquetaMetodo = ($metodoCrudo !== '') ? $metodoCrudo : '—';
+                    $colorMetodo = 'var(--text-muted, #94a3b8)';
+                }
+
+                $badgeEstadoClase = match ($slugEstado) {
+                    'asistencia' => 'status-asistencia',
+                    'falta' => 'status-falta',
+                    'retardo' => 'status-retardo',
+                    'permiso' => 'status-permiso',
+                    default => 'status-pendiente',
+                };
               ?>
-              <tr data-fila-historico
-                  data-matricula="<?= htmlspecialchars(mb_strtolower((string) $alumno['matricula']), ENT_QUOTES, 'UTF-8') ?>"
-                  data-nombre="<?= htmlspecialchars(mb_strtolower((string) $alumno['nombre_completo']), ENT_QUOTES, 'UTF-8') ?>">
-                <td class="teacher-row-number">#<?= $indice + 1 ?></td>
+              <tr>
+                <td class="teacher-row-number">#<?= $paginacion['desplazamiento'] + $indice + 1 ?></td>
                 <td style="text-align: center;">
-                  <strong style="color: var(--text-color); font-family: monospace; font-size: 0.92rem;"><?= htmlspecialchars((string) $alumno['matricula'], ENT_QUOTES, 'UTF-8') ?></strong>
+                  <strong class="matricula-col"><?= htmlspecialchars((string) $alumno['matricula'], ENT_QUOTES, 'UTF-8') ?></strong>
                 </td>
                 <td>
-                  <strong style="color: var(--text-color);"><?= htmlspecialchars((string) $alumno['nombre_completo'], ENT_QUOTES, 'UTF-8') ?></strong>
+                  <strong class="alumno-nombre-principal"><?= htmlspecialchars((string) $alumno['nombre_completo'], ENT_QUOTES, 'UTF-8') ?></strong>
                 </td>
                 <td style="text-align: center;">
-                  <span class="teacher-data-tag teacher-data-tag-neutral"><?= htmlspecialchars((string) ($alumno['grupo_academico'] ?: '—'), ENT_QUOTES, 'UTF-8') ?></span>
+                  <span class="modalidad-tag"><?= htmlspecialchars((string) ($alumno['grupo_academico'] ?: '—'), ENT_QUOTES, 'UTF-8') ?></span>
                 </td>
                 <td style="text-align: center;">
-                  <span class="teacher-attendance-status status-<?= htmlspecialchars($slugEstado, ENT_QUOTES, 'UTF-8') ?>">
+                  <span class="teacher-attendance-status <?= $badgeEstadoClase ?>">
                     <span aria-hidden="true" class="teacher-status-dot"></span>
                     <?= htmlspecialchars($estadoActual, ENT_QUOTES, 'UTF-8') ?>
                   </span>
@@ -290,16 +351,16 @@ require __DIR__ . '/../Cabecera.php';
                       📝 <?= htmlspecialchars((string) $alumno['observacion'], ENT_QUOTES, 'UTF-8') ?>
                     </span>
                   <?php else: ?>
-                    <span style="color: var(--text-muted); font-size: 0.82rem;">Sin incidencias</span>
+                    <span class="texto-tenue">Sin observaciones</span>
                   <?php endif; ?>
                 </td>
                 <td style="text-align: center;">
-                  <span style="font-size: 0.82rem; color: var(--text-muted); font-weight: 600;">
-                    <?= htmlspecialchars((string) ($alumno['metodo_registro'] ?? '—'), ENT_QUOTES, 'UTF-8') ?>
+                  <span style="font-size: 0.82rem; color: <?= $colorMetodo ?>; font-weight: 600;">
+                    <?= htmlspecialchars($etiquetaMetodo, ENT_QUOTES, 'UTF-8') ?>
                   </span>
                 </td>
                 <td style="text-align: center;">
-                  <span style="font-size: 0.82rem; color: var(--text-muted);">
+                  <span style="font-size: 0.82rem; color: var(--text-muted); font-variant-numeric: tabular-nums;">
                     <?= !empty($alumno['fecha_hora_escaneo']) ? htmlspecialchars(substr((string) $alumno['fecha_hora_escaneo'], 11, 5) . ' hrs', ENT_QUOTES, 'UTF-8') : '—' ?>
                   </span>
                 </td>
@@ -308,24 +369,21 @@ require __DIR__ . '/../Cabecera.php';
           </tbody>
         </table>
       </div>
+
+      <!-- Pie de Tabla con Contador y Paginación idéntica a Coordinador -->
+      <div class="table-footer" style="padding: 1rem 1.25rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; border-top: 1px solid var(--border-color);">
+        <div class="table-footer-info" style="font-size: 0.88rem; color: var(--text-muted);">
+          <?php if ($totalAlumnosFiltrados > 0): ?>
+            Mostrando <strong><?= $paginacion['desplazamiento'] + 1 ?>–<?= $paginacion['desplazamiento'] + count($alumnosPaginados) ?></strong> de <?= $totalAlumnosFiltrados ?> alumnos
+          <?php else: ?>
+            Mostrando <strong>0</strong> de 0 alumnos
+          <?php endif; ?>
+        </div>
+        <?= renderizarPaginacion($paginacion['pagina_actual'], $paginacion['total_paginas'], $paramsFiltro) ?>
+        <span style="font-size: 0.82rem; color: var(--text-muted);">ASISTENCIA QR &bull; Pase de Lista</span>
+      </div>
     <?php endif; ?>
   </section>
 </div>
 
-<script>
-document.addEventListener('DOMContentLoaded', () => {
-  const inputBusqueda = document.getElementById('inputFiltroDetalleHist');
-  const filas = document.querySelectorAll('[data-fila-historico]');
-  if (!inputBusqueda || !filas.length) return;
-
-  inputBusqueda.addEventListener('input', () => {
-    const termino = inputBusqueda.value.trim().toLowerCase();
-    filas.forEach((fila) => {
-      const mat = fila.getAttribute('data-matricula') || '';
-      const nom = fila.getAttribute('data-nombre') || '';
-      fila.style.display = (termino === '' || mat.includes(termino) || nom.includes(termino)) ? '' : 'none';
-    });
-  });
-});
-</script>
 <?php require __DIR__ . '/../Pie.php'; ?>

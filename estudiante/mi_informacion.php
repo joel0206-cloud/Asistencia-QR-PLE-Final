@@ -94,6 +94,7 @@ $nombreCompleto = trim($alumnoActual['nombre'] . ' ' . $alumnoActual['apellido_p
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/css/compartido/login.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../assets/css/compartido/login.css') ?>">
   <link rel="stylesheet" href="../assets/css/compartido/mobile.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../assets/css/compartido/mobile.css') ?>">
+  <link rel="stylesheet" href="../assets/css/estudiante/asistencia.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../assets/css/estudiante/asistencia.css') ?>">
 </head>
 
 <body>
@@ -117,9 +118,18 @@ $nombreCompleto = trim($alumnoActual['nombre'] . ' ' . $alumnoActual['apellido_p
       <span>• Alumno activo</span>
     </div>
 
+    <!-- Aviso reactivo de pase de lista abierto -->
+    <div id="avisoPaseLista"
+         class="aviso-pase-lista"
+         data-endpoint="asistencia/EstadoPaseLista.php"
+         data-url-base="asistencia/index.php"
+         hidden
+         role="status"
+         aria-live="polite"></div>
+
     <!-- Acceso directo a Asistencia QR -->
     <div style="margin: 1.15rem 0 1.35rem;">
-      <a href="asistencia.php" style="display: flex; align-items: center; justify-content: space-between; padding: 0.95rem 1.15rem; border-radius: 14px; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.35); text-decoration: none; color: #34d399; font-weight: 700; transition: all 0.2s ease;">
+      <a href="asistencia/index.php" style="display: flex; align-items: center; justify-content: space-between; padding: 0.95rem 1.15rem; border-radius: 14px; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.35); text-decoration: none; color: #34d399; font-weight: 700; transition: all 0.2s ease;">
         <div style="display: flex; align-items: center; gap: 0.75rem;">
           <div style="width: 38px; height: 38px; border-radius: 10px; background: #087a3d; color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
@@ -181,6 +191,7 @@ $nombreCompleto = trim($alumnoActual['nombre'] . ' ' . $alumnoActual['apellido_p
   </div>
 
   <script src="../assets/js/compartido/mensajes_efimeros.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../assets/js/compartido/mensajes_efimeros.js') ?>"></script>
+  <script src="../assets/js/estudiante/aviso_pase_lista.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../assets/js/estudiante/aviso_pase_lista.js') ?>"></script>
 </body>
 
 </html>

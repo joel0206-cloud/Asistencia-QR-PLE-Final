@@ -183,6 +183,11 @@ Cada vez que se cree, desarrolle o integre un nuevo módulo, panel o vista en el
 3. **Navegación NAV reutilizable del portal (`navegacion-nav-sistema`):**
    - Toda nueva vista de Coordinador, Docente o Alumno debe integrar el componente de navegación oficial de su portal (`/menu.php` en Coordinador, `docentes/Cabecera.php` -> `/menu.php` en Docente, o `estudiante/menu.php` en Alumno), definiendo su estado activo y `aria-current="page"` conforme a la sección 12 de este archivo.
 
+4. **Estandarización de botones y diseño interactivo (Tema Claro y Oscuro):**
+   - Todo botón primario de acción (`.btn-primary-action`, `.ad-btn-primary`, `.teacher-primary-button`, `.modal-footer .btn-primary-action`) debe tener un radio de curvatura de `12px`, gradiente correspondiente al rol (Rosa en Coordinador/Jefaturas, Verde en Docente, Azul en Alumno) y elevación con sombra suave, expandiéndose al hover.
+   - Todo botón secundario, de retorno o cancelar (`.btn-secondary`, `.coordinator-btn-back`, `.teacher-back-link`, `.btn-back-link`, `.btn-cancelar`, etc.) debe tener un radio de curvatura de `12px`, fondo translúcido con glassmorphism, borde con acento de rol (`1.5px`) e iluminación neon glow al hover con sutil desplazamiento en `X` (`translateX(-2px)`).
+   - Estas reglas están centralizadas en `assets/css/compartido/modo_oscuro.css` y los archivos de panel base, asegurando que cualquier módulo futuro o creado recientemente herede automáticamente la apariencia visual sin necesidad de estilos duplicados.
+
 ## 11. Regla global para alertas y tarjetas de datos efímeros / credenciales en vistas con pestañas o navegación
 
 Toda tarjeta, banner, alerta o contenedor HTML insertado en el DOM que muestre información transitoria o sensible (como credenciales de acceso provisionales generadas tras un alta manual, resúmenes de importación masiva CSV o balances de procesamiento):

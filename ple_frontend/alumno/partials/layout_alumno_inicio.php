@@ -87,7 +87,7 @@ $versionCssPle         = is_file($rutaFisicaCssPle) ? (string) ((int) @filemtime
             </a>
           </li>
           <li>
-            <a href="../../estudiante/asistencia.php" class="ple-alumno-nav-link">
+            <a href="../../estudiante/asistencia/index.php" class="ple-alumno-nav-link">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <rect x="3" y="3" width="7" height="7"></rect>
                 <rect x="14" y="3" width="7" height="7"></rect>

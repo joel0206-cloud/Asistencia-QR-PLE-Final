@@ -201,8 +201,12 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCoordinador
               Docente: <strong><?= htmlspecialchars($sesion['nombre_docente'], ENT_QUOTES, 'UTF-8') ?></strong> (<?= htmlspecialchars($sesion['numero_docente'], ENT_QUOTES, 'UTF-8') ?>) • Estado: <strong><?= htmlspecialchars($sesion['estado'], ENT_QUOTES, 'UTF-8') ?></strong>
             </p>
           </div>
-          <a href="<?= htmlspecialchars($urlVolver, ENT_QUOTES, 'UTF-8') ?>" class="btn-secondary" style="text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem;">
-            &larr; Volver al Historial
+          <a href="<?= htmlspecialchars($urlVolver, ENT_QUOTES, 'UTF-8') ?>" class="coordinator-btn-back">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="19" y1="12" x2="5" y2="12"></line>
+              <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+            <span>Volver al Historial</span>
           </a>
         </div>
 

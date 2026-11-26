@@ -436,6 +436,18 @@ require __DIR__ . '/../Cabecera.php';
           </thead>
           <tbody>
             <?php foreach ($alumnos as $alumno): ?>
+              <?php
+                $metodoMonitor = trim((string) ($alumno['metodo_registro'] ?? ''));
+                if (strcasecmp($metodoMonitor, 'QR') === 0) {
+                    $etiquetaMetodoMonitor = 'Código QR';
+                } elseif (strcasecmp($metodoMonitor, 'Manual') === 0) {
+                    $etiquetaMetodoMonitor = 'Manual';
+                } elseif (strcasecmp($metodoMonitor, 'Sistema') === 0) {
+                    $etiquetaMetodoMonitor = 'Sin credencial';
+                } else {
+                    $etiquetaMetodoMonitor = ($metodoMonitor !== '') ? $metodoMonitor : '—';
+                }
+              ?>
               <tr data-fila-monitor data-matricula="<?= htmlspecialchars((string) $alumno['matricula'], ENT_QUOTES, 'UTF-8') ?>">
                 <td style="text-align: center;"><strong style="font-family: monospace;"><?= htmlspecialchars((string) $alumno['matricula'], ENT_QUOTES, 'UTF-8') ?></strong></td>
                 <td><strong><?= htmlspecialchars((string) $alumno['nombre_completo'], ENT_QUOTES, 'UTF-8') ?></strong></td>
@@ -455,7 +467,7 @@ require __DIR__ . '/../Cabecera.php';
                     <span style="color: var(--text-muted); font-size: 0.82rem;">—</span>
                   <?php endif; ?>
                 </td>
-                <td style="text-align: center;" class="celda-metodo-monitor"><?= htmlspecialchars((string) ($alumno['metodo_registro'] ?? '—'), ENT_QUOTES, 'UTF-8') ?></td>
+                <td style="text-align: center;" class="celda-metodo-monitor"><?= htmlspecialchars($etiquetaMetodoMonitor, ENT_QUOTES, 'UTF-8') ?></td>
                 <td style="text-align: center;" class="celda-hora-monitor"><?= !empty($alumno['fecha_hora_escaneo']) ? htmlspecialchars(substr((string) $alumno['fecha_hora_escaneo'], 11, 5) . ' hrs', ENT_QUOTES, 'UTF-8') : '—' ?></td>
               </tr>
             <?php endforeach; ?>

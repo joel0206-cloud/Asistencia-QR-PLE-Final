@@ -849,10 +849,10 @@ body {
 .teacher-list-header h3 { color: var(--text-main); }
 .teacher-table-scroll { overflow-x: auto; border: 1px solid var(--border-color); border-radius: 10px; }
 .teacher-data-table { width: 100%; min-width: 680px; border-collapse: collapse; }
-.teacher-data-table th, .teacher-data-table td { padding: 0.85rem 0.9rem; border-bottom: 1px solid var(--border-color); text-align: left; font-size: 0.88rem; }
-.teacher-data-table th { color: var(--text-muted); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.04em; background: var(--primary-light); }
+.teacher-data-table th, .teacher-data-table td { padding: 0.75rem 0.85rem; border-bottom: 1px solid var(--border-color); text-align: left; font-size: 0.88rem; }
+.teacher-data-table th { color: var(--text-muted); font-size: 0.78rem; text-transform: uppercase; font-weight: 700; letter-spacing: 0.04em; background: var(--bg-elevated, #1e293b); white-space: nowrap; }
 .teacher-data-table tbody tr:last-child td { border-bottom: 0; }
-.teacher-data-table tbody tr:hover { background: var(--row-hover-bg, var(--primary-light)); }
+.teacher-data-table tbody tr:hover { background: var(--row-hover-bg, rgba(16, 185, 129, 0.08)); }
 
 /* Listados funcionales: la superficie, cabecera y acciones siguen el mismo patrón del coordinador. */
 .teacher-list-card { min-width: 0; padding: 0; overflow: hidden; }
@@ -862,31 +862,38 @@ body {
 .teacher-list-card .teacher-table-scroll { max-width: 100%; border: 0; border-radius: 0; -webkit-overflow-scrolling: touch; }
 .teacher-list-card .teacher-data-table { min-width: 720px; color: var(--text-main); }
 .teacher-list-card .teacher-data-table th,
-.teacher-list-card .teacher-data-table td { padding: 0.95rem 1rem; vertical-align: middle; }
-.teacher-list-card .teacher-data-table th { background: var(--bg-body); border-bottom: 1px solid var(--border-color); color: var(--text-muted); font-size: 0.78rem; font-weight: 800; letter-spacing: 0.04em; white-space: nowrap; }
-.teacher-list-card .teacher-data-table td { font-size: 0.9rem; border-bottom-color: var(--border-color); }
+.teacher-list-card .teacher-data-table td { padding: 0.75rem 0.85rem; vertical-align: middle; }
+.teacher-list-card .teacher-data-table th { background: var(--bg-elevated, #1e293b); border-bottom: 1px solid var(--border-color); color: var(--text-muted); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; }
+.teacher-list-card .teacher-data-table td { font-size: 0.88rem; border-bottom-color: var(--border-color); }
 .teacher-list-card .teacher-data-table tbody tr:last-child td { border-bottom: 0; }
-.teacher-list-card .teacher-data-table tbody tr:hover { background: var(--row-hover-bg, var(--primary-light)); }
+.teacher-list-card .teacher-data-table tbody tr:hover { background: var(--row-hover-bg, rgba(16, 185, 129, 0.08)); }
 .teacher-list-card .teacher-number-column,
-.teacher-list-card .teacher-row-number { width: 4.5rem; min-width: 4.5rem; text-align: center; font-weight: 800; }
-.teacher-list-card .teacher-row-number { color: var(--text-main); white-space: nowrap; }
+.teacher-list-card .teacher-row-number { width: 4.5rem; min-width: 4.5rem; text-align: center; font-weight: 700; color: var(--text-muted); }
+.teacher-list-card .teacher-row-number { color: var(--text-muted); white-space: nowrap; }
 .teacher-list-card .teacher-actions-column { min-width: 150px; text-align: center; }
-.teacher-list-card .teacher-data-tag { display: inline-flex; align-items: center; max-width: 100%; padding: 0.27rem 0.55rem; border: 1px solid currentColor; border-radius: 7px; background: transparent; font-size: 0.82rem; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+.teacher-list-card .teacher-data-tag { display: inline-flex; align-items: center; max-width: 100%; padding: 0.22rem 0.55rem; border: 1px solid currentColor; border-radius: 6px; background: transparent; font-size: 0.8rem; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
 .teacher-list-card .teacher-data-tag-primary { color: var(--primary); }
 .teacher-list-card .teacher-data-tag-info { color: #0369a1; }
 .teacher-list-card .teacher-data-tag-neutral { color: var(--text-muted); }
 html[data-theme="oscuro"] .teacher-list-card .teacher-data-tag-info { color: #7dd3fc; }
-.teacher-list-card .paginacion-tabla { padding: 1rem; border-top: 1px solid var(--border-color); }
-.teacher-list-card .pag-btn { min-height: 44px; }
-.teacher-list-card .pag-btn:not(.disabled):hover { border-color: var(--primary); background: var(--primary-light); }
+.teacher-list-card .table-footer { padding: 0.85rem 1.25rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; border-top: 1px solid var(--border-color); }
+.teacher-list-card .table-footer-info { font-size: 0.88rem; color: var(--text-muted); }
+.teacher-list-card .table-footer-info strong { color: var(--text-main); font-weight: 700; }
+.teacher-list-card .paginacion-tabla { padding: 0; border: none; }
+.teacher-list-card .paginacion-capsula { padding: 0.2rem 0.45rem; border-radius: 9999px; }
+.teacher-list-card .pag-btn { min-height: 28px; height: 28px; min-width: 28px; padding: 0 0.5rem; font-size: 0.78rem; font-weight: 600; }
+.teacher-list-card .pag-btn.pag-numero { min-width: 26px; height: 26px; padding: 0; font-size: 0.78rem; border-radius: 9999px; }
+.teacher-list-card .pag-btn:not(.disabled):hover { border-color: transparent; }
 .teacher-list-card .pag-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .portal-docente .teacher-filter-card .teacher-primary-button,
 .portal-docente .teacher-filter-card .teacher-secondary-link { min-height: 44px; }
 .teacher-breadcrumb { color: var(--text-muted); font-size: 0.84rem; }
 .teacher-breadcrumb .breadcrumb-list { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
 .teacher-breadcrumb .breadcrumb-list > li { display: inline-flex; align-items: center; gap: 0.5rem; }
-.teacher-breadcrumb .breadcrumb-link { color: var(--primary); font-weight: 600; text-decoration: none; }
-.teacher-breadcrumb .breadcrumb-link:hover { text-decoration: underline; }
+.teacher-breadcrumb .breadcrumb-link { color: var(--primary, #047857); font-weight: 600; text-decoration: none; }
+.teacher-breadcrumb .breadcrumb-link:hover { color: #059669; text-decoration: underline; }
+html[data-theme="oscuro"] .teacher-breadcrumb .breadcrumb-link { color: #34d399 !important; }
+html[data-theme="oscuro"] .teacher-breadcrumb .breadcrumb-link:hover { color: #10b981 !important; text-decoration: underline; }
 .teacher-breadcrumb .breadcrumb-separator { color: var(--border-color); }
 .teacher-breadcrumb .breadcrumb-current { color: var(--text-muted); font-weight: 600; overflow-wrap: anywhere; }
 .teacher-status-active { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.2rem 0.55rem; border: 1px solid #10b981; border-radius: 99px; background: transparent; color: #047857; font-size: 0.75rem; font-weight: 700; }
@@ -933,37 +940,51 @@ html[data-theme="oscuro"] .teacher-detail-hero {
 .teacher-detail-hero .teacher-back-link {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  min-height: 38px;
-  padding: 0.45rem 0.9rem;
-  border: 1px solid var(--border-color);
-  border-radius: 10px;
+  gap: 0.55rem;
+  min-height: 40px;
+  padding: 0.5rem 1.15rem;
+  border: 1.5px solid var(--border-color);
+  border-radius: 12px;
   background: var(--bg-card);
   color: var(--primary);
   font-weight: 600;
-  font-size: 0.88rem;
+  font-size: 0.9rem;
   text-decoration: none;
-  transition: all 0.2s ease;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  box-sizing: border-box;
+}
+
+.teacher-detail-hero .teacher-back-link svg {
+  flex-shrink: 0;
+  color: currentColor;
+  transition: transform 0.2s ease;
 }
 
 .teacher-detail-hero .teacher-back-link:hover {
   background: var(--primary-light);
   border-color: var(--primary);
   color: var(--primary-hover);
+  box-shadow: 0 2px 8px rgba(16, 185, 129, 0.15);
+  transform: translateX(-2px);
+}
+
+.teacher-detail-hero .teacher-back-link:hover svg {
   transform: translateX(-2px);
 }
 
 html[data-theme="oscuro"] .teacher-detail-hero .teacher-back-link {
   background: rgba(255, 255, 255, 0.04);
-  border-color: rgba(255, 255, 255, 0.12);
+  border-color: rgba(52, 211, 153, 0.35);
   color: #34d399;
+  box-shadow: none;
 }
 
 html[data-theme="oscuro"] .teacher-detail-hero .teacher-back-link:hover {
   background: rgba(16, 185, 129, 0.2);
   border-color: #34d399;
   color: #6ee7b7;
+  box-shadow: 0 0 12px rgba(52, 211, 153, 0.2);
 }
 
 .teacher-detail-badges {
@@ -1878,8 +1899,8 @@ html[data-theme="oscuro"] .summary-accent-bar.bar-info { background: #60a5fa; }
 .paginacion-capsula {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  padding: 0.35rem 0.65rem;
+  gap: 0.25rem;
+  padding: 0.2rem 0.5rem;
   background: var(--bg-card, #ffffff);
   border: 1px solid var(--border-color, rgba(16, 185, 129, 0.2));
   border-radius: 9999px;
@@ -1890,10 +1911,10 @@ html[data-theme="oscuro"] .summary-accent-bar.bar-info { background: #60a5fa; }
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 34px;
-  height: 34px;
-  padding: 0 0.65rem;
-  font-size: 0.85rem;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 0.55rem;
+  font-size: 0.8rem;
   font-weight: 600;
   color: var(--text-color, #1e293b);
   border-radius: 9999px;
@@ -1901,6 +1922,13 @@ html[data-theme="oscuro"] .summary-accent-bar.bar-info { background: #60a5fa; }
   transition: all 0.2s ease;
   background: transparent;
   border: 1px solid transparent;
+}
+
+.paginacion-tabla .pag-btn.pag-numero {
+  min-width: 26px;
+  height: 26px;
+  padding: 0;
+  font-size: 0.8rem;
 }
 
 .paginacion-tabla a.pag-btn:hover {
@@ -1915,7 +1943,7 @@ html[data-theme="oscuro"] .summary-accent-bar.bar-info { background: #60a5fa; }
   color: #ffffff !important;
   border-color: #10b981 !important;
   font-weight: 700;
-  box-shadow: 0 3px 10px rgba(16, 185, 129, 0.35) !important;
+  box-shadow: 0 2px 8px rgba(16, 185, 129, 0.4) !important;
   cursor: default;
 }
 

@@ -27,15 +27,18 @@ $urlBaseEstudiante = $estaEnRaizEstudiante ? '' : '../';
 $urlBaseRaizAlumno = $estaEnRaizEstudiante ? '../' : '../../';
 
 $rutaMiInformacion = $urlBaseEstudiante . 'mi_informacion.php';
-$rutaAsistenciaQr  = $urlBaseEstudiante . 'asistencia.php';
+$rutaAsistenciaQr  = $urlBaseEstudiante . 'asistencia/index.php';
 // Acceso módulo PLE
 $rutaPlataformaPle = $urlBaseRaizAlumno . 'ple_frontend/alumno/index.php';
 $rutaLogoutAlumno  = $urlBaseRaizAlumno . 'config/logout.php';
 
+$enAsistenciaAlumno = ($paginaActualAlumno === 'index.php'
+    && basename($dirScriptAlumno) === 'asistencia');
+
 if (!isset($seccionActivaAlumno) || $seccionActivaAlumno === '') {
     if ($paginaActualAlumno === 'mi_informacion.php') {
         $seccionActivaAlumno = 'informacion';
-    } elseif ($paginaActualAlumno === 'asistencia.php') {
+    } elseif ($enAsistenciaAlumno) {
         $seccionActivaAlumno = 'asistencia';
     } else {
         $seccionActivaAlumno = '';

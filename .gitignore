@@ -21,6 +21,7 @@ Thumbs.db
 
 # Logs, respaldos de base de datos y volcados temporales (raíz y subcarpetas)
 *.log
+*.zip
 respaldo_*.sql
 **/respaldo_*
 database/respaldo_*
