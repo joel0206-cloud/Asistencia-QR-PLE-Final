@@ -326,6 +326,58 @@ require __DIR__ . '/partials/layout_docente_inicio.php';
             <!-- PARTIAL 1: Pestaña "Trabajo de clase" (Unidades, Tareas y Materiales) -->
             <?php include __DIR__ . '/partials/tab_trabajo_clase.php'; ?>
 
+            <!-- Botón Flotante (FAB) exclusivo para Vista Móvil en "Trabajo de clase" -->
+            <div class="ple-fab-container ple-no-print" id="fabTrabajoClase">
+                <div class="ple-fab-menu" id="fabMenuTrabajoClase" role="menu" aria-label="Acciones de Trabajo de clase">
+                    <button type="button" class="ple-fab-item" role="menuitem" data-fab-trigger="btnCrearTema">
+                        <span class="ple-fab-item-icon" aria-hidden="true">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="12" y1="5" x2="12" y2="19"></line>
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                            </svg>
+                        </span>
+                        <span class="ple-fab-item-label">Crear Tema</span>
+                    </button>
+
+                    <button type="button" class="ple-fab-item" role="menuitem" data-fab-trigger="btnClonarTemario">
+                        <span class="ple-fab-item-icon" aria-hidden="true">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                            </svg>
+                        </span>
+                        <span class="ple-fab-item-label">Clonar Temario</span>
+                    </button>
+
+                    <?php if (!empty($temasDesactivados)): ?>
+                    <button type="button" class="ple-fab-item" role="menuitem" data-fab-trigger="btnTemasDesactivados">
+                        <span class="ple-fab-item-icon" aria-hidden="true">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="21 8 21 21 3 21 3 8"></polyline>
+                                <rect x="1" y="3" width="22" height="5"></rect>
+                                <line x1="10" y1="12" x2="14" y2="12"></line>
+                            </svg>
+                        </span>
+                        <span class="ple-fab-item-label">Ver temas desactivados (<?= count($temasDesactivados) ?>)</span>
+                    </button>
+                    <?php endif; ?>
+                </div>
+
+                <button type="button" class="ple-fab-btn" id="btnFabTrabajoClase"
+                    aria-label="Acciones de Trabajo de clase" aria-expanded="false"
+                    aria-controls="fabMenuTrabajoClase">
+                    <svg class="ple-fab-icon" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+                        aria-hidden="true">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                </button>
+            </div>
+
             <!-- PARTIAL 2: Pestaña "Por Calificar" (Entregas Pendientes) -->
             <?php include __DIR__ . '/partials/tab_por_calificar.php'; ?>
 

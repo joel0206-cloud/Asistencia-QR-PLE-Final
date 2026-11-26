@@ -1510,17 +1510,16 @@ html[data-theme="oscuro"] .ple-curso-info {
   display: none;
 }
 
-@media (max-width: 768px) {
-  /* TAREA 1: Apilar los botones del Header ("Clonar Temario" y "Crear Tema") en Móviles */
-  .ple-toolbar-acciones {
-    flex-direction: column;
-    width: 100%;
-  }
+/* Botón Flotante (FAB): oculto en escritorio (> 768px) */
+.ple-fab-container {
+  display: none;
+}
 
-  .ple-toolbar-acciones .ple-btn-clonar,
-  .ple-toolbar-acciones .ple-btn-aula {
-    width: 100%;
-    justify-content: center;
+@media (max-width: 768px) {
+  /* Ocultar el contenedor original de los 3 botones apilados en móvil (reemplazados por el FAB) */
+  #accionesTrabajoClase,
+  .ple-toolbar-acciones {
+    display: none !important;
   }
 
   /* TAREA 3: Limpieza Visual en Móvil (Ocultar botón Crear Tarea de escritorio y mostrarlo en Kebab Menu) */
@@ -2742,6 +2741,362 @@ html[data-theme="oscuro"] .ple-curso-info {
   font-weight: 700;
   color: var(--ple-text-main, #17251D);
   font-variant-numeric: tabular-nums;
+}
+
+/* =========================================================================
+   Portal Docente PLE: Ajustes Móviles de Barra Superior y Banners (<= 768px)
+   ========================================================================= */
+@media (max-width: 768px) {
+  .portal-docente .top-header {
+    height: auto !important;
+    min-height: 64px !important;
+    padding: 10px 14px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    flex-wrap: nowrap !important;
+    gap: 0.65rem !important;
+    box-sizing: border-box !important;
+  }
+
+  .portal-docente .header-left {
+    display: flex !important;
+    align-items: center !important;
+    gap: 0.65rem !important;
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+    overflow: hidden !important;
+  }
+
+  .portal-docente .menu-toggle-btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 42px !important;
+    height: 42px !important;
+    min-width: 42px !important;
+    min-height: 42px !important;
+    padding: 0 !important;
+    border-radius: 10px !important;
+    flex-shrink: 0 !important;
+  }
+
+  .portal-docente .header-title-box {
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+    overflow: hidden !important;
+  }
+
+  .portal-docente .header-title-box h1 {
+    font-size: 1rem !important;
+    font-weight: 700 !important;
+    line-height: 1.2 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    margin: 0 !important;
+  }
+
+  .portal-docente .header-title-box p {
+    font-size: 0.72rem !important;
+    line-height: 1.25 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    margin: 2px 0 0 0 !important;
+  }
+
+  .portal-docente .header-right {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 0.5rem !important;
+    flex: 0 0 auto !important;
+    width: auto !important;
+    margin: 0 !important;
+  }
+
+  /* Ocultar fecha en móvil para evitar saturación */
+  .portal-docente .header-date-badge {
+    display: none !important;
+  }
+
+  /* Pastilla compacta [ML DOCENTE] idéntica al portal principal */
+  .portal-docente .header-user-badge {
+    padding: 0.25rem 0.65rem 0.25rem 0.35rem !important;
+    border-radius: 20px !important;
+    background: var(--primary-light, #E9F7EE) !important;
+    border: 1px solid var(--border-color, #DDE7E0) !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 0.45rem !important;
+    margin: 0 !important;
+  }
+
+  .portal-docente .header-user-avatar {
+    width: 28px !important;
+    height: 28px !important;
+    min-width: 28px !important;
+    min-height: 28px !important;
+    font-size: 0.72rem !important;
+    border-radius: 50% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-shrink: 0 !important;
+  }
+
+  .portal-docente .header-user-details {
+    display: flex !important;
+  }
+
+  .portal-docente .header-user-details .header-user-name {
+    display: none !important;
+  }
+
+  .portal-docente .header-user-details .header-user-role {
+    display: inline-block !important;
+    font-size: 0.75rem !important;
+    font-weight: 700 !important;
+    color: var(--primary, #087A3D) !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.04em !important;
+  }
+
+  /* Banners verdes compactados en móvil */
+  .ple-aula-banner,
+  .banner-header-azul {
+    min-height: 0;
+    padding: 18px 18px;
+    margin-bottom: 1.15rem;
+    border-radius: 12px;
+  }
+
+  .ple-aula-banner h1,
+  .ple-aula-banner h2,
+  .ple-workspace .banner-header-azul h1,
+  .ple-workspace .banner-header-azul h2,
+  .ple-main-content .banner-header-azul h1,
+  .ple-main-content .banner-header-azul h2 {
+    font-size: 1.35rem;
+    line-height: 1.25;
+    margin: 0 0 0.25rem 0;
+  }
+
+  .ple-aula-banner p,
+  .ple-workspace .banner-header-azul p,
+  .ple-main-content .banner-header-azul p {
+    font-size: 0.88rem;
+    line-height: 1.4;
+  }
+
+  /* Barra de Pestañas (Trabajo de clase | Por Calificar | Calificados) en una sola línea limpia */
+  .ple-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.85rem;
+    margin-bottom: 1.25rem;
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+
+  /* Espaciado inferior en Trabajo de clase para que el FAB no tape la última unidad */
+  #seccionTrabajoClase {
+    padding-bottom: 88px;
+  }
+
+  /* Botón Flotante (FAB) estilo Google Classroom en Móvil */
+  .ple-fab-container {
+    position: fixed;
+    right: 20px;
+    bottom: 24px;
+    z-index: 950;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 12px;
+  }
+
+  .ple-fab-container.is-hidden-tab {
+    display: none !important;
+  }
+
+  .ple-fab-btn {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    border: none;
+    background: var(--ple-primary, #087A3D);
+    color: #FFFFFF;
+    box-shadow: 0 8px 20px rgba(7, 59, 37, 0.32), 0 3px 8px rgba(7, 59, 37, 0.18);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .ple-fab-btn:hover,
+  .ple-fab-btn:active {
+    background: var(--ple-primary-hover, #066331);
+  }
+
+  .ple-fab-icon {
+    transition: transform 0.22s ease;
+  }
+
+  .ple-fab-container.open .ple-fab-icon {
+    transform: rotate(45deg);
+  }
+
+  .ple-fab-menu {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(10px) scale(0.96);
+    transform-origin: bottom right;
+    transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+  }
+
+  .ple-fab-container.open .ple-fab-menu {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0) scale(1);
+  }
+
+  .ple-fab-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 14px 9px 10px;
+    border-radius: 999px;
+    background-color: var(--ple-bg-card, #FFFFFF);
+    color: var(--ple-text-main, #17251D);
+    border: 1px solid var(--ple-primary-border, #BCE8CB);
+    box-shadow: 0 6px 16px rgba(7, 59, 37, 0.16);
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+  }
+
+  .ple-fab-item:active {
+    background-color: var(--ple-primary-light, #E9F7EE);
+    border-color: var(--ple-primary, #087A3D);
+    transform: scale(0.98);
+  }
+
+  .ple-fab-item-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background-color: var(--ple-primary-light, #E9F7EE);
+    color: var(--ple-primary, #087A3D);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .ple-tabs-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.35rem;
+    width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    border-bottom: 1px solid var(--ple-border, #DDE7E0);
+    padding-bottom: 0;
+  }
+
+  .ple-tabs-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .ple-tab-btn,
+  .ple-tab-link {
+    flex: 1 0 auto;
+    justify-content: center;
+    white-space: nowrap;
+    flex-wrap: nowrap;
+    gap: 0.35rem;
+    font-size: 0.82rem;
+    padding: 0.55rem 0.5rem 0.7rem;
+    margin-bottom: 0;
+  }
+
+  .ple-tab-count {
+    min-width: 19px;
+    height: 19px;
+    padding: 0 0.35rem;
+    font-size: 0.7rem;
+    flex-shrink: 0;
+  }
+
+  /* Encabezado de Unidad en Móvil:
+     - Fila 1: Chevron + Título (1fr) a la izquierda | Menú 3 puntos (⋮) a la derecha
+     - Fila 2: Descripción a ancho completo
+     - Fila 3: Botón "Tareas desactivadas (X)" alineado a la izquierda en fila propia */
+  .ple-summary-unidad {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.4rem 0.5rem;
+    padding: 1rem 1.15rem;
+  }
+
+  .ple-summary-unidad .unidad-header-top,
+  .ple-summary-unidad .ple-tema-header-acciones {
+    display: contents;
+  }
+
+  .ple-summary-unidad .ple-unidad-titulo-wrap {
+    grid-column: 1;
+    grid-row: 1;
+    min-width: 0;
+    width: 100%;
+  }
+
+  .ple-summary-unidad .ple-unidad-titulo-wrap h3 {
+    font-size: 1.08rem;
+    line-height: 1.3;
+    white-space: normal;
+    word-break: break-word;
+  }
+
+  .ple-summary-unidad .ple-kebab-container {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+  }
+
+  .ple-summary-unidad .ple-tema-descripcion {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    width: 100%;
+    font-size: 0.86rem;
+  }
+
+  .ple-summary-unidad .ple-btn-subtle[data-action="ver-tareas-inactivas"] {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    justify-self: start;
+    width: fit-content;
+    font-size: 0.76rem;
+    padding: 0.3rem 0.65rem;
+    margin-top: 0.15rem;
+  }
 }
 
 /* =========================================================================

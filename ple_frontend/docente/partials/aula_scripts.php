@@ -495,11 +495,53 @@ if (modalTareasDesactivadas && btnCerrarTareasDesactivadas) {
 }
 
 // =========================================================================
-// 3. Navegación de Pestañas ("Trabajo de clase" / "Por Calificar" / "Calificados")
+// 3. Navegación de Pestañas ("Trabajo de clase" / "Por Calificar" / "Calificados") y FAB Móvil
 // =========================================================================
 const botonesTab = document.querySelectorAll('.ple-tab-btn');
 const panelesTab = document.querySelectorAll('.ple-tab-panel');
 const accionesTrabajoClase = document.getElementById('accionesTrabajoClase');
+const fabTrabajoClase = document.getElementById('fabTrabajoClase');
+const btnFabTrabajoClase = document.getElementById('btnFabTrabajoClase');
+
+function cerrarMenuFabTrabajoClase() {
+    if (!fabTrabajoClase || !btnFabTrabajoClase) return;
+    fabTrabajoClase.classList.remove('open');
+    btnFabTrabajoClase.setAttribute('aria-expanded', 'false');
+}
+
+if (fabTrabajoClase && btnFabTrabajoClase) {
+    btnFabTrabajoClase.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const abierto = fabTrabajoClase.classList.toggle('open');
+        btnFabTrabajoClase.setAttribute('aria-expanded', abierto ? 'true' : 'false');
+    });
+
+    fabTrabajoClase.addEventListener('click', (e) => {
+        const opcionFab = e.target.closest('.ple-fab-item[data-fab-trigger]');
+        if (!opcionFab) return;
+        e.stopPropagation();
+        const idBotonOriginal = opcionFab.getAttribute('data-fab-trigger') || '';
+        cerrarMenuFabTrabajoClase();
+        if (idBotonOriginal) {
+            const btnOriginal = document.getElementById(idBotonOriginal);
+            if (btnOriginal) {
+                btnOriginal.click();
+            }
+        }
+    });
+
+    document.addEventListener('click', (e) => {
+        if (fabTrabajoClase.classList.contains('open') && !fabTrabajoClase.contains(e.target)) {
+            cerrarMenuFabTrabajoClase();
+        }
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && fabTrabajoClase.classList.contains('open')) {
+            cerrarMenuFabTrabajoClase();
+        }
+    });
+}
 
 botonesTab.forEach((tabBtn) => {
     tabBtn.addEventListener('click', () => {
@@ -514,8 +556,15 @@ botonesTab.forEach((tabBtn) => {
             panelDestino.classList.add('active');
         }
 
+        const esTrabajoClase = targetId === 'seccionTrabajoClase';
+
         if (accionesTrabajoClase) {
-            accionesTrabajoClase.style.display = targetId === 'seccionTrabajoClase' ? '' : 'none';
+            accionesTrabajoClase.style.display = esTrabajoClase ? '' : 'none';
+        }
+
+        if (fabTrabajoClase) {
+            cerrarMenuFabTrabajoClase();
+            fabTrabajoClase.classList.toggle('is-hidden-tab', !esTrabajoClase);
         }
     });
 });
