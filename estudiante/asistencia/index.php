@@ -348,23 +348,46 @@ $idSesionDestacada = ($claseActiva !== null
             </div>
           <?php else: ?>
             <div class="scanner-wrapper">
-              <p style="color: #cbd5e1; font-size: 0.88rem; text-align: center; margin: 0;">
-                Apunta la cámara de tu teléfono o computadora hacia tu credencial o código QR institucional.
+              <p class="scanner-instruccion">
+                Escanea tu credencial o código QR con la cámara de tu computadora, tablet o teléfono, o selecciona la imagen de tu QR.
               </p>
 
-              <button type="button" id="btnIniciarCamara" class="btn-camera-toggle">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
-                <span>Activar cámara para escanear</span>
-              </button>
+              <div class="scanner-camera-actions">
+                <button type="button" id="btnIniciarCamara" class="btn-camera-toggle">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+                  <span>Activar cámara para escanear</span>
+                </button>
 
-              <button type="button" id="btnDetenerCamara" class="btn-camera-toggle btn-camera-stop" style="display: none;">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-                <span>Detener cámara</span>
-              </button>
+                <button type="button" id="btnCambiarCamara" class="btn-camera-toggle btn-camera-switch" style="display: none;">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+                  <span>Cambiar cámara</span>
+                </button>
+
+                <button type="button" id="btnDetenerCamara" class="btn-camera-toggle btn-camera-stop" style="display: none;">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                  <span>Detener cámara</span>
+                </button>
+              </div>
+
+              <div id="contenedorSelectorCamara" class="scanner-camera-select-wrap" style="display: none;">
+                <label for="selectorCamara">Dispositivo de cámara:</label>
+                <select id="selectorCamara" class="scanner-camera-select" aria-label="Seleccionar cámara"></select>
+              </div>
 
               <div class="video-viewport" id="contenedorVideo" style="display: none;">
                 <video id="videoScanner" playsinline muted></video>
                 <div class="scan-reticle"></div>
+              </div>
+
+              <div class="qr-divider" aria-hidden="true"><span>o desde archivo en tu equipo</span></div>
+
+              <div class="qr-upload-zone" id="zonaCargaQR">
+                <input type="file" id="inputArchivoQR" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp" hidden>
+                <button type="button" id="btnSubirImagenQR" class="btn-qr-file">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                  <span>Seleccionar imagen de mi QR</span>
+                </button>
+                <span class="qr-upload-hint">Ideal si estás en PC sin cámara o tienes tu QR guardado en este dispositivo <span class="qr-upload-shortcut">(arrastra la imagen o pega con <kbd>Ctrl</kbd>+<kbd>V</kbd>)</span></span>
               </div>
 
               <div id="mensajeEstadoScanner" role="status" aria-live="polite" style="font-size: 0.86rem; font-weight: 600; text-align: center; min-height: 22px;"></div>
@@ -535,6 +558,7 @@ $idSesionDestacada = ($claseActiva !== null
     window.MATRICULA_ALUMNO_SESION = <?= json_encode((string) $matricula, JSON_UNESCAPED_UNICODE) ?>;
   </script>
   <script src="../../assets/js/compartido/mensajes_efimeros.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/compartido/mensajes_efimeros.js') ?>"></script>
+  <script src="../../assets/js/estudiante/jsqr.min.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/estudiante/jsqr.min.js') ?>"></script>
   <script src="../../assets/js/estudiante/lector_qr_alumno.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/estudiante/lector_qr_alumno.js') ?>"></script>
   <script>
     (function () {

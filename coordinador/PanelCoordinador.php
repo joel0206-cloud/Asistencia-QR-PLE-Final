@@ -397,10 +397,10 @@ if ($dbConectada) {
             <span class="card-nav-arrow" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg></span>
           </a>
 
-          <!-- Tarjeta 3: Asistencias Hoy (Destino pendiente -> Notificación explicativa sin simular) -->
-          <button type="button" class="info-card interactive-card is-pending" id="cardAsistencias"
+          <!-- Tarjeta 3: Asistencias Hoy (Módulo Activo -> Enlace a Historial de Clases) -->
+          <a href="historial/Index.php?tab=clases" class="info-card interactive-card" id="cardAsistencias"
             data-module-name="Control de Asistencias"
-            aria-label="Asistencias de Hoy: <?= number_format($asistenciasHoy) ?> registradas. Módulo en preparación.">
+            aria-label="Asistencias de Hoy: <?= number_format($asistenciasHoy) ?> registradas. Clic para consultar asistencias del ciclo.">
             <div class="card-top">
               <div class="card-meta">
                 <h3>Asistencias de Hoy</h3>
@@ -418,12 +418,13 @@ if ($dbConectada) {
                 <span class="card-value"><?= number_format($asistenciasHoy) ?></span>
               </div>
             </div>
-          </button>
+            <span class="card-nav-arrow" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg></span>
+          </a>
 
-          <!-- Tarjeta 4: Incidencias Registradas (Destino pendiente -> Notificación explicativa sin simular) -->
-          <button type="button" class="info-card interactive-card is-pending" id="cardIncidencias"
+          <!-- Tarjeta 4: Incidencias Registradas (Módulo Activo -> Enlace a Reportes Académicos) -->
+          <a href="historial/Index.php?tab=reportes" class="info-card interactive-card" id="cardIncidencias"
             data-module-name="Incidencias e Inasistencias"
-            aria-label="Incidencias / Inasistencias: <?= number_format($incidenciasHoy) ?> registradas hoy. Módulo en preparación.">
+            aria-label="Incidencias / Inasistencias: <?= number_format($incidenciasHoy) ?> registradas hoy. Clic para consultar reportes e incidencias.">
             <div class="card-top">
               <div class="card-meta">
                 <h3>Incidencias / Inasistencias</h3>
@@ -442,7 +443,8 @@ if ($dbConectada) {
                 <span class="card-value"><?= number_format($incidenciasHoy) ?></span>
               </div>
             </div>
-          </button>
+            <span class="card-nav-arrow" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg></span>
+          </a>
 
         </section>
 
