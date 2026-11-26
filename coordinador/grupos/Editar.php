@@ -113,10 +113,6 @@ if (!isset($todosNiveles)) {
                             placeholder="Nombre del grupo"
                             autocomplete="off">
                     </div>
-                    <div class="grupo-preview-container" id="previewContainerEditar">
-                        <span class="preview-label">Identificador del grupo:</span>
-                        <span class="preview-badge" id="previewValorEditar">--...</span>
-                    </div>
                     <span class="form-help">Máximo 30 caracteres. El código del nivel se integra automáticamente.</span>
                 </div>
             </div>

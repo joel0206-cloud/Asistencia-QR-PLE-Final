@@ -1,10 +1,10 @@
 /* ==========================================================================
-   ASISTENCIA QR - Experiencia Móvil Optimizada Compartida (Coordinador y Docente)
+   ASISTENCIA QR - Experiencia Móvil Optimizada Compartida (Coordinador, Docente y Alumno)
    Archivo: assets/css/compartido/mobile.css
    
    REGLA FUNDAMENTAL:
-   - Este archivo contiene EXCLUSIVAMENTE adaptaciones móviles (<= 767px)
-     y tabletas intermedias (768px a 1023px) para Coordinador y Docente.
+   - Este archivo contiene adaptaciones móviles (<= 767px) y tabletas (768px a 1023px)
+     para Coordinador, Docente y Alumno.
    - En pantallas de escritorio (>= 1024px) NO aplica ninguna regla,
      conservando el 100% del diseño de escritorio preexistente.
    - Utiliza las variables CSS de cada rol (Rosa para Coordinador, Verde para Docente)
@@ -1618,6 +1618,15 @@
   transform: translateY(-1px);
 }
 
+.portal-docente .paginacion-tabla a.pag-btn:hover,
+.portal-docente .paginacion-tabla a.pag-btn:hover span,
+.teacher-list-card .paginacion-tabla a.pag-btn:hover,
+.teacher-list-card .paginacion-tabla a.pag-btn:hover span,
+.teacher-classes-page .paginacion-tabla a.pag-btn:hover,
+.teacher-classes-page .paginacion-tabla a.pag-btn:hover span {
+  color: #10b981 !important;
+}
+
 .paginacion-tabla .pag-btn.activo {
   background: var(--primary, #db2777) !important;
   color: #ffffff !important;
@@ -1625,6 +1634,14 @@
   font-weight: 700;
   box-shadow: 0 2px 8px rgba(219, 39, 119, 0.35);
   cursor: default;
+}
+
+.portal-docente .paginacion-tabla .pag-btn.activo,
+.teacher-list-card .paginacion-tabla .pag-btn.activo,
+.teacher-classes-page .paginacion-tabla .pag-btn.activo {
+  background: #10b981 !important;
+  border-color: #10b981 !important;
+  box-shadow: 0 2px 8px rgba(16, 185, 129, 0.35) !important;
 }
 
 .paginacion-tabla .pag-btn.disabled {
@@ -1870,8 +1887,22 @@ tbody.busqueda-cargando {
     display: flex !important;
     flex-direction: column !important;
     align-items: stretch !important;
-    gap: 0.5rem !important;
-    padding: 0.85rem 0.95rem !important;
+    gap: 0.85rem !important;
+    padding: 0.95rem 1rem !important;
+  }
+  .portal-docente .teacher-list-card .teacher-list-title-box {
+    width: 100% !important;
+  }
+  .portal-docente .teacher-list-card .table-search-form {
+    max-width: 100% !important;
+    width: 100% !important;
+    flex: 1 1 100% !important;
+  }
+  .portal-docente .teacher-list-card .table-search-form .search-box {
+    width: 100% !important;
+  }
+  .portal-docente .teacher-list-card .table-search-form .search-box .search-input {
+    width: 100% !important;
   }
   .portal-docente .history-quick-stats {
     display: none !important;
@@ -2124,5 +2155,105 @@ tbody.busqueda-cargando {
   .coord-report-kpis {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     gap: 0.65rem !important;
+  }
+}
+
+/* ==========================================================================
+   3. PORTAL ESTUDIANTIL (Alumno) — Asistencia QR
+   ========================================================================== */
+@media (max-width: 767px) {
+  .login-container.asistencia-container {
+    max-width: 100% !important;
+    padding: 22px 16px !important;
+  }
+
+  .asistencia-encabezado {
+    text-align: center !important;
+  }
+
+  .asistencia-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 1rem !important;
+  }
+
+  .asistencia-panel,
+  .asistencia-historial {
+    padding: 1rem !important;
+  }
+
+  .asistencia-metricas-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0.6rem !important;
+  }
+
+  .asistencia-metrica--principal {
+    grid-column: 1 / -1 !important;
+  }
+
+  .asistencia-metrica--principal .asistencia-metrica__valor {
+    font-size: 2rem !important;
+  }
+
+  .asistencia-historial__cabecera {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 0.75rem !important;
+  }
+
+  .asistencia-filtros {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 0.6rem !important;
+  }
+
+  .asistencia-filtros__campo,
+  .asistencia-filtros__campo select,
+  .asistencia-filtros__boton {
+    width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  .asistencia-historial-wrap {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    touch-action: pan-x pan-y !important;
+  }
+
+  .asistencia-historial-tabla {
+    min-width: 560px !important;
+  }
+
+  .asistencia-historial-tabla th,
+  .asistencia-historial-tabla td {
+    padding: 0.6rem 0.65rem !important;
+  }
+
+  .video-viewport {
+    max-width: 100% !important;
+  }
+
+  .btn-camera-toggle {
+    max-width: 100% !important;
+  }
+
+  .class-info-header {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 0.4rem !important;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .login-container.asistencia-container {
+    max-width: 100% !important;
+  }
+
+  .asistencia-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .asistencia-historial-tabla {
+    min-width: 620px !important;
   }
 }

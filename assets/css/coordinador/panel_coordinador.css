@@ -1866,3 +1866,70 @@ html[data-theme="oscuro"] .vqr-floating-tooltip {
   align-items: center;
   gap: 0.5rem;
 }
+
+/* ==========================================================================
+   Botón Universal de Retorno ("Volver") - Identidad Coordinador
+   ========================================================================== */
+.coordinator-btn-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 40px;
+  padding: 0.5rem 1.15rem;
+  background: var(--bg-card, #ffffff);
+  border: 1.5px solid var(--border-color, #fbcfe8);
+  border-radius: 12px;
+  color: var(--text-main, #1f2937);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  box-sizing: border-box;
+}
+
+.coordinator-btn-back svg {
+  flex-shrink: 0;
+  color: currentColor;
+  transition: transform 0.2s ease;
+}
+
+.coordinator-btn-back:hover {
+  background: var(--primary-light, #fdf2f8);
+  border-color: var(--primary, #db2777);
+  color: var(--primary, #db2777);
+  box-shadow: 0 2px 8px rgba(219, 39, 119, 0.15);
+  transform: translateX(-2px);
+}
+
+.coordinator-btn-back:hover svg {
+  transform: translateX(-2px);
+}
+
+.coordinator-btn-back:focus-visible {
+  outline: none;
+  border-color: var(--primary, #db2777);
+  box-shadow: 0 0 0 3px rgba(219, 39, 119, 0.25);
+}
+
+/* Modo Oscuro para el botón de retorno del coordinador */
+html[data-theme="oscuro"] .coordinator-btn-back {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(244, 114, 182, 0.35);
+  color: #fce7f3;
+  box-shadow: none;
+}
+
+html[data-theme="oscuro"] .coordinator-btn-back:hover {
+  background: rgba(244, 114, 182, 0.12);
+  border-color: #f472b6;
+  color: #f472b6;
+  box-shadow: 0 0 12px rgba(244, 114, 182, 0.2);
+}
+
+html[data-theme="oscuro"] .coordinator-btn-back:focus-visible {
+  border-color: #f472b6;
+  box-shadow: 0 0 0 3px rgba(244, 114, 182, 0.35);
+}
+

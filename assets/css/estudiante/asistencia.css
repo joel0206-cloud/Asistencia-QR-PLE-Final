@@ -1,0 +1,312 @@
+/* ==========================================================================
+   ASISTENCIA QR - Estilos de Aviso y Estado de Asistencia (Portal Estudiantil)
+   Archivo: assets/css/estudiante/asistencia.css
+   ========================================================================== */
+
+.aviso-pase-lista {
+  margin: 1rem 0 1.25rem;
+  padding: 1rem 1.15rem;
+  border-radius: 14px;
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.45);
+  color: inherit;
+}
+
+.aviso-pase-lista__titulo {
+  display: block;
+  font-size: 1rem;
+  color: #34d399;
+}
+
+.aviso-pase-lista__detalle {
+  margin: 0.35rem 0 0.75rem;
+  font-size: 0.86rem;
+  color: #cbd5e1;
+}
+
+.aviso-pase-lista__boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.7rem 1.1rem;
+  border-radius: 10px;
+  background: #087a3d;
+  color: #ffffff;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.aviso-pase-lista__boton:hover,
+.aviso-pase-lista__boton:focus-visible {
+  background: #0a8f48;
+  transform: translateY(-1px);
+}
+
+.aviso-pase-lista__ok {
+  color: #34d399;
+  font-weight: 700;
+  margin: 0.35rem 0 0;
+}
+
+.asistencia-ok {
+  padding: 0.9rem 1.1rem;
+  border-radius: 12px;
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.45);
+  color: #34d399;
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   Contenedor y layout de la ventana de asistencia
+   ========================================================================== */
+
+.login-container.asistencia-container {
+  max-width: 1040px;
+}
+
+.asistencia-encabezado {
+  text-align: left;
+}
+
+.asistencia-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.asistencia-panel {
+  padding: 1.15rem;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--surface-border);
+  min-width: 0;
+}
+
+.asistencia-panel__titulo {
+  margin: 0 0 0.9rem;
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+/* ==========================================================================
+   Métricas
+   ========================================================================== */
+
+.asistencia-metricas-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.asistencia-metrica {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.85rem 0.9rem;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--surface-border);
+}
+
+.asistencia-metrica--principal {
+  grid-column: 1 / -1;
+  background: rgba(16, 185, 129, 0.1);
+  border-color: rgba(16, 185, 129, 0.4);
+}
+
+.asistencia-metrica__valor {
+  font-size: 1.7rem;
+  font-weight: 800;
+  line-height: 1.1;
+  color: #34d399;
+}
+
+.asistencia-metrica--principal .asistencia-metrica__valor {
+  font-size: 2.4rem;
+}
+
+.asistencia-metrica__etiqueta {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.asistencia-metrica__detalle {
+  font-size: 0.8rem;
+  color: #cbd5e1;
+}
+
+.asistencia-metricas__nota {
+  margin: 0.85rem 0 0;
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+/* ==========================================================================
+   Historial y filtros
+   ========================================================================== */
+
+.asistencia-historial {
+  margin-top: 1.25rem;
+  padding: 1.15rem;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--surface-border);
+}
+
+.asistencia-historial__cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.asistencia-historial__cabecera .asistencia-panel__titulo {
+  margin: 0;
+}
+
+.asistencia-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.65rem;
+}
+
+.asistencia-filtros__campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.asistencia-filtros__campo label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.asistencia-filtros__campo select {
+  min-height: 40px;
+  padding: 0.45rem 0.7rem;
+  border-radius: 9px;
+  border: 1px solid var(--surface-border);
+  background: var(--surface);
+  color: var(--text-main);
+  font-size: 0.85rem;
+}
+
+.asistencia-filtros__boton {
+  min-height: 40px;
+  padding: 0.45rem 1rem;
+  border-radius: 9px;
+  border: 1px solid #10b981;
+  background: #087a3d;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.asistencia-filtros__boton:hover,
+.asistencia-filtros__boton:focus-visible {
+  background: #0a8f48;
+}
+
+.asistencia-historial-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--surface-border);
+  border-radius: 12px;
+}
+
+.asistencia-historial-tabla {
+  width: 100%;
+  min-width: 560px;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.asistencia-historial-tabla th,
+.asistencia-historial-tabla td {
+  padding: 0.7rem 0.85rem;
+  text-align: left;
+  border-bottom: 1px solid var(--surface-border);
+  white-space: nowrap;
+}
+
+.asistencia-historial-tabla th {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.asistencia-historial-tabla tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.asistencia-vacio {
+  margin: 0;
+  padding: 1.5rem 1rem;
+  text-align: center;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  border: 1px dashed var(--surface-border);
+  border-radius: 12px;
+}
+
+/* ==========================================================================
+   Badges de estado
+   ========================================================================== */
+
+.asistencia-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  border: 1px solid transparent;
+}
+
+.asistencia-badge--asistencia {
+  background: rgba(16, 185, 129, 0.15);
+  border-color: rgba(16, 185, 129, 0.45);
+  color: #34d399;
+}
+
+.asistencia-badge--retardo {
+  background: rgba(245, 158, 11, 0.15);
+  border-color: rgba(245, 158, 11, 0.45);
+  color: #fbbf24;
+}
+
+.asistencia-badge--falta {
+  background: rgba(239, 68, 68, 0.15);
+  border-color: rgba(239, 68, 68, 0.45);
+  color: #f87171;
+}
+
+.asistencia-badge--permiso {
+  background: rgba(56, 189, 248, 0.15);
+  border-color: rgba(56, 189, 248, 0.45);
+  color: #38bdf8;
+}
+
+.asistencia-badge--otro {
+  background: rgba(148, 163, 184, 0.15);
+  border-color: rgba(148, 163, 184, 0.45);
+  color: #cbd5e1;
+}

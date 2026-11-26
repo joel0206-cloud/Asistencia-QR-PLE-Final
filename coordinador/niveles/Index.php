@@ -266,7 +266,7 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCompleto, 0
               <p>Consulte, registre y administre el catálogo de grupos del programa de inglés.</p>
             </div>
 
-            <button type="button" class="btn-primary-action" id="btnOpenNewGroupModal">
+            <button type="button" class="btn-primary-action" id="btnAbrirCrearGrupo">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <circle cx="12" cy="12" r="10"></circle>
                 <line x1="12" y1="8" x2="12" y2="16"></line>

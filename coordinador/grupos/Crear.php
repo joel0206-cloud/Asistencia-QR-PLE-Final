@@ -125,10 +125,6 @@ if (!isset($nivelesActivos)) {
                             autocomplete="off"
                             value="<?= htmlspecialchars((string) ($valoresFormCrear['nombre_grupo'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
                     </div>
-                    <div class="grupo-preview-container" id="previewContainerCrear">
-                        <span class="preview-label">Identificador del grupo:</span>
-                        <span class="preview-badge" id="previewValorCrear">--...</span>
-                    </div>
                     <span class="form-help">El código del nivel se integra automáticamente al identificador oficial del grupo (ej. A1-2REPITE).</span>
                 </div>
             </div>

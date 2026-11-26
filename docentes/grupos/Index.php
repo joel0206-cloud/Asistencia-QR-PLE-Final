@@ -213,7 +213,17 @@ require __DIR__ . '/../Cabecera.php';
             </tbody>
           </table>
         </div>
-        <?= renderizarPaginacion($paginacion['pagina_actual'], $paginacion['total_paginas'], $filtrosUrl) ?>
+        <div class="table-footer" style="padding: 1rem 1.25rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; border-top: 1px solid var(--border-color);">
+          <div class="table-footer-info" style="font-size: 0.88rem; color: var(--text-muted);">
+            <?php if ($total > 0): ?>
+              Mostrando <strong><?= $paginacion['desplazamiento'] + 1 ?>–<?= $paginacion['desplazamiento'] + count($grupos) ?></strong> de <?= $total ?> grupos
+            <?php else: ?>
+              Mostrando <strong>0</strong> de 0 grupos
+            <?php endif; ?>
+          </div>
+          <?= renderizarPaginacion($paginacion['pagina_actual'], $paginacion['total_paginas'], $filtrosUrl) ?>
+          <span style="font-size: 0.82rem; color: var(--text-muted);">ASISTENCIA QR &bull; Mis Grupos</span>
+        </div>
       <?php endif; ?>
     </section>
   </div>

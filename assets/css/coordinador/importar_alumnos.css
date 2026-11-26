@@ -97,22 +97,63 @@
 .ia-btn-secundario {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.65rem 1.15rem;
-  background: #ffffff;
+  gap: 0.55rem;
+  padding: 0.5rem 1.15rem;
+  min-height: 40px;
+  background: var(--bg-card, #ffffff);
   color: var(--text-main, #27102a);
-  border: 1px solid var(--border-subtle, #fbcfe8);
+  border: 1.5px solid var(--border-subtle, #fbcfe8);
   border-radius: 12px;
-  font-size: 0.88rem;
+  font-size: 0.9rem;
   font-weight: 600;
   text-decoration: none;
-  transition: all 0.2s ease;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  box-sizing: border-box;
+}
+
+.ia-btn-secundario svg {
+  flex-shrink: 0;
+  color: currentColor;
+  transition: transform 0.2s ease;
 }
 
 .ia-btn-secundario:hover {
-  background: #fdf2f8;
+  background: var(--primary-light, #fdf2f8);
   border-color: var(--primary, #db2777);
   color: var(--primary, #db2777);
+  box-shadow: 0 2px 8px rgba(219, 39, 119, 0.15);
+  transform: translateX(-2px);
+}
+
+.ia-btn-secundario:hover svg {
+  transform: translateX(-2px);
+}
+
+.ia-btn-secundario:focus-visible {
+  outline: none;
+  border-color: var(--primary, #db2777);
+  box-shadow: 0 0 0 3px rgba(219, 39, 119, 0.25);
+}
+
+html[data-theme="oscuro"] .ia-btn-secundario {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(244, 114, 182, 0.35);
+  color: #fce7f3;
+  box-shadow: none;
+}
+
+html[data-theme="oscuro"] .ia-btn-secundario:hover {
+  background: rgba(244, 114, 182, 0.12);
+  border-color: #f472b6;
+  color: #f472b6;
+  box-shadow: 0 0 12px rgba(244, 114, 182, 0.2);
+}
+
+html[data-theme="oscuro"] .ia-btn-secundario:focus-visible {
+  border-color: #f472b6;
+  box-shadow: 0 0 0 3px rgba(244, 114, 182, 0.35);
 }
 
 /* --- Alerta de Resumen de Importación -------------------------------------- */

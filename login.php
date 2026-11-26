@@ -161,10 +161,9 @@ $csrfToken = $_SESSION['csrf_token'];
   <div class="login-container">
     <div class="top-nav-bar">
       <a href="index.php" class="btn-back-link" aria-label="Volver a la página principal">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <rect x="3" y="3" width="18" height="18" rx="5" ry="5"></rect>
-          <line x1="16" y1="12" x2="8" y2="12"></line>
-          <polyline points="12 8 8 12 12 16"></polyline>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12 19 5 12 12 5"></polyline>
         </svg>
         <span>Volver</span>
       </a>

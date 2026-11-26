@@ -298,7 +298,7 @@ if (!function_exists('menuGlobalResolverSeccionActiva')) {
                 return 'asistencia';
             }
             if (str_contains($scriptActual, '/historial/')) {
-                return ($tabActual === 'reportes') ? 'reportes' : 'historial';
+                return 'historial';
             }
             if (str_contains($scriptActual, '/perfil/') || $paginaActual === 'Perfil.php') {
                 return 'perfil';
@@ -310,7 +310,8 @@ if (!function_exists('menuGlobalResolverSeccionActiva')) {
             if ($paginaActual === 'mi_informacion.php') {
                 return 'informacion';
             }
-            if ($paginaActual === 'asistencia.php') {
+            if ($paginaActual === 'index.php'
+                && str_contains(str_replace('\\', '/', $scriptActual), '/estudiante/asistencia/')) {
                 return 'asistencia';
             }
             return '';

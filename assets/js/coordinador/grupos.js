@@ -51,7 +51,7 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   // Botón para abrir modal de creación
-  const btnAbrirCrear = document.getElementById('btnAbrirCrearGrupo');
+  const btnAbrirCrear = document.getElementById('btnAbrirCrearGrupo') || document.getElementById('btnOpenNewGroupModal');
   const btnAbrirCrearVacio = document.getElementById('btnAbrirCrearGrupoVacio');
 
   /* ==========================================================================

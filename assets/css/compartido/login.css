@@ -257,50 +257,50 @@ body {
 .btn-back-link {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 6px 12px;
-  min-height: 36px;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 10px;
-  color: #e2e8f0;
+  gap: 0.55rem;
+  padding: 0.5rem 1.15rem;
+  min-height: 40px;
+  background: var(--bg-card, rgba(255, 255, 255, 0.04));
+  border: 1.5px solid var(--border-color, rgba(244, 114, 182, 0.35));
+  border-radius: 12px;
+  color: var(--text-main, #fce7f3);
   text-decoration: none;
-  font-size: 0.84rem;
+  font-size: 0.9rem;
   font-weight: 600;
   letter-spacing: 0.01em;
-  transition: all 0.2s ease;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   cursor: pointer;
+  box-sizing: border-box;
 }
 
 .btn-back-link svg {
   flex-shrink: 0;
-  color: #cbd5e1;
+  color: currentColor;
   transition: color 0.2s ease, transform 0.2s ease;
 }
 
 .btn-back-link:hover {
-  background: rgba(236, 72, 153, 0.12);
-  border-color: rgba(236, 72, 153, 0.45);
-  color: #fdf2f8;
-  box-shadow: 0 2px 10px rgba(236, 72, 153, 0.2);
+  background: rgba(244, 114, 182, 0.12);
+  border-color: #f472b6;
+  color: #f472b6;
+  box-shadow: 0 0 12px rgba(244, 114, 182, 0.2);
   transform: translateX(-2px);
 }
 
 .btn-back-link:hover svg {
-  color: var(--primary);
-  transform: translateX(-1px);
+  color: #f472b6;
+  transform: translateX(-2px);
 }
 
 .btn-back-link:focus-visible {
   outline: none;
-  background: rgba(236, 72, 153, 0.15);
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.35);
+  border-color: #f472b6;
+  box-shadow: 0 0 0 3px rgba(244, 114, 182, 0.35);
   color: #ffffff;
 }
 
 .btn-back-link:focus-visible svg {
-  color: var(--primary);
+  color: #f472b6;
 }
 
 /* --- Navegación Semántica Estandarizada (Portal Estudiantil y Pantallas Públicas) --- */

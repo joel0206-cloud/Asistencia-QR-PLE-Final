@@ -44,27 +44,27 @@ header('Pragma: no-cache');
 header('X-Content-Type-Options: nosniff');
 
 $tabActivo = in_array($_GET['tab'] ?? '', ['clases', 'reportes', 'general'], true) ? (string) $_GET['tab'] : 'clases';
-$seccionActiva = ($tabActivo === 'reportes') ? 'reportes' : 'historial';
+$seccionActiva = 'historial';
 
 if ($tabActivo === 'reportes') {
     $tituloPagina = 'Reportes Académicos';
     $subtituloPagina = 'Concentrado de asistencias, porcentaje de cumplimiento y observaciones del ciclo activo';
     $migasDocente = [
-        ['texto' => 'Historial', 'url' => 'Index.php?tab=clases'],
+        ['texto' => 'Historial / Reportes', 'url' => 'Index.php?tab=clases'],
         ['texto' => 'Reportes Académicos']
     ];
 } elseif ($tabActivo === 'general') {
     $tituloPagina = 'Historial General';
     $subtituloPagina = 'Archivo consolidado de pases de lista de periodos escolares concluidos';
     $migasDocente = [
-        ['texto' => 'Historial', 'url' => 'Index.php?tab=general'],
+        ['texto' => 'Historial / Reportes', 'url' => 'Index.php?tab=general'],
         ['texto' => 'Periodos Concluidos']
     ];
 } else {
     $tituloPagina = 'Historial de Asistencias';
     $subtituloPagina = 'Pases de lista emitidos y registros de asistencia del ciclo escolar activo';
     $migasDocente = [
-        ['texto' => 'Historial', 'url' => 'Index.php?tab=clases'],
+        ['texto' => 'Historial / Reportes', 'url' => 'Index.php?tab=clases'],
         ['texto' => 'Ciclo Activo']
     ];
 }
