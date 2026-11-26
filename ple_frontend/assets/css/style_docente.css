@@ -2039,6 +2039,111 @@ html[data-theme="oscuro"] .ple-curso-info {
   display: block;
 }
 
+/* Filas de actividad del Alumno (Escritorio: Grid 4 columnas intacto) */
+.ple-alumno-actividad-fila {
+  grid-template-columns: 2.5fr 1.2fr 1fr auto;
+}
+
+.ple-alumno-actividad-metas {
+  display: contents;
+}
+
+.ple-alumno-actividad-fechas {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+/* =========================================================================
+   Vista Móvil del Portal del Alumno (<= 768px)
+   ========================================================================= */
+@media (max-width: 768px) {
+  /* Encabezado de unidad (acordeón) en móvil */
+  .ple-alumno-unidad-toggle {
+    padding: 1rem 1.15rem;
+  }
+
+  .ple-alumno-unidad-toggle .unidad-header-top {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+
+  .ple-alumno-unidad-info {
+    width: 100%;
+  }
+
+  .ple-alumno-unidad-info h3 {
+    width: 100%;
+    white-space: normal;
+    word-break: break-word;
+  }
+
+  .ple-alumno-unidad-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    margin-top: 10px;
+  }
+
+  /* Cada actividad dentro de la unidad en móvil: columna vertical de 3 bloques */
+  .ple-alumno-actividad-fila {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding: 16px;
+  }
+
+  /* Bloque 1: Título completo y valor debajo */
+  .ple-alumno-actividad-fila .ple-entrega-alumno {
+    width: 100%;
+  }
+
+  .ple-alumno-actividad-fila .ple-entrega-alumno-nombre {
+    width: 100%;
+    white-space: normal;
+    overflow: visible;
+    word-break: break-word;
+    line-height: 1.35;
+  }
+
+  /* Bloque 2: Metadatos (Fecha, Hora y Estado/Calificación) en fila flexible sin partirse */
+  .ple-alumno-actividad-metas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    width: 100%;
+  }
+
+  .ple-alumno-actividad-fechas,
+  .ple-alumno-actividad-estado {
+    display: contents;
+  }
+
+  .ple-alumno-actividad-metas .ple-badge,
+  .ple-alumno-actividad-metas .ple-badge-estado-alumno {
+    white-space: nowrap;
+    font-size: 0.73rem;
+    padding: 0.22rem 0.55rem;
+  }
+
+  /* Bloque 3: Botón "Ver tarea" a ancho completo */
+  .ple-alumno-actividad-accion {
+    width: 100%;
+  }
+
+  .ple-alumno-actividad-accion .ple-btn-aula {
+    width: 100%;
+    text-align: center;
+    justify-content: center;
+    padding: 10px 14px;
+  }
+}
+
 /* =========================================================================
    Portal del Alumno (RF6): Detalle de Tarea (Grid 3fr / 2fr) y Panel "Tu trabajo"
    ========================================================================= */
