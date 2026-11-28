@@ -140,6 +140,16 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             }
         }
         redirigirPRG('AltaDocentes.php#listado');
+    } elseif (isset($_POST['accion_cambiar_contrasena_docente'])) {
+        $resPass = procesarCambioContrasenaDocente($pdo);
+        if ($resPass !== null) {
+            if ($resPass['tipo'] === 'exito') {
+                notificarActualizacionExitosa('la contraseña del docente', $resPass['nombre'] ?? '');
+            } else {
+                notificarError($resPass['texto']);
+            }
+        }
+        redirigirPRG('AltaDocentes.php#listado');
     } elseif (isset($_POST['accion_importar']) || isset($_POST['accion_confirmar_importacion_docentes']) || isset($_POST['accion_cancelar_importacion_docentes'])) {
         $resultadoImportacion = procesarImportacionDocentes($pdo, $rolDisponible);
         if ($resultadoImportacion !== null) {
@@ -164,9 +174,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $errores = $resAlta['errores'];
         $altaExitosa = $resAlta['altaExitosa'];
         if ($altaExitosa !== null) {
-            $_SESSION[$claveFlashAltaDocente] = $altaExitosa;
             notificarCreacionExitosa('el docente', (string) ($altaExitosa['nombre_completo'] ?? $valores['nombre'] ?? ''));
-            redirigirPRG('AltaDocentes.php#individual');
+            redirigirPRG('AltaDocentes.php#listado');
         } else {
             if (!empty($errores['general'])) {
                 notificarError($errores['general']);
@@ -435,6 +444,9 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCompleto, 0
 
     <!-- Componente Modal de Edición -->
     <?php include __DIR__ . '/ModalEditarDocente.php'; ?>
+
+    <!-- Componente Modal de Cambio / Asignación de Contraseña -->
+    <?php include __DIR__ . '/ModalCambiarContrasenaDocente.php'; ?>
 
     <!-- Modal Accesible: Confirmar Activación / Desactivación de Docente -->
     <div class="modal-backdrop" id="modalConfirmarEstadoDocente" role="dialog" aria-modal="true" aria-labelledby="tituloModalConfirmarDocente">

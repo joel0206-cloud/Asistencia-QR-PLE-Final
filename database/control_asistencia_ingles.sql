@@ -213,6 +213,7 @@ CREATE TABLE `usuarios` (
   `telefono` varchar(20) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `correo_institucional` varchar(120) COLLATE utf8mb4_unicode_ci NOT NULL,
   `contrasena_hash` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `contrasena_visible` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `estado` enum('Activo','Inactivo') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'Activo',
   `fecha_registro` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

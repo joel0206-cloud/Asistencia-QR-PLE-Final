@@ -82,12 +82,27 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // -------------------------------------------------------------------------
-  // 3. MODO MANUAL: ACCIONES RÁPIDAS (Marcar Todos, Restablecer, Cambio Color)
+  // 3. MODO MANUAL: PASTILLAS DE ASISTENCIA Y ACCIONES RÁPIDAS
   // -------------------------------------------------------------------------
   const btnMarcarAsistencia = document.getElementById('btnMarcarTodosAsistencia');
   const btnMarcarFalta = document.getElementById('btnMarcarTodosFalta');
-  const btnRestablecer = document.getElementById('btnRestablecerValores');
+  const btnRestablecer = document.getElementById('btnRestablecerAsistencias') || document.getElementById('btnRestablecerValores');
+  const radioInputs = document.querySelectorAll('.attendance-radio-input');
   const selectsAsistencia = document.querySelectorAll('.select-asistencia-lote');
+
+  function marcarRadioPill(radio) {
+    if (!radio) return;
+    radio.checked = true;
+    const name = radio.getAttribute('name');
+    if (name) {
+      document.querySelectorAll(`input[name="${CSS.escape(name)}"]`).forEach((r) => {
+        const pill = r.closest('.attendance-pill');
+        if (pill) {
+          pill.classList.toggle('is-active', r === radio);
+        }
+      });
+    }
+  }
 
   function actualizarClaseSelect(select) {
     select.classList.remove(
@@ -101,6 +116,12 @@ document.addEventListener('DOMContentLoaded', () => {
     select.classList.add(`status-select-${val}`);
   }
 
+  radioInputs.forEach((radio) => {
+    radio.addEventListener('change', () => {
+      marcarRadioPill(radio);
+    });
+  });
+
   selectsAsistencia.forEach((select) => {
     actualizarClaseSelect(select);
     select.addEventListener('change', () => actualizarClaseSelect(select));
@@ -108,6 +129,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (btnMarcarAsistencia) {
     btnMarcarAsistencia.addEventListener('click', () => {
+      document.querySelectorAll('.attendance-radio-input[value="Asistencia"]').forEach((radio) => {
+        marcarRadioPill(radio);
+      });
       selectsAsistencia.forEach((select) => {
         select.value = 'Asistencia';
         actualizarClaseSelect(select);
@@ -117,6 +141,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (btnMarcarFalta) {
     btnMarcarFalta.addEventListener('click', () => {
+      document.querySelectorAll('.attendance-radio-input[value="Falta"]').forEach((radio) => {
+        marcarRadioPill(radio);
+      });
       selectsAsistencia.forEach((select) => {
         select.value = 'Falta';
         actualizarClaseSelect(select);
@@ -126,6 +153,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (btnRestablecer) {
     btnRestablecer.addEventListener('click', () => {
+      const grupos = new Set();
+      radioInputs.forEach((r) => grupos.add(r.getAttribute('name')));
+      grupos.forEach((nombreGrupo) => {
+        if (!nombreGrupo) return;
+        const radios = document.querySelectorAll(`input[name="${CSS.escape(nombreGrupo)}"]`);
+        const originalVal = radios[0]?.dataset.original || 'Asistencia';
+        const targetRadio = Array.from(radios).find((r) => r.value === originalVal) || radios[0];
+        marcarRadioPill(targetRadio);
+      });
       selectsAsistencia.forEach((select) => {
         select.value = select.dataset.original || 'Asistencia';
         actualizarClaseSelect(select);
@@ -156,14 +192,16 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Prevención de doble envío en guardado en lote
+  // Prevención de doble envío seguro en guardado en lote
   const formLote = document.getElementById('formAsistenciaLote');
   if (formLote) {
     formLote.addEventListener('submit', () => {
       const btnGuardar = document.getElementById('btnGuardarLote');
       if (btnGuardar) {
-        btnGuardar.disabled = true;
-        btnGuardar.innerHTML = '<span>Guardando...</span>';
+        setTimeout(() => {
+          btnGuardar.disabled = true;
+          btnGuardar.innerHTML = '<span>Guardando...</span>';
+        }, 10);
       }
     });
   }
@@ -346,12 +384,21 @@ document.addEventListener('DOMContentLoaded', () => {
             }
           }
 
-          // Sincronizar también la tabla manual si el usuario alterna pestañas
-          const selectManual = document.querySelector(`.select-asistencia-lote[data-matricula="${alumno.matricula}"]`);
-          if (selectManual && selectManual.value !== alumno.estado && alumno.estado !== 'Pendiente') {
-            selectManual.value = alumno.estado;
-            selectManual.dataset.original = alumno.estado;
-            actualizarClaseSelect(selectManual);
+          // Sincronizar también la tabla manual solo si el usuario está en la pestaña QR
+          const panelQR = document.getElementById('panelModoQR');
+          const estaEnModoQR = panelQR && panelQR.style.display !== 'none';
+          if (estaEnModoQR && alumno.estado !== 'Pendiente') {
+            const targetRadio = document.querySelector(`.attendance-radio-input[data-matricula="${alumno.matricula}"][value="${alumno.estado}"]`);
+            if (targetRadio && !targetRadio.checked) {
+              marcarRadioPill(targetRadio);
+              targetRadio.dataset.original = alumno.estado;
+            }
+            const selectManual = document.querySelector(`.select-asistencia-lote[data-matricula="${alumno.matricula}"]`);
+            if (selectManual && selectManual.value !== alumno.estado) {
+              selectManual.value = alumno.estado;
+              selectManual.dataset.original = alumno.estado;
+              actualizarClaseSelect(selectManual);
+            }
           }
         });
 

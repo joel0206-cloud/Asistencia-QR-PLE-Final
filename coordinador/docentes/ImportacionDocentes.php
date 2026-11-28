@@ -286,10 +286,10 @@ function procesarConfirmacionImportacionDocentes(PDO $pdo, bool $rolDisponible):
     $stmtInsert = $pdo->prepare(
         'INSERT INTO usuarios (
             numero_identificador, id_rol, nombre, apellido_paterno, apellido_materno,
-            telefono, correo_institucional, contrasena_hash, estado
+            telefono, correo_institucional, contrasena_hash, contrasena_visible, estado
         ) VALUES (
             :numero_identificador, :id_rol, :nombre, :apellido_paterno, :apellido_materno,
-            :telefono, :correo_institucional, :contrasena_hash, :estado
+            :telefono, :correo_institucional, :contrasena_hash, :contrasena_visible, :estado
         )'
     );
 
@@ -316,6 +316,7 @@ function procesarConfirmacionImportacionDocentes(PDO $pdo, bool $rolDisponible):
                 ':telefono'             => $doc['telefono'],
                 ':correo_institucional' => $doc['correo_institucional'],
                 ':contrasena_hash'      => $pwdHash,
+                ':contrasena_visible'   => $doc['contrasena_plana'],
                 ':estado'               => 'Activo',
             ]);
             $exitosos++;

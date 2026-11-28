@@ -1086,6 +1086,11 @@ html[data-theme="claro"] .teacher-list-card .modalidad-tag {
   background: transparent !important;
 }
 
+.teacher-list-card .teacher-attendance-status .teacher-status-dot,
+.teacher-attendance-status .teacher-status-dot {
+  background: currentColor !important;
+}
+
 .teacher-list-card .teacher-attendance-status.status-asistencia {
   color: #10b981 !important;
 }

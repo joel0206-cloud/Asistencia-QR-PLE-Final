@@ -633,3 +633,284 @@ function exportarSesionesHistorialCoordinadorPdf(
     echo $pdf;
     exit;
 }
+
+/**
+ * =========================================================================
+ * 4. EXPORTADORES DE REPORTES GENERALES DE PERIODOS TERMINADOS
+ * =========================================================================
+ */
+
+/**
+ * Exporta el reporte general consolidado de un periodo terminado a CSV.
+ */
+function exportarReporteGeneralPeriodoTerminadoCsv(
+    PDO $pdo,
+    int $idPeriodo,
+    string $busqueda = '',
+    string $filtroDocente = '',
+    int $filtroNivel = 0,
+    string $nombrePeriodo = ''
+): void {
+    $filas = obtenerGruposReportePeriodoTerminado($pdo, $idPeriodo, $busqueda, $filtroDocente, $filtroNivel);
+    $slug = preg_replace('/[^a-zA-Z0-9_\-]/', '_', $nombrePeriodo ?: ('periodo_' . $idPeriodo));
+    $nombreArchivo = 'reporte_general_periodo_' . $slug . '_' . date('Y-m-d') . '.csv';
+
+    header('Content-Type: text/csv; charset=UTF-8');
+    header('Content-Disposition: attachment; filename="' . $nombreArchivo . '"');
+    header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+    header('Pragma: no-cache');
+    header('Expires: 0');
+
+    echo "\xEF\xBB\xBF";
+    $salida = fopen('php://output', 'w');
+    if ($salida) {
+        fputcsv($salida, [
+            '#',
+            'Periodo Escolar',
+            'Grupo',
+            'Nivel',
+            'No. Docente',
+            'Docente Titular',
+            'Alumnos Inscritos',
+            'Clases Impartidas',
+            'Total Asistencias',
+            'Total Faltas',
+            'Total Retardos',
+            'Total Justificados',
+            '% Asistencia Promedio',
+            'Rendimiento'
+        ]);
+
+        $i = 1;
+        foreach ($filas as $f) {
+            $pct = (float) $f['promedio_asistencia'];
+            $rendimiento = $pct >= 85 ? 'Optimo' : ($pct >= 70 ? 'Regular' : 'Critico');
+            fputcsv($salida, [
+                $i++,
+                sanitizarFormulaHistorial($nombrePeriodo),
+                sanitizarFormulaHistorial((string) $f['nombre_grupo']),
+                sanitizarFormulaHistorial((string) $f['nombre_level']),
+                sanitizarFormulaHistorial((string) $f['numero_docente']),
+                sanitizarFormulaHistorial((string) $f['nombre_docente']),
+                (int) $f['total_alumnos'],
+                (int) $f['total_clases'],
+                (int) $f['total_asistencias'],
+                (int) $f['total_faltas'],
+                (int) $f['total_retardos'],
+                (int) $f['total_justificados'],
+                $pct . '%',
+                $rendimiento
+            ]);
+        }
+        fclose($salida);
+    }
+    exit;
+}
+
+/**
+ * Exporta el reporte general consolidado de un periodo terminado a Excel (.xlsx).
+ */
+function exportarReporteGeneralPeriodoTerminadoXlsx(
+    PDO $pdo,
+    int $idPeriodo,
+    string $busqueda = '',
+    string $filtroDocente = '',
+    int $filtroNivel = 0,
+    string $nombrePeriodo = ''
+): void {
+    $filas = obtenerGruposReportePeriodoTerminado($pdo, $idPeriodo, $busqueda, $filtroDocente, $filtroNivel);
+    $slug = preg_replace('/[^a-zA-Z0-9_\-]/', '_', $nombrePeriodo ?: ('periodo_' . $idPeriodo));
+    $nombreArchivo = 'reporte_general_periodo_' . $slug . '_' . date('Y-m-d') . '.xlsx';
+
+    $sheetXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' . "\n";
+    $sheetXml .= '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' . "\n";
+    $sheetXml .= '<sheetData>' . "\n";
+
+    $sheetXml .= '<row r="1">';
+    $headers = [
+        '#',
+        'Periodo Escolar',
+        'Grupo',
+        'Nivel',
+        'No. Docente',
+        'Docente Titular',
+        'Alumnos Inscritos',
+        'Clases Impartidas',
+        'Asistencias',
+        'Faltas',
+        'Retardos',
+        'Justificados',
+        '% Asistencia Promedio',
+        'Rendimiento'
+    ];
+    foreach ($headers as $idx => $h) {
+        $colLetter = chr(65 + $idx);
+        $sheetXml .= '<c r="' . $colLetter . '1" t="inlineStr"><is><t>' . htmlspecialchars($h, ENT_XML1, 'UTF-8') . '</t></is></c>';
+    }
+    $sheetXml .= '</row>' . "\n";
+
+    $r = 2;
+    $i = 1;
+    foreach ($filas as $f) {
+        $pct = (float) $f['promedio_asistencia'];
+        $rendimiento = $pct >= 85 ? 'Óptimo' : ($pct >= 70 ? 'Regular' : 'Crítico');
+
+        $sheetXml .= '<row r="' . $r . '">';
+        $sheetXml .= '<c r="A' . $r . '"><v>' . $i++ . '</v></c>';
+        $sheetXml .= '<c r="B' . $r . '" t="inlineStr"><is><t>' . htmlspecialchars(sanitizarFormulaHistorial($nombrePeriodo), ENT_XML1, 'UTF-8') . '</t></is></c>';
+        $sheetXml .= '<c r="C' . $r . '" t="inlineStr"><is><t>' . htmlspecialchars(sanitizarFormulaHistorial((string) $f['nombre_grupo']), ENT_XML1, 'UTF-8') . '</t></is></c>';
+        $sheetXml .= '<c r="D' . $r . '" t="inlineStr"><is><t>' . htmlspecialchars(sanitizarFormulaHistorial((string) $f['nombre_level']), ENT_XML1, 'UTF-8') . '</t></is></c>';
+        $sheetXml .= '<c r="E' . $r . '" t="inlineStr"><is><t>' . htmlspecialchars(sanitizarFormulaHistorial((string) $f['numero_docente']), ENT_XML1, 'UTF-8') . '</t></is></c>';
+        $sheetXml .= '<c r="F' . $r . '" t="inlineStr"><is><t>' . htmlspecialchars(sanitizarFormulaHistorial((string) $f['nombre_docente']), ENT_XML1, 'UTF-8') . '</t></is></c>';
+        $sheetXml .= '<c r="G' . $r . '"><v>' . (int) $f['total_alumnos'] . '</v></c>';
+        $sheetXml .= '<c r="H' . $r . '"><v>' . (int) $f['total_clases'] . '</v></c>';
+        $sheetXml .= '<c r="I' . $r . '"><v>' . (int) $f['total_asistencias'] . '</v></c>';
+        $sheetXml .= '<c r="J' . $r . '"><v>' . (int) $f['total_faltas'] . '</v></c>';
+        $sheetXml .= '<c r="K' . $r . '"><v>' . (int) $f['total_retardos'] . '</v></c>';
+        $sheetXml .= '<c r="L' . $r . '"><v>' . (int) $f['total_justificados'] . '</v></c>';
+        $sheetXml .= '<c r="M' . $r . '" t="inlineStr"><is><t>' . $pct . '%</t></is></c>';
+        $sheetXml .= '<c r="N' . $r . '" t="inlineStr"><is><t>' . htmlspecialchars($rendimiento, ENT_XML1, 'UTF-8') . '</t></is></c>';
+        $sheetXml .= '</row>' . "\n";
+        $r++;
+    }
+    $sheetXml .= '</sheetData></worksheet>';
+
+    emitirZipXlsx($nombreArchivo, $sheetXml, 'ReportePeriodoTerminado');
+}
+
+/**
+ * Exporta el reporte general consolidado de un periodo terminado a PDF institucional.
+ */
+function exportarReporteGeneralPeriodoTerminadoPdf(
+    PDO $pdo,
+    int $idPeriodo,
+    string $busqueda = '',
+    string $filtroDocente = '',
+    int $filtroNivel = 0,
+    string $nombrePeriodo = ''
+): void {
+    $filas = obtenerGruposReportePeriodoTerminado($pdo, $idPeriodo, $busqueda, $filtroDocente, $filtroNivel);
+    $metricas = obtenerMetricasPeriodoTerminado($pdo, $idPeriodo);
+    $slug = preg_replace('/[^a-zA-Z0-9_\-]/', '_', $nombrePeriodo ?: ('periodo_' . $idPeriodo));
+    $nombreArchivo = 'reporte_general_periodo_' . $slug . '_' . date('Y-m-d') . '.pdf';
+
+    $filasPorPagina = 20;
+    $totalPaginas = max(1, (int) ceil(count($filas) / $filasPorPagina));
+
+    $pdf = "%PDF-1.4\n";
+    $offsets = [];
+
+    $offsets[1] = strlen($pdf);
+    $pdf .= "1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n";
+
+    $kidsStr = '';
+    for ($p = 1; $p <= $totalPaginas; $p++) {
+        $pageObjId = 4 + ($p * 2) - 1;
+        $kidsStr .= $pageObjId . " 0 R ";
+    }
+    $offsets[2] = strlen($pdf);
+    $pdf .= "2 0 obj\n<< /Type /Pages /Kids [" . trim($kidsStr) . "] /Count " . $totalPaginas . " >>\nendobj\n";
+
+    $offsets[3] = strlen($pdf);
+    $pdf .= "3 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n";
+
+    $offsets[4] = strlen($pdf);
+    $pdf .= "4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>\nendobj\n";
+
+    for ($p = 1; $p <= $totalPaginas; $p++) {
+        $pageObjId = 4 + ($p * 2) - 1;
+        $streamObjId = 4 + ($p * 2);
+        $inicioIndex = ($p - 1) * $filasPorPagina;
+        $itemsPagina = array_slice($filas, $inicioIndex, $filasPorPagina);
+
+        $stream = "";
+        // Encabezado institucional
+        $stream .= "0.85 0.14 0.46 rg\n10 742 592 40 re\nf\n";
+        $stream .= "1 1 1 rg\nBT\n/F2 13 Tf\n30 762 Td (ASISTENCIA QR - REPORTE GENERAL DE PERIODO CONCLUIDO) Tj\nET\n";
+        $stream .= "1 1 1 rg\nBT\n/F1 9 Tf\n30 748 Td (Ciclo Escolar: " . addcslashes(repAcadTextoPdf($nombrePeriodo), "()\\") . " | Emitido el " . date('d/m/Y H:i') . ") Tj\nET\n";
+
+        // Resumen KPIs en primera página
+        $y = 720;
+        if ($p === 1) {
+            $stream .= "0.95 0.95 0.97 rg\n30 685 552 42 re\nf\n";
+            $stream .= "0.8 0.8 0.85 RG\n0.8 w\n30 685 552 42 re\nS\n";
+
+            $stream .= "0.15 0.15 0.2 rg\nBT\n/F2 8 Tf\n45 712 Td (GRUPOS) Tj\n";
+            $stream .= "100 0 Td (DOCENTES) Tj\n";
+            $stream .= "110 0 Td (ALUMNOS) Tj\n";
+            $stream .= "105 0 Td (CLASES) Tj\n";
+            $stream .= "110 0 Td (% ASISTENCIA) Tj\n";
+            $stream .= "ET\n";
+
+            $stream .= "0.85 0.14 0.46 rg\nBT\n/F2 12 Tf\n45 694 Td (" . (int) $metricas['total_grupos'] . ") Tj\n";
+            $stream .= "100 0 Td (" . (int) $metricas['total_docentes'] . ") Tj\n";
+            $stream .= "110 0 Td (" . (int) $metricas['total_alumnos'] . ") Tj\n";
+            $stream .= "105 0 Td (" . (int) $metricas['total_clases'] . ") Tj\n";
+            $stream .= "110 0 Td (" . number_format((float) $metricas['promedio_general'], 1) . "%) Tj\n";
+            $stream .= "ET\n";
+            $y = 660;
+        }
+
+        // Cabecera de tabla
+        $stream .= "0.92 0.93 0.96 rg\n30 " . ($y - 5) . " 552 18 re\nf\n";
+        $stream .= "0.2 0.2 0.3 rg\nBT\n/F2 8 Tf\n";
+        $stream .= "35 " . $y . " Td (#) Tj\n";
+        $stream .= "20 0 Td (Grupo / Nivel) Tj\n";
+        $stream .= "140 0 Td (Docente Titular) Tj\n";
+        $stream .= "150 0 Td (Alumnos) Tj\n";
+        $stream .= "50 0 Td (Clases) Tj\n";
+        $stream .= "50 0 Td (Asist / Fal) Tj\n";
+        $stream .= "65 0 Td (% Promedio) Tj\n";
+        $stream .= "ET\n";
+        $y -= 20;
+
+        if (empty($itemsPagina)) {
+            $stream .= "0.4 0.4 0.4 rg\nBT\n/F1 9 Tf\n45 " . $y . " Td (No se encontraron registros de grupos en este periodo.) Tj\nET\n";
+        } else {
+            $numFila = (($p - 1) * $filasPorPagina) + 1;
+            foreach ($itemsPagina as $f) {
+                $stream .= "0.15 0.15 0.15 rg\nBT\n/F1 8 Tf\n";
+                $stream .= "35 " . $y . " Td (" . $numFila++ . ") Tj\n";
+                $grpStr = (string) $f['nombre_grupo'] . ' (' . (string) $f['nombre_level'] . ')';
+                $stream .= "20 0 Td (" . addcslashes(repAcadTextoPdf(mb_substr($grpStr, 0, 22, 'UTF-8')), "()\\") . ") Tj\n";
+                $docStr = (string) $f['nombre_docente'];
+                $stream .= "140 0 Td (" . addcslashes(repAcadTextoPdf(mb_substr($docStr, 0, 26, 'UTF-8')), "()\\") . ") Tj\n";
+                $stream .= "150 0 Td (" . (int) $f['total_alumnos'] . ") Tj\n";
+                $stream .= "50 0 Td (" . (int) $f['total_clases'] . ") Tj\n";
+                $conteos = (int) $f['total_asistencias'] . ' / ' . (int) $f['total_faltas'];
+                $stream .= "50 0 Td (" . $conteos . ") Tj\n";
+                $pct = (float) $f['promedio_asistencia'];
+                $stream .= "65 0 Td (" . number_format($pct, 1) . "%) Tj\n";
+                $stream .= "ET\n";
+                $y -= 18;
+            }
+        }
+
+        // Pie de página
+        $stream .= "0.5 0.5 0.5 rg\nBT\n/F1 8 Tf\n260 25 Td (Pagina " . $p . " de " . $totalPaginas . ") Tj\nET\n";
+
+        $offsets[$pageObjId] = strlen($pdf);
+        $pdf .= $pageObjId . " 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents " . $streamObjId . " 0 R /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> >>\nendobj\n";
+        $offsets[$streamObjId] = strlen($pdf);
+        $pdf .= $streamObjId . " 0 obj\n<< /Length " . strlen($stream) . " >>\nstream\n" . $stream . "endstream\nendobj\n";
+    }
+
+    $xrefOffset = strlen($pdf);
+    $totalObjs = 4 + ($totalPaginas * 2);
+    $pdf .= "xref\n0 " . ($totalObjs + 1) . "\n";
+    $pdf .= "0000000000 65535 f \n";
+    for ($k = 1; $k <= $totalObjs; $k++) {
+        $pdf .= sprintf("%010d 00000 n \n", $offsets[$k] ?? 0);
+    }
+    $pdf .= "trailer\n<< /Size " . ($totalObjs + 1) . " /Root 1 0 R >>\nstartxref\n" . $xrefOffset . "\n%%EOF";
+
+    header('Content-Type: application/pdf');
+    header('Content-Disposition: attachment; filename="' . $nombreArchivo . '"');
+    header('Content-Length: ' . (string) strlen($pdf));
+    header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+    header('Pragma: no-cache');
+    header('Expires: 0');
+
+    echo $pdf;
+    exit;
+}

@@ -62,6 +62,16 @@ $nombreCompleto = trim(
     $alumnoActual['apellido_paterno'] . ' ' .
     ($alumnoActual['apellido_materno'] ?? '')
 );
+$inicialesAlumno = strtoupper(mb_substr((string) $alumnoActual['nombre'], 0, 1) . mb_substr((string) $alumnoActual['apellido_paterno'], 0, 1));
+
+// Formateo de fecha institucional en español
+$diasSemana = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+$meses = ['', 'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+$diaNom = $diasSemana[(int) date('w')];
+$diaNum = date('j');
+$mesNom = $meses[(int) date('n')];
+$anio = date('Y');
+$fechaHoyEsp = "{$diaNom}, {$diaNum} de {$mesNom} de {$anio}";
 
 $claseActiva = obtenerPaseListaAlumno($pdo, $matricula);
 $csrf = tokenCsrfAsistencia();
@@ -134,10 +144,19 @@ $idSesionDestacada = ($claseActiva !== null
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Pase de Asistencia QR | Portal Estudiantil</title>
+  <script>
+    (function () {
+      try {
+        var key = 'asistencia_qr_tema_r3_u' + encodeURIComponent(<?= json_encode($matricula) ?>);
+        window.ASISTENCIA_QR_TEMA_KEY = key;
+        document.documentElement.setAttribute('data-theme', localStorage.getItem(key) === 'oscuro' ? 'oscuro' : 'claro');
+      } catch (e) {}
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../assets/css/compartido/login.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/login.css') ?>">
+  <link rel="stylesheet" href="../../assets/css/estudiante/panel_estudiante.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/estudiante/panel_estudiante.css') ?>">
   <link rel="stylesheet" href="../../assets/css/compartido/mobile.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/compartido/mobile.css') ?>">
   <link rel="stylesheet" href="../../assets/css/estudiante/asistencia.css?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/css/estudiante/asistencia.css') ?>">
   <style>
@@ -155,9 +174,9 @@ $idSesionDestacada = ($claseActiva !== null
       aspect-ratio: 4 / 3;
       border-radius: 18px;
       overflow: hidden;
-      background: #0d0f17;
-      border: 2px solid rgba(16, 185, 129, 0.4);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      background: #000000;
+      border: 2px solid rgba(16, 185, 129, 0.45);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
     }
     .video-viewport video {
       width: 100%;
@@ -196,112 +215,92 @@ $idSesionDestacada = ($claseActiva !== null
       min-height: 46px;
       padding: 0.75rem 1.4rem;
       border-radius: 12px;
-      background: #087a3d;
-      color: #ffffff;
+      background: var(--student-primary, #087a3d);
+      color: #ffffff !important;
       font-weight: 700;
       font-size: 0.92rem;
-      border: 1px solid #10b981;
+      border: 1px solid var(--student-primary, #087a3d);
       cursor: pointer;
-      transition: all 0.2s ease;
+      box-shadow: 0 4px 12px rgba(8, 122, 61, 0.25);
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
       width: 100%;
       max-width: 320px;
     }
     .btn-camera-toggle:hover {
-      background: #066331;
-      transform: translateY(-1px);
+      background: var(--student-primary-hover, #066331);
+      border-color: var(--student-primary-hover, #066331);
+      box-shadow: 0 6px 18px rgba(8, 122, 61, 0.35);
+      transform: translateY(-2px);
     }
     .btn-camera-stop {
-      background: rgba(220, 38, 38, 0.15);
-      border-color: #ef4444;
-      color: #fca5a5;
+      background: #fdecec !important;
+      border-color: #fecaca !important;
+      color: #dc2626 !important;
+      box-shadow: none !important;
     }
     .btn-camera-stop:hover {
-      background: rgba(220, 38, 38, 0.25);
+      background: #fee2e2 !important;
+      color: #b91c1c !important;
+      transform: translateY(-1px);
     }
-    .status-live-banner {
-      display: flex;
-      align-items: center;
-      gap: 0.6rem;
-      padding: 0.75rem 1rem;
-      border-radius: 12px;
-      background: rgba(16, 185, 129, 0.1);
-      border: 1px solid rgba(16, 185, 129, 0.35);
-      color: #34d399;
-      font-size: 0.86rem;
-      font-weight: 600;
-      margin-bottom: 1.25rem;
+    html[data-theme="oscuro"] .btn-camera-stop {
+      background: rgba(220, 38, 38, 0.15) !important;
+      border-color: #ef4444 !important;
+      color: #fca5a5 !important;
     }
-    .registered-success-card {
-      padding: 1.5rem;
-      border-radius: 16px;
-      background: rgba(16, 185, 129, 0.08);
-      border: 1px solid rgba(16, 185, 129, 0.4);
-      text-align: center;
-      margin-top: 1rem;
-    }
-    .registered-success-card h3 {
-      color: #34d399;
-      margin: 0.5rem 0 0.35rem;
-      font-weight: 800;
-      font-size: 1.15rem;
-    }
-    .registered-success-card p {
-      color: #9499ad;
-      font-size: 0.88rem;
-      margin: 0.2rem 0;
-    }
-    .class-info-card {
-      padding: 1.15rem;
-      border-radius: 14px;
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid var(--surface-border);
-      margin-bottom: 1.25rem;
-    }
-    .class-info-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 0.5rem;
-    }
-    .pulse-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: #10b981;
-      display: inline-block;
-      box-shadow: 0 0 0 rgba(16, 185, 129, 0.7);
-      animation: pulseGreen 1.8s infinite;
-    }
-    @keyframes pulseGreen {
-      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
-      70% { transform: scale(1); box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
-      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    html[data-theme="oscuro"] .btn-camera-stop:hover {
+      background: rgba(220, 38, 38, 0.25) !important;
     }
   </style>
 </head>
 
-<body>
-  <div class="login-container asistencia-container" data-sesion-destacada="<?= (int) $idSesionDestacada ?>">
+<body class="portal-estudiante">
+  <div class="student-portal-wrapper asistencia-container" data-sesion-destacada="<?= (int) $idSesionDestacada ?>">
     <?= renderizarContenedorNotificaciones() ?>
 
+    <!-- Menú de Navegación del Portal Estudiantil -->
     <?php require_once __DIR__ . '/../menu.php'; ?>
 
-    <div class="brand-header asistencia-encabezado" style="margin-top: 14px; margin-bottom: 20px;">
-      <div class="brand-icon" style="background: #087a3d;">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="3" width="7" height="7"></rect>
-          <rect x="14" y="3" width="7" height="7"></rect>
-          <rect x="14" y="14" width="7" height="7"></rect>
-          <rect x="3" y="14" width="7" height="7"></rect>
-        </svg>
+    <!-- 1. Banner Institucional con Identidad Institucional (Blanco y Verde ITSJC) -->
+    <header class="student-hero-banner" aria-label="Pase de asistencia QR estudiantil">
+      <div class="student-hero-bg-image" style="background-image: url('../../assets/imagenes/fachada-itsjc.jpg');"></div>
+      
+      <div class="student-hero-brand">
+        <div class="student-hero-crest">
+          <img src="../../assets/imagenes/itsjc.png" alt="Escudo ITSJC" width="50" height="50">
+        </div>
+        <div class="student-hero-headings">
+          <h2>Pase de Asistencia QR</h2>
+          <p>Registra tu asistencia institucional mediante el escáner de cámara o imagen QR.</p>
+        </div>
       </div>
-      <h1 style="font-size: 1.5rem;">Pase de Asistencia QR</h1>
-      <p style="font-size: 0.88rem; color: #9499ad;">Hola, <strong><?= htmlspecialchars((string) $alumnoActual['nombre'], ENT_QUOTES, 'UTF-8') ?></strong> (<?= htmlspecialchars($matricula, ENT_QUOTES, 'UTF-8') ?>)</p>
-    </div>
 
+      <div class="student-hero-user">
+        <div class="student-hero-avatar" aria-hidden="true">
+          <?= htmlspecialchars($inicialesAlumno, ENT_QUOTES, 'UTF-8') ?>
+        </div>
+        <div class="student-hero-user-data">
+          <span class="student-hero-fullname"><?= htmlspecialchars($nombreCompleto, ENT_QUOTES, 'UTF-8') ?></span>
+          <div class="student-hero-meta">
+            <span class="student-matricula-badge"><?= htmlspecialchars($matricula, ENT_QUOTES, 'UTF-8') ?></span>
+            <span>Estudiante Activo</span>
+            <span>•</span>
+            <span><?= htmlspecialchars($fechaHoyEsp, ENT_QUOTES, 'UTF-8') ?></span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 2. Grid Principal: Escáner / Estado y Métricas -->
     <div class="asistencia-grid">
       <section class="asistencia-panel" aria-label="Estado del pase de lista">
-        <h2 class="asistencia-panel__titulo">Estado del pase</h2>
+        <h2 class="asistencia-panel__titulo">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--student-primary);" aria-hidden="true">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+            <circle cx="12" cy="13" r="4"></circle>
+          </svg>
+          <span>Estado del Pase de Lista</span>
+        </h2>
 
         <?php if ($claseActiva !== null): ?>
           <?php
@@ -309,20 +308,20 @@ $idSesionDestacada = ($claseActiva !== null
           ?>
           <div class="status-live-banner">
             <span class="pulse-dot" aria-hidden="true"></span>
-            <span>Pase de lista abierto en este momento</span>
+            <span>Pase de lista abierto en este momento por tu docente</span>
           </div>
 
           <div class="class-info-card">
             <div class="class-info-header">
-              <strong style="color: #fdf2f8; font-size: 1.05rem;">Grupo <?= htmlspecialchars((string) $claseActiva['nombre_grupo'], ENT_QUOTES, 'UTF-8') ?></strong>
-              <span style="font-size: 0.78rem; padding: 0.2rem 0.55rem; border-radius: 99px; background: rgba(56, 189, 248, 0.15); color: #38bdf8; font-weight: 700; border: 1px solid rgba(56, 189, 248, 0.3);">
+              <strong class="class-info-title">Grupo <?= htmlspecialchars((string) $claseActiva['nombre_grupo'], ENT_QUOTES, 'UTF-8') ?></strong>
+              <span class="class-info-badge">
                 <?= htmlspecialchars((string) $claseActiva['nombre_level'], ENT_QUOTES, 'UTF-8') ?>
               </span>
             </div>
-            <p style="margin: 0.3rem 0; font-size: 0.85rem; color: #cbd5e1;">
+            <p class="class-info-teacher">
               👨‍🏫 Docente: <strong><?= htmlspecialchars((string) $claseActiva['nombre_docente'], ENT_QUOTES, 'UTF-8') ?></strong>
             </p>
-            <p style="margin: 0.2rem 0; font-size: 0.82rem; color: #9499ad;">
+            <p class="class-info-schedule">
               🕒 <?= htmlspecialchars((string) ($claseActiva['dias_semana'] ?? ''), ENT_QUOTES, 'UTF-8') ?>
               <?php if (!empty($claseActiva['hora_inicio']) && !empty($claseActiva['hora_fin'])): ?>
                 (<?= htmlspecialchars(substr((string) $claseActiva['hora_inicio'], 0, 5) . ' a ' . substr((string) $claseActiva['hora_fin'], 0, 5) . ' hrs', ENT_QUOTES, 'UTF-8') ?>)
@@ -332,16 +331,16 @@ $idSesionDestacada = ($claseActiva !== null
 
           <?php if ($yaRegistrado): ?>
             <div class="registered-success-card asistencia-ok">
-              <div style="width: 48px; height: 48px; border-radius: 50%; background: rgba(16, 185, 129, 0.2); color: #34d399; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 0.5rem;">
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              <div style="width: 52px; height: 52px; border-radius: 50%; background: rgba(8, 122, 61, 0.15); color: var(--student-primary, #087a3d); display: inline-flex; align-items: center; justify-content: center; margin-bottom: 0.5rem;">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
               </div>
               <h3>¡Asistencia Registrada!</h3>
-              <p>Asistencia registrada ✓ (<?= htmlspecialchars((string) ($claseActiva['estado_asistencia'] ?? 'Asistencia'), ENT_QUOTES, 'UTF-8') ?>)</p>
-              <div style="display: inline-flex; gap: 0.5rem; margin-top: 0.75rem; flex-wrap: wrap; justify-content: center;">
-                <span style="font-size: 0.8rem; padding: 0.3rem 0.75rem; border-radius: 8px; background: rgba(16, 185, 129, 0.15); color: #34d399; font-weight: 700;">
+              <p>Tu asistencia ha sido confirmada satisfactoriamente en el sistema.</p>
+              <div style="display: inline-flex; gap: 0.5rem; margin-top: 0.85rem; flex-wrap: wrap; justify-content: center;">
+                <span class="registered-badge-ok">
                   Estado: <?= htmlspecialchars((string) $claseActiva['estado_asistencia'], ENT_QUOTES, 'UTF-8') ?>
                 </span>
-                <span style="font-size: 0.8rem; padding: 0.3rem 0.75rem; border-radius: 8px; background: rgba(255, 255, 255, 0.06); color: #cbd5e1;">
+                <span class="registered-badge-time">
                   Hora: <?= !empty($claseActiva['fecha_hora_escaneo']) ? htmlspecialchars(substr((string) $claseActiva['fecha_hora_escaneo'], 11, 5) . ' hrs', ENT_QUOTES, 'UTF-8') : 'Registrada' ?>
                 </span>
               </div>
@@ -349,7 +348,7 @@ $idSesionDestacada = ($claseActiva !== null
           <?php else: ?>
             <div class="scanner-wrapper">
               <p class="scanner-instruccion">
-                Escanea tu credencial o código QR con la cámara de tu computadora, tablet o teléfono, o selecciona la imagen de tu QR.
+                Escanea tu credencial o código QR con la cámara de tu dispositivo, o selecciona la imagen de tu QR guardada.
               </p>
 
               <div class="scanner-camera-actions">
@@ -387,10 +386,10 @@ $idSesionDestacada = ($claseActiva !== null
                   <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
                   <span>Seleccionar imagen de mi QR</span>
                 </button>
-                <span class="qr-upload-hint">Ideal si estás en PC sin cámara o tienes tu QR guardado en este dispositivo <span class="qr-upload-shortcut">(arrastra la imagen o pega con <kbd>Ctrl</kbd>+<kbd>V</kbd>)</span></span>
+                <span class="qr-upload-hint">Ideal si estás en computadora sin cámara o tienes tu QR guardado <span class="qr-upload-shortcut">(arrastra la imagen o pega con <kbd>Ctrl</kbd>+<kbd>V</kbd>)</span></span>
               </div>
 
-              <div id="mensajeEstadoScanner" role="status" aria-live="polite" style="font-size: 0.86rem; font-weight: 600; text-align: center; min-height: 22px;"></div>
+              <div id="mensajeEstadoScanner" role="status" aria-live="polite" style="font-size: 0.88rem; font-weight: 700; text-align: center; min-height: 24px;"></div>
 
               <!-- Formulario Seguro de Envío de Asistencia -->
               <form action="RegistrarAsistencia.php" method="post" id="formAsistenciaEstudiante">
@@ -402,16 +401,16 @@ $idSesionDestacada = ($claseActiva !== null
           <?php endif; ?>
 
         <?php else: ?>
-          <div style="text-align: center; padding: 2.5rem 1.5rem; background: rgba(255, 255, 255, 0.02); border: 1px dashed var(--surface-border); border-radius: 18px;">
-            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 0.75rem;">
+          <div class="asistencia-empty-state">
+            <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="12" cy="12" r="10"></circle>
               <polyline points="12 6 12 12 16 14"></polyline>
             </svg>
-            <h3 style="color: #f1f5f9; font-size: 1.1rem; margin-bottom: 0.4rem;">No hay pase de lista activo</h3>
-            <p style="color: #9499ad; font-size: 0.88rem; line-height: 1.5; margin: 0;">
-              En este momento tu profesor no tiene una sesión de pase de lista abierta para tu grupo. Cuando comience la clase, la cámara se habilitará aquí para que registres tu asistencia.
+            <h3>No hay pase de lista activo</h3>
+            <p>
+              En este momento tu profesor no tiene una sesión de pase de lista abierta para tu grupo. Cuando comience la clase, la cámara se habilitará automáticamente aquí para que registres tu asistencia.
             </p>
-            <button type="button" onclick="window.location.reload();" class="btn-camera-toggle" style="margin-top: 1.25rem; background: transparent; border-color: rgba(255, 255, 255, 0.15); color: #cbd5e1;">
+            <button type="button" onclick="window.location.reload();" class="btn-asistencia-reload">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
               <span>Actualizar estado</span>
             </button>
@@ -419,15 +418,23 @@ $idSesionDestacada = ($claseActiva !== null
         <?php endif; ?>
       </section>
 
+      <!-- Panel de Métricas de Asistencia -->
       <section class="asistencia-panel" aria-label="Métricas de asistencia">
-        <h2 class="asistencia-panel__titulo">Mis métricas</h2>
+        <h2 class="asistencia-panel__titulo">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--student-primary);" aria-hidden="true">
+            <line x1="18" y1="20" x2="18" y2="10"></line>
+            <line x1="12" y1="20" x2="12" y2="4"></line>
+            <line x1="6" y1="20" x2="6" y2="14"></line>
+          </svg>
+          <span>Mis Métricas de Asistencia</span>
+        </h2>
 
         <div class="asistencia-metricas-grid">
           <div class="asistencia-metrica asistencia-metrica--principal">
             <span class="asistencia-metrica__valor"><?= (int) $metricas['porcentaje'] ?> %</span>
-            <span class="asistencia-metrica__etiqueta">Asistencia efectiva</span>
+            <span class="asistencia-metrica__etiqueta">Asistencia Efectiva</span>
             <span class="asistencia-metrica__detalle">
-              <?= (int) $metricas['presentes'] ?> de <?= (int) $metricas['total_sesiones'] ?> sesiones
+              <?= (int) $metricas['presentes'] ?> de <?= (int) $metricas['total_sesiones'] ?> sesiones contabilizadas
             </span>
           </div>
 
@@ -437,36 +444,45 @@ $idSesionDestacada = ($claseActiva !== null
           </div>
 
           <div class="asistencia-metrica">
-            <span class="asistencia-metrica__valor"><?= (int) $metricas['retardos'] ?></span>
+            <span class="asistencia-metrica__valor" style="color: #b45309;"><?= (int) $metricas['retardos'] ?></span>
             <span class="asistencia-metrica__etiqueta">Retardos</span>
           </div>
 
           <div class="asistencia-metrica">
-            <span class="asistencia-metrica__valor"><?= (int) $metricas['faltas'] ?></span>
+            <span class="asistencia-metrica__valor" style="color: #dc2626;"><?= (int) $metricas['faltas'] ?></span>
             <span class="asistencia-metrica__etiqueta">Faltas</span>
           </div>
 
           <div class="asistencia-metrica">
-            <span class="asistencia-metrica__valor"><?= (int) $metricas['permisos'] ?></span>
+            <span class="asistencia-metrica__valor" style="color: #0284c7;"><?= (int) $metricas['permisos'] ?></span>
             <span class="asistencia-metrica__etiqueta">Permisos</span>
           </div>
         </div>
 
         <p class="asistencia-metricas__nota">
-          El porcentaje incluye asistencias, retardos y permisos sobre las sesiones registradas.
+          El porcentaje de asistencia incluye asistencias presenciales, retardos y permisos debidamente justificados.
         </p>
       </section>
     </div>
 
+    <!-- 3. Sección de Historial de Asistencia -->
     <section class="asistencia-historial" aria-label="Historial de asistencia">
       <div class="asistencia-historial__cabecera">
-        <h2 class="asistencia-panel__titulo">Historial de asistencia</h2>
+        <h2 class="asistencia-panel__titulo">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--student-primary);" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+          <span>Historial de Registros</span>
+        </h2>
 
         <form method="get" action="index.php" class="asistencia-filtros">
           <div class="asistencia-filtros__campo">
-            <label for="filtroPeriodo">Periodo</label>
+            <label for="filtroPeriodo">Periodo:</label>
             <select name="periodo" id="filtroPeriodo">
-              <option value="">Todos</option>
+              <option value="">Todos los periodos</option>
               <?php foreach ($periodosAlumno as $periodo): ?>
                 <option value="<?= (int) $periodo['id_periodo'] ?>"
                   <?= $idPeriodoFiltro === (int) $periodo['id_periodo'] ? 'selected' : '' ?>>
@@ -477,9 +493,9 @@ $idSesionDestacada = ($claseActiva !== null
           </div>
 
           <div class="asistencia-filtros__campo">
-            <label for="filtroGrupo">Grupo</label>
+            <label for="filtroGrupo">Grupo:</label>
             <select name="grupo" id="filtroGrupo">
-              <option value="">Todos</option>
+              <option value="">Todos los grupos</option>
               <?php foreach ($gruposAlumno as $grupo): ?>
                 <option value="<?= (int) $grupo['id_grupo'] ?>"
                   <?= $idGrupoFiltro === (int) $grupo['id_grupo'] ? 'selected' : '' ?>>
@@ -493,7 +509,12 @@ $idSesionDestacada = ($claseActiva !== null
             </select>
           </div>
 
-          <button type="submit" class="asistencia-filtros__boton">Aplicar</button>
+          <button type="submit" class="asistencia-filtros__boton">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px;" aria-hidden="true">
+              <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+            </svg>
+            <span>Filtrar</span>
+          </button>
         </form>
       </div>
 
@@ -531,11 +552,11 @@ $idSesionDestacada = ($claseActiva !== null
                       : '—';
 
                   $horaVisible = !empty($fila['fecha_hora_escaneo'])
-                      ? substr((string) $fila['fecha_hora_escaneo'], 11, 5)
+                      ? substr((string) $fila['fecha_hora_escaneo'], 11, 5) . ' hrs'
                       : '—';
                 ?>
                 <tr>
-                  <td><?= htmlspecialchars($fechaVisible, ENT_QUOTES, 'UTF-8') ?></td>
+                  <td><strong><?= htmlspecialchars($fechaVisible, ENT_QUOTES, 'UTF-8') ?></strong></td>
                   <td><?= htmlspecialchars((string) $fila['nombre_grupo'], ENT_QUOTES, 'UTF-8') ?></td>
                   <td>
                     <span class="asistencia-badge asistencia-badge--<?= $claseBadge ?>">
@@ -551,7 +572,6 @@ $idSesionDestacada = ($claseActiva !== null
         </div>
       <?php endif; ?>
     </section>
-
   </div>
 
   <script>

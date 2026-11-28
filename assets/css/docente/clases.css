@@ -682,6 +682,193 @@ html[data-theme="oscuro"] .select-asistencia-lote.status-select-permiso {
   background: rgba(192, 132, 252, 0.12);
 }
 
+/* ==========================================================================
+   Pastillas / Botones de Selección de Asistencia (Segmented Attendance Pills)
+   ========================================================================== */
+.attendance-pills-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  background: var(--bg-body, rgba(0, 0, 0, 0.03));
+  padding: 0.16rem 0.25rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-color);
+  user-select: none;
+}
+
+.attendance-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.22rem;
+  padding: 0.18rem 0.46rem;
+  min-width: 36px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  cursor: pointer;
+  border: 1.5px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  transition: all 0.16s cubic-bezier(0.4, 0, 0.2, 1);
+  white-space: nowrap;
+  line-height: 1;
+}
+
+.attendance-pill:hover {
+  color: var(--text-color);
+  background: rgba(0, 0, 0, 0.04);
+}
+
+.attendance-radio-input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+  margin: 0;
+  pointer-events: none;
+}
+
+.pill-check-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  border: 1.2px solid currentColor;
+  opacity: 0.65;
+  transition: all 0.16s ease;
+}
+
+.pill-icon {
+  display: block;
+  width: 9px;
+  height: 9px;
+}
+
+.pill-text {
+  line-height: 1;
+}
+
+/* Pastilla Presente (Verde con palomita) */
+.attendance-pill.pill-presente:hover {
+  border-color: rgba(16, 185, 129, 0.3);
+  color: #059669;
+}
+.attendance-pill.pill-presente.is-active,
+.attendance-pill.pill-presente:has(.attendance-radio-input:checked) {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: #10b981;
+  color: #047857;
+  box-shadow: 0 2px 6px rgba(16, 185, 129, 0.2);
+}
+.attendance-pill.pill-presente.is-active .pill-check-box,
+.attendance-pill.pill-presente:has(.attendance-radio-input:checked) .pill-check-box {
+  opacity: 1;
+  background: #10b981;
+  border-color: #10b981;
+  color: #ffffff;
+}
+
+/* Pastilla Permiso (Anaranjado con icono de justificación/documento) */
+.attendance-pill.pill-permiso:hover {
+  border-color: rgba(249, 115, 22, 0.3);
+  color: #ea580c;
+}
+.attendance-pill.pill-permiso.is-active,
+.attendance-pill.pill-permiso:has(.attendance-radio-input:checked) {
+  background: rgba(249, 115, 22, 0.14);
+  border-color: #f97316;
+  color: #c2410c;
+  box-shadow: 0 2px 6px rgba(249, 115, 22, 0.2);
+}
+.attendance-pill.pill-permiso.is-active .pill-check-box,
+.attendance-pill.pill-permiso:has(.attendance-radio-input:checked) .pill-check-box {
+  opacity: 1;
+  background: #f97316;
+  border-color: #f97316;
+  color: #ffffff;
+}
+
+/* Pastilla Falta (Rojo con equis) */
+.attendance-pill.pill-falta:hover {
+  border-color: rgba(239, 68, 68, 0.3);
+  color: #dc2626;
+}
+.attendance-pill.pill-falta.is-active,
+.attendance-pill.pill-falta:has(.attendance-radio-input:checked) {
+  background: rgba(239, 68, 68, 0.14);
+  border-color: #ef4444;
+  color: #b91c1c;
+  box-shadow: 0 2px 6px rgba(239, 68, 68, 0.2);
+}
+.attendance-pill.pill-falta.is-active .pill-check-box,
+.attendance-pill.pill-falta:has(.attendance-radio-input:checked) .pill-check-box {
+  opacity: 1;
+  background: #ef4444;
+  border-color: #ef4444;
+  color: #ffffff;
+}
+
+/* Pastilla Retardo (Ámbar) */
+.attendance-pill.pill-retardo:hover {
+  border-color: rgba(245, 158, 11, 0.3);
+  color: #d97706;
+}
+.attendance-pill.pill-retardo.is-active,
+.attendance-pill.pill-retardo:has(.attendance-radio-input:checked) {
+  background: rgba(245, 158, 11, 0.14);
+  border-color: #f59e0b;
+  color: #b45309;
+  box-shadow: 0 2px 6px rgba(245, 158, 11, 0.2);
+}
+.attendance-pill.pill-retardo.is-active .pill-check-box,
+.attendance-pill.pill-retardo:has(.attendance-radio-input:checked) .pill-check-box {
+  opacity: 1;
+  background: #f59e0b;
+  border-color: #f59e0b;
+  color: #ffffff;
+}
+
+/* Modo Oscuro para las pastillas */
+html[data-theme="oscuro"] .attendance-pills-group {
+  background: rgba(15, 23, 42, 0.6);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+html[data-theme="oscuro"] .attendance-pill:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+html[data-theme="oscuro"] .attendance-pill.pill-presente.is-active,
+html[data-theme="oscuro"] .attendance-pill.pill-presente:has(.attendance-radio-input:checked) {
+  background: rgba(16, 185, 129, 0.22);
+  border-color: #34d399;
+  color: #6ee7b7;
+  box-shadow: 0 2px 8px rgba(16, 185, 129, 0.35);
+}
+html[data-theme="oscuro"] .attendance-pill.pill-permiso.is-active,
+html[data-theme="oscuro"] .attendance-pill.pill-permiso:has(.attendance-radio-input:checked) {
+  background: rgba(249, 115, 22, 0.22);
+  border-color: #fb923c;
+  color: #fed7aa;
+  box-shadow: 0 2px 8px rgba(249, 115, 22, 0.35);
+}
+html[data-theme="oscuro"] .attendance-pill.pill-falta.is-active,
+html[data-theme="oscuro"] .attendance-pill.pill-falta:has(.attendance-radio-input:checked) {
+  background: rgba(239, 68, 68, 0.22);
+  border-color: #f87171;
+  color: #fca5a5;
+  box-shadow: 0 2px 8px rgba(239, 68, 68, 0.35);
+}
+html[data-theme="oscuro"] .attendance-pill.pill-retardo.is-active,
+html[data-theme="oscuro"] .attendance-pill.pill-retardo:has(.attendance-radio-input:checked) {
+  background: rgba(245, 158, 11, 0.22);
+  border-color: #fbbf24;
+  color: #fde68a;
+  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.35);
+}
+
 .quick-search-box {
   position: relative;
   min-width: 200px;

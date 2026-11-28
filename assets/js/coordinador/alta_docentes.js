@@ -280,6 +280,132 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   /* ==========================================================================
+     4.1. Modal de Cambio / Asignación de Contraseña de Docente
+     ========================================================================== */
+  const modalPass = document.getElementById('modalCambiarContrasenaDocente');
+  const btnCerrarModalPass = document.getElementById('btnCerrarModalPass');
+  const btnCancelarModalPass = document.getElementById('btnCancelarModalPass');
+  const passNumeroHidden = document.getElementById('passNumeroDocenteHidden');
+  const passDocenteDisplay = document.getElementById('passDocenteDisplay');
+  const inputNuevaPass = document.getElementById('nuevaContrasenaDocente');
+  const btnToggleNuevaPass = document.getElementById('btnToggleNuevaPassDocente');
+
+  const abrirModalPass = (btn) => {
+    if (!modalPass) return;
+    const num = btn.getAttribute('data-numero') || '';
+    const nom = btn.getAttribute('data-nombre') || '';
+
+    if (passNumeroHidden) passNumeroHidden.value = num;
+    if (passDocenteDisplay) passDocenteDisplay.value = nom ? `${nom} (${num})` : num;
+    if (inputNuevaPass) {
+      inputNuevaPass.value = '';
+      inputNuevaPass.type = 'password';
+    }
+
+    modalPass.classList.add('active');
+    document.body.style.overflow = 'hidden';
+    if (inputNuevaPass) inputNuevaPass.focus();
+  };
+
+  const cerrarModalPass = () => {
+    if (!modalPass) return;
+    modalPass.classList.remove('active');
+    document.body.style.overflow = '';
+  };
+
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('.btn-cambiar-password-docente');
+    if (btn) abrirModalPass(btn);
+  });
+
+  if (btnCerrarModalPass) btnCerrarModalPass.addEventListener('click', cerrarModalPass);
+  if (btnCancelarModalPass) btnCancelarModalPass.addEventListener('click', cerrarModalPass);
+
+  if (modalPass) {
+    modalPass.addEventListener('click', (e) => {
+      if (e.target === modalPass) cerrarModalPass();
+    });
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modalPass && modalPass.classList.contains('active')) {
+      cerrarModalPass();
+    }
+  });
+
+  if (btnToggleNuevaPass && inputNuevaPass) {
+    btnToggleNuevaPass.addEventListener('click', () => {
+      const esPass = inputNuevaPass.type === 'password';
+      inputNuevaPass.type = esPass ? 'text' : 'password';
+      btnToggleNuevaPass.setAttribute('title', esPass ? 'Ocultar contraseña' : 'Mostrar contraseña');
+      btnToggleNuevaPass.setAttribute('aria-label', esPass ? 'Ocultar contraseña' : 'Mostrar contraseña');
+      btnToggleNuevaPass.innerHTML = esPass
+        ? `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+            <line x1="1" y1="1" x2="23" y2="23"></line>
+          </svg>`
+        : `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>`;
+    });
+  }
+
+  /* ==========================================================================
+     4.2. Alternar y Copiar Contraseña en Filas de la Tabla del Directorio
+     ========================================================================== */
+  document.addEventListener('click', (e) => {
+    // Alternar visibilidad (ojito)
+    const btnToggle = e.target.closest('.btn-toggle-row-pass');
+    if (btnToggle) {
+      const wrap = btnToggle.closest('.ad-pass-toggle-wrap');
+      if (!wrap) return;
+      const dots = wrap.querySelector('.ad-pass-dots');
+      const plain = wrap.querySelector('.ad-pass-plain');
+      const iconShow = btnToggle.querySelector('.icon-eye-show');
+      const iconHide = btnToggle.querySelector('.icon-eye-hide');
+
+      if (dots && plain) {
+        const oculto = dots.style.display !== 'none';
+        if (oculto) {
+          dots.style.display = 'none';
+          plain.style.display = 'inline';
+          if (iconShow) iconShow.style.display = 'none';
+          if (iconHide) iconHide.style.display = 'inline';
+          btnToggle.setAttribute('title', 'Ocultar contraseña');
+        } else {
+          dots.style.display = 'inline';
+          plain.style.display = 'none';
+          if (iconShow) iconShow.style.display = 'inline';
+          if (iconHide) iconHide.style.display = 'none';
+          btnToggle.setAttribute('title', 'Mostrar contraseña');
+        }
+      }
+      return;
+    }
+
+    // Copiar contraseña al portapapeles
+    const btnCopy = e.target.closest('.btn-copy-row-pass');
+    if (btnCopy) {
+      const passText = btnCopy.getAttribute('data-clipboard') || '';
+      if (!passText) return;
+
+      navigator.clipboard.writeText(passText).then(() => {
+        const svgOriginal = btnCopy.innerHTML;
+        btnCopy.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+        btnCopy.setAttribute('title', 'Copiada');
+        setTimeout(() => {
+          btnCopy.innerHTML = svgOriginal;
+          btnCopy.setAttribute('title', 'Copiar contraseña');
+        }, 1800);
+      }).catch(() => {
+        prompt('Contraseña:', passText);
+      });
+      return;
+    }
+  });
+
+  /* ==========================================================================
      5. Carga Masiva: Dropzone y Previsualización
      ========================================================================== */
   const dropzone = document.getElementById('dropzoneDocentes');

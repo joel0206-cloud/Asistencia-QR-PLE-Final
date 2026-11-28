@@ -71,6 +71,12 @@ if (!isset($seccionActivaAlumno) || $seccionActivaAlumno === '') {
       </a>
     </li>
     <li>
+      <button type="button" class="student-theme-btn" id="btnToggleThemeStudent" title="Alternar Modo Claro / Oscuro" aria-label="Alternar tema">
+        <span class="theme-icon" id="studentThemeIcon" aria-hidden="true">☀️</span>
+        <span class="theme-text" id="studentThemeText">Tema</span>
+      </button>
+    </li>
+    <li>
       <a href="<?= htmlspecialchars($rutaLogoutAlumno, ENT_QUOTES, 'UTF-8') ?>"
          class="btn-back-link student-nav-link student-nav-link--logout"
          title="Cerrar sesión del portal estudiantil">
@@ -84,3 +90,38 @@ if (!isset($seccionActivaAlumno) || $seccionActivaAlumno === '') {
     </li>
   </ul>
 </nav>
+
+<script>
+  (function () {
+    const btn = document.getElementById('btnToggleThemeStudent');
+    if (!btn) return;
+    const icon = document.getElementById('studentThemeIcon');
+    const text = document.getElementById('studentThemeText');
+    const key = window.ASISTENCIA_QR_TEMA_KEY || 'asistencia_qr_tema_estudiante';
+
+    function actualizarBotonTema() {
+      const temaActual = document.documentElement.getAttribute('data-theme') || 'claro';
+      if (temaActual === 'oscuro') {
+        if (icon) icon.textContent = '🌙';
+        if (text) text.textContent = 'Oscuro';
+        btn.setAttribute('title', 'Cambiar a Modo Claro');
+      } else {
+        if (icon) icon.textContent = '☀️';
+        if (text) text.textContent = 'Claro';
+        btn.setAttribute('title', 'Cambiar a Modo Oscuro');
+      }
+    }
+
+    actualizarBotonTema();
+
+    btn.addEventListener('click', () => {
+      const actual = document.documentElement.getAttribute('data-theme') || 'claro';
+      const nuevo = (actual === 'oscuro') ? 'claro' : 'oscuro';
+      document.documentElement.setAttribute('data-theme', nuevo);
+      try {
+        localStorage.setItem(key, nuevo);
+      } catch (e) {}
+      actualizarBotonTema();
+    });
+  })();
+</script>

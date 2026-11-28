@@ -46,22 +46,15 @@ if (is_array($asistenciasLote) && $asistenciasLote !== []) {
             || $sesion['estado_grupo'] !== 'Activo' || $sesion['estado_periodo'] !== 'Activo') {
             throw new DomainException('La clase no está disponible para registrar asistencia.');
         }
-        $fechaClase = substr((string) $sesion['fecha_hora_inicio'], 0, 10);
-        if ($fechaClase !== $ahora->format('Y-m-d')) {
-            throw new DomainException('Solo puedes registrar asistencia el día en que se inició la clase.');
-        }
 
-        // Obtener matrículas válidas inscritas
+        // Obtener matrículas válidas inscritas en el grupo y periodo activo
         $inscritosStmt = $pdo->prepare("SELECT a.matricula FROM asignaciones_alumno aa
                                           JOIN alumnos a ON a.matricula = aa.matricula
                                          WHERE aa.id_grupo = :grupo AND aa.id_periodo = :periodo
-                                           AND a.estado = 'Activo' AND aa.fecha_inicio <= :fecha_inicio
-                                           AND (aa.fecha_fin IS NULL OR aa.fecha_fin >= :fecha_fin)");
+                                           AND a.estado = 'Activo'");
         $inscritosStmt->execute([
             ':grupo' => $sesion['id_grupo'],
-            ':periodo' => $sesion['id_periodo'],
-            ':fecha_inicio' => $fechaClase,
-            ':fecha_fin' => $fechaClase
+            ':periodo' => $sesion['id_periodo']
         ]);
         $alumnosValidos = array_fill_keys($inscritosStmt->fetchAll(PDO::FETCH_COLUMN), true);
 
@@ -76,6 +69,9 @@ if (is_array($asistenciasLote) && $asistenciasLote !== []) {
         foreach ($asistenciasLote as $mat => $est) {
             $matStr = is_string($mat) ? trim($mat) : '';
             $estStr = is_string($est) ? trim($est) : '';
+            if ($estStr === 'Presente') {
+                $estStr = 'Asistencia';
+            }
             if (!isset($alumnosValidos[$matStr]) || !in_array($estStr, $estadosPermitidos, true)) {
                 continue;
             }
@@ -113,6 +109,9 @@ if (is_array($asistenciasLote) && $asistenciasLote !== []) {
 $matricula = is_string($_POST['matricula'] ?? null) ? trim($_POST['matricula']) : '';
 $metodo = is_string($_POST['metodo'] ?? null) ? $_POST['metodo'] : '';
 $estado = is_string($_POST['estado_asistencia'] ?? null) ? $_POST['estado_asistencia'] : '';
+if ($estado === 'Presente') {
+    $estado = 'Asistencia';
+}
 $rawObsIndiv = is_string($_POST['observacion'] ?? null) ? trim($_POST['observacion']) : '';
 $observacionIndiv = $rawObsIndiv !== '' ? mb_substr($rawObsIndiv, 0, 255) : null;
 
@@ -139,17 +138,12 @@ try {
         || $sesion['estado_grupo'] !== 'Activo' || $sesion['estado_periodo'] !== 'Activo') {
         throw new DomainException('La clase no está disponible para registrar asistencia.');
     }
-    $fechaClase = substr((string) $sesion['fecha_hora_inicio'], 0, 10);
-    if ($fechaClase !== $ahora->format('Y-m-d')) {
-        throw new DomainException('Solo puedes registrar asistencia el día en que se inició la clase.');
-    }
     $inscrito = $pdo->prepare("SELECT a.matricula, CONCAT(a.nombre, ' ', a.apellido_paterno) AS nombre_alumno
                                 FROM asignaciones_alumno aa
                                 JOIN alumnos a ON a.matricula = aa.matricula
                                WHERE aa.matricula = :matricula AND aa.id_grupo = :grupo AND aa.id_periodo = :periodo
-                                 AND a.estado = 'Activo' AND aa.fecha_inicio <= :fecha_inicio
-                                 AND (aa.fecha_fin IS NULL OR aa.fecha_fin >= :fecha_fin) LIMIT 1");
-    $inscrito->execute([':matricula' => $matricula, ':grupo' => $sesion['id_grupo'], ':periodo' => $sesion['id_periodo'], ':fecha_inicio' => $fechaClase, ':fecha_fin' => $fechaClase]);
+                                 AND a.estado = 'Activo' LIMIT 1");
+    $inscrito->execute([':matricula' => $matricula, ':grupo' => $sesion['id_grupo'], ':periodo' => $sesion['id_periodo']]);
     $alumnoInfo = $inscrito->fetch(PDO::FETCH_ASSOC);
     if (!$alumnoInfo) {
         throw new DomainException('La matrícula ' . $matricula . ' no corresponde a un alumno activo en este grupo.');

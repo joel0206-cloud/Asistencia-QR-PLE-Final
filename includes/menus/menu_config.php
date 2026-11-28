@@ -386,7 +386,7 @@ if (!function_exists('menuGlobalObtenerCatalogoRoles')) {
                     'sub_claro'                 => 'Predeterminado luminoso con acento verde',
                     'sub_oscuro'                => 'Superficies oscuras con acento verde',
                     'nota_cuenta_rol'           => 'Docente',
-                    'enlace_cambiar_contrasena' => null,
+                    'enlace_cambiar_contrasena' => 'docentes/CambiarContrasena.php',
                 ],
                 'grupos_navegacion'       => [
                     [

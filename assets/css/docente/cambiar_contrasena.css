@@ -1,0 +1,320 @@
+/* ==========================================================================
+   ASISTENCIA QR - Portal Docente
+   Módulo: Seguridad / Cuenta
+   Archivo: assets/css/docente/cambiar_contrasena.css
+   ========================================================================== */
+
+.teacher-change-password-container {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 1.5rem 0.5rem 3rem;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.teacher-change-password-card {
+  width: min(100%, 580px);
+  box-sizing: border-box;
+  padding: 2.25rem 2rem;
+  border: 1px solid var(--border-color, #e2e8f0);
+  border-radius: 18px;
+  background: var(--bg-card, #ffffff);
+  color: var(--text-main, #0f172a);
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
+  transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.teacher-change-password-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1.75rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--border-color, #f1f5f9);
+}
+
+.teacher-change-password-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: rgba(16, 185, 129, 0.12);
+  color: #10b981;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.teacher-change-password-header h2 {
+  margin: 0 0 0.35rem;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--text-main, #0f172a);
+}
+
+.teacher-change-password-header p {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--text-muted, #64748b);
+  line-height: 1.45;
+}
+
+.teacher-change-password-form {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.teacher-change-password-form .form-group {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.teacher-change-password-form label {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-main, #1e293b);
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.teacher-change-password-form .campo-obligatorio {
+  color: #ef4444;
+  font-weight: 700;
+}
+
+.password-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.password-input-wrapper input {
+  width: 100%;
+  min-height: 44px;
+  height: 44px;
+  box-sizing: border-box;
+  border: 1.5px solid var(--border-color, #cbd5e1);
+  border-radius: 10px;
+  background: var(--bg-body, #ffffff);
+  color: var(--text-main, #0f172a);
+  padding: 0.65rem 2.75rem 0.65rem 0.95rem;
+  font: inherit;
+  font-size: 0.92rem;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.password-input-wrapper input:focus {
+  border-color: #10b981 !important;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2) !important;
+}
+
+.btn-toggle-password {
+  position: absolute;
+  right: 0.65rem;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  color: var(--text-muted, #94a3b8);
+  padding: 0.35rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.btn-toggle-password:hover,
+.btn-toggle-password:focus-visible {
+  color: #10b981;
+  background: rgba(16, 185, 129, 0.08);
+  outline: none;
+}
+
+.campo-ayuda {
+  font-size: 0.78rem;
+  color: var(--text-muted, #64748b);
+  line-height: 1.35;
+}
+
+.teacher-change-password-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.85rem;
+  margin-top: 1rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border-color, #f1f5f9);
+}
+
+.teacher-change-password-cancel,
+.teacher-change-password-actions .btn-secondary,
+.teacher-change-password-actions .btn-cancelar,
+.teacher-change-password-actions .teacher-back-link {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-height: 42px !important;
+  height: 42px !important;
+  padding: 0 1.5rem !important;
+  border-radius: 12px !important;
+  font-family: inherit !important;
+  font-size: 0.92rem !important;
+  font-weight: 600 !important;
+  text-decoration: none !important;
+  box-sizing: border-box !important;
+  cursor: pointer !important;
+  line-height: 1.2 !important;
+  white-space: nowrap !important;
+  background: rgba(255, 255, 255, 0.9) !important;
+  border: 1.5px solid rgba(16, 185, 129, 0.45) !important;
+  color: #059669 !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05) !important;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+.teacher-change-password-cancel:hover,
+.teacher-change-password-cancel:focus-visible,
+.teacher-change-password-actions .btn-secondary:hover,
+.teacher-change-password-actions .btn-cancelar:hover,
+.teacher-change-password-actions .teacher-back-link:hover {
+  background: rgba(16, 185, 129, 0.1) !important;
+  border-color: #059669 !important;
+  color: #047857 !important;
+  text-decoration: none !important;
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.2) !important;
+  transform: translateX(-2px) !important;
+}
+
+.teacher-change-password-submit,
+.teacher-change-password-actions .teacher-primary-button,
+.teacher-change-password-actions .btn-primary-action {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-height: 42px !important;
+  height: 42px !important;
+  padding: 0 1.5rem !important;
+  border-radius: 12px !important;
+  font-family: inherit !important;
+  font-size: 0.92rem !important;
+  font-weight: 600 !important;
+  text-decoration: none !important;
+  box-sizing: border-box !important;
+  cursor: pointer !important;
+  line-height: 1.2 !important;
+  white-space: nowrap !important;
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+  border: none !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35) !important;
+  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s ease, filter 0.2s ease !important;
+}
+
+.teacher-change-password-submit:hover,
+.teacher-change-password-submit:focus-visible,
+.teacher-change-password-actions .teacher-primary-button:hover,
+.teacher-change-password-actions .btn-primary-action:hover {
+  filter: brightness(1.06) !important;
+  box-shadow: 0 6px 18px rgba(16, 185, 129, 0.45) !important;
+  transform: translateY(-2px) !important;
+  text-decoration: none !important;
+}
+
+/* Modo Oscuro Scoped */
+html[data-theme="oscuro"] .teacher-change-password-card {
+  background: var(--bg-card, #131b26);
+  border-color: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+}
+
+html[data-theme="oscuro"] .teacher-change-password-header,
+html[data-theme="oscuro"] .teacher-change-password-actions {
+  border-color: rgba(255, 255, 255, 0.06);
+}
+
+html[data-theme="oscuro"] .teacher-change-password-icon {
+  background: rgba(16, 185, 129, 0.18);
+  color: #34d399;
+}
+
+html[data-theme="oscuro"] .password-input-wrapper input {
+  background: var(--bg-input, #0d131f);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: var(--text-main, #f8fafc);
+}
+
+html[data-theme="oscuro"] .password-input-wrapper input:focus {
+  border-color: #34d399 !important;
+  box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.25) !important;
+}
+
+html[data-theme="oscuro"] .btn-toggle-password {
+  color: #94a3b8;
+}
+
+html[data-theme="oscuro"] .btn-toggle-password:hover {
+  color: #34d399;
+  background: rgba(52, 211, 153, 0.12);
+}
+
+html[data-theme="oscuro"] .teacher-change-password-cancel,
+html[data-theme="oscuro"] .teacher-change-password-actions .btn-secondary,
+html[data-theme="oscuro"] .teacher-change-password-actions .btn-cancelar,
+html[data-theme="oscuro"] .teacher-change-password-actions .teacher-back-link {
+  background: rgba(16, 185, 129, 0.08) !important;
+  border: 1.5px solid rgba(52, 211, 153, 0.4) !important;
+  color: #34d399 !important;
+  box-shadow: none !important;
+  text-decoration: none !important;
+}
+
+html[data-theme="oscuro"] .teacher-change-password-cancel:hover,
+html[data-theme="oscuro"] .teacher-change-password-cancel:focus-visible,
+html[data-theme="oscuro"] .teacher-change-password-actions .btn-secondary:hover,
+html[data-theme="oscuro"] .teacher-change-password-actions .btn-cancelar:hover,
+html[data-theme="oscuro"] .teacher-change-password-actions .teacher-back-link:hover {
+  background: rgba(16, 185, 129, 0.2) !important;
+  border-color: #34d399 !important;
+  color: #6ee7b7 !important;
+  text-decoration: none !important;
+  box-shadow: 0 0 14px rgba(52, 211, 153, 0.3) !important;
+  transform: translateX(-2px) !important;
+}
+
+/* Responsive Móvil */
+@media (max-width: 767px) {
+  .teacher-change-password-container {
+    padding: 1rem 0 2rem;
+  }
+
+  .teacher-change-password-card {
+    padding: 1.5rem 1.25rem;
+    border-radius: 14px;
+  }
+
+  .teacher-change-password-header {
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+    padding-bottom: 1rem;
+  }
+
+  .teacher-change-password-actions {
+    flex-direction: column-reverse;
+    gap: 0.65rem;
+  }
+
+  .teacher-change-password-actions .btn-secondary,
+  .teacher-change-password-actions .teacher-primary-button {
+    width: 100% !important;
+    min-height: 44px;
+    justify-content: center;
+  }
+}

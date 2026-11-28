@@ -103,7 +103,7 @@ function contarDocentes(PDO $pdo, string $busqueda = '', string $filtroEstado = 
 function obtenerDocentes(PDO $pdo, string $busqueda = '', string $filtroEstado = '', ?int $limite = null, int $desplazamiento = 0): array
 {
     $sql = 'SELECT numero_identificador AS numero_docente, nombre, apellido_paterno, apellido_materno,
-                   correo_institucional, telefono, estado, fecha_registro
+                   correo_institucional, telefono, contrasena_visible, estado, fecha_registro
               FROM usuarios
              WHERE id_rol = :id_rol';
     $parametros = [':id_rol' => ID_ROL_DOCENTE];
