@@ -58,8 +58,7 @@ $csrf = (string) $_SESSION['csrf_clases_docente'];
 $puedeRegistrar = $sesion['estado'] === 'Iniciada'
     && $sesion['estado_asignacion'] === 'Activa'
     && $sesion['estado_grupo'] === 'Activo'
-    && $sesion['estado_periodo'] === 'Activo'
-    && substr((string) $sesion['fecha_hora_inicio'], 0, 10) === (new DateTimeImmutable('now', new DateTimeZone('America/Mexico_City')))->format('Y-m-d');
+    && $sesion['estado_periodo'] === 'Activo';
 
 // Cálculo de estadísticas de asistencia
 $totalAsistencias = 0;
@@ -223,7 +222,7 @@ require __DIR__ . '/../Cabecera.php';
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
                 <span>Todos Falta</span>
               </button>
-              <button type="button" class="btn-quick-mark" id="btnRestablecerValores" title="Restablecer a los estados guardados">
+              <button type="button" class="btn-quick-mark" id="btnRestablecerAsistencias" title="Restablecer a los estados guardados">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
                 <span>Restablecer</span>
               </button>
@@ -251,7 +250,7 @@ require __DIR__ . '/../Cabecera.php';
                   <th scope="col" style="text-align: center; width: 110px;">Matrícula</th>
                   <th scope="col">Nombre del Alumno</th>
                   <th scope="col" style="text-align: center; width: 120px;">Grupo Académico</th>
-                  <th scope="col" style="text-align: center; width: 150px;">Estado de Asistencia</th>
+                  <th scope="col" style="text-align: center; width: 140px;">Asistencia</th>
                   <th scope="col" style="min-width: 200px;">Observación / Incidencia</th>
                   <th scope="col" style="text-align: center; width: 95px;">Método</th>
                   <th scope="col" style="text-align: center; width: 95px;">Hora</th>
@@ -275,20 +274,56 @@ require __DIR__ . '/../Cabecera.php';
                     </td>
                     <td style="text-align: center;">
                       <?php if ($puedeRegistrar): ?>
-                        <select name="asistencias_lote[<?= htmlspecialchars((string) $alumno['matricula'], ENT_QUOTES, 'UTF-8') ?>]"
-                                class="select-asistencia-lote <?= $claseEstado ?>"
-                                data-original="<?= htmlspecialchars($estadoActual, ENT_QUOTES, 'UTF-8') ?>"
-                                data-matricula="<?= htmlspecialchars((string) $alumno['matricula'], ENT_QUOTES, 'UTF-8') ?>"
-                                aria-label="Asistencia de <?= htmlspecialchars((string) $alumno['nombre_completo'], ENT_QUOTES, 'UTF-8') ?>">
-                          <option value="Asistencia" <?= ($estadoActual === 'Asistencia') ? 'selected' : '' ?>>✓ Asistencia</option>
-                          <option value="Falta" <?= ($estadoActual === 'Falta') ? 'selected' : '' ?>>✗ Falta</option>
-                          <option value="Retardo" <?= ($estadoActual === 'Retardo') ? 'selected' : '' ?>>🕒 Retardo</option>
-                          <option value="Permiso" <?= ($estadoActual === 'Permiso') ? 'selected' : '' ?>>📋 Permiso</option>
-                        </select>
+                        <div class="attendance-pills-group" role="radiogroup" aria-label="Asistencia de <?= htmlspecialchars((string) $alumno['nombre_completo'], ENT_QUOTES, 'UTF-8') ?>">
+                          <!-- Opción Presente (P) -->
+                          <label class="attendance-pill pill-presente <?= ($estadoActual === 'Asistencia') ? 'is-active' : '' ?>" title="Presente (P)">
+                            <input type="radio"
+                                   name="asistencias_lote[<?= htmlspecialchars((string) $alumno['matricula'], ENT_QUOTES, 'UTF-8') ?>]"
+                                   value="Asistencia"
+                                   class="attendance-radio-input"
+                                   data-matricula="<?= htmlspecialchars((string) $alumno['matricula'], ENT_QUOTES, 'UTF-8') ?>"
+                                   data-original="<?= htmlspecialchars($estadoActual, ENT_QUOTES, 'UTF-8') ?>"
+                                   <?= ($estadoActual === 'Asistencia') ? 'checked' : '' ?>>
+                            <span class="pill-check-box" aria-hidden="true">
+                              <svg class="pill-icon" width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                            </span>
+                            <span class="pill-text">P</span>
+                          </label>
+
+                          <!-- Opción Falta (F) -->
+                          <label class="attendance-pill pill-falta <?= ($estadoActual === 'Falta') ? 'is-active' : '' ?>" title="Falta (F)">
+                            <input type="radio"
+                                   name="asistencias_lote[<?= htmlspecialchars((string) $alumno['matricula'], ENT_QUOTES, 'UTF-8') ?>]"
+                                   value="Falta"
+                                   class="attendance-radio-input"
+                                   data-matricula="<?= htmlspecialchars((string) $alumno['matricula'], ENT_QUOTES, 'UTF-8') ?>"
+                                   data-original="<?= htmlspecialchars($estadoActual, ENT_QUOTES, 'UTF-8') ?>"
+                                   <?= ($estadoActual === 'Falta') ? 'checked' : '' ?>>
+                            <span class="pill-check-box" aria-hidden="true">
+                              <svg class="pill-icon" width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                            </span>
+                            <span class="pill-text">F</span>
+                          </label>
+
+                          <!-- Opción Permiso (P) -->
+                          <label class="attendance-pill pill-permiso <?= ($estadoActual === 'Permiso') ? 'is-active' : '' ?>" title="Permiso (P)">
+                            <input type="radio"
+                                   name="asistencias_lote[<?= htmlspecialchars((string) $alumno['matricula'], ENT_QUOTES, 'UTF-8') ?>]"
+                                   value="Permiso"
+                                   class="attendance-radio-input"
+                                   data-matricula="<?= htmlspecialchars((string) $alumno['matricula'], ENT_QUOTES, 'UTF-8') ?>"
+                                   data-original="<?= htmlspecialchars($estadoActual, ENT_QUOTES, 'UTF-8') ?>"
+                                   <?= ($estadoActual === 'Permiso') ? 'checked' : '' ?>>
+                            <span class="pill-check-box" aria-hidden="true">
+                              <svg class="pill-icon" width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+                            </span>
+                            <span class="pill-text">P</span>
+                          </label>
+                        </div>
                       <?php else: ?>
                         <span class="teacher-attendance-status status-<?= htmlspecialchars(strtolower($estadoActual), ENT_QUOTES, 'UTF-8') ?>">
                           <span aria-hidden="true" class="teacher-status-dot"></span>
-                          <?= htmlspecialchars($estadoActual, ENT_QUOTES, 'UTF-8') ?>
+                          <?= htmlspecialchars(($estadoActual === 'Asistencia') ? 'Presente' : $estadoActual, ENT_QUOTES, 'UTF-8') ?>
                         </span>
                       <?php endif; ?>
                     </td>

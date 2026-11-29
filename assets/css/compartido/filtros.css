@@ -55,6 +55,24 @@
   margin: 0;
 }
 
+/* Blindaje estructural universal para cajas de búsqueda e íconos en cualquier contenedor */
+:is(.search-box, .search-wrapper, .search-input-wrapper, .quick-search-box, .ad-search-box) {
+  position: relative;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+}
+
+:is(.search-box, .search-wrapper, .search-input-wrapper, .quick-search-box, .ad-search-box) :is(svg, .search-icon) {
+  position: absolute;
+  left: 0.85rem;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  z-index: 2;
+  margin: 0;
+}
+
 .filter-toolbar :is(.campo-filtro, .teacher-filter-form > label:not(.teacher-search-field)) {
   flex: 0 1 auto;
   min-width: 10rem;

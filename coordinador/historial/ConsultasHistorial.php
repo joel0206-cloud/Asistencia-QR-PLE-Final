@@ -727,3 +727,224 @@ function obtenerAsistenciasSesionCoordinador(PDO $pdo, int $idSesion, int $idGru
     ]);
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
+
+/**
+ * =========================================================================
+ * REPORTES GENERALES DE PERIODOS TERMINADOS (COORDINADOR)
+ * =========================================================================
+ */
+
+/**
+ * Obtiene el catálogo de periodos escolares cerrados para el selector de reportes.
+ *
+ * @return array<int, array<string, mixed>>
+ */
+function obtenerPeriodosCerradosParaReporte(PDO $pdo): array
+{
+    $stmt = $pdo->query("
+        SELECT id_periodo, nombre, fecha_inicio, fecha_fin
+          FROM periodos_escolares
+         WHERE estado = 'Cerrado'
+         ORDER BY fecha_fin DESC, id_periodo DESC
+    ");
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
+/**
+ * Obtiene los niveles académicos asociados a los grupos de un periodo específico.
+ *
+ * @return array<int, array<string, mixed>>
+ */
+function obtenerNivelesDisponiblesPeriodo(PDO $pdo, int $idPeriodo): array
+{
+    $stmt = $pdo->prepare("
+        SELECT DISTINCT n.id_nivel, n.nombre_level
+          FROM grupos g
+          JOIN niveles n ON n.id_nivel = g.id_nivel
+          JOIN asignaciones_docente ad ON ad.id_grupo = g.id_grupo
+         WHERE ad.id_periodo = :id
+         ORDER BY n.nombre_level ASC
+    ");
+    $stmt->execute([':id' => $idPeriodo]);
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
+/**
+ * Obtiene métricas ejecutivas consolidadas de un periodo escolar concluido.
+ *
+ * @return array<string, int|float>
+ */
+function obtenerMetricasPeriodoTerminado(PDO $pdo, int $idPeriodo): array
+{
+    $stmt = $pdo->prepare("
+        SELECT 
+            (SELECT COUNT(DISTINCT ad.id_grupo) FROM asignaciones_docente ad WHERE ad.id_periodo = p.id_periodo) AS total_grupos,
+            (SELECT COUNT(DISTINCT ad.numero_docente) FROM asignaciones_docente ad WHERE ad.id_periodo = p.id_periodo) AS total_docentes,
+            (SELECT COUNT(DISTINCT aa.matricula) FROM asignaciones_alumno aa WHERE aa.id_periodo = p.id_periodo) AS total_alumnos,
+            (SELECT COUNT(DISTINCT sa.id_sesion) FROM sesiones_asistencia sa 
+             JOIN asignaciones_docente ad ON ad.id_asignacion_docente = sa.id_asignacion_docente 
+             WHERE ad.id_periodo = p.id_periodo AND sa.estado = 'Finalizada') AS total_clases,
+            (SELECT COUNT(*) FROM asistencias a 
+             JOIN sesiones_asistencia sa ON sa.id_sesion = a.id_sesion 
+             JOIN asignaciones_docente ad ON ad.id_asignacion_docente = sa.id_asignacion_docente 
+             WHERE ad.id_periodo = p.id_periodo AND a.estado_asistencia = 'Asistencia') AS total_asistencias,
+            (SELECT COUNT(*) FROM asistencias a 
+             JOIN sesiones_asistencia sa ON sa.id_sesion = a.id_sesion 
+             JOIN asignaciones_docente ad ON ad.id_asignacion_docente = sa.id_asignacion_docente 
+             WHERE ad.id_periodo = p.id_periodo AND a.estado_asistencia = 'Falta') AS total_faltas,
+            (SELECT COUNT(*) FROM asistencias a 
+             JOIN sesiones_asistencia sa ON sa.id_sesion = a.id_sesion 
+             JOIN asignaciones_docente ad ON ad.id_asignacion_docente = sa.id_asignacion_docente 
+             WHERE ad.id_periodo = p.id_periodo AND a.estado_asistencia = 'Retardo') AS total_retardos,
+            (SELECT COUNT(*) FROM asistencias a 
+             JOIN sesiones_asistencia sa ON sa.id_sesion = a.id_sesion 
+             JOIN asignaciones_docente ad ON ad.id_asignacion_docente = sa.id_asignacion_docente 
+             WHERE ad.id_periodo = p.id_periodo AND a.estado_asistencia = 'Justificado') AS total_justificados
+        FROM periodos_escolares p
+        WHERE p.id_periodo = :id_periodo
+        LIMIT 1
+    ");
+    $stmt->execute([':id_periodo' => $idPeriodo]);
+    $res = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    if (!$res) {
+        return [
+            'total_grupos'       => 0,
+            'total_docentes'     => 0,
+            'total_alumnos'      => 0,
+            'total_clases'       => 0,
+            'total_asistencias'  => 0,
+            'total_faltas'       => 0,
+            'total_retardos'     => 0,
+            'total_justificados' => 0,
+            'promedio_general'   => 0.0,
+        ];
+    }
+
+    $totalRegistros = (int) $res['total_asistencias'] + (int) $res['total_faltas'] + (int) $res['total_retardos'] + (int) $res['total_justificados'];
+    $asistenciaEfectiva = (int) $res['total_asistencias'] + ((int) $res['total_retardos'] * 0.8);
+    $res['promedio_general'] = $totalRegistros > 0 ? round(($asistenciaEfectiva / $totalRegistros) * 100, 1) : 0.0;
+
+    return $res;
+}
+
+/**
+ * Cuenta la cantidad de grupos en el reporte general de periodo terminado con filtros.
+ */
+function contarGruposReportePeriodoTerminado(PDO $pdo, int $idPeriodo, string $busqueda = '', string $filtroDocente = '', int $filtroNivel = 0): int
+{
+    $sql = "SELECT COUNT(*)
+              FROM asignaciones_docente ad
+              JOIN grupos g ON g.id_grupo = ad.id_grupo
+              LEFT JOIN niveles n ON n.id_nivel = g.id_nivel
+              JOIN usuarios u ON u.numero_identificador = ad.numero_docente
+             WHERE ad.id_periodo = :id_periodo";
+    $params = [':id_periodo' => $idPeriodo];
+
+    $busquedaLimpia = trim($busqueda);
+    if ($busquedaLimpia !== '') {
+        $sql .= " AND (g.nombre_grupo LIKE :busq OR n.nombre_level LIKE :busq OR CONCAT(u.nombre, ' ', u.apellido_paterno) LIKE :busq)";
+        $params[':busq'] = '%' . $busquedaLimpia . '%';
+    }
+    $filtroDocenteLimpio = trim($filtroDocente);
+    if ($filtroDocenteLimpio !== '') {
+        $sql .= " AND ad.numero_docente = :docente";
+        $params[':docente'] = $filtroDocenteLimpio;
+    }
+    if ($filtroNivel > 0) {
+        $sql .= " AND g.id_nivel = :nivel";
+        $params[':nivel'] = $filtroNivel;
+    }
+
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute($params);
+    return (int) $stmt->fetchColumn();
+}
+
+/**
+ * Obtiene el listado consolidado de grupos y desempeño de asistencias en un periodo concluido.
+ *
+ * @return array<int, array<string, mixed>>
+ */
+function obtenerGruposReportePeriodoTerminado(
+    PDO $pdo,
+    int $idPeriodo,
+    string $busqueda = '',
+    string $filtroDocente = '',
+    int $filtroNivel = 0,
+    ?int $limite = null,
+    int $desplazamiento = 0
+): array {
+    $sql = "SELECT 
+                ad.id_asignacion_docente,
+                ad.id_grupo,
+                ad.id_periodo,
+                g.nombre_grupo,
+                g.id_nivel,
+                COALESCE(n.nombre_level, 'Sin nivel') AS nombre_nivel,
+                COALESCE(n.nombre_level, 'Sin nivel') AS nombre_level,
+                u.numero_identificador AS numero_docente,
+                CONCAT_WS(' ', u.nombre, u.apellido_paterno, u.apellido_materno) AS nombre_docente,
+                (SELECT COUNT(*) FROM asignaciones_alumno aa WHERE aa.id_periodo = ad.id_periodo AND aa.id_grupo = ad.id_grupo) AS total_alumnos,
+                (SELECT COUNT(*) FROM sesiones_asistencia sa WHERE sa.id_asignacion_docente = ad.id_asignacion_docente AND sa.estado = 'Finalizada') AS total_clases,
+                (SELECT COUNT(*) FROM asistencias a 
+                 JOIN sesiones_asistencia sa ON sa.id_sesion = a.id_sesion 
+                 WHERE sa.id_asignacion_docente = ad.id_asignacion_docente AND a.estado_asistencia = 'Asistencia') AS total_asistencias,
+                (SELECT COUNT(*) FROM asistencias a 
+                 JOIN sesiones_asistencia sa ON sa.id_sesion = a.id_sesion 
+                 WHERE sa.id_asignacion_docente = ad.id_asignacion_docente AND a.estado_asistencia = 'Falta') AS total_faltas,
+                (SELECT COUNT(*) FROM asistencias a 
+                 JOIN sesiones_asistencia sa ON sa.id_sesion = a.id_sesion 
+                 WHERE sa.id_asignacion_docente = ad.id_asignacion_docente AND a.estado_asistencia = 'Retardo') AS total_retardos,
+                (SELECT COUNT(*) FROM asistencias a 
+                 JOIN sesiones_asistencia sa ON sa.id_sesion = a.id_sesion 
+                 WHERE sa.id_asignacion_docente = ad.id_asignacion_docente AND a.estado_asistencia = 'Justificado') AS total_justificados
+            FROM asignaciones_docente ad
+            JOIN grupos g ON g.id_grupo = ad.id_grupo
+            LEFT JOIN niveles n ON n.id_nivel = g.id_nivel
+            JOIN usuarios u ON u.numero_identificador = ad.numero_docente
+            WHERE ad.id_periodo = :id_periodo";
+
+    $params = [':id_periodo' => $idPeriodo];
+
+    $busquedaLimpia = trim($busqueda);
+    if ($busquedaLimpia !== '') {
+        $sql .= " AND (g.nombre_grupo LIKE :busq OR n.nombre_level LIKE :busq OR CONCAT(u.nombre, ' ', u.apellido_paterno) LIKE :busq)";
+        $params[':busq'] = '%' . $busquedaLimpia . '%';
+    }
+    $filtroDocenteLimpio = trim($filtroDocente);
+    if ($filtroDocenteLimpio !== '') {
+        $sql .= " AND ad.numero_docente = :docente";
+        $params[':docente'] = $filtroDocenteLimpio;
+    }
+    if ($filtroNivel > 0) {
+        $sql .= " AND g.id_nivel = :nivel";
+        $params[':nivel'] = $filtroNivel;
+    }
+
+    $sql .= " ORDER BY g.nombre_grupo ASC";
+
+    if ($limite !== null) {
+        $sql .= " LIMIT :limite OFFSET :desplazamiento";
+    }
+
+    $stmt = $pdo->prepare($sql);
+    foreach ($params as $k => $v) {
+        $stmt->bindValue($k, $v);
+    }
+    if ($limite !== null) {
+        $stmt->bindValue(':limite', $limite, PDO::PARAM_INT);
+        $stmt->bindValue(':desplazamiento', $desplazamiento, PDO::PARAM_INT);
+    }
+    $stmt->execute();
+    $filas = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    foreach ($filas as &$f) {
+        $totalReg = (int) $f['total_asistencias'] + (int) $f['total_faltas'] + (int) $f['total_retardos'] + (int) $f['total_justificados'];
+        $asistEfectiva = (int) $f['total_asistencias'] + ((int) $f['total_retardos'] * 0.8);
+        $f['promedio_asistencia'] = $totalReg > 0 ? round(($asistEfectiva / $totalReg) * 100, 1) : 0.0;
+    }
+    unset($f);
+
+    return $filas;
+}

@@ -16,10 +16,10 @@
    ========================================================================== */
 @media (max-width: 767px) {
 
-  .cambiar-contrasena-container { padding: 1rem !important; }
-  .cambiar-contrasena-card { padding: 1.25rem !important; }
-  .cambiar-contrasena-actions { flex-direction: column-reverse; align-items: stretch; }
-  .cambiar-contrasena-actions > * { width: 100%; box-sizing: border-box; }
+  :is(.cambiar-contrasena-container, .teacher-change-password-container) { padding: 1rem !important; }
+  :is(.cambiar-contrasena-card, .teacher-change-password-card) { padding: 1.25rem !important; }
+  :is(.cambiar-contrasena-actions, .teacher-change-password-actions) { flex-direction: column-reverse; align-items: stretch; gap: 0.65rem !important; }
+  :is(.cambiar-contrasena-actions, .teacher-change-password-actions) > * { width: 100% !important; min-height: 44px !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; box-sizing: border-box !important; }
 
   .portal-docente .teacher-page-heading,
   .portal-docente .teacher-detail-hero { padding: 0.9rem 1rem !important; width: 100% !important; max-width: 100% !important; min-width: 0 !important; box-sizing: border-box !important; }
@@ -1290,20 +1290,20 @@
   .portal-docente .teacher-hero-brand .brand-headings h2 {
     font-size: 1.1rem !important;
     font-weight: 800 !important;
-    color: #ffffff !important;
+    color: #0d2818 !important;
     line-height: 1.25 !important;
     margin: 0 0 0.25rem 0 !important;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5) !important;
+    text-shadow: none !important;
   }
 
   .portal-docente .teacher-hero-brand .brand-tagline {
     font-size: 0.8rem !important;
     font-style: normal !important;
-    color: #ffffff !important;
-    font-weight: 700 !important;
+    color: #1e4532 !important;
+    font-weight: 500 !important;
     margin: 0 !important;
     line-height: 1.35 !important;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5) !important;
+    text-shadow: none !important;
   }
 
   .portal-docente .teacher-hero-user {
@@ -1382,8 +1382,8 @@
    ========================================================================== */
 @media (min-width: 768px) and (max-width: 1023px) {
 
-  .cambiar-contrasena-container { padding: 1.5rem !important; }
-  .cambiar-contrasena-card { max-width: 560px; }
+  :is(.cambiar-contrasena-container, .teacher-change-password-container) { padding: 1.5rem !important; }
+  :is(.cambiar-contrasena-card, .teacher-change-password-card) { max-width: 560px; }
   .portal-docente .teacher-list-card,
   .portal-docente .teacher-filter-card { min-width: 0; max-width: 100%; overflow: hidden; }
   .portal-docente .teacher-classes-page,
@@ -1899,10 +1899,30 @@ tbody.busqueda-cargando {
     flex: 1 1 100% !important;
   }
   .portal-docente .teacher-list-card .table-search-form .search-box {
+    position: relative !important;
+    display: flex !important;
+    align-items: center !important;
     width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  .portal-docente .teacher-list-card .table-search-form .search-box svg.search-icon,
+  .portal-docente .teacher-list-card .table-search-form .search-box svg {
+    position: absolute !important;
+    left: 0.85rem !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    width: 16px !important;
+    height: 16px !important;
+    margin: 0 !important;
+    z-index: 2 !important;
+    pointer-events: none !important;
   }
   .portal-docente .teacher-list-card .table-search-form .search-box .search-input {
     width: 100% !important;
+    min-height: 42px !important;
+    height: 42px !important;
+    padding: 0.5rem 2.2rem 0.5rem 2.4rem !important;
+    box-sizing: border-box !important;
   }
   .portal-docente .history-quick-stats {
     display: none !important;
@@ -2229,12 +2249,27 @@ tbody.busqueda-cargando {
     padding: 0.6rem 0.65rem !important;
   }
 
-  .video-viewport {
+  .video-viewport,
+  .scanner-camera-select-wrap,
+  .qr-divider,
+  .qr-upload-zone {
     max-width: 100% !important;
   }
 
-  .btn-camera-toggle {
+  .scanner-camera-actions {
+    flex-direction: column !important;
+    align-items: stretch !important;
+  }
+
+  .btn-camera-toggle,
+  .scanner-camera-actions .btn-camera-toggle {
     max-width: 100% !important;
+    flex: none !important;
+    width: 100% !important;
+  }
+
+  .qr-upload-shortcut {
+    display: none !important;
   }
 
   .class-info-header {
@@ -2247,13 +2282,43 @@ tbody.busqueda-cargando {
 @media (min-width: 768px) and (max-width: 1023px) {
   .login-container.asistencia-container {
     max-width: 100% !important;
+    padding: 28px 24px !important;
   }
 
   .asistencia-grid {
     grid-template-columns: minmax(0, 1fr) !important;
+    gap: 1.15rem !important;
+  }
+
+  .asistencia-metricas-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+
+  .asistencia-metrica--principal {
+    grid-column: 1 / -1 !important;
+  }
+
+  .video-viewport {
+    max-width: 440px !important;
+  }
+
+  .scanner-camera-select-wrap,
+  .qr-divider,
+  .qr-upload-zone {
+    max-width: 440px !important;
   }
 
   .asistencia-historial-tabla {
     min-width: 620px !important;
+  }
+}
+
+@media (min-width: 900px) and (max-width: 1023px) {
+  .asistencia-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+  }
+
+  .asistencia-metricas-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   }
 }

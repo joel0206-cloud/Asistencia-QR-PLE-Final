@@ -41,16 +41,45 @@ if (!validarCsrfAsistencia($token)) {
     redirigirPRG('index.php');
 }
 
-// 2. Validar parámetros
+// 2. Validar parámetros y normalizar contenido del código QR institucional
 $idSesion = filter_var(
     $_POST['id_sesion'] ?? null,
     FILTER_VALIDATE_INT,
     ['options' => ['min_range' => 1]]
 );
 
-$codigoEscaneado = is_string($_POST['codigo_escaneado'] ?? null)
-    ? strtoupper(trim($_POST['codigo_escaneado']))
+$valorRecibido = is_string($_POST['codigo_escaneado'] ?? null)
+    ? trim($_POST['codigo_escaneado'])
     : '';
+
+if (strlen($valorRecibido) > 512) {
+    $valorRecibido = '';
+}
+
+$codigoEscaneado = '';
+if ($valorRecibido !== '') {
+    if (preg_match('/^https?:\/\//i', $valorRecibido) === 1) {
+        $partesUrl = parse_url($valorRecibido);
+        $queryParams = [];
+        if (!empty($partesUrl['query'])) {
+            parse_str($partesUrl['query'], $queryParams);
+        }
+        $candidatoUrl = $queryParams['matricula'] ?? $queryParams['id'] ?? $queryParams['m'] ?? '';
+        if (is_string($candidatoUrl) && trim($candidatoUrl) !== '') {
+            $codigoEscaneado = strtoupper(trim($candidatoUrl));
+        } elseif (!empty($partesUrl['path'])) {
+            $segmentos = array_values(array_filter(explode('/', $partesUrl['path']), 'strlen'));
+            $ultimoSegmento = !empty($segmentos) ? rawurldecode((string) end($segmentos)) : '';
+            if (preg_match('/^[A-Za-z0-9\-_]{4,30}$/', trim($ultimoSegmento)) === 1) {
+                $codigoEscaneado = strtoupper(trim($ultimoSegmento));
+            }
+        }
+    } elseif (preg_match('/^(?:MATR[IÍ]CULA|ALUMNO|ID|CONTROL|NO\.?\s*CONTROL)\s*[:=\-]\s*([A-Za-z0-9\-_]+)$/iu', $valorRecibido, $coincidencias) === 1) {
+        $codigoEscaneado = strtoupper(trim($coincidencias[1]));
+    } else {
+        $codigoEscaneado = strtoupper($valorRecibido);
+    }
+}
 
 if (!$idSesion || $codigoEscaneado === '' || strlen($codigoEscaneado) > 30) {
     notificarError('No se recibió un código QR válido para registrar la asistencia.');

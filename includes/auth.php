@@ -168,12 +168,19 @@ function obtenerUsuarioSesion(): ?array {
 /**
  * Sincroniza la identidad visible de la cuenta autenticada con usuarios.
  * Mantiene el identificador y rol de la sesión; solo actualiza datos de presentación.
+ * Optimizado con ventana de caché de 60 segundos para evitar consultas SQL repetitivas en cada clic de navegación.
  */
-function sincronizarIdentidadUsuarioSesion(PDO $pdo, array $usuario): array {
+function sincronizarIdentidadUsuarioSesion(PDO $pdo, array $usuario, bool $forzar = false): array {
     $identificador = (string) ($usuario['usuario_id'] ?? '');
     $rol = (int) ($usuario['id_rol'] ?? 0);
     if ($identificador === '' || !in_array($rol, [1, 2], true)) {
         return $usuario;
+    }
+
+    $ahora = time();
+    $ultimoChequeo = (int) ($_SESSION['identidad_verificada_ts'] ?? 0);
+    if (!$forzar && ($ahora - $ultimoChequeo) < 60 && !empty($_SESSION['nombre'])) {
+        return obtenerUsuarioSesion() ?? $usuario;
     }
 
     try {
@@ -196,11 +203,22 @@ function sincronizarIdentidadUsuarioSesion(PDO $pdo, array $usuario): array {
         $_SESSION['apellido_paterno'] = (string) $actual['apellido_paterno'];
         $_SESSION['apellido_materno'] = (string) ($actual['apellido_materno'] ?? '');
         $_SESSION['correo'] = (string) $actual['correo_institucional'];
+        $_SESSION['identidad_verificada_ts'] = $ahora;
 
         return obtenerUsuarioSesion() ?? $usuario;
     } catch (PDOException $e) {
         error_log('[BD Error] No se pudo sincronizar la identidad de la sesión: ' . $e->getMessage());
         return $usuario;
+    }
+}
+
+/**
+ * Libera de forma no bloqueante el cerrojo de sesión PHP en peticiones GET
+ * para permitir navegación paralela instantánea y evitar bloqueos en cola.
+ */
+function liberarBloqueoSesionLectura(): void {
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET' && session_status() === PHP_SESSION_ACTIVE) {
+        session_write_close();
     }
 }
 

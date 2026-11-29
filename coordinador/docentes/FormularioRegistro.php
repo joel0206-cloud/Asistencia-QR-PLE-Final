@@ -37,48 +37,6 @@ $csrfToken = $csrfToken ?? '';
 <div id="panelIndividual" role="tabpanel" aria-labelledby="navTabIndividual"
     style="<?= (($tabActivo ?? 'directorio') === 'individual') ? '' : 'display: none;' ?>">
 
-    <?php if ($altaExitosa !== null): ?>
-        <section class="ad-alert ad-alert-success" id="alertaAltaExitosaDocente" role="status" aria-live="polite">
-            <div class="ad-alert-head">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
-                </svg>
-                <h2>Docente registrado correctamente</h2>
-                <button type="button" class="ad-alert-close-btn" data-dismiss-alert aria-label="Cerrar mensaje" title="Cerrar mensaje">&times;</button>
-            </div>
-
-            <dl class="ad-credentials">
-                <div class="ad-credential-row">
-                    <dt>Número de docente</dt>
-                    <dd><?= e($altaExitosa['numero_docente']) ?></dd>
-                </div>
-                <div class="ad-credential-row">
-                    <dt>Nombre</dt>
-                    <dd><?= e($altaExitosa['nombre_completo']) ?></dd>
-                </div>
-                <div class="ad-credential-row">
-                    <dt>Correo (usuario de acceso)</dt>
-                    <dd><?= e($altaExitosa['correo']) ?></dd>
-                </div>
-                <div class="ad-credential-row">
-                    <dt>Contraseña asignada</dt>
-                    <dd class="ad-password-cell">
-                        <code id="contrasenaProvisional"><?= e($altaExitosa['contrasena']) ?></code>
-                        <button type="button" class="ad-btn ad-btn-copy" id="btnCopiarContrasena"
-                            data-target="contrasenaProvisional">Copiar</button>
-                    </dd>
-                </div>
-            </dl>
-
-            <p class="ad-alert-note">
-                <strong>Importante:</strong> la contraseña ingresada ha sido cifrada y almacenada correctamente. Cópiela o compártala con el docente para que pueda iniciar sesión.
-            </p>
-        </section>
-        <?php unset($altaExitosa['contrasena']); ?>
-    <?php endif; ?>
-
     <?php if (!$rolDisponible): ?>
         <div class="ad-alert ad-alert-error" role="alert">
             El rol <strong>Docente</strong> no está disponible en la tabla de roles. El registro de docentes

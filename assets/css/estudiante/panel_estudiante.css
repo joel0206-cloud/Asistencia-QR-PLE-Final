@@ -1,0 +1,553 @@
+/* ==========================================================================
+   ASISTENCIA QR - Panel del Estudiante (Portal Estudiantil)
+   Archivo: assets/css/estudiante/panel_estudiante.css
+   
+   Identidad visual: Fondo blanco y verde institucional (#087a3d, #10b981)
+   en Modo Claro, y soporte nativo para Modo Oscuro (#0b1120, #131d31).
+   ========================================================================== */
+
+:root {
+  --student-primary: #087a3d;
+  --student-primary-hover: #066331;
+  --student-accent: #10b981;
+  --student-accent-light: rgba(16, 185, 129, 0.12);
+  --student-bg-body: #f8fafc;
+  --student-bg-card: #ffffff;
+  --student-border: #e2e8f0;
+  --student-border-accent: rgba(16, 185, 129, 0.35);
+  --student-text-main: #0f172a;
+  --student-text-muted: #64748b;
+  --student-text-heading: #0d2818;
+  --student-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
+  --student-shadow-md: 0 4px 16px rgba(0, 0, 0, 0.06);
+}
+
+html[data-theme="oscuro"] {
+  --student-primary: #10b981;
+  --student-primary-hover: #34d399;
+  --student-accent: #34d399;
+  --student-accent-light: rgba(16, 185, 129, 0.18);
+  --student-bg-body: #0b1120;
+  --student-bg-card: #131d31;
+  --student-border: rgba(255, 255, 255, 0.08);
+  --student-border-accent: rgba(16, 185, 129, 0.45);
+  --student-text-main: #f1f5f9;
+  --student-text-muted: #94a3b8;
+  --student-text-heading: #ffffff;
+  --student-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
+  --student-shadow-md: 0 4px 16px rgba(0, 0, 0, 0.4);
+}
+
+body.portal-estudiante {
+  background: var(--student-bg-body) !important;
+  color: var(--student-text-main) !important;
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif !important;
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  transition: background 0.25s ease, color 0.25s ease;
+}
+
+/* ==========================================================================
+   Contenedor Principal y Navegación
+   ========================================================================== */
+.student-portal-wrapper {
+  width: 100%;
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 1.25rem 1rem 3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  box-sizing: border-box;
+}
+
+.top-nav-bar.student-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 0.75rem 1.25rem;
+  border-radius: 16px;
+  background: var(--student-bg-card);
+  border: 1px solid var(--student-border);
+  box-shadow: var(--student-shadow-sm);
+  margin-bottom: 0.5rem;
+  transition: all 0.2s ease;
+}
+
+.student-nav-brand-group {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.student-nav-brand {
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: var(--student-primary);
+  text-transform: uppercase;
+}
+
+.student-nav-list {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.student-nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.5rem 0.95rem;
+  border-radius: 10px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-decoration: none;
+  border: 1px solid transparent;
+  color: var(--student-text-muted);
+  background: transparent;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.student-nav-link:hover {
+  color: var(--student-primary);
+  background: var(--student-accent-light);
+  transform: translateY(-1px);
+}
+
+.student-nav-link.active,
+.student-nav-link[aria-current="page"] {
+  background: var(--student-accent-light) !important;
+  border-color: var(--student-accent) !important;
+  color: var(--student-primary) !important;
+  box-shadow: 0 2px 8px rgba(16, 185, 129, 0.18) !important;
+}
+
+.student-nav-link--qr {
+  color: var(--student-primary);
+  border-color: rgba(16, 185, 129, 0.35);
+}
+
+.student-nav-link--logout {
+  color: #ef4444 !important;
+}
+
+.student-nav-link--logout:hover {
+  background: rgba(239, 68, 68, 0.1) !important;
+  border-color: #ef4444 !important;
+  color: #dc2626 !important;
+}
+
+.student-theme-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.5rem 0.85rem;
+  border-radius: 10px;
+  border: 1px solid var(--student-border);
+  background: var(--student-bg-card);
+  color: var(--student-text-main);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.student-theme-btn:hover {
+  border-color: var(--student-accent);
+  color: var(--student-primary);
+}
+
+/* ==========================================================================
+   Hero Banner Institucional del Estudiante (Blanco y Verde ITSJC)
+   ========================================================================== */
+.student-hero-banner {
+  position: relative;
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--student-bg-card);
+  border: 1px solid var(--student-border-accent);
+  box-shadow: var(--student-shadow-md);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  padding: 1.5rem 1.85rem;
+  min-height: 125px;
+}
+
+.student-hero-bg-image {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 55%;
+  background-size: cover;
+  background-position: center right;
+  opacity: 0.12;
+  pointer-events: none;
+  mask-image: linear-gradient(to left, rgba(0,0,0,1) 30%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to left, rgba(0,0,0,1) 30%, transparent 100%);
+}
+
+.student-hero-brand {
+  display: flex;
+  align-items: center;
+  gap: 1.15rem;
+  z-index: 1;
+}
+
+.student-hero-crest {
+  width: 58px;
+  height: 58px;
+  border-radius: 14px;
+  background: #ffffff;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+  border: 1px solid var(--student-border);
+  flex-shrink: 0;
+}
+
+.student-hero-crest img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.student-hero-headings h2 {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--student-text-heading);
+  letter-spacing: -0.01em;
+}
+
+.student-hero-headings p {
+  margin: 0.25rem 0 0;
+  font-size: 0.88rem;
+  color: var(--student-text-muted);
+}
+
+.student-hero-user {
+  display: flex;
+  align-items: center;
+  gap: 0.95rem;
+  z-index: 1;
+}
+
+.student-hero-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--student-primary);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 1.15rem;
+  box-shadow: 0 4px 14px rgba(8, 122, 61, 0.35);
+  flex-shrink: 0;
+}
+
+.student-hero-user-data {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.student-hero-fullname {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--student-text-heading);
+}
+
+.student-hero-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+  color: var(--student-text-muted);
+}
+
+.student-matricula-badge {
+  font-family: monospace;
+  font-weight: 800;
+  font-size: 0.82rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 6px;
+  background: var(--student-accent-light);
+  color: var(--student-primary);
+  border: 1px solid var(--student-border-accent);
+}
+
+/* ==========================================================================
+   Tarjetas de Accesos Rápidos
+   ========================================================================== */
+.student-quick-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1rem;
+}
+
+.student-quick-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.15rem 1.35rem;
+  border-radius: 16px;
+  background: var(--student-bg-card);
+  border: 1px solid var(--student-border);
+  text-decoration: none;
+  color: inherit;
+  transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: var(--student-shadow-sm);
+}
+
+.student-quick-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--student-accent);
+  box-shadow: 0 6px 20px rgba(16, 185, 129, 0.15);
+}
+
+.student-quick-card.is-featured {
+  background: linear-gradient(135deg, rgba(8, 122, 61, 0.08) 0%, rgba(16, 185, 129, 0.14) 100%);
+  border-color: rgba(16, 185, 129, 0.45);
+}
+
+.student-quick-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.student-quick-icon.green {
+  background: #087a3d;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(8, 122, 61, 0.3);
+}
+
+.student-quick-icon.blue {
+  background: #0284c7;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3);
+}
+
+.student-quick-icon.purple {
+  background: #7c3aed;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3);
+}
+
+.student-quick-info h4 {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--student-text-heading);
+}
+
+.student-quick-info p {
+  margin: 0.2rem 0 0;
+  font-size: 0.78rem;
+  color: var(--student-text-muted);
+}
+
+.student-quick-arrow {
+  color: var(--student-accent);
+  transition: transform 0.2s ease;
+}
+
+.student-quick-card:hover .student-quick-arrow {
+  transform: translateX(3px);
+}
+
+/* ==========================================================================
+   Grids de Información y Tarjetas Académicas
+   ========================================================================== */
+.student-dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+  gap: 1.25rem;
+}
+
+.student-info-card {
+  background: var(--student-bg-card);
+  border: 1px solid var(--student-border);
+  border-radius: 18px;
+  padding: 1.4rem;
+  box-shadow: var(--student-shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  transition: border-color 0.2s ease;
+}
+
+.student-info-card:hover {
+  border-color: var(--student-border-accent);
+}
+
+.student-info-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--student-border);
+  padding-bottom: 0.85rem;
+}
+
+.student-info-card-title {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--student-text-heading);
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.student-info-card-title svg {
+  color: var(--student-primary);
+}
+
+.student-info-rows {
+  display: flex;
+  flex-direction: column;
+}
+
+.student-info-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.7rem 0;
+  border-bottom: 1px dashed var(--student-border);
+  font-size: 0.86rem;
+  gap: 1rem;
+}
+
+.student-info-row:last-child {
+  border-bottom: none;
+}
+
+.student-info-label {
+  color: var(--student-text-muted);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.student-info-value {
+  color: var(--student-text-main);
+  font-weight: 700;
+  text-align: right;
+  word-break: break-word;
+}
+
+/* ==========================================================================
+   Resumen de Métricas de Asistencia
+   ========================================================================== */
+.student-metrics-banner {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 0.75rem;
+}
+
+.student-metric-pill {
+  padding: 0.85rem 1rem;
+  border-radius: 14px;
+  background: var(--student-bg-body);
+  border: 1px solid var(--student-border);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  transition: transform 0.2s ease;
+}
+
+.student-metric-pill:hover {
+  transform: translateY(-2px);
+}
+
+.student-metric-pill.is-asistencia {
+  background: rgba(16, 185, 129, 0.08);
+  border-color: rgba(16, 185, 129, 0.35);
+}
+.student-metric-pill.is-asistencia .val { color: var(--student-primary); }
+
+.student-metric-pill.is-falta {
+  background: rgba(239, 68, 68, 0.08);
+  border-color: rgba(239, 68, 68, 0.35);
+}
+.student-metric-pill.is-falta .val { color: #dc2626; }
+
+.student-metric-pill.is-permiso {
+  background: rgba(249, 115, 22, 0.08);
+  border-color: rgba(249, 115, 22, 0.35);
+}
+.student-metric-pill.is-permiso .val { color: #ea580c; }
+
+.student-metric-pill.is-porcentaje {
+  background: rgba(14, 165, 233, 0.08);
+  border-color: rgba(14, 165, 233, 0.35);
+}
+.student-metric-pill.is-porcentaje .val { color: #0284c7; }
+
+.student-metric-pill .lbl {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--student-text-muted);
+}
+
+.student-metric-pill .val {
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+/* ==========================================================================
+   Adaptaciones Responsivas
+   ========================================================================== */
+@media (max-width: 767px) {
+  .student-portal-wrapper {
+    padding: 0.75rem 0.5rem 2.5rem;
+  }
+  .student-hero-banner {
+    padding: 1.15rem;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .student-hero-bg-image {
+    width: 100%;
+    opacity: 0.08;
+  }
+  .student-dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+  .top-nav-bar.student-nav {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 0.85rem;
+  }
+  .student-nav-list {
+    justify-content: center;
+  }
+}

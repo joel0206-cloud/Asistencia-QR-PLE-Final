@@ -295,10 +295,10 @@ function procesarAltaIndividual(PDO $pdo, bool $rolDisponible, array &$valores):
             $stmtInsert = $pdo->prepare(
                 'INSERT INTO usuarios (
                     numero_identificador, id_rol, nombre, apellido_paterno, apellido_materno,
-                    telefono, correo_institucional, contrasena_hash, estado
+                    telefono, correo_institucional, contrasena_hash, contrasena_visible, estado
                 ) VALUES (
                     :numero_identificador, :id_rol, :nombre, :apellido_paterno, :apellido_materno,
-                    :telefono, :correo_institucional, :contrasena_hash, :estado
+                    :telefono, :correo_institucional, :contrasena_hash, :contrasena_visible, :estado
                 )'
             );
             $stmtInsert->execute([
@@ -310,6 +310,7 @@ function procesarAltaIndividual(PDO $pdo, bool $rolDisponible, array &$valores):
                 ':telefono' => $valores['telefono'],
                 ':correo_institucional' => $valores['correo_institucional'],
                 ':contrasena_hash' => $contrasenaHash,
+                ':contrasena_visible' => $contrasenaCreada,
                 ':estado' => 'Activo',
             ]);
 
@@ -434,5 +435,64 @@ function procesarBajaDocente(PDO $pdo): ?array
             'texto'   => 'Ocurrió un error en el servidor al intentar procesar la baja del docente.',
             'seccion' => 'listado',
         ];
+    }
+}
+
+/**
+ * Procesa el cambio o asignación de contraseña de un docente por parte de la Coordinación.
+ */
+function procesarCambioContrasenaDocente(PDO $pdo): ?array
+{
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !isset($_POST['accion_cambiar_contrasena_docente'])) {
+        return null;
+    }
+
+    $token = trim((string) ($_POST['csrf_token'] ?? ''));
+    if ($token === '' || empty($_SESSION[CSRF_CLAVE_ALTA]) || !hash_equals((string) $_SESSION[CSRF_CLAVE_ALTA], $token)) {
+        return ['tipo' => 'error', 'texto' => 'Token de seguridad inválido. Recargue la página.'];
+    }
+
+    $numeroDocente = trim((string) ($_POST['numero_docente'] ?? ''));
+    $nuevaContrasena = trim((string) ($_POST['nueva_contrasena'] ?? ''));
+
+    if ($numeroDocente === '') {
+        return ['tipo' => 'error', 'texto' => 'Identificador de docente no especificado.'];
+    }
+
+    if ($nuevaContrasena === '' || mb_strlen($nuevaContrasena, 'UTF-8') < 6) {
+        return ['tipo' => 'error', 'texto' => 'La contraseña debe tener al menos 6 caracteres.'];
+    }
+
+    if (mb_strlen($nuevaContrasena, 'UTF-8') > 72) {
+        return ['tipo' => 'error', 'texto' => 'La contraseña no puede exceder los 72 caracteres.'];
+    }
+
+    try {
+        $stmtDoc = $pdo->prepare('SELECT nombre, apellido_paterno, apellido_materno FROM usuarios WHERE numero_identificador = :id AND id_rol = :id_rol LIMIT 1');
+        $stmtDoc->execute([':id' => $numeroDocente, ':id_rol' => ID_ROL_DOCENTE]);
+        $doc = $stmtDoc->fetch(PDO::FETCH_ASSOC);
+
+        if (!$doc) {
+            return ['tipo' => 'error', 'texto' => 'El docente especificado no existe o no tiene el rol asignado.'];
+        }
+
+        $nombreCompleto = trim($doc['nombre'] . ' ' . $doc['apellido_paterno'] . ' ' . ($doc['apellido_materno'] ?? ''));
+        $nuevoHash = password_hash($nuevaContrasena, PASSWORD_DEFAULT);
+
+        $stmtUpd = $pdo->prepare('UPDATE usuarios SET contrasena_hash = :hash, contrasena_visible = :visible WHERE numero_identificador = :id AND id_rol = :id_rol');
+        $stmtUpd->execute([
+            ':hash'    => $nuevoHash,
+            ':visible' => $nuevaContrasena,
+            ':id'      => $numeroDocente,
+            ':id_rol'  => ID_ROL_DOCENTE,
+        ]);
+
+        return [
+            'tipo'   => 'exito',
+            'nombre' => $nombreCompleto,
+        ];
+    } catch (PDOException $e) {
+        error_log('[CrudDocentes] Error al cambiar contraseña de docente: ' . $e->getMessage());
+        return ['tipo' => 'error', 'texto' => 'Error al actualizar la contraseña del docente. Intente nuevamente.'];
     }
 }

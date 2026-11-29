@@ -991,3 +991,115 @@ body {
     box-sizing: border-box;
   }
 }
+
+/* ==========================================================================
+   SOPORTE PARA MODO CLARO (ASISTENCIA QR) - LOGIN Y PORTAL ESTUDIANTE
+   ========================================================================== */
+html[data-theme="claro"] {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-border: #e2e8f0;
+  --text-main: #0f172a;
+  --text-muted: #64748b;
+  --error-bg: #fee2e2;
+  --error-border: #ef4444;
+  --error-text: #991b1b;
+}
+
+html[data-theme="claro"] body {
+  background-color: var(--bg);
+  background-image: radial-gradient(rgba(0, 0, 0, 0.06) 1px, transparent 1px);
+  color: var(--text-main);
+}
+
+html[data-theme="claro"] .login-container,
+html[data-theme="claro"] .activation-card {
+  background: var(--surface);
+  border-color: var(--surface-border);
+  box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.08);
+}
+
+html[data-theme="claro"] .brand-header h1 {
+  color: #0f172a;
+}
+
+html[data-theme="claro"] .brand-header p {
+  color: #64748b;
+}
+
+html[data-theme="claro"] .form-label {
+  color: #1e293b;
+}
+
+html[data-theme="claro"] .form-input {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+
+html[data-theme="claro"] .form-input::placeholder {
+  color: #94a3b8;
+}
+
+html[data-theme="claro"] .form-input:focus {
+  background: #ffffff;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.15);
+}
+
+html[data-theme="claro"] .student-info-table {
+  border-color: #e2e8f0;
+  background: #f8fafc;
+}
+
+html[data-theme="claro"] .student-info-table td.label-cell {
+  color: #64748b;
+}
+
+html[data-theme="claro"] .student-info-table td.value-cell {
+  color: #0f172a;
+}
+
+html[data-theme="claro"] .student-status-badge {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+  color: #065f46;
+}
+
+html[data-theme="claro"] .student-access-card {
+  background: #ffffff;
+  border-color: #e2e8f0;
+}
+
+html[data-theme="claro"] .student-access-card h3 {
+  color: #0f172a;
+}
+
+html[data-theme="claro"] .student-access-card p {
+  color: #64748b;
+}
+
+html[data-theme="claro"] .student-nav {
+  background: #ffffff;
+  border-color: #e2e8f0;
+}
+
+html[data-theme="claro"] .student-nav-brand {
+  color: #0f172a;
+}
+
+html[data-theme="claro"] .student-nav-link {
+  color: #475569;
+  border-color: #e2e8f0;
+}
+
+html[data-theme="claro"] .student-nav-link:hover {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+html[data-theme="claro"] .student-nav-link.active {
+  background: #0284c7;
+  color: #ffffff;
+  border-color: #0284c7;
+}

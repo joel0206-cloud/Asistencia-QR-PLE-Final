@@ -72,7 +72,7 @@ $migasDocente = [
     ['texto' => $textoMigaTab, 'url' => 'Index.php?tab=' . urlencode($origenTab)],
     ['texto' => 'Sesión #' . (int) $sesion['id_sesion']],
 ];
-$cssModuloDocente = __DIR__ . '/../../assets/css/docente/clases.css';
+$cssModuloDocente = __DIR__ . '/../../assets/css/docente/historial.css';
 
 // Contadores por estado de asistencia
 $totalAsistencias = 0;
