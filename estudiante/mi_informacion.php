@@ -282,15 +282,6 @@ $porcentajeAsistencia = $metricasAlumno['porcentaje'];
       </div>
     <?php endif; ?>
 
-    <!-- Aviso reactivo en segundo plano -->
-    <div id="avisoPaseLista"
-         class="aviso-pase-lista"
-         data-endpoint="asistencia/EstadoPaseLista.php"
-         data-url-base="asistencia/index.php"
-         hidden
-         role="status"
-         aria-live="polite"></div>
-
     <!-- 2. Sección de Accesos Rápidos (Quick Cards) -->
     <section class="student-quick-grid" aria-label="Accesos rápidos del estudiante">
       <!-- Tarjeta: Pasar Asistencia con QR -->
@@ -538,7 +529,6 @@ $porcentajeAsistencia = $metricasAlumno['porcentaje'];
   </div>
 
   <script src="../assets/js/compartido/mensajes_efimeros.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../assets/js/compartido/mensajes_efimeros.js') ?>"></script>
-  <script src="../assets/js/estudiante/aviso_pase_lista.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../assets/js/estudiante/aviso_pase_lista.js') ?>"></script>
 </body>
 
 </html>

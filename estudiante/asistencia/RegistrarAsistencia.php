@@ -81,13 +81,120 @@ if ($valorRecibido !== '') {
     }
 }
 
-if (!$idSesion || $codigoEscaneado === '' || strlen($codigoEscaneado) > 30) {
+if (!$idSesion || $codigoEscaneado === '') {
     notificarError('No se recibió un código QR válido para registrar la asistencia.');
     redirigirPRG('index.php');
 }
 
-// 3. Anti-suplantación estricta: el QR debe corresponder a la matrícula en sesión
-if ($codigoEscaneado !== strtoupper(trim($matriculaSesion))) {
+/**
+ * Normaliza una cadena en español eliminando acentos/diacríticos, convirtiendo a mayúsculas
+ * y colapsando espacios múltiples para comparar nombres de credenciales ITSJC.
+ */
+function normalizarTextoCredencialAlumno(string $texto): string
+{
+    if (class_exists('Normalizer')) {
+        $normalizado = Normalizer::normalize($texto, Normalizer::FORM_C);
+        if (is_string($normalizado)) {
+            $texto = $normalizado;
+        }
+    }
+
+    $mapaAcentos = [
+        'Á' => 'A', 'À' => 'A', 'Ä' => 'A', 'Â' => 'A', 'Ã' => 'A',
+        'á' => 'A', 'à' => 'A', 'ä' => 'A', 'â' => 'A', 'ã' => 'A',
+        'É' => 'E', 'È' => 'E', 'Ë' => 'E', 'Ê' => 'E',
+        'é' => 'E', 'è' => 'E', 'ë' => 'E', 'ê' => 'E',
+        'Í' => 'I', 'Ì' => 'I', 'Ï' => 'I', 'Î' => 'I',
+        'í' => 'I', 'ì' => 'I', 'ï' => 'I', 'î' => 'I',
+        'Ó' => 'O', 'Ò' => 'O', 'Ö' => 'O', 'Ô' => 'O', 'Õ' => 'O',
+        'ó' => 'O', 'ò' => 'O', 'ö' => 'O', 'ô' => 'O', 'õ' => 'O',
+        'Ú' => 'U', 'Ù' => 'U', 'Ü' => 'U', 'Û' => 'U',
+        'ú' => 'U', 'ù' => 'U', 'ü' => 'U', 'û' => 'U',
+        'Ñ' => 'N', 'ñ' => 'N',
+    ];
+    $sinAcentos = strtr($texto, $mapaAcentos);
+    $sinMarcas  = (string) preg_replace('/\p{Mn}/u', '', $sinAcentos);
+    $mayusculas = mb_strtoupper($sinMarcas, 'UTF-8');
+    return trim((string) preg_replace('/\s+/u', ' ', $mayusculas));
+}
+
+/**
+ * Compara en memoria las palabras del nombre en sesión contra el segmento
+ * anterior a la primera coma del QR oficial ITSJC, sin depender del orden
+ * (Nombres + Apellidos o Apellidos + Nombres).
+ */
+function coincideNombreCredencialPorPalabras(string $valorRecibido, string $nombreAlumnoNorm): bool
+{
+    $segmentoNombre = explode(',', $valorRecibido, 2)[0];
+    $segmentoNorm   = normalizarTextoCredencialAlumno($segmentoNombre);
+    $segmentoLimpio = trim((string) preg_replace('/[^A-Z0-9]+/u', ' ', $segmentoNorm));
+    $nombreLimpio   = trim((string) preg_replace('/[^A-Z0-9]+/u', ' ', normalizarTextoCredencialAlumno($nombreAlumnoNorm)));
+
+    if ($segmentoLimpio === '' || $nombreLimpio === '') {
+        return false;
+    }
+
+    $palabrasQr     = preg_split('/\s+/u', $segmentoLimpio, -1, PREG_SPLIT_NO_EMPTY);
+    $palabrasAlumno = preg_split('/\s+/u', $nombreLimpio, -1, PREG_SPLIT_NO_EMPTY);
+
+    if (empty($palabrasQr) || empty($palabrasAlumno)) {
+        return false;
+    }
+
+    $disponibles = $palabrasQr;
+    foreach ($palabrasAlumno as $palabra) {
+        $idx = array_search($palabra, $disponibles, true);
+        if ($idx === false) {
+            return false;
+        }
+        unset($disponibles[$idx]);
+    }
+
+    return true;
+}
+
+// 3. Anti-suplantación estricta:
+//    - Rama principal: el código coincide exactamente con la matrícula en sesión (<= 30 caracteres).
+//    - Rama else if de respaldo: QR 2D oficial de credencial física ITSJC cuyo segmento inicial
+//      (antes de la primera coma) contiene todas las palabras del nombre del alumno en sesión
+//      junto con los campos institucionales "TIPO DE SANGRE" o "NSS".
+$matriculaSesionUpper = strtoupper(trim($matriculaSesion));
+$identidadVerificada  = false;
+
+if (strlen($codigoEscaneado) <= 30 && $codigoEscaneado === $matriculaSesionUpper) {
+    $identidadVerificada = true;
+} elseif ($valorRecibido !== '') {
+    $stmtNombreAlumno = $pdo->prepare(
+        'SELECT nombre, apellido_paterno, apellido_materno
+           FROM alumnos
+          WHERE matricula = :mat
+          LIMIT 1'
+    );
+    $stmtNombreAlumno->execute([':mat' => $matriculaSesion]);
+    $datosAlumnoQr = $stmtNombreAlumno->fetch(PDO::FETCH_ASSOC);
+
+    if ($datosAlumnoQr) {
+        $nombreCompletoBd = trim(
+            (string) ($datosAlumnoQr['nombre'] ?? '') . ' ' .
+            (string) ($datosAlumnoQr['apellido_paterno'] ?? '') . ' ' .
+            (string) ($datosAlumnoQr['apellido_materno'] ?? '')
+        );
+        $nombreAlumnoNorm = normalizarTextoCredencialAlumno($nombreCompletoBd);
+        $qrRecibidoNorm   = normalizarTextoCredencialAlumno($valorRecibido);
+
+        $contieneIndicadorItsjc = str_contains($qrRecibidoNorm, 'TIPO DE SANGRE')
+            || str_contains($qrRecibidoNorm, 'NSS');
+
+        if ($nombreAlumnoNorm !== ''
+            && $contieneIndicadorItsjc
+            && coincideNombreCredencialPorPalabras($valorRecibido, $nombreAlumnoNorm)) {
+            $identidadVerificada = true;
+            $codigoEscaneado     = $matriculaSesionUpper;
+        }
+    }
+}
+
+if (!$identidadVerificada) {
     notificarError('El código QR escaneado no corresponde a tu matrícula institucional.');
     redirigirPRG('index.php');
 }
@@ -99,7 +206,14 @@ $horaEscaneo = $ahora->format('Y-m-d H:i:s');
 $inicioDia   = $ahora->format('Y-m-d 00:00:00');
 $finDia      = $ahora->modify('+1 day')->format('Y-m-d 00:00:00');
 
-$nombreGrupo = obtenerNombreGrupoSesion($pdo, (int) $idSesion);
+$nombreGrupoCrudo = obtenerNombreGrupoSesion($pdo, (int) $idSesion);
+if ($nombreGrupoCrudo !== '' && strcasecmp($nombreGrupoCrudo, 'la clase') !== 0) {
+    $tipoNotificacionAsistencia   = 'tu asistencia a la clase del';
+    $nombreNotificacionAsistencia = formatearNombreGrupo($nombreGrupoCrudo);
+} else {
+    $tipoNotificacionAsistencia   = 'tu asistencia a';
+    $nombreNotificacionAsistencia = 'la clase';
+}
 
 // 4. Inserción atómica sin bloqueos exclusivos de lectura
 $sqlInsert = "INSERT INTO asistencias
@@ -145,12 +259,12 @@ try {
     ]);
 
     if ($stmt->rowCount() === 1) {
-        notificarCreacionExitosa('tu asistencia a la clase del grupo', $nombreGrupo);
+        notificarCreacionExitosa($tipoNotificacionAsistencia, $nombreNotificacionAsistencia);
     } else {
         $estadoPrevio = obtenerEstadoAsistenciaPrevia($pdo, (int) $idSesion, $matriculaSesion);
 
         if ($estadoPrevio !== null) {
-            notificarActualizacionExitosa('tu asistencia a la clase del grupo', $nombreGrupo);
+            notificarActualizacionExitosa($tipoNotificacionAsistencia, $nombreNotificacionAsistencia);
         } elseif (!esSesionVigenteHoy($pdo, (int) $idSesion, $inicioDia, $finDia)) {
             notificarError('La sesión de pase de lista ya no está activa o el profesor ha finalizado la clase.');
         } elseif (!alumnoInscritoActivo($pdo, $matriculaSesion, $hoy)) {
@@ -161,7 +275,7 @@ try {
     }
 } catch (PDOException $e) {
     if ((int) ($e->errorInfo[1] ?? 0) === 1062) {
-        notificarActualizacionExitosa('tu asistencia a la clase del grupo', $nombreGrupo);
+        notificarActualizacionExitosa($tipoNotificacionAsistencia, $nombreNotificacionAsistencia);
     } else {
         error_log('[Asistencia Estudiante QR] ' . $e->getMessage());
         notificarError('No se pudo asentar tu asistencia en este momento. Por favor, reintenta.');

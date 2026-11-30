@@ -378,7 +378,7 @@ $idSesionDestacada = ($claseActiva !== null
               </div>
 
               <div class="video-viewport" id="contenedorVideo" style="display: none;">
-                <video id="videoScanner" playsinline muted></video>
+                <video id="videoScanner" playsinline webkit-playsinline autoplay muted></video>
                 <div class="scan-reticle"></div>
               </div>
 
@@ -580,8 +580,10 @@ $idSesionDestacada = ($claseActiva !== null
 
   <script>
     window.MATRICULA_ALUMNO_SESION = <?= json_encode((string) $matricula, JSON_UNESCAPED_UNICODE) ?>;
+    window.NOMBRE_ALUMNO_SESION = <?= json_encode((string) $nombreCompleto, JSON_UNESCAPED_UNICODE) ?>;
   </script>
   <script src="../../assets/js/compartido/mensajes_efimeros.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/compartido/mensajes_efimeros.js') ?>"></script>
+  <script src="../../assets/js/estudiante/zxing.min.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/estudiante/zxing.min.js') ?>"></script>
   <script src="../../assets/js/estudiante/jsqr.min.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/estudiante/jsqr.min.js') ?>"></script>
   <script src="../../assets/js/estudiante/lector_qr_alumno.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/estudiante/lector_qr_alumno.js') ?>"></script>
   <script>

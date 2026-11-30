@@ -550,9 +550,193 @@ html[data-theme="oscuro"] .student-metric-pill.is-asistencia .val { color: #34d3
 }
 
 /* ==========================================================================
+   Notificaciones Flash Flotantes (includes/notificaciones.php)
+   ========================================================================== */
+.toast-container {
+  position: fixed;
+  top: 1.25rem;
+  right: 1.25rem;
+  z-index: 99999;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-width: 440px;
+  width: calc(100% - 2rem);
+  pointer-events: none;
+}
+
+.toast-popup {
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+  padding: 0.95rem 1.15rem;
+  border-radius: 12px;
+  font-size: 0.92rem;
+  font-weight: 500;
+  line-height: 1.45;
+  box-shadow: 0 12px 28px -6px rgba(15, 23, 42, 0.16), 0 6px 12px -4px rgba(15, 23, 42, 0.08);
+  transform: translateX(120%);
+  opacity: 0;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease;
+  position: relative;
+}
+
+.toast-popup.show {
+  transform: translateX(0);
+  opacity: 1;
+}
+
+.toast-popup-icon {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1px;
+}
+
+.toast-popup-icon svg {
+  width: 20px;
+  height: 20px;
+  display: block;
+}
+
+.toast-popup-content {
+  flex: 1;
+  min-width: 0;
+  word-break: break-word;
+}
+
+.toast-popup-title {
+  font-weight: 700;
+  font-size: 0.96rem;
+  margin-bottom: 0.35rem;
+  line-height: 1.3;
+}
+
+.toast-popup-text {
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.toast-popup-close {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 0.25rem;
+  line-height: 1;
+  opacity: 0.7;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: inherit;
+  border-radius: 6px;
+}
+
+.toast-popup-close:hover {
+  opacity: 1;
+  transform: scale(1.12);
+}
+
+.toast-popup.toast-success {
+  background-color: #E9F7EE;
+  color: #087A3D;
+  border: 1px solid #BCE8CB;
+}
+
+.toast-popup.toast-success .toast-popup-icon {
+  color: #087A3D;
+}
+
+.toast-popup.toast-info {
+  background-color: #EFF6FF;
+  color: #1D4ED8;
+  border: 1px solid #BFDBFE;
+}
+
+.toast-popup.toast-info .toast-popup-icon {
+  color: #1D4ED8;
+}
+
+.toast-popup.toast-warning {
+  background-color: #FFF5DD;
+  color: #B45309;
+  border: 1px solid #FDE68A;
+}
+
+.toast-popup.toast-warning .toast-popup-icon {
+  color: #B45309;
+}
+
+.toast-popup.toast-danger {
+  background-color: #FDECEC;
+  color: #DC2626;
+  border: 1px solid #FECACA;
+}
+
+.toast-popup.toast-danger .toast-popup-icon {
+  color: #DC2626;
+}
+
+html[data-theme="oscuro"] .toast-popup {
+  box-shadow: 0 14px 32px -6px rgba(0, 0, 0, 0.55);
+}
+
+html[data-theme="oscuro"] .toast-popup.toast-success {
+  background-color: #052e16;
+  color: #86efac;
+  border-color: rgba(74, 222, 128, 0.35);
+}
+
+html[data-theme="oscuro"] .toast-popup.toast-success .toast-popup-icon {
+  color: #4ade80;
+}
+
+html[data-theme="oscuro"] .toast-popup.toast-info {
+  background-color: #0c2340;
+  color: #93c5fd;
+  border-color: rgba(96, 165, 250, 0.35);
+}
+
+html[data-theme="oscuro"] .toast-popup.toast-info .toast-popup-icon {
+  color: #60a5fa;
+}
+
+html[data-theme="oscuro"] .toast-popup.toast-warning {
+  background-color: #451a03;
+  color: #fde68a;
+  border-color: rgba(251, 191, 36, 0.35);
+}
+
+html[data-theme="oscuro"] .toast-popup.toast-warning .toast-popup-icon {
+  color: #fbbf24;
+}
+
+html[data-theme="oscuro"] .toast-popup.toast-danger {
+  background-color: #450a0a;
+  color: #fca5a5;
+  border-color: rgba(248, 113, 113, 0.35);
+}
+
+html[data-theme="oscuro"] .toast-popup.toast-danger .toast-popup-icon {
+  color: #f87171;
+}
+
+/* ==========================================================================
    Adaptaciones Responsivas
    ========================================================================== */
 @media (max-width: 767px) {
+  .toast-container {
+    top: 0.85rem;
+    right: 0.85rem;
+    left: 0.85rem;
+    width: auto;
+    max-width: none;
+  }
   .student-portal-wrapper {
     padding: 0.75rem 0.5rem 2.5rem;
   }
