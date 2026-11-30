@@ -238,11 +238,42 @@ function obtenerDocentesAsignables(PDO $pdo): array
  * Obtiene el detalle de una asignación junto con los alumnos inscritos (activos)
  * y los alumnos disponibles (activos que aún no tienen grupo en este periodo).
  */
+/**
+ * Retorna la sigla institucional abreviada de una carrera.
+ */
+function obtenerSiglaCarreraAsignacion(?string $nombreCarrera): string
+{
+    if (empty($nombreCarrera)) {
+        return 'S/C';
+    }
+    $c = mb_strtoupper(trim($nombreCarrera), 'UTF-8');
+    if (str_contains($c, 'SISTEMAS') || $c === 'ISC') {
+        return 'ISC';
+    }
+    if (str_contains($c, 'GESTION') || str_contains($c, 'GESTIÓN') || $c === 'IGE' || $c === 'IGEM') {
+        return 'IGE';
+    }
+    if (str_contains($c, 'VETERINARIA') || str_contains($c, 'ZOOTECNIA') || $c === 'LMVZ') {
+        return 'LMVZ';
+    }
+    if (str_contains($c, 'FORESTAL') || $c === 'IGF') {
+        return 'IGF';
+    }
+    if (str_contains($c, 'AGRONOM') || str_contains($c, 'AGRONOMÍA') || $c === 'IAGR') {
+        return 'IAGR';
+    }
+    return mb_substr($nombreCarrera, 0, 5, 'UTF-8');
+}
+
+/**
+ * Obtiene el detalle completo para el modal de gestión de alumnos de una asignación.
+ * Retorna: datos del grupo, lista de inscritos activos, alumnos disponibles para inscribir y catálogo de carreras.
+ */
 function obtenerDetalleAlumnosAsignacion(PDO $pdo, int $idAsignacion): array
 {
     $asignacion = obtenerAsignacionPorId($pdo, $idAsignacion);
     if (!$asignacion) {
-        return ['asignacion' => null, 'inscritos' => [], 'disponibles' => []];
+        return ['asignacion' => null, 'inscritos' => [], 'disponibles' => [], 'carreras' => []];
     }
 
     // 1. Alumnos inscritos actualmente en este grupo y periodo (fecha_fin IS NULL)
@@ -252,6 +283,7 @@ function obtenerDetalleAlumnosAsignacion(PDO $pdo, int $idAsignacion): array
                                        a.correo_institucional,
                                        a.grupo_academico, a.semestre_actual, a.telefono,
                                        a.estado AS estado_alumno,
+                                       a.id_carrera,
                                        c.nombre AS nombre_carrera,
                                        g.nombre_grupo,
                                        n.nombre_level
@@ -269,11 +301,18 @@ function obtenerDetalleAlumnosAsignacion(PDO $pdo, int $idAsignacion): array
         ':periodo' => $asignacion['id_periodo'],
     ]);
 
+    $listaInscritos = $inscritos->fetchAll(PDO::FETCH_ASSOC);
+    foreach ($listaInscritos as &$alu) {
+        $alu['sigla_carrera'] = obtenerSiglaCarreraAsignacion($alu['nombre_carrera'] ?? null);
+    }
+    unset($alu);
+
     // 2. Alumnos activos disponibles para inscribir (no asignados activamente en este periodo)
     $disponibles = $pdo->prepare('SELECT a.matricula,
                                          CONCAT(a.nombre, " ", a.apellido_paterno, IFNULL(CONCAT(" ", a.apellido_materno), "")) AS nombre_completo,
                                          a.correo_institucional,
                                          a.grupo_academico, a.semestre_actual, a.telefono,
+                                         a.id_carrera,
                                          c.nombre AS nombre_carrera
                                     FROM alumnos a 
                                     LEFT JOIN carreras c ON c.id_carrera = a.id_carrera
@@ -287,10 +326,28 @@ function obtenerDetalleAlumnosAsignacion(PDO $pdo, int $idAsignacion): array
                                    ORDER BY a.apellido_paterno ASC, a.nombre ASC');
     $disponibles->execute();
 
+    $listaDisponibles = $disponibles->fetchAll(PDO::FETCH_ASSOC);
+    foreach ($listaDisponibles as &$alu) {
+        $alu['sigla_carrera'] = obtenerSiglaCarreraAsignacion($alu['nombre_carrera'] ?? null);
+    }
+    unset($alu);
+
+    // 3. Catálogo de carreras activas con su sigla abreviada
+    $carrerasRaw = $pdo->query("SELECT id_carrera, nombre, codigo_terminacion FROM carreras WHERE estado = 'Activo' ORDER BY id_carrera ASC")->fetchAll(PDO::FETCH_ASSOC);
+    $carreras = [];
+    foreach ($carrerasRaw as $car) {
+        $carreras[] = [
+            'id_carrera' => (int) $car['id_carrera'],
+            'nombre'     => (string) $car['nombre'],
+            'sigla'      => obtenerSiglaCarreraAsignacion($car['nombre']),
+        ];
+    }
+
     return [
-        'asignacion'  => $asignacion,
-        'inscritos'   => $inscritos->fetchAll(PDO::FETCH_ASSOC),
-        'disponibles' => $disponibles->fetchAll(PDO::FETCH_ASSOC),
+        'asignacion'   => $asignacion,
+        'inscritos'    => $listaInscritos,
+        'disponibles'  => $listaDisponibles,
+        'carreras'     => $carreras,
         'estadisticas' => obtenerEstadisticasAsignaciones($pdo),
     ];
 }

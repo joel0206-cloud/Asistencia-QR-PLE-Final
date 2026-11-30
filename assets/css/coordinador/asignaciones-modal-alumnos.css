@@ -418,6 +418,55 @@ html[data-theme="oscuro"] .modal-subtab-btn.active {
   box-shadow: 0 0 0 3px rgba(190, 24, 93, 0.12);
 }
 
+.carrera-filter-wrap {
+  position: relative;
+  flex: 0 0 auto;
+  min-width: 175px;
+}
+
+.carrera-filter-select {
+  width: 100%;
+  padding: 0.65rem 2.2rem 0.65rem 0.85rem;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #1e293b;
+  background-color: #ffffff;
+  outline: none;
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 16px;
+}
+
+.carrera-filter-select:focus {
+  border-color: #be185d;
+  box-shadow: 0 0 0 3px rgba(190, 24, 93, 0.12);
+}
+
+html[data-theme="oscuro"] .carrera-filter-select {
+  background-color: #131d31 !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  color: #f1f5f9 !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23f472b6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") !important;
+}
+
+html[data-theme="oscuro"] .carrera-filter-select:focus {
+  border-color: #f472b6 !important;
+  box-shadow: 0 0 0 3px rgba(244, 114, 182, 0.2) !important;
+}
+
+html[data-theme="oscuro"] .carrera-filter-select option {
+  background-color: #131d31;
+  color: #f1f5f9;
+}
+
 .manual-action-bar {
   display: flex;
   align-items: center;
@@ -508,8 +557,15 @@ html[data-theme="oscuro"] .btn-inscribir-action:disabled {
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
 }
 
+html[data-theme="oscuro"] .table-responsive-modal {
+  background: var(--bg-card, #131d31) !important;
+  border-color: var(--border-color, rgba(255, 255, 255, 0.08)) !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3) !important;
+}
+
 .tabla-alumnos-disponibles {
   width: 100% !important;
+  min-width: 1120px !important;
   table-layout: fixed !important;
   border-collapse: separate !important;
   border-spacing: 0 !important;
@@ -536,9 +592,9 @@ html[data-theme="oscuro"] .btn-inscribir-action:disabled {
   border-bottom: 1px solid #f1f5f9 !important;
   color: #334155 !important;
   vertical-align: middle !important;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  white-space: nowrap !important;
 }
 
 /* Anchos y alineaciones por columna */
@@ -571,39 +627,185 @@ html[data-theme="oscuro"] .btn-inscribir-action:disabled {
 
 .tabla-alumnos-disponibles .th-nom,
 .tabla-alumnos-disponibles .td-nom {
-  width: 28% !important;
+  width: 240px !important;
+  min-width: 240px !important;
   text-align: left !important;
   font-weight: 600 !important;
   color: #0f172a !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  white-space: nowrap !important;
 }
 
 .tabla-alumnos-disponibles .th-cor,
 .tabla-alumnos-disponibles .td-cor {
-  width: 26% !important;
+  width: 240px !important;
+  min-width: 240px !important;
   text-align: left !important;
   color: #64748b !important;
   font-size: 0.83rem !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  white-space: nowrap !important;
+}
+
+.tabla-alumnos-disponibles .th-car,
+.tabla-alumnos-disponibles .td-car {
+  width: 100px !important;
+  min-width: 100px !important;
+  text-align: center !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  white-space: nowrap !important;
+}
+
+.badge-carrera-sigla {
+  display: inline-block !important;
+  padding: 0.22rem 0.65rem !important;
+  border-radius: 6px !important;
+  font-weight: 700 !important;
+  font-size: 0.8rem !important;
+  background: #f1f5f9 !important;
+  color: #0f172a !important;
+  border: 1px solid #cbd5e1 !important;
+  letter-spacing: 0.02em !important;
+}
+
+html[data-theme="oscuro"] .badge-carrera-sigla {
+  background: #1e293b !important;
+  color: #93c5fd !important;
+  border-color: #334155 !important;
 }
 
 .tabla-alumnos-disponibles .th-grp,
 .tabla-alumnos-disponibles .td-grp {
-  width: 95px !important;
+  width: 100px !important;
+  min-width: 100px !important;
   text-align: center !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  white-space: nowrap !important;
 }
 
 .tabla-alumnos-disponibles .th-tel,
 .tabla-alumnos-disponibles .td-tel {
-  width: 125px !important;
+  width: 130px !important;
+  min-width: 130px !important;
   text-align: center !important;
   color: #475569 !important;
   font-size: 0.84rem !important;
   font-variant-numeric: tabular-nums;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  white-space: nowrap !important;
 }
 
 .tabla-alumnos-disponibles .th-est,
 .tabla-alumnos-disponibles .td-est {
-  width: 110px !important;
+  width: 130px !important;
+  min-width: 130px !important;
   text-align: center !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  white-space: nowrap !important;
+}
+
+.tabla-alumnos-disponibles .th-acc,
+.tabla-alumnos-disponibles .td-acc {
+  width: 140px !important;
+  min-width: 140px !important;
+  text-align: center !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  white-space: nowrap !important;
+}
+
+.alumno-table-actions {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0.5rem !important;
+  flex-wrap: nowrap !important;
+}
+
+.alumno-table-actions .btn-action-sm {
+  width: 36px !important;
+  min-width: 36px !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 9px !important;
+  border: 1.5px solid !important;
+  cursor: pointer !important;
+  flex-shrink: 0 !important;
+  transition: all 0.15s ease !important;
+  touch-action: manipulation !important;
+}
+
+.alumno-table-actions .btn-action-sm svg {
+  width: 18px !important;
+  height: 18px !important;
+  flex: none !important;
+}
+
+.modal-paginacion-wrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 0.85rem 0 0.5rem;
+  width: 100%;
+}
+
+.modal-paginacion-wrap .paginacion-tabla {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.alumno-table-actions .btn-cambiar-grupo {
+  background: #eff6ff;
+  color: #1d4ed8;
+  border-color: #93c5fd;
+}
+
+.alumno-table-actions .btn-cambiar-grupo:hover {
+  background: #dbeafe;
+  border-color: #60a5fa;
+}
+
+.alumno-table-actions .btn-baja-alumno {
+  background: #fef2f2;
+  color: #b91c1c;
+  border-color: #fca5a5;
+}
+
+.alumno-table-actions .btn-baja-alumno:hover {
+  background: #fee2e2;
+  border-color: #f87171;
+}
+
+html[data-theme="oscuro"] .alumno-table-actions .btn-cambiar-grupo {
+  background: #172554;
+  color: #93c5fd;
+  border-color: #1d4ed8;
+}
+
+html[data-theme="oscuro"] .alumno-table-actions .btn-cambiar-grupo:hover {
+  background: #1e3a8a;
+  border-color: #60a5fa;
+}
+
+html[data-theme="oscuro"] .alumno-table-actions .btn-baja-alumno {
+  background: #450a0a;
+  color: #fca5a5;
+  border-color: #b91c1c;
+}
+
+html[data-theme="oscuro"] .alumno-table-actions .btn-baja-alumno:hover {
+  background: #7f1d1d;
+  border-color: #f87171;
 }
 
 /* Badge estilizado para el Grupo de carrera / procedencia */
@@ -617,6 +819,126 @@ html[data-theme="oscuro"] .btn-inscribir-action:disabled {
   color: #334155;
   border: 1px solid #cbd5e1;
   letter-spacing: 0.02em;
+}
+
+/* ==========================================================================
+   Tarjetas de Alumnos Disponibles (Sub-pestaña Inscripción Manual)
+   Diseño espejo y unificado con la sección de Alumnos Inscritos
+   ========================================================================== */
+.manual-select-all-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.65rem 1.15rem;
+  margin-bottom: 0.75rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  box-shadow: var(--shadow-sm);
+}
+
+.chk-todos-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-main);
+  cursor: pointer;
+  user-select: none;
+}
+
+.chk-todos-label input[type="checkbox"] {
+  width: 19px;
+  height: 19px;
+  border-radius: 5px;
+  cursor: pointer;
+  accent-color: var(--primary);
+}
+
+.alumnos-disponibles-scroll {
+  max-height: 380px;
+  overflow-y: auto;
+  display: grid;
+  gap: 0.65rem;
+  padding-right: 0.35rem;
+}
+
+.alumno-item-card--disponible {
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.95rem 1.15rem;
+}
+
+.alumno-item-chk {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding-right: 0.25rem;
+}
+
+.alumno-item-chk input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  cursor: pointer;
+  accent-color: var(--primary);
+}
+
+.alumno-item-card--disponible:hover {
+  border-color: var(--primary-border);
+  background: var(--row-hover-bg, rgba(236, 72, 153, 0.05));
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.alumno-item-card--disponible.selected {
+  border-color: var(--primary);
+  border-left-width: 4px;
+  background: var(--primary-light);
+  box-shadow: 0 0 0 1.5px var(--primary), var(--shadow-sm);
+}
+
+.alumno-item-card--disponible .alumno-item-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-shrink: 0;
+}
+
+html[data-theme="oscuro"] .manual-select-all-bar {
+  background: var(--bg-card);
+  border-color: var(--border-color);
+}
+
+html[data-theme="oscuro"] .alumno-item-card--disponible:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+html[data-theme="oscuro"] .alumno-item-card--disponible.selected {
+  background: rgba(236, 72, 153, 0.14);
+  border-color: var(--primary);
+  box-shadow: 0 0 0 1.5px var(--primary), 0 4px 14px rgba(0, 0, 0, 0.4);
+}
+
+@media (max-width: 767px) {
+  .alumno-item-card--disponible {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+  }
+  .alumno-item-card--disponible .alumno-item-chk {
+    align-self: flex-start;
+  }
+  .alumno-item-card--disponible .alumno-item-actions {
+    justify-content: flex-end;
+  }
 }
 
 /* Efectos hover y seleccionados */
@@ -765,22 +1087,22 @@ html[data-theme="oscuro"] .tabla-alumnos-disponibles tbody tr.selected .td-mat {
 .btn-descargar-csv {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.6rem 1.1rem;
-  font-size: 0.88rem;
-  font-weight: 600;
-  color: #be185d;
-  background: #ffffff;
-  border: 1.5px solid #f472b6;
-  border-radius: 8px;
+  gap: 0.45rem;
+  padding: 0.5rem 1.05rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #047857;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  border-radius: 20px;
   cursor: pointer;
   transition: all 0.2s ease;
   white-space: nowrap;
 }
 
 .btn-descargar-csv:hover {
-  background: #fdf2f8;
-  border-color: #be185d;
+  background: #d1fae5;
+  border-color: #6ee7b7;
 }
 
 .csv-dropzone {
@@ -886,28 +1208,104 @@ html[data-theme="oscuro"] .tabla-alumnos-disponibles tbody tr.selected .td-mat {
   to { transform: rotate(360deg); }
 }
 
-/* Responsividad para móviles */
-@media (max-width: 640px) {
+/* Responsividad para móviles y pantallas táctiles (<= 767px) */
+@media (max-width: 767px) {
   .modal-subtabs-nav {
-    flex-direction: column;
-    gap: 0.25rem;
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 0.5rem !important;
+    margin-bottom: 1rem !important;
+    border-bottom: none !important;
   }
+
+  .modal-subtab-btn {
+    width: 100% !important;
+    justify-content: center !important;
+    padding: 0.65rem 0.5rem !important;
+    font-size: 0.84rem !important;
+    border-radius: 10px !important;
+    text-align: center !important;
+  }
+
   .manual-toolbar {
-    flex-direction: column;
-    align-items: stretch;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 0.75rem !important;
+    margin-bottom: 0.85rem !important;
   }
+
+  .manual-toolbar .search-input-wrap,
+  .manual-toolbar .carrera-filter-wrap {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .carrera-filter-select {
+    min-height: 44px !important;
+  }
+
   .manual-action-bar {
-    justify-content: space-between;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 0.55rem !important;
+    width: 100% !important;
   }
+
+  .manual-action-bar .counter-badge {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    padding: 0.55rem 1rem !important;
+    font-size: 0.86rem !important;
+    text-align: center !important;
+    border-radius: 10px !important;
+  }
+
+  .manual-action-bar .btn-inscribir-action {
+    width: 100% !important;
+    min-height: 46px !important;
+    height: auto !important;
+    padding: 0.8rem 1.25rem !important;
+    font-size: 0.92rem !important;
+    font-weight: 700 !important;
+    border-radius: 12px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    white-space: normal !important;
+    text-align: center !important;
+    box-sizing: border-box !important;
+  }
+
   .csv-info-card {
-    flex-direction: column;
-    align-items: flex-start;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 0.75rem !important;
   }
+
   .csv-preview-actions {
-    flex-direction: column;
+    flex-direction: column !important;
+    gap: 0.5rem !important;
   }
+
   .csv-preview-actions button {
-    width: 100%;
+    width: 100% !important;
+    min-height: 44px !important;
+    justify-content: center !important;
+  }
+
+  .modal-alumnos-card .modal-footer {
+    padding: 0.75rem 1rem !important;
+  }
+
+  .modal-alumnos-card .modal-footer .btn-cerrar-modal {
+    width: 100% !important;
+    min-height: 46px !important;
+    border-radius: 12px !important;
+    justify-content: center !important;
   }
 }
 

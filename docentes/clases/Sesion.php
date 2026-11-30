@@ -121,12 +121,7 @@ require __DIR__ . '/../Cabecera.php';
       </div>
 
       <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem;">
-        <?php if ($sesion['estado'] === 'Iniciada'): ?>
-          <button type="button" class="teacher-class-finish" data-finish-id="<?= (int) $sesion['id_sesion'] ?>" data-group-name="<?= htmlspecialchars((string) $sesion['nombre_grupo'], ENT_QUOTES, 'UTF-8') ?>" title="Finalizar sesión y asentar faltas a los pendientes">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"></rect></svg>
-            <span>Finalizar pase de lista</span>
-          </button>
-        <?php else: ?>
+        <?php if ($sesion['estado'] !== 'Iniciada'): ?>
           <span class="teacher-class-status is-closed"><span class="teacher-status-dot" aria-hidden="true"></span>Pase de lista finalizado</span>
         <?php endif; ?>
 
@@ -200,7 +195,7 @@ require __DIR__ . '/../Cabecera.php';
       <div class="teacher-list-header">
         <div>
           <h3 id="tituloModoManual">Lista de alumnos para pase manual</h3>
-          <p><?= count($alumnos) ?> alumno<?= count($alumnos) === 1 ? '' : 's' ?> en total · Ajusta los estados y pulsa Guardar</p>
+          <p><?= count($alumnos) ?> alumno<?= count($alumnos) === 1 ? '' : 's' ?> en total · Selecciona la asistencia de los alumnos y pulsa Terminar Pase de Lista</p>
         </div>
       </div>
 
@@ -259,8 +254,8 @@ require __DIR__ . '/../Cabecera.php';
               <tbody>
                 <?php foreach ($alumnos as $alumno): ?>
                   <?php
-                    $estadoActual = (string) ($alumno['estado_asistencia'] ?? 'Asistencia');
-                    $claseEstado = 'status-select-' . strtolower($estadoActual);
+                    $estadoActual = (string) ($alumno['estado_asistencia'] ?? '');
+                    $claseEstado = $estadoActual !== '' ? 'status-select-' . strtolower($estadoActual) : '';
                   ?>
                   <tr data-fila-alumno data-matricula="<?= htmlspecialchars((string) $alumno['matricula'], ENT_QUOTES, 'UTF-8') ?>" data-nombre="<?= htmlspecialchars(mb_strtolower((string) $alumno['nombre_completo']), ENT_QUOTES, 'UTF-8') ?>">
                     <td style="text-align: center;">
@@ -285,7 +280,7 @@ require __DIR__ . '/../Cabecera.php';
                                    data-original="<?= htmlspecialchars($estadoActual, ENT_QUOTES, 'UTF-8') ?>"
                                    <?= ($estadoActual === 'Asistencia') ? 'checked' : '' ?>>
                             <span class="pill-check-box" aria-hidden="true">
-                              <svg class="pill-icon" width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                              <svg class="pill-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
                             </span>
                             <span class="pill-text">P</span>
                           </label>
@@ -300,7 +295,7 @@ require __DIR__ . '/../Cabecera.php';
                                    data-original="<?= htmlspecialchars($estadoActual, ENT_QUOTES, 'UTF-8') ?>"
                                    <?= ($estadoActual === 'Falta') ? 'checked' : '' ?>>
                             <span class="pill-check-box" aria-hidden="true">
-                              <svg class="pill-icon" width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                              <svg class="pill-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
                             </span>
                             <span class="pill-text">F</span>
                           </label>
@@ -315,7 +310,7 @@ require __DIR__ . '/../Cabecera.php';
                                    data-original="<?= htmlspecialchars($estadoActual, ENT_QUOTES, 'UTF-8') ?>"
                                    <?= ($estadoActual === 'Permiso') ? 'checked' : '' ?>>
                             <span class="pill-check-box" aria-hidden="true">
-                              <svg class="pill-icon" width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+                              <svg class="pill-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
                             </span>
                             <span class="pill-text">P</span>
                           </label>
@@ -362,19 +357,6 @@ require __DIR__ . '/../Cabecera.php';
               </tbody>
             </table>
           </div>
-
-          <?php if ($puedeRegistrar): ?>
-            <div class="attendance-save-bar">
-              <div>
-                <strong style="color: var(--text-color); font-size: 0.95rem;">¿Terminaste de pasar lista manual?</strong>
-                <p style="margin: 0.2rem 0 0; color: var(--text-muted); font-size: 0.82rem;">Guarda los cambios para que se reflejen de inmediato en el historial y reportes.</p>
-              </div>
-              <button type="submit" class="btn-save-attendance" id="btnGuardarLote">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
-                <span>Guardar Pase de Lista</span>
-              </button>
-            </div>
-          <?php endif; ?>
         </form>
       <?php endif; ?>
     </section>
@@ -511,20 +493,39 @@ require __DIR__ . '/../Cabecera.php';
       </div>
     </section>
   </div>
+
+  <?php if ($puedeRegistrar): ?>
+    <!-- Único botón unificado para guardar y finalizar el pase de lista (Modo Manual y Modo QR) -->
+    <div class="attendance-save-bar">
+      <div>
+        <strong style="color: var(--text-color); font-size: 0.95rem;">¿Terminaste el pase de lista?</strong>
+        <p style="margin: 0.2rem 0 0; color: var(--text-muted); font-size: 0.82rem;">Al confirmar se guardarán las asistencias registradas, se asentará falta a los pendientes y se reflejará en el historial y reportes.</p>
+      </div>
+      <button type="button"
+              class="btn-save-attendance"
+              id="btnTerminarPaseLista"
+              data-finish-id="<?= (int) $sesion['id_sesion'] ?>"
+              data-group-name="<?= htmlspecialchars((string) $sesion['nombre_grupo'], ENT_QUOTES, 'UTF-8') ?>">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+        <span>Terminar Pase de Lista</span>
+      </button>
+    </div>
+  <?php endif; ?>
 </div>
 
-<!-- Modal para Finalizar Clase -->
+<!-- Modal para Terminar y Guardar Pase de Lista -->
 <dialog class="teacher-class-dialog" id="finalizarClaseDialog" aria-labelledby="finalizarClaseTitulo" aria-describedby="finalizarClaseDescripcion">
   <form action="CrudClases.php" method="post" id="finalizarClaseForm">
     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf, ENT_QUOTES, 'UTF-8') ?>">
     <input type="hidden" name="accion" value="finalizar">
     <input type="hidden" name="id_sesion" id="finalizarClaseId">
     <input type="hidden" name="retorno" value="../grupos/Index.php?tab=asistencia">
-    <h3 id="finalizarClaseTitulo">Finalizar pase de lista</h3>
-    <p id="finalizarClaseDescripcion">¿Finalizar el pase de lista del grupo <strong id="finalizarClaseGrupo"></strong>? Los alumnos que no tengan registro quedarán asentados como <strong>Falta</strong>.</p>
+    <div id="finalizarLotePayload"></div>
+    <h3 id="finalizarClaseTitulo">Terminar pase de lista</h3>
+    <p id="finalizarClaseDescripcion">¿Terminar el pase de lista del grupo <strong id="finalizarClaseGrupo"></strong>? Se guardarán las asistencias seleccionadas y los alumnos sin marcar quedarán asentados como <strong>Falta</strong>.</p>
     <div class="teacher-class-dialog-actions">
       <button type="button" id="cancelarFinClase" class="teacher-secondary-link">Cancelar</button>
-      <button type="submit" class="teacher-class-confirm">Finalizar pase de lista</button>
+      <button type="submit" class="teacher-class-confirm">Confirmar y terminar</button>
     </div>
   </form>
 </dialog>

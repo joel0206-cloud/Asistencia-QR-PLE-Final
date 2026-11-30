@@ -139,13 +139,13 @@ html[data-theme="oscuro"] .teacher-class-finish { color: #f87171; border-color: 
 .teacher-attendance-status.status-asistencia { color: #047857; }
 .teacher-attendance-status.status-retardo { color: #b45309; }
 .teacher-attendance-status.status-falta { color: #dc2626; }
-.teacher-attendance-status.status-permiso { color: #7e22ce; }
+.teacher-attendance-status.status-permiso { color: #d97706; }
 .teacher-attendance-status.status-pendiente { color: var(--text-muted); }
 .teacher-attendance-status .teacher-status-dot { background: currentColor; }
 html[data-theme="oscuro"] .teacher-attendance-status.status-asistencia { color: #34d399; }
 html[data-theme="oscuro"] .teacher-attendance-status.status-retardo { color: #fbbf24; }
 html[data-theme="oscuro"] .teacher-attendance-status.status-falta { color: #f87171; }
-html[data-theme="oscuro"] .teacher-attendance-status.status-permiso { color: #c084fc; }
+html[data-theme="oscuro"] .teacher-attendance-status.status-permiso { color: #fbbf24; }
 .teacher-class-dialog {
   width: min(92vw, 460px);
   padding: 1.5rem;
@@ -688,9 +688,9 @@ html[data-theme="oscuro"] .select-asistencia-lote.status-select-permiso {
 .attendance-pills-group {
   display: inline-flex;
   align-items: center;
-  gap: 0.2rem;
+  gap: 0.3rem;
   background: var(--bg-body, rgba(0, 0, 0, 0.03));
-  padding: 0.16rem 0.25rem;
+  padding: 0.24rem 0.32rem;
   border-radius: 999px;
   border: 1px solid var(--border-color);
   user-select: none;
@@ -701,11 +701,11 @@ html[data-theme="oscuro"] .select-asistencia-lote.status-select-permiso {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.22rem;
-  padding: 0.18rem 0.46rem;
-  min-width: 36px;
+  gap: 0.34rem;
+  padding: 0.34rem 0.68rem;
+  min-width: 48px;
   border-radius: 999px;
-  font-size: 0.74rem;
+  font-size: 0.84rem;
   font-weight: 800;
   cursor: pointer;
   border: 1.5px solid transparent;
@@ -734,18 +734,18 @@ html[data-theme="oscuro"] .select-asistencia-lote.status-select-permiso {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 12px;
-  height: 12px;
-  border-radius: 3px;
-  border: 1.2px solid currentColor;
-  opacity: 0.65;
+  width: 17px;
+  height: 17px;
+  border-radius: 5px;
+  border: 1.4px solid currentColor;
+  opacity: 0.78;
   transition: all 0.16s ease;
 }
 
 .pill-icon {
   display: block;
-  width: 9px;
-  height: 9px;
+  width: 12px;
+  height: 12px;
 }
 
 .pill-text {

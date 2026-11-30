@@ -541,7 +541,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['accion_import
             $filaErrores[] = 'Apellido paterno excede 60 caracteres';
         }
 
-        if ($apMat !== '' && mb_strlen($apMat, 'UTF-8') > 60) {
+        if ($apMat === '') {
+            $filaErrores[] = 'Apellido materno obligatorio';
+        } elseif (mb_strlen($apMat, 'UTF-8') > 60) {
             $filaErrores[] = 'Apellido materno excede 60 caracteres';
         }
 
@@ -1102,22 +1104,22 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCoordinador
                     <tr>
                       <td><code>MATRÍCULA</code></td>
                       <td><span class="ia-badge-req">Obligatorio</span></td>
-                      <td>Alfanumérico único institucional (3 a 30 caracteres).</td>
+                      <td>Alfanumérico único institucional.</td>
                     </tr>
                     <tr>
                       <td><code>NOMBRE</code></td>
                       <td><span class="ia-badge-req">Obligatorio</span></td>
-                      <td>Nombre(s) del estudiante (máximo 80 caracteres).</td>
+                      <td>Nombre(s) del estudiante.</td>
                     </tr>
                     <tr>
                       <td><code>APELLIDO PATERNO</code></td>
                       <td><span class="ia-badge-req">Obligatorio</span></td>
-                      <td>Primer apellido del estudiante (máximo 60 caracteres).</td>
+                      <td>Primer apellido del estudiante.</td>
                     </tr>
                     <tr>
                       <td><code>APELLIDO MATERNO</code></td>
-                      <td><span class="ia-badge-opt">Opcional</span></td>
-                      <td>Segundo apellido del estudiante (máximo 60 caracteres).</td>
+                      <td><span class="ia-badge-req">Obligatorio</span></td>
+                      <td>Segundo apellido del estudiante.</td>
                     </tr>
                     <tr>
                       <td><code>CORREO INSTITUCIONAL</code></td>
@@ -1127,7 +1129,7 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCoordinador
                     <tr>
                       <td><code>TELÉFONO</code></td>
                       <td><span class="ia-badge-req">Obligatorio</span></td>
-                      <td>Teléfono a 10 dígitos sin código de país +52.</td>
+                      <td>Teléfono a 10 dígitos.</td>
                     </tr>
                     <tr>
                       <td><code>CARRERA</code></td>
@@ -1137,12 +1139,12 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCoordinador
                     <tr>
                       <td><code>SEMESTRE</code></td>
                       <td><span class="ia-badge-req">Obligatorio</span></td>
-                      <td>Número entero entre 1 y 9.</td>
+                      <td>Semestre actual.</td>
                     </tr>
                     <tr>
                       <td><code>GRUPO</code></td>
                       <td><span class="ia-badge-req">Obligatorio</span></td>
-                      <td>Grupo académico de origen (máximo 30 caracteres).</td>
+                      <td>Grupo académico.</td>
                     </tr>
                     <tr>
                       <td><code>MODALIDAD</code></td>

@@ -759,22 +759,35 @@ html[data-theme="oscuro"] .ad-alert-close-btn:hover {
 .ad-btn-template {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--primary);
-  background: #fdf2f8;
-  border: 1px solid #fbcfe8;
-  padding: 0.4rem 0.85rem;
-  border-radius: 8px;
+  gap: 0.45rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0.5rem 1rem;
+  border-radius: 20px;
   text-decoration: none;
-  transition: var(--transition);
+  transition: all 0.2s ease;
 }
 
-.ad-btn-template:hover {
-  background: #ffffff;
-  border-color: var(--primary);
-  box-shadow: 0 2px 8px rgba(219, 39, 119, 0.15);
+.ad-btn-template.xlsx {
+  background: #ecfdf5;
+  color: #047857;
+  border: 1px solid #a7f3d0;
+}
+
+.ad-btn-template.xlsx:hover {
+  background: #d1fae5;
+  border-color: #6ee7b7;
+}
+
+.ad-btn-template.csv {
+  background: #f0f9ff;
+  color: #0369a1;
+  border: 1px solid #bae6fd;
+}
+
+.ad-btn-template.csv:hover {
+  background: #e0f2fe;
+  border-color: #7dd3fc;
 }
 
 .ad-columns-table-wrap {

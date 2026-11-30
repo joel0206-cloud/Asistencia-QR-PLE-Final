@@ -273,8 +273,8 @@ $csrfToken = $csrfToken ?? '';
             <div class="ad-import-guidelines">
                 <div class="ad-guide-header">
                     <h4>Columnas requeridas para el archivo</h4>
-                    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-                        <a href="AltaDocentes.php?plantilla=xlsx" class="ad-btn-template" title="Descargar plantilla oficial en Microsoft Excel (.xlsx)">
+                    <div style="display: flex; gap: 0.65rem; flex-wrap: wrap;">
+                        <a href="AltaDocentes.php?plantilla=xlsx" class="ad-btn-template xlsx" title="Descargar plantilla oficial en Microsoft Excel (.xlsx)">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
                                 <polyline points="14 2 14 8 20 8"></polyline>
@@ -283,7 +283,7 @@ $csrfToken = $csrfToken ?? '';
                             </svg>
                             <span>Plantilla Excel (.xlsx)</span>
                         </a>
-                        <a href="AltaDocentes.php?plantilla=csv" class="ad-btn-template" title="Descargar plantilla oficial en CSV">
+                        <a href="AltaDocentes.php?plantilla=csv" class="ad-btn-template csv" title="Descargar plantilla oficial en CSV">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                                 <polyline points="7 10 12 15 17 10"></polyline>

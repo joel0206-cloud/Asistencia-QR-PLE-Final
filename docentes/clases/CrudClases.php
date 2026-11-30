@@ -86,17 +86,101 @@ try {
                                       JOIN asignaciones_docente ad ON ad.id_grupo = aa.id_grupo AND ad.id_periodo = aa.id_periodo
                                      WHERE ad.id_asignacion_docente = :asignacion AND a.estado = 'Activo'
                                        AND aa.fecha_inicio <= :fecha_inicio
-                                       AND (aa.fecha_fin IS NULL OR aa.fecha_fin >= :fecha_fin)");
-        $inscritos->execute([':asignacion' => $clase['id_asignacion_docente'], ':fecha_inicio' => $fechaClase, ':fecha_fin' => $fechaClase]);
+                                       AND aa.fecha_fin IS NULL");
+        $inscritos->execute([':asignacion' => $clase['id_asignacion_docente'], ':fecha_inicio' => $fechaClase]);
         $matriculas = $inscritos->fetchAll(PDO::FETCH_COLUMN);
-        $registrados = $pdo->prepare('SELECT matricula FROM asistencias WHERE id_sesion = :sesion');
-        $registrados->execute([':sesion' => $id]);
-        $yaRegistrados = array_fill_keys($registrados->fetchAll(PDO::FETCH_COLUMN), true);
-        $guardarFalta = $pdo->prepare("INSERT INTO asistencias (id_sesion, matricula, estado_asistencia, metodo_registro, numero_docente_registro)
-                                     VALUES (:sesion, :matricula, 'Falta', 'Sistema', :docente)");
+        $alumnosValidos = array_fill_keys($matriculas, true);
+
+        // Obtener asistencias ya existentes (por ejemplo, escaneadas vía QR)
+        $stmtExistentes = $pdo->prepare('SELECT id_asistencia, matricula, estado_asistencia, observacion, metodo_registro FROM asistencias WHERE id_sesion = :sesion FOR UPDATE');
+        $stmtExistentes->execute([':sesion' => $id]);
+        $existentesPorMatricula = [];
+        foreach ($stmtExistentes->fetchAll(PDO::FETCH_ASSOC) as $filaExist) {
+            $existentesPorMatricula[(string) $filaExist['matricula']] = $filaExist;
+        }
+
+        // 1. Guardar las selecciones y observaciones manuales enviadas desde la pantalla del pase de lista
+        $asistenciasLote = is_array($_POST['asistencias_lote'] ?? null) ? $_POST['asistencias_lote'] : [];
+        $observacionesLote = is_array($_POST['observaciones_lote'] ?? null) ? $_POST['observaciones_lote'] : [];
+        $estadosPermitidos = ['Asistencia', 'Retardo', 'Falta', 'Permiso'];
+
+        if ($asistenciasLote !== [] || $observacionesLote !== []) {
+            $stmtUpdateManual = $pdo->prepare('UPDATE asistencias SET estado_asistencia = :estado, observacion = :obs, metodo_registro = :metodo, numero_docente_registro = :docente WHERE id_asistencia = :id_asist');
+            $stmtInsertManual = $pdo->prepare("INSERT INTO asistencias (id_sesion, matricula, estado_asistencia, observacion, metodo_registro, numero_docente_registro) VALUES (:sesion, :matricula, :estado, :obs, 'Manual', :docente)");
+
+            foreach ($asistenciasLote as $mat => $est) {
+                $matStr = trim((string) $mat);
+                $estStr = is_string($est) ? trim($est) : '';
+                if ($estStr === 'Presente') {
+                    $estStr = 'Asistencia';
+                }
+                if (!isset($alumnosValidos[$matStr]) || !in_array($estStr, $estadosPermitidos, true)) {
+                    continue;
+                }
+
+                $rawObs = is_string($observacionesLote[$matStr] ?? null) ? trim($observacionesLote[$matStr]) : '';
+                $obsVal = $rawObs !== '' ? mb_substr($rawObs, 0, 255) : null;
+
+                if (isset($existentesPorMatricula[$matStr])) {
+                    $filaPrev = $existentesPorMatricula[$matStr];
+                    // Preservar método 'QR' si el estado coincide con el ya escaneado
+                    $metodoFinal = ($filaPrev['estado_asistencia'] === $estStr && !empty($filaPrev['metodo_registro']))
+                        ? (string) $filaPrev['metodo_registro']
+                        : 'Manual';
+                    $obsFinal = $obsVal ?? ($filaPrev['observacion'] !== '' ? $filaPrev['observacion'] : null);
+                    $stmtUpdateManual->execute([
+                        ':estado'   => $estStr,
+                        ':obs'      => $obsFinal,
+                        ':metodo'   => $metodoFinal,
+                        ':docente'  => $docente,
+                        ':id_asist' => $filaPrev['id_asistencia'],
+                    ]);
+                } else {
+                    $stmtInsertManual->execute([
+                        ':sesion'    => $id,
+                        ':matricula' => $matStr,
+                        ':estado'    => $estStr,
+                        ':obs'       => $obsVal,
+                        ':docente'   => $docente,
+                    ]);
+                    $existentesPorMatricula[$matStr] = ['estado_asistencia' => $estStr];
+                }
+            }
+
+            // Si el docente escribió observación en un alumno sin marcar radio (se asentará como Falta con su observación o actualizará el registro QR)
+            $stmtUpdateSoloObs = $pdo->prepare('UPDATE asistencias SET observacion = :obs WHERE id_asistencia = :id_asist');
+            foreach ($observacionesLote as $matObs => $textoObs) {
+                $matStr = trim((string) $matObs);
+                if (!isset($alumnosValidos[$matStr]) || isset($asistenciasLote[$matStr])) {
+                    continue;
+                }
+                $rawObs = is_string($textoObs) ? trim($textoObs) : '';
+                if ($rawObs === '') {
+                    continue;
+                }
+                $obsVal = mb_substr($rawObs, 0, 255);
+                if (isset($existentesPorMatricula[$matStr]['id_asistencia'])) {
+                    $stmtUpdateSoloObs->execute([
+                        ':obs'      => $obsVal,
+                        ':id_asist' => $existentesPorMatricula[$matStr]['id_asistencia'],
+                    ]);
+                }
+            }
+        }
+
+        // 2. Asentar como 'Falta' a los alumnos pendientes que quedaron sin marcar ni escanear
+        $guardarFalta = $pdo->prepare("INSERT INTO asistencias (id_sesion, matricula, estado_asistencia, observacion, metodo_registro, numero_docente_registro)
+                                     VALUES (:sesion, :matricula, 'Falta', :obs, 'Sistema', :docente)");
         foreach ($matriculas as $matricula) {
-            if (!isset($yaRegistrados[$matricula])) {
-                $guardarFalta->execute([':sesion' => $id, ':matricula' => $matricula, ':docente' => $docente]);
+            if (!isset($existentesPorMatricula[$matricula])) {
+                $rawObsPend = is_string($observacionesLote[$matricula] ?? null) ? trim($observacionesLote[$matricula]) : '';
+                $obsPend = $rawObsPend !== '' ? mb_substr($rawObsPend, 0, 255) : null;
+                $guardarFalta->execute([
+                    ':sesion'    => $id,
+                    ':matricula' => $matricula,
+                    ':obs'       => $obsPend,
+                    ':docente'   => $docente,
+                ]);
             }
         }
         $actualizar = $pdo->prepare("UPDATE sesiones_asistencia SET estado = 'Finalizada', fecha_hora_fin = :fin WHERE id_sesion = :id AND estado = 'Iniciada'");

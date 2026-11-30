@@ -10,7 +10,7 @@ function gruposDisponiblesParaClase(PDO $pdo, string $docente): array
                    (SELECT s.id_sesion FROM sesiones_asistencia s 
                      WHERE s.id_asignacion_docente = ad.id_asignacion_docente AND s.estado = 'Iniciada' 
                      LIMIT 1) AS id_sesion_activa,
-                   (SELECT COUNT(*) FROM asignaciones_alumno aa 
+                   (SELECT COUNT(DISTINCT aa.matricula) FROM asignaciones_alumno aa 
                      WHERE aa.id_grupo = ad.id_grupo AND aa.id_periodo = ad.id_periodo AND aa.fecha_fin IS NULL) AS total_alumnos
               FROM asignaciones_docente ad
               JOIN grupos g ON g.id_grupo = ad.id_grupo
@@ -96,9 +96,9 @@ function obtenerListaAsistencia(PDO $pdo, array $sesion): array
                            WHERE aa.id_grupo = :grupo AND aa.id_periodo = :periodo
                              AND a.estado = 'Activo'
                              AND aa.fecha_inicio <= :fecha_inicio
-                             AND (aa.fecha_fin IS NULL OR aa.fecha_fin >= :fecha_fin)
+                             AND aa.fecha_fin IS NULL
                            ORDER BY a.apellido_paterno, a.apellido_materno, a.nombre, a.matricula");
     $fecha = substr((string) $sesion['fecha_hora_inicio'], 0, 10);
-    $stmt->execute([':sesion' => $sesion['id_sesion'], ':grupo' => $sesion['id_grupo'], ':periodo' => $sesion['id_periodo'], ':fecha_inicio' => $fecha, ':fecha_fin' => $fecha]);
+    $stmt->execute([':sesion' => $sesion['id_sesion'], ':grupo' => $sesion['id_grupo'], ':periodo' => $sesion['id_periodo'], ':fecha_inicio' => $fecha]);
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }

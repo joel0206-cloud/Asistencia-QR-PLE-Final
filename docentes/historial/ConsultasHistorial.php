@@ -207,9 +207,12 @@ function obtenerSesionesHistorialDocente(
                    n.id_nivel, n.nombre_level,
                    p.id_periodo, p.nombre AS nombre_periodo, p.fecha_inicio AS periodo_inicio, p.fecha_fin AS periodo_fin,
                    ad.dias_semana, ad.hora_inicio AS horario_inicio, ad.hora_fin AS horario_fin,
-                   (SELECT COUNT(*) FROM asignaciones_alumno aa 
-                     WHERE aa.id_grupo = ad.id_grupo AND aa.id_periodo = ad.id_periodo
-                       AND (aa.fecha_fin IS NULL OR aa.fecha_fin >= DATE(s.fecha_hora_inicio))) AS total_alumnos_grupo,
+                   CASE
+                       WHEN s.estado = 'Finalizada' THEN COUNT(DISTINCT a.matricula)
+                       ELSE (SELECT COUNT(DISTINCT aa.matricula) FROM asignaciones_alumno aa 
+                              WHERE aa.id_grupo = ad.id_grupo AND aa.id_periodo = ad.id_periodo
+                                AND aa.fecha_fin IS NULL)
+                   END AS total_alumnos_grupo,
                    COUNT(a.id_asistencia) AS total_registros,
                    SUM(CASE WHEN a.estado_asistencia = 'Asistencia' THEN 1 ELSE 0 END) AS total_asistencias,
                    SUM(CASE WHEN a.estado_asistencia = 'Retardo' THEN 1 ELSE 0 END) AS total_retardos,
@@ -381,6 +384,7 @@ function obtenerReporteAcademicoAlumnos(PDO $pdo, string $numeroDocente, int $id
               ) r ON r.matricula = a.matricula
              WHERE aa.id_grupo = :grupo 
                AND aa.id_periodo = :periodo 
+               AND aa.fecha_fin IS NULL
                AND a.estado = 'Activo'
              GROUP BY a.matricula, a.nombre, a.apellido_paterno, a.apellido_materno, a.grupo_academico, c.nombre
              ORDER BY a.apellido_paterno ASC, a.apellido_materno ASC, a.nombre ASC";

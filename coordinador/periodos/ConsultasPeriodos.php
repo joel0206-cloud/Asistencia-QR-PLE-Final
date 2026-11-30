@@ -51,7 +51,7 @@ function obtenerPeriodos(PDO $pdo, string $busqueda = '', string $filtroEstado =
                    p.estado,
                    (SELECT COUNT(*) FROM asignaciones_docente ad WHERE ad.id_periodo = p.id_periodo) AS total_docentes,
                    (SELECT COUNT(*) FROM asignaciones_alumno aa WHERE aa.id_periodo = p.id_periodo) AS total_alumnos,
-                   (SELECT COUNT(*) FROM asignaciones_alumno aa WHERE aa.id_periodo = p.id_periodo AND aa.fecha_fin IS NULL) AS total_alumnos_activos,
+                   (SELECT COUNT(DISTINCT aa.matricula) FROM asignaciones_alumno aa WHERE aa.id_periodo = p.id_periodo AND aa.fecha_fin IS NULL) AS total_alumnos_activos,
                    (SELECT COUNT(DISTINCT ad.id_grupo) FROM asignaciones_docente ad WHERE ad.id_periodo = p.id_periodo) AS total_grupos
               FROM periodos_escolares p
              WHERE 1=1';

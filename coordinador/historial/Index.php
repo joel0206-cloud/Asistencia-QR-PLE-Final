@@ -940,7 +940,6 @@ $tituloPagina = $tabActivo === 'reportes_terminados'
                       <th class="rep-col-alumno">Alumno</th>
                       <th class="rep-col-carrera">Carrera / Grupo</th>
                       <th class="rep-col-stat">✓ Asist.</th>
-                      <th class="rep-col-stat">⏱ Ret.</th>
                       <th class="rep-col-stat">📋 Perm.</th>
                       <th class="rep-col-stat">✗ Faltas</th>
                       <th class="rep-col-pct">% Asistencia</th>
@@ -951,7 +950,7 @@ $tituloPagina = $tabActivo === 'reportes_terminados'
                   <tbody>
                     <?php if (empty($alumnosReporteCoord)): ?>
                       <tr>
-                        <td colspan="11" style="text-align: center; padding: 2.5rem 1rem; color: var(--text-muted);">
+                        <td colspan="10" style="text-align: center; padding: 2.5rem 1rem; color: var(--text-muted);">
                           No hay alumnos activos inscritos en este grupo.
                         </td>
                       </tr>
@@ -967,7 +966,7 @@ $tituloPagina = $tabActivo === 'reportes_terminados'
                           </td>
                           <td class="rep-col-carrera">
                             <div class="rep-carrera-wrapper">
-                              <span class="rep-badge-carrera"><?= htmlspecialchars((string) $aluRep['nombre_carrera'], ENT_QUOTES, 'UTF-8') ?></span>
+                              <span class="rep-badge-carrera" title="<?= htmlspecialchars((string) $aluRep['nombre_carrera'], ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars(repAcadAbreviarCarrera((string) $aluRep['nombre_carrera']), ENT_QUOTES, 'UTF-8') ?></span>
                               <?php if (!empty($aluRep['grupo_academico'])): ?>
                                 <span class="rep-badge-grupo"><?= htmlspecialchars((string) $aluRep['grupo_academico'], ENT_QUOTES, 'UTF-8') ?></span>
                               <?php endif; ?>
@@ -975,9 +974,6 @@ $tituloPagina = $tabActivo === 'reportes_terminados'
                           </td>
                           <td class="rep-col-stat">
                             <span class="rep-breakdown-pill pill-asist" title="Asistencias: <?= (int) $aluRep['total_asistencias'] ?>">✓ <?= (int) $aluRep['total_asistencias'] ?></span>
-                          </td>
-                          <td class="rep-col-stat">
-                            <span class="rep-breakdown-pill pill-ret" title="Retardos: <?= (int) $aluRep['total_retardos'] ?>">⏱ <?= (int) $aluRep['total_retardos'] ?></span>
                           </td>
                           <td class="rep-col-stat">
                             <span class="rep-breakdown-pill pill-perm" title="Permisos justificados: <?= (int) $aluRep['total_permisos'] ?>">📋 <?= (int) $aluRep['total_permisos'] ?></span>
@@ -1148,6 +1144,24 @@ $tituloPagina = $tabActivo === 'reportes_terminados'
                 </div>
               </div>
 
+              <?php if ((int) ($metricasReporteTerm['total_sesiones'] ?? 0) <= 0): ?>
+                <div class="table-card" style="padding: 3.5rem 1.5rem; text-align: center;">
+                  <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0 auto; max-width: 520px;">
+                    <div style="width: 56px; height: 56px; border-radius: 50%; background: rgba(219, 39, 119, 0.14); color: var(--color-primary, #db2777); display: flex; align-items: center; justify-content: center; margin-bottom: 1rem;">
+                      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12 6 12 12 16 14"></polyline>
+                      </svg>
+                    </div>
+                    <h3 style="font-size: 1.15rem; font-weight: 700; color: var(--text-main); margin: 0 0 0.5rem 0;">
+                      Aún no hay pases de lista finalizados
+                    </h3>
+                    <p style="font-size: 0.92rem; color: var(--text-muted); line-height: 1.5; margin: 0;">
+                      El reporte nominal de asistencias para este grupo únicamente se genera cuando el docente ha finalizado al menos un pase de lista.
+                    </p>
+                  </div>
+                </div>
+              <?php else: ?>
               <!-- Tarjetas KPI del Grupo Terminado -->
               <div class="coord-report-kpis">
                 <div class="coord-kpi-card">
@@ -1226,7 +1240,6 @@ $tituloPagina = $tabActivo === 'reportes_terminados'
                         <th class="rep-col-alumno">Alumno</th>
                         <th class="rep-col-carrera">Carrera / Grupo</th>
                         <th class="rep-col-stat">✓ Asist.</th>
-                        <th class="rep-col-stat">⏱ Ret.</th>
                         <th class="rep-col-stat">📋 Perm.</th>
                         <th class="rep-col-stat">✗ Faltas</th>
                         <th class="rep-col-pct">% Asistencia</th>
@@ -1237,7 +1250,7 @@ $tituloPagina = $tabActivo === 'reportes_terminados'
                     <tbody>
                       <?php if (empty($alumnosReporteTerm)): ?>
                         <tr>
-                          <td colspan="11" style="text-align: center; padding: 2.5rem 1rem; color: var(--text-muted);">
+                          <td colspan="10" style="text-align: center; padding: 2.5rem 1rem; color: var(--text-muted);">
                             No se encontraron alumnos registrados en este grupo para el periodo concluido seleccionado.
                           </td>
                         </tr>
@@ -1253,7 +1266,7 @@ $tituloPagina = $tabActivo === 'reportes_terminados'
                             </td>
                             <td class="rep-col-carrera">
                               <div class="rep-carrera-wrapper">
-                                <span class="rep-badge-carrera"><?= htmlspecialchars((string) $aluRep['nombre_carrera'], ENT_QUOTES, 'UTF-8') ?></span>
+                                <span class="rep-badge-carrera" title="<?= htmlspecialchars((string) $aluRep['nombre_carrera'], ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars(repAcadAbreviarCarrera((string) $aluRep['nombre_carrera']), ENT_QUOTES, 'UTF-8') ?></span>
                                 <?php if (!empty($aluRep['grupo_academico'])): ?>
                                   <span class="rep-badge-grupo"><?= htmlspecialchars((string) $aluRep['grupo_academico'], ENT_QUOTES, 'UTF-8') ?></span>
                                 <?php endif; ?>
@@ -1261,9 +1274,6 @@ $tituloPagina = $tabActivo === 'reportes_terminados'
                             </td>
                             <td class="rep-col-stat">
                               <span class="rep-breakdown-pill pill-asist" title="Asistencias: <?= (int) $aluRep['total_asistencias'] ?>">✓ <?= (int) $aluRep['total_asistencias'] ?></span>
-                            </td>
-                            <td class="rep-col-stat">
-                              <span class="rep-breakdown-pill pill-ret" title="Retardos: <?= (int) $aluRep['total_retardos'] ?>">⏱ <?= (int) $aluRep['total_retardos'] ?></span>
                             </td>
                             <td class="rep-col-stat">
                               <span class="rep-breakdown-pill pill-perm" title="Permisos justificados: <?= (int) $aluRep['total_permisos'] ?>">📋 <?= (int) $aluRep['total_permisos'] ?></span>
@@ -1310,6 +1320,7 @@ $tituloPagina = $tabActivo === 'reportes_terminados'
                   <span>ASISTENCIA QR &bull; Reporte Histórico</span>
                 </div>
               </div>
+              <?php endif; ?>
 
             <?php else: ?>
               <!-- =============================================================

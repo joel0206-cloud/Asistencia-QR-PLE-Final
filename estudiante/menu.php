@@ -143,4 +143,48 @@ if (!isset($seccionActivaAlumno) || $seccionActivaAlumno === '') {
       actualizarBotonTema();
     });
   })();
+  (function () {
+    var mapaMeses = {
+      enero: 'ENE', febrero: 'FEB', marzo: 'MAR', abril: 'ABR',
+      mayo: 'MAY', junio: 'JUN', julio: 'JUL', agosto: 'AGO',
+      septiembre: 'SEP', octubre: 'OCT', noviembre: 'NOV', diciembre: 'DIC'
+    };
+    var regexMes = /\b(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)\b/gi;
+    var regexAnio = /\b20(\d{2})\b/g;
+    var originales = new WeakMap();
+    var mql = window.matchMedia('(max-width: 767px)');
+
+    function aplicar() {
+      var esMovil = mql.matches;
+      var root = document.querySelector('main') || document.body;
+      if (!root) return;
+      var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+      var nodo;
+      while ((nodo = walker.nextNode())) {
+        var parent = nodo.parentElement;
+        if (!parent || /^(INPUT|TEXTAREA|SELECT|OPTION|SCRIPT|STYLE|CODE)$/i.test(parent.tagName)) continue;
+        if (!originales.has(nodo)) {
+          if (!regexMes.test(nodo.nodeValue || '')) continue;
+          regexMes.lastIndex = 0;
+          originales.set(nodo, nodo.nodeValue);
+        }
+        var orig = originales.get(nodo);
+        nodo.nodeValue = esMovil
+          ? orig.replace(regexMes, function (m) {
+              var abr = mapaMeses[m.toLowerCase()] || m;
+              return m === m.toLowerCase() ? abr.toLowerCase() : abr;
+            }).replace(regexAnio, '$1')
+          : orig;
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', aplicar);
+    } else {
+      aplicar();
+    }
+    if (mql.addEventListener) {
+      mql.addEventListener('change', aplicar);
+    }
+  })();
 </script>

@@ -48,9 +48,10 @@ if (is_array($asistenciasLote) && $asistenciasLote !== []) {
         }
 
         // Obtener matrículas válidas inscritas en el grupo y periodo activo
-        $inscritosStmt = $pdo->prepare("SELECT a.matricula FROM asignaciones_alumno aa
+        $inscritosStmt = $pdo->prepare("SELECT DISTINCT a.matricula FROM asignaciones_alumno aa
                                           JOIN alumnos a ON a.matricula = aa.matricula
                                          WHERE aa.id_grupo = :grupo AND aa.id_periodo = :periodo
+                                           AND aa.fecha_fin IS NULL
                                            AND a.estado = 'Activo'");
         $inscritosStmt->execute([
             ':grupo' => $sesion['id_grupo'],
@@ -67,7 +68,7 @@ if (is_array($asistenciasLote) && $asistenciasLote !== []) {
         $actualizados = 0;
 
         foreach ($asistenciasLote as $mat => $est) {
-            $matStr = is_string($mat) ? trim($mat) : '';
+            $matStr = trim((string) $mat);
             $estStr = is_string($est) ? trim($est) : '';
             if ($estStr === 'Presente') {
                 $estStr = 'Asistencia';
