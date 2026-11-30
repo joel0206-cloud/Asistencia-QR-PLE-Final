@@ -850,7 +850,7 @@ body {
 .teacher-table-scroll { overflow-x: auto; border: 1px solid var(--border-color); border-radius: 10px; }
 .teacher-data-table { width: 100%; min-width: 680px; border-collapse: collapse; }
 .teacher-data-table th, .teacher-data-table td { padding: 0.75rem 0.85rem; border-bottom: 1px solid var(--border-color); text-align: left; font-size: 0.88rem; }
-.teacher-data-table th { color: var(--text-muted); font-size: 0.78rem; text-transform: uppercase; font-weight: 700; letter-spacing: 0.04em; background: var(--bg-elevated, #1e293b); white-space: nowrap; }
+.teacher-data-table th { color: var(--text-muted); font-size: 0.78rem; text-transform: uppercase; font-weight: 700; letter-spacing: 0.04em; background: var(--bg-elevated, #ecfdf5); white-space: nowrap; }
 .teacher-data-table tbody tr:last-child td { border-bottom: 0; }
 .teacher-data-table tbody tr:hover { background: var(--row-hover-bg, rgba(16, 185, 129, 0.08)); }
 
@@ -863,7 +863,8 @@ body {
 .teacher-list-card .teacher-data-table { min-width: 720px; color: var(--text-main); }
 .teacher-list-card .teacher-data-table th,
 .teacher-list-card .teacher-data-table td { padding: 0.75rem 0.85rem; vertical-align: middle; }
-.teacher-list-card .teacher-data-table th { background: var(--bg-elevated, #1e293b); border-bottom: 1px solid var(--border-color); color: var(--text-muted); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; }
+.teacher-list-card .teacher-data-table th { background: var(--bg-elevated, #ecfdf5); border-bottom: 1px solid var(--border-color); color: #065f46; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; }
+html[data-theme="oscuro"] .teacher-list-card .teacher-data-table th { background: #0b1220; color: var(--text-muted); }
 .teacher-list-card .teacher-data-table td { font-size: 0.88rem; border-bottom-color: var(--border-color); }
 .teacher-list-card .teacher-data-table tbody tr:last-child td { border-bottom: 0; }
 .teacher-list-card .teacher-data-table tbody tr:hover { background: var(--row-hover-bg, rgba(16, 185, 129, 0.08)); }

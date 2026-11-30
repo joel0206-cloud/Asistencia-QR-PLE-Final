@@ -39,11 +39,15 @@
   .portal-docente .teacher-classes-table { min-width: 930px !important; }
   .portal-docente .teacher-attendance-table { min-width: 900px !important; }
   .portal-docente .teacher-history-table { min-width: 960px !important; }
+  .portal-docente .teacher-history-table td { padding: 0.65rem 0.6rem !important; }
+  .portal-docente .teacher-history-table .attendance-breakdown-pills { display: inline-flex !important; flex-direction: row !important; flex-wrap: nowrap !important; align-items: center !important; gap: 0.35rem !important; }
+  .periodo-texto-completo { display: none !important; }
+  .periodo-texto-corto { display: inline !important; }
   .portal-docente .teacher-data-table th,
   .portal-docente .teacher-data-table td { padding: 0.7rem 0.65rem; }
   .portal-docente .teacher-actions-column { text-align: center; }
-  .portal-docente .teacher-top-nav-tabs { width: 100% !important; max-width: 100% !important; gap: 0.25rem !important; }
-  .portal-docente .teacher-top-nav-btn { flex: 1 1 0% !important; min-width: 0 !important; padding: 0.55rem 0.4rem !important; font-size: 0.78rem !important; justify-content: center !important; }
+  .portal-docente .teacher-top-nav-tabs { width: 100% !important; max-width: 100% !important; gap: 0.35rem !important; overflow-x: auto !important; -webkit-overflow-scrolling: touch !important; flex-wrap: nowrap !important; }
+  .portal-docente .teacher-top-nav-btn { flex: 0 0 auto !important; min-width: max-content !important; padding: 0.65rem 0.9rem !important; font-size: 0.82rem !important; justify-content: center !important; white-space: nowrap !important; }
   .portal-docente .attendance-grid { grid-template-columns: 1fr !important; padding: 0.5rem 0; }
   .portal-docente .session-mode-nav { width: 100%; display: flex; }
   .portal-docente .session-mode-btn { flex: 1; justify-content: center; padding: 0.5rem 0.35rem; font-size: 0.76rem; }
@@ -2223,10 +2227,17 @@ tbody.busqueda-cargando {
   }
 
   /* Módulo para el horario abarca TODO en modo celular */
+  .rep-filter-divider {
+    display: none !important;
+  }
+
   .rep-schedule-box {
     display: flex !important;
     flex-direction: column !important;
     align-items: stretch !important;
+    flex: none !important;
+    height: auto !important;
+    min-height: 0 !important;
     width: 100% !important;
     max-width: 100% !important;
     margin: 0.5rem 0 0 0 !important;
@@ -2242,6 +2253,8 @@ tbody.busqueda-cargando {
   .rep-schedule-col-right {
     display: flex !important;
     flex-direction: column !important;
+    flex: none !important;
+    height: auto !important;
     width: 100% !important;
     text-align: left !important;
     align-items: flex-start !important;
@@ -2277,6 +2290,26 @@ tbody.busqueda-cargando {
   }
 
   .rep-export-toolbar,
+  .portal-docente .rep-export-toolbar {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 0.5rem !important;
+    width: 100% !important;
+  }
+
+  .rep-export-toolbar .export-label {
+    width: 100% !important;
+    margin-bottom: 0.1rem !important;
+  }
+
+  .rep-export-toolbar .btn-export {
+    flex: 1 1 auto !important;
+    min-width: 82px !important;
+    justify-content: center !important;
+  }
+
   .rep-smart-export-wrap,
   .rep-btn-smart-trigger {
     width: 100% !important;

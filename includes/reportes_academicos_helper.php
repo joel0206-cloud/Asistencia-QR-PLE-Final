@@ -42,6 +42,20 @@ function repAcadAbreviarCarrera(string $carrera): string
 }
 
 /**
+ * Abrevia los nombres de meses en etiquetas de periodo (ej. OCTUBRE - NOVIEMBRE 2026 -> OCT - NOV 2026).
+ */
+function repAcadAbreviarMesesPeriodo(string $periodo): string
+{
+    $meses = [
+        'ENERO' => 'ENE', 'FEBRERO' => 'FEB', 'MARZO' => 'MAR', 'ABRIL' => 'ABR',
+        'MAYO' => 'MAY', 'JUNIO' => 'JUN', 'JULIO' => 'JUL', 'AGOSTO' => 'AGO',
+        'SEPTIEMBRE' => 'SEP', 'OCTUBRE' => 'OCT', 'NOVIEMBRE' => 'NOV', 'DICIEMBRE' => 'DIC',
+    ];
+    $texto = str_ireplace(array_keys($meses), array_values($meses), $periodo);
+    return preg_replace('/\b20(\d{2})\b/', '$1', $texto) ?? $texto;
+}
+
+/**
  * Sanitiza celdas contra inyección de fórmulas en Excel/CSV.
  */
 function repAcadSanitizarFormula(string $valor): string

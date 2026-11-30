@@ -470,7 +470,10 @@ require __DIR__ . '/../Cabecera.php';
                       </div>
                     </td>
                     <td>
-                      <span class="teacher-data-tag teacher-data-tag-neutral"><?= htmlspecialchars((string) $ses['nombre_periodo'], ENT_QUOTES, 'UTF-8') ?></span>
+                      <span class="teacher-data-tag teacher-data-tag-neutral" title="<?= htmlspecialchars((string) $ses['nombre_periodo'], ENT_QUOTES, 'UTF-8') ?>">
+                        <span class="periodo-texto-completo"><?= htmlspecialchars((string) $ses['nombre_periodo'], ENT_QUOTES, 'UTF-8') ?></span>
+                        <span class="periodo-texto-corto"><?= htmlspecialchars(repAcadAbreviarMesesPeriodo((string) $ses['nombre_periodo']), ENT_QUOTES, 'UTF-8') ?></span>
+                      </span>
                     </td>
                     <td>
                       <div class="teacher-horario-cell">
@@ -700,7 +703,6 @@ require __DIR__ . '/../Cabecera.php';
                   <th scope="col" class="rep-col-alumno">Alumno</th>
                   <th scope="col" class="rep-col-carrera">Carrera / Grupo</th>
                   <th scope="col" class="rep-col-stat" title="Asistencias cumplidas">✓ Asist.</th>
-                  <th scope="col" class="rep-col-stat" title="Retardos">⏱ Ret.</th>
                   <th scope="col" class="rep-col-stat" title="Permisos justificados">📋 Perm.</th>
                   <th scope="col" class="rep-col-stat" title="Faltas injustificadas">✗ Faltas</th>
                   <th scope="col" class="rep-col-pct">% Asistencia</th>
@@ -727,7 +729,6 @@ require __DIR__ . '/../Cabecera.php';
                       </div>
                     </td>
                     <td class="rep-col-stat"><span class="breakdown-pill pill-presentes">✓ <?= (int) $alu['total_asistencias'] ?></span></td>
-                    <td class="rep-col-stat"><span class="breakdown-pill pill-retardos">⏱ <?= (int) $alu['total_retardos'] ?></span></td>
                     <td class="rep-col-stat"><span class="breakdown-pill pill-permisos">📋 <?= (int) $alu['total_permisos'] ?></span></td>
                     <td class="rep-col-stat"><span class="breakdown-pill pill-faltas">✗ <?= (int) $alu['total_faltas'] ?></span></td>
                     <td class="rep-col-pct" style="text-align: center;">
@@ -764,6 +765,7 @@ require __DIR__ . '/../Cabecera.php';
                 'rep_periodo'=> $repPeriodo,
                 'rep_grupo'  => $repGrupo,
             ], 'p_rep') ?>
+            <span class="teacher-footer-brand">ASISTENCIA QR &bull; Reportes Académicos</span>
           </div>
         </section>
       <?php endif; ?>

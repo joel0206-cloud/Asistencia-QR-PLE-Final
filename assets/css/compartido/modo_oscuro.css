@@ -1319,8 +1319,9 @@ html[data-theme="oscuro"] .teacher-list-card .paginacion-tabla a.pag-btn:hover s
 html[data-theme="oscuro"] .teacher-classes-page .paginacion-tabla a.pag-btn:hover,
 html[data-theme="oscuro"] .teacher-classes-page .paginacion-tabla a.pag-btn:hover span {
   color: #34d399 !important;
-  border-color: rgba(52, 211, 153, 0.35) !important;
-  background: rgba(16, 185, 129, 0.15) !important;
+  border-color: transparent !important;
+  background: transparent !important;
+  box-shadow: none !important;
 }
 
 html[data-theme="oscuro"] .paginacion-tabla .pag-btn.activo {

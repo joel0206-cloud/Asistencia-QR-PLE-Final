@@ -352,29 +352,42 @@
 
 /* Badges de Carrera y Grupo Académico */
 .rep-carrera-wrapper {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  align-items: flex-start;
+  display: inline-flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
 }
 
 .rep-badge-carrera {
-  display: inline-block;
-  font-size: 0.76rem;
-  font-weight: 600;
-  color: var(--rep-text);
-  line-height: 1.25;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 0.2rem 0.55rem;
+  border-radius: 6px;
+  background: var(--rep-accent-soft);
+  border: 1px solid var(--rep-accent-border);
+  color: var(--rep-accent);
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
 }
 
 .rep-badge-grupo {
-  display: inline-block;
-  font-size: 0.72rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.74rem;
   font-weight: 700;
-  padding: 0.15rem 0.45rem;
+  padding: 0.2rem 0.55rem;
   border-radius: 6px;
   background: var(--rep-surface-alt);
   border: 1px solid var(--rep-border);
   color: var(--rep-text-muted);
+  line-height: 1.2;
+  white-space: nowrap;
 }
 
 /* Pastillas Numéricas de Asistencia, Retardos, Permisos y Faltas */
@@ -845,5 +858,51 @@
   .coord-report-kpis {
     grid-template-columns: 1fr 1fr;
     gap: 0.6rem;
+  }
+}
+
+/* Pie de tabla y paginación en reportes docentes */
+.teacher-table-footer {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 0.9rem 1.35rem;
+  border-top: 1px solid var(--rep-border);
+  background: var(--rep-surface);
+  font-size: 0.84rem;
+  color: var(--rep-text-muted);
+}
+
+.teacher-table-footer .teacher-footer-info,
+.teacher-table-footer .teacher-footer-brand {
+  font-size: 0.82rem;
+  color: var(--rep-text-muted);
+  white-space: nowrap;
+}
+
+.teacher-table-footer .paginacion-tabla {
+  width: auto !important;
+  margin: 0 !important;
+}
+
+html[data-theme="oscuro"] .teacher-table-footer .paginacion-tabla a.pag-btn:hover,
+html[data-theme="oscuro"] .teacher-table-footer .paginacion-tabla a.pag-btn:hover span,
+.teacher-table-footer .paginacion-tabla a.pag-btn:hover,
+.teacher-table-footer .paginacion-tabla a.pag-btn:hover span {
+  background: transparent !important;
+  box-shadow: none !important;
+  border-color: transparent !important;
+  color: var(--rep-accent) !important;
+}
+
+@media (max-width: 767px) {
+  .teacher-table-footer {
+    flex-direction: column !important;
+    align-items: center !important;
+    text-align: center;
+    padding: 0.9rem 1rem;
+    gap: 0.65rem;
   }
 }

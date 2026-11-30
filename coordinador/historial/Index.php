@@ -940,7 +940,6 @@ $tituloPagina = $tabActivo === 'reportes_terminados'
                       <th class="rep-col-alumno">Alumno</th>
                       <th class="rep-col-carrera">Carrera / Grupo</th>
                       <th class="rep-col-stat">✓ Asist.</th>
-                      <th class="rep-col-stat">⏱ Ret.</th>
                       <th class="rep-col-stat">📋 Perm.</th>
                       <th class="rep-col-stat">✗ Faltas</th>
                       <th class="rep-col-pct">% Asistencia</th>
@@ -951,7 +950,7 @@ $tituloPagina = $tabActivo === 'reportes_terminados'
                   <tbody>
                     <?php if (empty($alumnosReporteCoord)): ?>
                       <tr>
-                        <td colspan="11" style="text-align: center; padding: 2.5rem 1rem; color: var(--text-muted);">
+                        <td colspan="10" style="text-align: center; padding: 2.5rem 1rem; color: var(--text-muted);">
                           No hay alumnos activos inscritos en este grupo.
                         </td>
                       </tr>
@@ -975,9 +974,6 @@ $tituloPagina = $tabActivo === 'reportes_terminados'
                           </td>
                           <td class="rep-col-stat">
                             <span class="rep-breakdown-pill pill-asist" title="Asistencias: <?= (int) $aluRep['total_asistencias'] ?>">✓ <?= (int) $aluRep['total_asistencias'] ?></span>
-                          </td>
-                          <td class="rep-col-stat">
-                            <span class="rep-breakdown-pill pill-ret" title="Retardos: <?= (int) $aluRep['total_retardos'] ?>">⏱ <?= (int) $aluRep['total_retardos'] ?></span>
                           </td>
                           <td class="rep-col-stat">
                             <span class="rep-breakdown-pill pill-perm" title="Permisos justificados: <?= (int) $aluRep['total_permisos'] ?>">📋 <?= (int) $aluRep['total_permisos'] ?></span>
@@ -1244,7 +1240,6 @@ $tituloPagina = $tabActivo === 'reportes_terminados'
                         <th class="rep-col-alumno">Alumno</th>
                         <th class="rep-col-carrera">Carrera / Grupo</th>
                         <th class="rep-col-stat">✓ Asist.</th>
-                        <th class="rep-col-stat">⏱ Ret.</th>
                         <th class="rep-col-stat">📋 Perm.</th>
                         <th class="rep-col-stat">✗ Faltas</th>
                         <th class="rep-col-pct">% Asistencia</th>
@@ -1255,7 +1250,7 @@ $tituloPagina = $tabActivo === 'reportes_terminados'
                     <tbody>
                       <?php if (empty($alumnosReporteTerm)): ?>
                         <tr>
-                          <td colspan="11" style="text-align: center; padding: 2.5rem 1rem; color: var(--text-muted);">
+                          <td colspan="10" style="text-align: center; padding: 2.5rem 1rem; color: var(--text-muted);">
                             No se encontraron alumnos registrados en este grupo para el periodo concluido seleccionado.
                           </td>
                         </tr>
@@ -1279,9 +1274,6 @@ $tituloPagina = $tabActivo === 'reportes_terminados'
                             </td>
                             <td class="rep-col-stat">
                               <span class="rep-breakdown-pill pill-asist" title="Asistencias: <?= (int) $aluRep['total_asistencias'] ?>">✓ <?= (int) $aluRep['total_asistencias'] ?></span>
-                            </td>
-                            <td class="rep-col-stat">
-                              <span class="rep-breakdown-pill pill-ret" title="Retardos: <?= (int) $aluRep['total_retardos'] ?>">⏱ <?= (int) $aluRep['total_retardos'] ?></span>
                             </td>
                             <td class="rep-col-stat">
                               <span class="rep-breakdown-pill pill-perm" title="Permisos justificados: <?= (int) $aluRep['total_permisos'] ?>">📋 <?= (int) $aluRep['total_permisos'] ?></span>
