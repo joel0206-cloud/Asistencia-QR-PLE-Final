@@ -75,17 +75,17 @@ $mapaExtensionesTarea = $mapaExtensionesTarea ?? [];
             </summary>
 
             <!-- Pills de Filtro ("Ver Evaluados" vs "Ver Sin Entregar") -->
-            <div style="display: flex; align-items: center; gap: 0.5rem; padding: 0.85rem 1.5rem; background-color: #ffffff; border-bottom: 1px solid #e2e8f0;">
+            <div class="ple-calificados-filtros-bar">
                 <button type="button" class="ple-btn-aula btn-filtro-calificados active"
                     data-filtro="evaluados"
                     data-target-tarea="<?= $idActTareaCal ?>"
-                    style="padding: 0.35rem 0.85rem; border-radius: 9999px; font-size: 0.8rem; border: 1px solid #0284c7; cursor: pointer;">
+                    style="padding: 0.38rem 0.9rem; border-radius: 9999px; font-size: 0.8rem; cursor: pointer;">
                     Ver Evaluados (<?= $totalCalificadas ?>)
                 </button>
                 <button type="button" class="ple-btn-secundario btn-filtro-calificados"
                     data-filtro="sin-entregar"
                     data-target-tarea="<?= $idActTareaCal ?>"
-                    style="padding: 0.35rem 0.85rem; border-radius: 9999px; font-size: 0.8rem; cursor: pointer;">
+                    style="padding: 0.38rem 0.9rem; border-radius: 9999px; font-size: 0.8rem; cursor: pointer;">
                     Ver Sin Entregar (<?= $totalSinEntregar ?>)
                 </button>
             </div>
@@ -146,7 +146,7 @@ $mapaExtensionesTarea = $mapaExtensionesTarea ?? [];
                             <span class="ple-badge" style="background-color: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; font-size: 0.78rem;">
                                 <?= htmlspecialchars($fechaEntregaStr, ENT_QUOTES, 'UTF-8') ?>
                             </span>
-                            <span class="ple-badge" style="background-color: #e0f2fe; color: #0284c7; font-size: 0.75rem;">Entrega a tiempo</span>
+                            <span class="ple-badge" style="font-size: 0.75rem;">Entrega a tiempo</span>
                         <?php else: ?>
                             <span class="ple-badge" style="background-color: #fef2f2; color: #dc2626; border: 1px solid #fca5a5; font-weight: 600; font-size: 0.78rem;">
                                 <?= htmlspecialchars($fechaEntregaStr, ENT_QUOTES, 'UTF-8') ?>
@@ -220,7 +220,7 @@ $mapaExtensionesTarea = $mapaExtensionesTarea ?? [];
                                 data-tarea-id="<?= $idActTareaCal ?>"
                                 title="Seleccionar todos / Deseleccionar todos"
                                 aria-label="Seleccionar o deseleccionar todos los alumnos sin entregar"
-                                style="width: 17px; height: 17px; accent-color: #0284c7; cursor: pointer; margin: 0;">
+                                style="width: 17px; height: 17px; accent-color: var(--ple-primary, #087A3D); cursor: pointer; margin: 0;">
                         </label>
                     </span>
                 </div>
@@ -267,7 +267,7 @@ $mapaExtensionesTarea = $mapaExtensionesTarea ?? [];
                             data-alumno="<?= htmlspecialchars($nombreSin, ENT_QUOTES, 'UTF-8') ?>"
                             data-fecha-actual="<?= htmlspecialchars(substr(str_replace('T', ' ', $fechaVigenteMostrar), 0, 16), ENT_QUOTES, 'UTF-8') ?>"
                             aria-label="Seleccionar a <?= htmlspecialchars($nombreSin, ENT_QUOTES, 'UTF-8') ?>"
-                            style="width: 17px; height: 17px; accent-color: #0284c7; cursor: pointer; margin: 0;">
+                            style="width: 17px; height: 17px; accent-color: var(--ple-primary, #087A3D); cursor: pointer; margin: 0;">
                     </div>
                 </div>
                 <?php endforeach; ?>

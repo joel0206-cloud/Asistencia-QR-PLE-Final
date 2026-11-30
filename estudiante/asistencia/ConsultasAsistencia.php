@@ -11,6 +11,25 @@ if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
     exit;
 }
 
+/**
+ * Normaliza el nombre de un grupo escolar para que siempre lleve un único prefijo "Grupo ".
+ * Ejemplo: "B" -> "Grupo B", "Grupo B" -> "Grupo B", "grupo Grupo B" -> "Grupo B".
+ */
+function formatearNombreGrupo(?string $nombreGrupo): string
+{
+    $limpio = trim((string) $nombreGrupo);
+    if ($limpio === '') {
+        return '';
+    }
+
+    $sinPrefijo = trim((string) preg_replace('/^(grupo\s+)+/iu', '', $limpio));
+    if ($sinPrefijo === '') {
+        return 'Grupo';
+    }
+
+    return 'Grupo ' . $sinPrefijo;
+}
+
 function obtenerPaseListaAlumno(PDO $pdo, string $matricula): ?array
 {
     $zona      = new DateTimeZone('America/Mexico_City');
@@ -48,6 +67,8 @@ function obtenerPaseListaAlumno(PDO $pdo, string $matricula): ?array
              WHERE aa.matricula = :matricula
                AND g.estado = 'Activo'
                AND p.estado = 'Activo'
+               AND p.fecha_inicio <= :hoy_periodo_ini
+               AND p.fecha_fin    >= :hoy_periodo_fin
                AND aa.fecha_inicio <= :hoy_inicio
                AND (aa.fecha_fin IS NULL OR aa.fecha_fin >= :hoy_fin)
                AND s.fecha_hora_inicio >= :inicio_dia
@@ -57,11 +78,13 @@ function obtenerPaseListaAlumno(PDO $pdo, string $matricula): ?array
 
     $stmt = $pdo->prepare($sql);
     $stmt->execute([
-        ':matricula'  => $matricula,
-        ':hoy_inicio' => $hoy,
-        ':hoy_fin'    => $hoy,
-        ':inicio_dia' => $inicioDia,
-        ':fin_dia'    => $finDia,
+        ':matricula'       => $matricula,
+        ':hoy_periodo_ini' => $hoy,
+        ':hoy_periodo_fin' => $hoy,
+        ':hoy_inicio'      => $hoy,
+        ':hoy_fin'         => $hoy,
+        ':inicio_dia'      => $inicioDia,
+        ':fin_dia'         => $finDia,
     ]);
 
     $fila = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -99,17 +122,30 @@ function obtenerEstadoAsistenciaPrevia(PDO $pdo, int $idSesion, string $matricul
 
 function esSesionVigenteHoy(PDO $pdo, int $idSesion, string $inicioDia, string $finDia): bool
 {
+    $hoy = substr($inicioDia, 0, 10);
+
     $stmt = $pdo->prepare(
-        "SELECT COUNT(*) FROM sesiones_asistencia
-          WHERE id_sesion = :sesion
-            AND estado = 'Iniciada'
-            AND fecha_hora_inicio >= :inicio_dia
-            AND fecha_hora_inicio <  :fin_dia"
+        "SELECT COUNT(*)
+           FROM sesiones_asistencia s
+           JOIN asignaciones_docente ad ON ad.id_asignacion_docente = s.id_asignacion_docente
+           JOIN grupos g ON g.id_grupo = ad.id_grupo
+           JOIN periodos_escolares p ON p.id_periodo = ad.id_periodo
+          WHERE s.id_sesion = :sesion
+            AND s.estado = 'Iniciada'
+            AND s.fecha_hora_inicio >= :inicio_dia
+            AND s.fecha_hora_inicio <  :fin_dia
+            AND ad.estado = 'Activa'
+            AND g.estado = 'Activo'
+            AND p.estado = 'Activo'
+            AND p.fecha_inicio <= :hoy_periodo_ini
+            AND p.fecha_fin    >= :hoy_periodo_fin"
     );
     $stmt->execute([
-        ':sesion'     => $idSesion,
-        ':inicio_dia' => $inicioDia,
-        ':fin_dia'    => $finDia,
+        ':sesion'          => $idSesion,
+        ':inicio_dia'      => $inicioDia,
+        ':fin_dia'         => $finDia,
+        ':hoy_periodo_ini' => $hoy,
+        ':hoy_periodo_fin' => $hoy,
     ]);
 
     return (int) $stmt->fetchColumn() > 0;
@@ -121,15 +157,23 @@ function alumnoInscritoActivo(PDO $pdo, string $matricula, string $hoy): bool
         "SELECT COUNT(*)
            FROM asignaciones_alumno aa
            JOIN alumnos a ON a.matricula = aa.matricula
+           JOIN grupos g ON g.id_grupo = aa.id_grupo
+           JOIN periodos_escolares p ON p.id_periodo = aa.id_periodo
           WHERE aa.matricula = :matricula
             AND a.estado = 'Activo'
+            AND g.estado = 'Activo'
+            AND p.estado = 'Activo'
+            AND p.fecha_inicio <= :hoy_periodo_ini
+            AND p.fecha_fin    >= :hoy_periodo_fin
             AND aa.fecha_inicio <= :hoy_inicio
             AND (aa.fecha_fin IS NULL OR aa.fecha_fin >= :hoy_fin)"
     );
     $stmt->execute([
-        ':matricula'  => $matricula,
-        ':hoy_inicio' => $hoy,
-        ':hoy_fin'    => $hoy,
+        ':matricula'       => $matricula,
+        ':hoy_periodo_ini' => $hoy,
+        ':hoy_periodo_fin' => $hoy,
+        ':hoy_inicio'      => $hoy,
+        ':hoy_fin'         => $hoy,
     ]);
 
     return (int) $stmt->fetchColumn() > 0;
@@ -137,7 +181,7 @@ function alumnoInscritoActivo(PDO $pdo, string $matricula, string $hoy): bool
 
 function obtenerPeriodosAlumno(PDO $pdo, string $matricula): array
 {
-    $sql = "SELECT DISTINCT p.id_periodo, p.nombre, p.fecha_inicio, p.estado
+    $sql = "SELECT DISTINCT p.id_periodo, p.nombre, p.fecha_inicio, p.fecha_fin, p.estado
               FROM asignaciones_alumno aa
               JOIN periodos_escolares p ON p.id_periodo = aa.id_periodo
              WHERE aa.matricula = :matricula

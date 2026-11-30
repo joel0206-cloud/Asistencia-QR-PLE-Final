@@ -78,7 +78,7 @@ $tareasInactivasPorTema = $tareasInactivasPorTema ?? [];
                 <div class="ple-form-group">
                     <label for="ponderacion">Ponderación (%) <span class="ple-required">*</span></label>
                     <div id="infoPonderacionTarea"
-                        style="font-size: 0.8rem; color: #0284c7; font-weight: 600; margin-bottom: 0.35rem;">
+                        style="font-size: 0.8rem; color: var(--ple-primary, #087A3D); font-weight: 600; margin-bottom: 0.35rem;">
                         Ponderación actual: 0% (Disponible: 100%)
                     </div>
                     <input type="number" id="ponderacion" name="ponderacion" min="1" max="100" step="1" value="15"
@@ -88,9 +88,9 @@ $tareasInactivasPorTema = $tareasInactivasPorTema ?? [];
             </div>
 
             <div class="ple-form-group" style="margin-bottom: 1rem;">
-                <label style="display: inline-flex; align-items: center; gap: 0.5rem; cursor: pointer; font-weight: 500; color: #334155;">
+                <label style="display: inline-flex; align-items: center; gap: 0.5rem; cursor: pointer; font-weight: 500; color: var(--ple-text-main, #334155);">
                     <input type="checkbox" id="permite_entrega_tardia" name="permite_entrega_tardia" value="1"
-                        style="width: 16px; height: 16px; accent-color: #0284c7;">
+                        style="width: 16px; height: 16px; accent-color: var(--ple-primary, #087A3D);">
                     Permitir entregas fuera de tiempo
                 </label>
             </div>
@@ -114,7 +114,7 @@ $tareasInactivasPorTema = $tareasInactivasPorTema ?? [];
                     Archivos del recurso (PDF, PPTX, DOCX, XLSX, ZIP) <span class="ple-required">*</span>
                 </span>
                 <label for="archivo_material" class="ple-file-dropzone">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2"
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--ple-primary, #087A3D)" stroke-width="2"
                         stroke-linecap="round" stroke-linejoin="round">
                         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                         <polyline points="17 8 12 3 7 8"></polyline>
@@ -203,7 +203,7 @@ $tareasInactivasPorTema = $tareasInactivasPorTema ?? [];
                 <div class="ple-form-group">
                     <label for="edit_ponderacion">Ponderación (%) <span class="ple-required">*</span></label>
                     <div id="infoEditPonderacionTarea"
-                        style="font-size: 0.8rem; color: #0284c7; font-weight: 600; margin-bottom: 0.35rem;">
+                        style="font-size: 0.8rem; color: var(--ple-primary, #087A3D); font-weight: 600; margin-bottom: 0.35rem;">
                         Ponderación actual de la unidad: 0% (Disponible para esta tarea: 100%)
                     </div>
                     <input type="number" id="edit_ponderacion" name="ponderacion" min="1" max="100" step="1"
@@ -213,9 +213,9 @@ $tareasInactivasPorTema = $tareasInactivasPorTema ?? [];
             </div>
 
             <div class="ple-form-group" style="margin-bottom: 1rem;">
-                <label style="display: inline-flex; align-items: center; gap: 0.5rem; cursor: pointer; font-weight: 500; color: #334155;">
+                <label style="display: inline-flex; align-items: center; gap: 0.5rem; cursor: pointer; font-weight: 500; color: var(--ple-text-main, #334155);">
                     <input type="checkbox" id="edit_permite_entrega_tardia" name="permite_entrega_tardia" value="1"
-                        style="width: 16px; height: 16px; accent-color: #0284c7;">
+                        style="width: 16px; height: 16px; accent-color: var(--ple-primary, #087A3D);">
                     Permitir entregas fuera de tiempo
                 </label>
             </div>
@@ -270,7 +270,7 @@ $tareasInactivasPorTema = $tareasInactivasPorTema ?? [];
                     style="display: none;"></iframe>
 
                 <div id="boxDescargaMaterial" class="ple-preview-descarga-box" style="display: none;">
-                    <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="1.8"
+                    <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="var(--ple-primary, #087A3D)" stroke-width="1.8"
                         stroke-linecap="round" stroke-linejoin="round">
                         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                         <polyline points="7 10 12 15 17 10"></polyline>
@@ -521,7 +521,7 @@ $tareasInactivasPorTema = $tareasInactivasPorTema ?? [];
                     title="Previsualización de archivo entregado" src="about:blank" style="display: none;"></iframe>
 
                 <div id="boxDescargaEntrega" class="ple-preview-descarga-box" style="display: none;">
-                    <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="1.8"
+                    <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="var(--ple-primary, #087A3D)" stroke-width="1.8"
                         stroke-linecap="round" stroke-linejoin="round">
                         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                         <polyline points="7 10 12 15 17 10"></polyline>
@@ -569,7 +569,7 @@ $tareasInactivasPorTema = $tareasInactivasPorTema ?? [];
         <div style="margin: -0.75rem 0 1.25rem 0; font-size: 0.9rem; color: #475569; background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.75rem 1rem;">
             <div>Tarea: <strong id="extenderTituloTarea" style="color: #0f172a;">&mdash;</strong></div>
             <div style="margin-top: 0.25rem;">
-                Seleccionados: <strong id="extenderNombreAlumno" style="color: #0284c7;">&mdash;</strong>
+                Seleccionados: <strong id="extenderNombreAlumno" style="color: var(--ple-primary, #087A3D);">&mdash;</strong>
             </div>
             <div id="extenderResumenAlumnos" style="font-size: 0.8rem; color: #64748b; margin-top: 0.35rem; max-height: 75px; overflow-y: auto;"></div>
         </div>

@@ -65,9 +65,12 @@ if ($idCurso && $idCurso > 0) {
     require __DIR__ . '/partials/layout_docente_inicio.php';
     ?>
             <div class="ple-toolbar ple-no-print">
-                <a href="historial.php" class="ple-btn-clonar" style="text-decoration: none;">
-                    &larr; Volver al historial
-                </a>
+                <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+                    <a href="historial.php" class="ple-btn-clonar" style="text-decoration: none;">
+                        &larr; Volver al historial
+                    </a>
+                    <span class="ple-historial-readonly-pill">Solo lectura &mdash; Curso finalizado</span>
+                </div>
                 <button type="button" class="ple-btn-aula ple-btn-submit" onclick="window.print()">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <polyline points="6 9 6 2 18 2 18 9"></polyline>
@@ -76,16 +79,6 @@ if ($idCurso && $idCurso > 0) {
                     </svg>
                     Imprimir
                 </button>
-            </div>
-
-            <div class="ple-aula-banner ple-no-print">
-                <div class="ple-historial-banner-top">
-                    <span class="ple-historial-readonly-pill">Solo lectura &mdash; Curso finalizado</span>
-                </div>
-                <h2><?= $e($tituloCurso) ?></h2>
-                <p>
-                    Periodo: <strong><?= $e($nombrePeriodo) ?></strong><?= $rangoFechas !== '' ? ' (' . $e($rangoFechas) . ')' : '' ?>
-                </p>
             </div>
 
             <!-- Encabezado visible únicamente al imprimir -->
@@ -192,10 +185,21 @@ $migasDocente    = [
 
 require __DIR__ . '/partials/layout_docente_inicio.php';
 ?>
-            <div class="banner-header-azul">
-                <h2>Historial de cursos finalizados</h2>
-                <p>Consulta en modo de solo lectura las calificaciones por unidad y el promedio final de tus grupos concluidos.</p>
-            </div>
+            <section class="teacher-welcome-container ple-docente-hero-banner" aria-label="Historial de cursos finalizados">
+                <div class="teacher-hero-unified-card">
+                    <div class="teacher-hero-bg-image" style="background-image: url('<?= $urlEdificioDocPle ?>');" aria-hidden="true"></div>
+                    <div class="teacher-hero-overlay" aria-hidden="true"></div>
+                    <div class="teacher-hero-brand">
+                        <div class="brand-crest" aria-hidden="true">
+                            <img src="<?= $urlLogoTecDocPle ?>" alt="Logo del Instituto Tecnológico Superior de Jesús Carranza" class="brand-crest-img" width="56" height="56">
+                        </div>
+                        <div class="brand-headings">
+                            <h2>Historial de cursos finalizados</h2>
+                            <p class="brand-tagline">Consulta en modo de solo lectura las calificaciones por unidad y el promedio final de tus grupos concluidos.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
 
             <?php if (empty($cursosPorPeriodo)): ?>
                 <div class="ple-empty-state" style="background: var(--ple-bg-card, #FFFFFF); border: 1px solid var(--ple-border, #DDE7E0); border-radius: 14px; padding: 3rem 1.5rem; font-style: normal;">

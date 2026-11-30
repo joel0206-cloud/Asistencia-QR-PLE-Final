@@ -257,12 +257,6 @@ $cssExtrasPle    = [
 
 require __DIR__ . '/partials/layout_docente_inicio.php';
 ?>
-            <div class="ple-aula-banner">
-                <h2><?= htmlspecialchars($curso['nivel_idioma'] ?? 'Curso', ENT_QUOTES, 'UTF-8') ?> &mdash;
-                    <?= htmlspecialchars($etiquetaGrupo, ENT_QUOTES, 'UTF-8') ?></h2>
-                <p>Gestión del Aula Virtual</p>
-            </div>
-
             <?php if ($mensajeFlashPle !== ''): ?>
             <div class="ple-alert" id="alertaFlashPle"
                 style="margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; <?= $tipoFlashPle === 'error' ? 'background-color: #FDECEC; color: #DC2626; border: 1px solid #FECACA;' : 'background-color: #E9F7EE; color: #087A3D; border: 1px solid #BCE8CB;' ?>">

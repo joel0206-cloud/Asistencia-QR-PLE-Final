@@ -50,6 +50,13 @@ $rutaFisicaPanelDocenteCss = __DIR__ . '/../../../assets/css/docente/panel_docen
 $rutaFisicaMenuCss         = __DIR__ . '/../../../assets/css/compartido/menu.css';
 $rutaFisicaModoOscuroCss   = __DIR__ . '/../../../assets/css/compartido/modo_oscuro.css';
 $rutaFisicaStyleDocentePle = __DIR__ . '/../../assets/css/style_docente.css';
+$rutaFisicaEdificioDocPle  = __DIR__ . '/../../../assets/img/logo/edificio.webp';
+$rutaFisicaLogoTecDocPle   = __DIR__ . '/../../../assets/img/logo/logo_tec.webp';
+
+$verEdificioDocPle = obtenerVersionRecurso($rutaFisicaEdificioDocPle);
+$verLogoTecDocPle  = obtenerVersionRecurso($rutaFisicaLogoTecDocPle);
+$urlEdificioDocPle = $urlBaseAssets . 'assets/img/logo/edificio.webp?v=' . htmlspecialchars((string) $verEdificioDocPle, ENT_QUOTES, 'UTF-8');
+$urlLogoTecDocPle  = $urlBaseAssets . 'assets/img/logo/logo_tec.webp?v=' . htmlspecialchars((string) $verLogoTecDocPle, ENT_QUOTES, 'UTF-8');
 ?>
 <!DOCTYPE html>
 <html lang="es">

@@ -34,10 +34,21 @@ $migasDocente    = [
 
 require __DIR__ . '/partials/layout_docente_inicio.php';
 ?>
-            <div class="banner-header-azul">
-                <h2>Calificaciones generales</h2>
-                <p>Selecciona un grupo para consultar su acta de calificaciones.</p>
-            </div>
+            <section class="teacher-welcome-container ple-docente-hero-banner" aria-label="Calificaciones generales">
+                <div class="teacher-hero-unified-card">
+                    <div class="teacher-hero-bg-image" style="background-image: url('<?= $urlEdificioDocPle ?>');" aria-hidden="true"></div>
+                    <div class="teacher-hero-overlay" aria-hidden="true"></div>
+                    <div class="teacher-hero-brand">
+                        <div class="brand-crest" aria-hidden="true">
+                            <img src="<?= $urlLogoTecDocPle ?>" alt="Logo del Instituto Tecnológico Superior de Jesús Carranza" class="brand-crest-img" width="56" height="56">
+                        </div>
+                        <div class="brand-headings">
+                            <h2>Calificaciones generales</h2>
+                            <p class="brand-tagline">Selecciona un grupo para consultar su acta de calificaciones.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
 
             <div class="ple-cursos-grid">
                 <?php if (empty($cursosActivos)): ?>

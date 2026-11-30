@@ -92,24 +92,108 @@ $mesNom = $meses[(int) date('n')];
 $anio = date('Y');
 $fechaHoyEsp = "{$diaNom}, {$diaNum} de {$mesNom} de {$anio}";
 
-// Consultar grupo de inglés activo
-$stmtGrupoIngles = $pdo->prepare("SELECT g.nombre_grupo, COALESCE(n.nombre_level, 'Inglés') AS nombre_level,
-                                         p.nombre AS nombre_periodo, p.estado AS estado_periodo,
-                                         CONCAT(u.nombre, ' ', u.apellido_paterno, IFNULL(CONCAT(' ', u.apellido_materno), '')) AS nombre_docente,
-                                         ad.dias_semana, ad.hora_inicio, ad.hora_fin
-                                    FROM asignaciones_alumno aa
-                                    JOIN grupos g ON g.id_grupo = aa.id_grupo
-                                    LEFT JOIN niveles n ON n.id_nivel = g.id_nivel
-                                    JOIN periodos_escolares p ON p.id_periodo = aa.id_periodo
-                                    LEFT JOIN asignaciones_docente ad ON ad.id_grupo = g.id_grupo AND ad.id_periodo = p.id_periodo AND ad.estado = 'Activa'
-                                    LEFT JOIN usuarios u ON u.numero_identificador = ad.numero_docente AND u.id_rol = 2
-                                   WHERE aa.matricula = :mat AND p.estado = 'Activo'
-                                   ORDER BY aa.fecha_inicio DESC LIMIT 1");
-$stmtGrupoIngles->execute([':mat' => $matricula]);
-$grupoInglesActual = $stmtGrupoIngles->fetch(PDO::FETCH_ASSOC);
-
-// Métricas y estado de pase de lista en tiempo real
+// Métricas, funciones compartidas y estado de pase de lista en tiempo real
 require_once __DIR__ . '/asistencia/ConsultasAsistencia.php';
+
+// Consultar grupo de inglés en 3 estados:
+// 1. Ciclo Activo (p.fecha_inicio <= hoy AND p.fecha_fin >= hoy)
+// 2. Próximo Ciclo (p.fecha_inicio > hoy)
+// 3. Ciclo Finalizado (último curso histórico concluido)
+$hoyMexico = (new DateTimeImmutable('now', new DateTimeZone('America/Mexico_City')))->format('Y-m-d');
+
+$sqlGrupoInglesActivo = "SELECT g.nombre_grupo, COALESCE(n.nombre_level, 'Inglés') AS nombre_level,
+                                p.nombre AS nombre_periodo, p.estado AS estado_periodo,
+                                p.fecha_inicio AS periodo_inicio, p.fecha_fin AS periodo_fin,
+                                CONCAT(u.nombre, ' ', u.apellido_paterno, IFNULL(CONCAT(' ', u.apellido_materno), '')) AS nombre_docente,
+                                ad.dias_semana, ad.hora_inicio, ad.hora_fin
+                           FROM asignaciones_alumno aa
+                           JOIN grupos g ON g.id_grupo = aa.id_grupo
+                           LEFT JOIN niveles n ON n.id_nivel = g.id_nivel
+                           JOIN periodos_escolares p ON p.id_periodo = aa.id_periodo
+                           LEFT JOIN asignaciones_docente ad ON ad.id_grupo = g.id_grupo AND ad.id_periodo = p.id_periodo AND ad.estado = 'Activa'
+                           LEFT JOIN usuarios u ON u.numero_identificador = ad.numero_docente AND u.id_rol = 2
+                          WHERE aa.matricula = :mat
+                            AND aa.fecha_fin IS NULL
+                            AND g.estado = 'Activo'
+                            AND p.estado = 'Activo'
+                            AND p.fecha_inicio <= :hoy_ini
+                            AND p.fecha_fin    >= :hoy_fin
+                          ORDER BY aa.fecha_inicio DESC, aa.id_asignacion_alumno DESC
+                          LIMIT 1";
+$stmtGrupoIngles = $pdo->prepare($sqlGrupoInglesActivo);
+$stmtGrupoIngles->execute([
+    ':mat'     => $matricula,
+    ':hoy_ini' => $hoyMexico,
+    ':hoy_fin' => $hoyMexico,
+]);
+$grupoInglesActual = $stmtGrupoIngles->fetch(PDO::FETCH_ASSOC) ?: null;
+$estadoCicloIngles = $grupoInglesActual !== null ? 'activo' : 'ninguno';
+
+if ($grupoInglesActual === null) {
+    $sqlGrupoInglesProximo = "SELECT g.nombre_grupo, COALESCE(n.nombre_level, 'Inglés') AS nombre_level,
+                                     p.nombre AS nombre_periodo, p.estado AS estado_periodo,
+                                     p.fecha_inicio AS periodo_inicio, p.fecha_fin AS periodo_fin,
+                                     CONCAT(u.nombre, ' ', u.apellido_paterno, IFNULL(CONCAT(' ', u.apellido_materno), '')) AS nombre_docente,
+                                     ad.dias_semana, ad.hora_inicio, ad.hora_fin
+                                FROM asignaciones_alumno aa
+                                JOIN grupos g ON g.id_grupo = aa.id_grupo
+                                LEFT JOIN niveles n ON n.id_nivel = g.id_nivel
+                                JOIN periodos_escolares p ON p.id_periodo = aa.id_periodo
+                                LEFT JOIN asignaciones_docente ad ON ad.id_grupo = g.id_grupo AND ad.id_periodo = p.id_periodo AND ad.estado = 'Activa'
+                                LEFT JOIN usuarios u ON u.numero_identificador = ad.numero_docente AND u.id_rol = 2
+                               WHERE aa.matricula = :mat
+                                 AND aa.fecha_fin IS NULL
+                                 AND g.estado = 'Activo'
+                                 AND p.estado = 'Activo'
+                                 AND p.fecha_inicio > :hoy_fut
+                               ORDER BY p.fecha_inicio ASC, aa.id_asignacion_alumno DESC
+                               LIMIT 1";
+    $stmtGrupoProximo = $pdo->prepare($sqlGrupoInglesProximo);
+    $stmtGrupoProximo->execute([
+        ':mat'     => $matricula,
+        ':hoy_fut' => $hoyMexico,
+    ]);
+    $grupoInglesActual = $stmtGrupoProximo->fetch(PDO::FETCH_ASSOC) ?: null;
+    if ($grupoInglesActual !== null) {
+        $estadoCicloIngles = 'proximo';
+    }
+}
+
+if ($grupoInglesActual === null) {
+    $sqlGrupoInglesHistorico = "SELECT g.nombre_grupo, COALESCE(n.nombre_level, 'Inglés') AS nombre_level,
+                                       p.nombre AS nombre_periodo, p.estado AS estado_periodo,
+                                       p.fecha_inicio AS periodo_inicio, p.fecha_fin AS periodo_fin,
+                                       CONCAT(u.nombre, ' ', u.apellido_paterno, IFNULL(CONCAT(' ', u.apellido_materno), '')) AS nombre_docente,
+                                       ad.dias_semana, ad.hora_inicio, ad.hora_fin
+                                  FROM asignaciones_alumno aa
+                                  JOIN grupos g ON g.id_grupo = aa.id_grupo
+                                  LEFT JOIN niveles n ON n.id_nivel = g.id_nivel
+                                  JOIN periodos_escolares p ON p.id_periodo = aa.id_periodo
+                                  LEFT JOIN asignaciones_docente ad
+                                    ON ad.id_asignacion_docente = (
+                                        SELECT ad2.id_asignacion_docente
+                                          FROM asignaciones_docente ad2
+                                         WHERE ad2.id_grupo = g.id_grupo
+                                           AND ad2.id_periodo = p.id_periodo
+                                         ORDER BY (ad2.estado = 'Activa') DESC, ad2.id_asignacion_docente DESC
+                                         LIMIT 1
+                                    )
+                                  LEFT JOIN usuarios u ON u.numero_identificador = ad.numero_docente AND u.id_rol = 2
+                                 WHERE aa.matricula = :mat
+                                 ORDER BY p.fecha_fin DESC, aa.id_asignacion_alumno DESC
+                                 LIMIT 1";
+    $stmtGrupoHistorico = $pdo->prepare($sqlGrupoInglesHistorico);
+    $stmtGrupoHistorico->execute([':mat' => $matricula]);
+    $grupoInglesActual = $stmtGrupoHistorico->fetch(PDO::FETCH_ASSOC) ?: null;
+    if ($grupoInglesActual !== null) {
+        $estadoCicloIngles = 'finalizado';
+    }
+}
+
+$etiquetaGrupoIngles = $grupoInglesActual !== null
+    ? (formatearNombreGrupo((string) ($grupoInglesActual['nombre_grupo'] ?? '')) ?: 'Grupo')
+    : '';
+
 $metricasAlumno = obtenerMetricasAlumno($pdo, $matricula);
 $claseActiva = obtenerPaseListaAlumno($pdo, $matricula);
 $porcentajeAsistencia = $metricasAlumno['porcentaje'];
@@ -180,13 +264,14 @@ $porcentajeAsistencia = $metricasAlumno['porcentaje'];
 
     <!-- Alerta en vivo si hay un pase de lista activo en este momento -->
     <?php if ($claseActiva !== null): ?>
+      <?php $etiquetaGrupoAlerta = formatearNombreGrupo((string) ($claseActiva['nombre_grupo'] ?? '')) ?: 'Grupo'; ?>
       <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.85rem; padding: 1rem 1.35rem; border-radius: 16px; background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.45); box-shadow: var(--student-shadow-sm);">
         <div style="display: flex; align-items: center; gap: 0.75rem;">
           <span style="display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: #10b981; box-shadow: 0 0 10px #10b981;" aria-hidden="true"></span>
           <div>
             <strong style="color: var(--student-primary); font-size: 0.98rem;">¡Pase de lista abierto en tu clase!</strong>
             <div style="color: var(--student-text-muted); font-size: 0.84rem; margin-top: 0.15rem;">
-              Grupo <strong><?= htmlspecialchars((string) $claseActiva['nombre_grupo'], ENT_QUOTES, 'UTF-8') ?></strong> (<?= htmlspecialchars((string) $claseActiva['nombre_level'], ENT_QUOTES, 'UTF-8') ?>) — Docente: <?= htmlspecialchars((string) $claseActiva['nombre_docente'], ENT_QUOTES, 'UTF-8') ?>
+              <strong><?= htmlspecialchars($etiquetaGrupoAlerta, ENT_QUOTES, 'UTF-8') ?></strong> (<?= htmlspecialchars((string) $claseActiva['nombre_level'], ENT_QUOTES, 'UTF-8') ?>) — Docente: <?= htmlspecialchars((string) $claseActiva['nombre_docente'], ENT_QUOTES, 'UTF-8') ?>
             </div>
           </div>
         </div>
@@ -373,7 +458,26 @@ $porcentajeAsistencia = $metricasAlumno['porcentaje'];
         </div>
       </section>
 
-      <!-- Tarjeta: Grupo de Inglés Actual -->
+      <!-- Tarjeta: Grupo de Inglés (Ciclo Activo / Próximo Ciclo / Ciclo Finalizado) -->
+      <?php
+      $tituloTarjetaGrupoIngles = match ($estadoCicloIngles) {
+          'proximo'    => 'Grupo de Inglés — Próximo Ciclo',
+          'finalizado' => 'Grupo de Inglés — Ciclo Finalizado',
+          default      => 'Grupo de Inglés — Ciclo Activo',
+      };
+      $etiquetaFilaGrupoNivel = match ($estadoCicloIngles) {
+          'proximo'    => 'Grupo y Nivel Asignado',
+          'finalizado' => 'Último Grupo y Nivel Cursado',
+          default      => 'Grupo y Nivel',
+      };
+      $fechaInicioProximoFmt = '';
+      if ($estadoCicloIngles === 'proximo' && !empty($grupoInglesActual['periodo_inicio'])) {
+          $rawIni = (string) $grupoInglesActual['periodo_inicio'];
+          $fechaInicioProximoFmt = strlen($rawIni) >= 10
+              ? substr($rawIni, 8, 2) . '/' . substr($rawIni, 5, 2) . '/' . substr($rawIni, 0, 4)
+              : $rawIni;
+      }
+      ?>
       <section class="student-info-card" aria-labelledby="tituloGrupoIngles" style="grid-column: 1 / -1;">
         <div class="student-info-card-header">
           <h3 class="student-info-card-title" id="tituloGrupoIngles">
@@ -382,21 +486,31 @@ $porcentajeAsistencia = $metricasAlumno['porcentaje'];
               <line x1="2" y1="12" x2="22" y2="12"></line>
               <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
             </svg>
-            <span>Grupo de Inglés — Ciclo Activo</span>
+            <span><?= htmlspecialchars($tituloTarjetaGrupoIngles, ENT_QUOTES, 'UTF-8') ?></span>
           </h3>
           <?php if ($grupoInglesActual): ?>
-            <span style="font-size: 0.8rem; font-weight: 700; color: #0284c7; background: rgba(2, 132, 199, 0.1); padding: 0.2rem 0.65rem; border-radius: 99px; border: 1px solid rgba(2, 132, 199, 0.3);">
-              <?= htmlspecialchars((string) $grupoInglesActual['nombre_periodo'], ENT_QUOTES, 'UTF-8') ?>
-            </span>
+            <?php if ($estadoCicloIngles === 'activo'): ?>
+              <span style="font-size: 0.8rem; font-weight: 700; color: var(--student-primary, #0284c7); background: var(--student-accent-light, rgba(2, 132, 199, 0.1)); padding: 0.2rem 0.65rem; border-radius: 99px; border: 1px solid var(--student-border-accent, rgba(2, 132, 199, 0.3));">
+                <?= htmlspecialchars((string) $grupoInglesActual['nombre_periodo'], ENT_QUOTES, 'UTF-8') ?>
+              </span>
+            <?php elseif ($estadoCicloIngles === 'proximo'): ?>
+              <span style="font-size: 0.78rem; font-weight: 700; color: var(--student-primary, #0284c7); background: var(--student-accent-light, rgba(2, 132, 199, 0.1)); padding: 0.2rem 0.65rem; border-radius: 99px; border: 1px solid var(--student-border-accent, rgba(2, 132, 199, 0.3));">
+                <?= htmlspecialchars((string) $grupoInglesActual['nombre_periodo'], ENT_QUOTES, 'UTF-8') ?><?= $fechaInicioProximoFmt !== '' ? ' · Inicia el ' . htmlspecialchars($fechaInicioProximoFmt, ENT_QUOTES, 'UTF-8') : '' ?>
+              </span>
+            <?php else: ?>
+              <span style="font-size: 0.78rem; font-weight: 700; color: var(--student-text-muted, #64748b); background: rgba(148, 163, 184, 0.14); padding: 0.2rem 0.65rem; border-radius: 99px; border: 1px solid rgba(148, 163, 184, 0.32);">
+                Último periodo: <?= htmlspecialchars((string) $grupoInglesActual['nombre_periodo'], ENT_QUOTES, 'UTF-8') ?> (Concluido)
+              </span>
+            <?php endif; ?>
           <?php endif; ?>
         </div>
 
         <?php if ($grupoInglesActual): ?>
           <div class="student-info-rows">
             <div class="student-info-row">
-              <span class="student-info-label">Grupo y Nivel</span>
+              <span class="student-info-label"><?= htmlspecialchars($etiquetaFilaGrupoNivel, ENT_QUOTES, 'UTF-8') ?></span>
               <span class="student-info-value" style="color: var(--student-primary); font-size: 0.95rem;">
-                Grupo <?= htmlspecialchars((string) $grupoInglesActual['nombre_grupo'], ENT_QUOTES, 'UTF-8') ?>
+                <?= htmlspecialchars($etiquetaGrupoIngles, ENT_QUOTES, 'UTF-8') ?>
                 <span style="font-size: 0.8rem; color: var(--student-text-muted); font-weight: normal;">(<?= htmlspecialchars((string) $grupoInglesActual['nombre_level'], ENT_QUOTES, 'UTF-8') ?>)</span>
               </span>
             </div>
@@ -416,7 +530,7 @@ $porcentajeAsistencia = $metricasAlumno['porcentaje'];
           </div>
         <?php else: ?>
           <div style="padding: 1.5rem 1rem; text-align: center; color: var(--student-text-muted); font-size: 0.88rem;">
-            No tienes un grupo de inglés asignado para el periodo activo actual. Contacta a la Coordinación de Inglés si requieres inscripción.
+            No tienes cursos de inglés registrados en el sistema. Contacta a la Coordinación de Lenguas Extranjeras si requieres inscripción.
           </div>
         <?php endif; ?>
       </section>

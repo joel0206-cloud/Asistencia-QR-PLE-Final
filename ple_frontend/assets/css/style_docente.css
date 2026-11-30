@@ -67,7 +67,7 @@ html:not([data-theme="oscuro"]) body.portal-docente,
 html:not([data-theme="oscuro"]) body.portal-docente .dashboard-wrapper,
 html:not([data-theme="oscuro"]) body.portal-docente .main-content,
 html:not([data-theme="oscuro"]) body.portal-docente .dashboard-body {
-  background-color: #ffffff;
+  background-color: var(--bg-body, #F5F8F6);
 }
 
 .ple-workspace {
@@ -782,7 +782,153 @@ html[data-theme="oscuro"] .ple-curso-info {
 }
 
 /* =========================================================================
-   Banner Superior del Aula Virtual
+   Banner Institucional del Portal Docente PLE (.ple-docente-hero-banner)
+   Homologado con .teacher-hero-unified-card de docentes/panel_docente.php
+   ========================================================================= */
+body.portal-docente .ple-docente-hero-banner {
+  margin-bottom: 1.75rem;
+}
+
+body.portal-docente .ple-docente-hero-banner .teacher-hero-unified-card {
+  min-height: 120px;
+  padding: 1.5rem 2rem;
+  box-sizing: border-box;
+}
+
+/* =========================================================================
+   Estética Unificada de Botones para el Portal Docente PLE (body.portal-docente)
+   Estilo suave verde menta claro con borde verde y texto/ícono verde oscuro
+   (homologado con "Ver alumnos" / "Pasar asistencia" de docentes/)
+   ========================================================================= */
+body.portal-docente :is(
+  .ple-curso-btn,
+  .ple-btn-aula,
+  .ple-btn-primary,
+  .ple-btn-subir-sm,
+  .ple-btn-clonar,
+  .ple-btn-secundario,
+  .ple-btn-subtle
+) {
+  background-color: #E9F7EE;
+  color: #087A3D;
+  border: 1px solid #86EFAC;
+  font-weight: 700;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+}
+
+body.portal-docente :is(
+  .ple-curso-btn,
+  .ple-btn-aula,
+  .ple-btn-primary,
+  .ple-btn-subir-sm,
+  .ple-btn-clonar,
+  .ple-btn-secundario,
+  .ple-btn-subtle
+) svg {
+  color: currentColor;
+}
+
+body.portal-docente :is(
+  .ple-curso-btn,
+  .ple-btn-aula,
+  .ple-btn-primary,
+  .ple-btn-subir-sm,
+  .ple-btn-clonar,
+  .ple-btn-secundario,
+  .ple-btn-subtle
+):hover:not(:disabled) {
+  background-color: #D1FAE5;
+  border-color: #087A3D;
+  color: #065F46;
+  box-shadow: 0 3px 10px rgba(8, 122, 61, 0.14);
+}
+
+/* Pills de filtro en "Calificados" ("Ver Evaluados" / "Ver Sin Entregar") */
+body.portal-docente .ple-calificados-filtros-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.85rem 1.5rem;
+  background-color: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+body.portal-docente .btn-filtro-calificados.ple-btn-secundario:not(.active) {
+  background-color: #F8FAFC;
+  color: #475569;
+  border-color: #CBD5E1;
+  font-weight: 600;
+}
+
+body.portal-docente .btn-filtro-calificados.ple-btn-secundario:not(.active):hover {
+  background-color: #E9F7EE;
+  color: #087A3D;
+  border-color: #86EFAC;
+}
+
+body.portal-docente .btn-filtro-calificados.active {
+  background-color: #D1FAE5;
+  color: #065F46;
+  border-color: #087A3D;
+  box-shadow: 0 2px 6px rgba(8, 122, 61, 0.14);
+}
+
+/* Modo Oscuro para Botones de PLE Docente (html[data-theme="oscuro"] body.portal-docente) */
+html[data-theme="oscuro"] body.portal-docente :is(
+  .ple-curso-btn,
+  .ple-btn-aula,
+  .ple-btn-primary,
+  .ple-btn-subir-sm,
+  .ple-btn-clonar,
+  .ple-btn-secundario,
+  .ple-btn-subtle
+) {
+  background-color: rgba(16, 185, 129, 0.16);
+  color: #34D399;
+  border-color: rgba(52, 211, 153, 0.42);
+  box-shadow: none;
+}
+
+html[data-theme="oscuro"] body.portal-docente :is(
+  .ple-curso-btn,
+  .ple-btn-aula,
+  .ple-btn-primary,
+  .ple-btn-subir-sm,
+  .ple-btn-clonar,
+  .ple-btn-secundario,
+  .ple-btn-subtle
+):hover:not(:disabled) {
+  background-color: rgba(16, 185, 129, 0.28);
+  color: #6EE7B7;
+  border-color: #34D399;
+  box-shadow: 0 3px 12px rgba(16, 185, 129, 0.22);
+}
+
+html[data-theme="oscuro"] body.portal-docente .ple-calificados-filtros-bar {
+  background-color: var(--bg-card, #14211c);
+  border-bottom-color: var(--border-color, #243b31);
+}
+
+html[data-theme="oscuro"] body.portal-docente .btn-filtro-calificados.ple-btn-secundario:not(.active) {
+  background-color: rgba(255, 255, 255, 0.04);
+  color: #94A3B8;
+  border-color: rgba(148, 163, 184, 0.3);
+}
+
+html[data-theme="oscuro"] body.portal-docente .btn-filtro-calificados.ple-btn-secundario:not(.active):hover {
+  background-color: rgba(16, 185, 129, 0.16);
+  color: #34D399;
+  border-color: rgba(52, 211, 153, 0.42);
+}
+
+html[data-theme="oscuro"] body.portal-docente .btn-filtro-calificados.active {
+  background-color: rgba(16, 185, 129, 0.28);
+  color: #6EE7B7;
+  border-color: #34D399;
+}
+
+/* =========================================================================
+   Banner Superior del Aula Virtual (Compatibilidad legacy)
    ========================================================================= */
 .ple-aula-banner {
   background: var(--ple-primary-gradient, linear-gradient(135deg, #073B25 0%, #087A3D 50%, #149447 100%));
@@ -3081,21 +3227,27 @@ html[data-theme="oscuro"] body.portal-alumno .ple-calificar-visor {
 }
 
 .ple-historial-banner-top {
-  margin-bottom: 0.65rem;
+  margin-bottom: 0.45rem;
 }
 
 .ple-historial-readonly-pill {
   display: inline-flex;
   align-items: center;
-  padding: 0.25rem 0.75rem;
+  padding: 0.22rem 0.7rem;
   border-radius: 999px;
-  font-size: 0.76rem;
+  font-size: 0.73rem;
   font-weight: 700;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.03em;
   text-transform: uppercase;
-  background-color: rgba(255, 255, 255, 0.18);
-  color: #FFFFFF;
-  border: 1px solid rgba(255, 255, 255, 0.35);
+  background-color: #E9F7EE;
+  color: #087A3D;
+  border: 1px solid #86EFAC;
+}
+
+html[data-theme="oscuro"] body.portal-docente .ple-historial-readonly-pill {
+  background-color: rgba(16, 185, 129, 0.18);
+  color: #34D399;
+  border-color: rgba(52, 211, 153, 0.42);
 }
 
 .ple-acta-tabla thead th.ple-historial-th-unidad {
@@ -3240,7 +3392,11 @@ html[data-theme="oscuro"] body.portal-alumno .ple-calificar-visor {
     letter-spacing: 0.04em !important;
   }
 
-  /* Banners verdes compactados en móvil */
+  /* Banners compactados en móvil */
+  body.portal-docente .ple-docente-hero-banner {
+    margin-bottom: 1.15rem;
+  }
+
   .ple-aula-banner,
   .banner-header-azul {
     min-height: 0;

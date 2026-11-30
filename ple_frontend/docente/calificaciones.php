@@ -47,11 +47,6 @@ $migasDocente    = [
 
 require __DIR__ . '/partials/layout_docente_inicio.php';
 ?>
-            <div class="ple-aula-banner ple-no-print">
-                <h2><?= $e($tituloCurso) ?></h2>
-                <p>Calificaciones Generales</p>
-            </div>
-
             <!-- Encabezado visible solo al imprimir / guardar como PDF -->
             <div class="ple-solo-print">
                 <h2>Acta de Calificaciones — <?= $e($tituloCurso) ?></h2>

@@ -122,6 +122,8 @@ $sqlInsert = "INSERT INTO asistencias
        AND ad.estado = 'Activa'
        AND g.estado = 'Activo'
        AND p.estado = 'Activo'
+       AND p.fecha_inicio <= :hoy_periodo_ini
+       AND p.fecha_fin    >= :hoy_periodo_fin
        AND aa.matricula = :matricula
        AND a.estado = 'Activo'
        AND aa.fecha_inicio <= :hoy_inicio
@@ -131,13 +133,15 @@ $sqlInsert = "INSERT INTO asistencias
 try {
     $stmt = $pdo->prepare($sqlInsert);
     $stmt->execute([
-        ':sesion'     => (int) $idSesion,
-        ':escaneo'    => $horaEscaneo,
-        ':inicio_dia' => $inicioDia,
-        ':fin_dia'    => $finDia,
-        ':matricula'  => $matriculaSesion,
-        ':hoy_inicio' => $hoy,
-        ':hoy_fin'    => $hoy,
+        ':sesion'          => (int) $idSesion,
+        ':escaneo'         => $horaEscaneo,
+        ':inicio_dia'      => $inicioDia,
+        ':fin_dia'         => $finDia,
+        ':hoy_periodo_ini' => $hoy,
+        ':hoy_periodo_fin' => $hoy,
+        ':matricula'       => $matriculaSesion,
+        ':hoy_inicio'      => $hoy,
+        ':hoy_fin'         => $hoy,
     ]);
 
     if ($stmt->rowCount() === 1) {

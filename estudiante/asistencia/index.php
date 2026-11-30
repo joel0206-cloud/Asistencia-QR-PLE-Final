@@ -104,10 +104,13 @@ if ($idGrupoFiltro !== null && !in_array($idGrupoFiltro, $idsGruposValidos, true
     $idGrupoFiltro = null;
 }
 
-// Periodo por defecto: el activo; si no hay, el más reciente
+// Periodo por defecto: el activo y vigente por fecha; si no hay, el más reciente
+$hoyMexicoAsistencia = (new DateTimeImmutable('now', new DateTimeZone('America/Mexico_City')))->format('Y-m-d');
 if ($idPeriodoFiltro === null && $idGrupoFiltro === null) {
     foreach ($periodosAlumno as $periodo) {
-        if (strcasecmp((string) $periodo['estado'], 'Activo') === 0) {
+        $fechaFinPer = trim((string) ($periodo['fecha_fin'] ?? ''));
+        if (strcasecmp((string) $periodo['estado'], 'Activo') === 0
+            && ($fechaFinPer === '' || $fechaFinPer >= $hoyMexicoAsistencia)) {
             $idPeriodoFiltro = (int) $periodo['id_periodo'];
             break;
         }
@@ -304,7 +307,8 @@ $idSesionDestacada = ($claseActiva !== null
 
         <?php if ($claseActiva !== null): ?>
           <?php
-            $yaRegistrado = !empty($claseActiva['id_asistencia']) && $claseActiva['estado_asistencia'] !== null;
+            $yaRegistrado       = !empty($claseActiva['id_asistencia']) && $claseActiva['estado_asistencia'] !== null;
+            $etiquetaGrupoClase = formatearNombreGrupo((string) ($claseActiva['nombre_grupo'] ?? '')) ?: 'Grupo';
           ?>
           <div class="status-live-banner">
             <span class="pulse-dot" aria-hidden="true"></span>
@@ -313,7 +317,7 @@ $idSesionDestacada = ($claseActiva !== null
 
           <div class="class-info-card">
             <div class="class-info-header">
-              <strong class="class-info-title">Grupo <?= htmlspecialchars((string) $claseActiva['nombre_grupo'], ENT_QUOTES, 'UTF-8') ?></strong>
+              <strong class="class-info-title"><?= htmlspecialchars($etiquetaGrupoClase, ENT_QUOTES, 'UTF-8') ?></strong>
               <span class="class-info-badge">
                 <?= htmlspecialchars((string) $claseActiva['nombre_level'], ENT_QUOTES, 'UTF-8') ?>
               </span>
