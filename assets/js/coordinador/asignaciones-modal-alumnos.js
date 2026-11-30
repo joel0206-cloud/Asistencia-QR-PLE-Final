@@ -241,15 +241,18 @@
           `;
         }
 
-        // Renderizar lista de alumnos actualmente inscritos
-        renderizarInscritos(datos.inscritos || []);
+        // Renderizar lista de alumnos actualmente inscritos con paginación
+        listaInscritosCache = datos.inscritos || [];
+        paginaInscritos = 1;
+        renderizarInscritos();
 
         // Disparar evento personalizado para sincronizar los submódulos (Manual y CSV)
         document.dispatchEvent(new CustomEvent('asignacion:cargada', {
           detail: {
             asignacion: asignacionActual,
             inscritos: datos.inscritos || [],
-            disponibles: datos.disponibles || []
+            disponibles: datos.disponibles || [],
+            carreras: datos.carreras || []
           }
         }));
 
@@ -261,11 +264,98 @@
       }
     }
 
-    function renderizarInscritos(inscritos) {
+    let listaInscritosCache = [];
+    let paginaInscritos = 1;
+    const porPaginaInscritos = 5;
+
+    function generarHtmlPaginacionCapsula(paginaActual, totalPaginas) {
+      if (totalPaginas <= 1) return '';
+
+      let html = '<nav class="paginacion-tabla" aria-label="Navegación de páginas">';
+      html += '<div class="paginacion-capsula">';
+
+      // Botón Anterior
+      if (paginaActual > 1) {
+        html += `<button type="button" class="pag-btn pag-btn-prev" data-pagina="${paginaActual - 1}" aria-label="Página anterior">`;
+        html += '<span class="pag-flecha">&lt;</span> <span class="pag-texto">Anterior</span>';
+        html += '</button>';
+      } else {
+        html += '<span class="pag-btn pag-btn-prev disabled" aria-disabled="true">';
+        html += '<span class="pag-flecha">&lt;</span> <span class="pag-texto">Anterior</span>';
+        html += '</span>';
+      }
+
+      // Lista de números de página con elipsis institucional
+      html += '<div class="pag-numeros-lista">';
+      const delta = 1;
+      const paginas = [];
+      if (totalPaginas <= 7) {
+        for (let i = 1; i <= totalPaginas; i++) paginas.push(i);
+      } else {
+        paginas.push(1);
+        let inicio = Math.max(2, paginaActual - delta);
+        let fin = Math.min(totalPaginas - 1, paginaActual + delta);
+        if (paginaActual <= 3) {
+          inicio = 2;
+          fin = Math.min(4 + delta, totalPaginas - 1);
+        } else if (paginaActual >= totalPaginas - 2) {
+          inicio = Math.max(2, totalPaginas - 3 - delta);
+          fin = totalPaginas - 1;
+        }
+        if (inicio > 2) paginas.push('...');
+        for (let i = inicio; i <= fin; i++) paginas.push(i);
+        if (fin < totalPaginas - 1) paginas.push('...');
+        paginas.push(totalPaginas);
+      }
+
+      paginas.forEach((p) => {
+        if (p === '...') {
+          html += '<span class="pag-elipsis" aria-hidden="true">&hellip;</span>';
+        } else if (Number(p) === paginaActual) {
+          html += `<span class="pag-btn pag-numero activo" aria-current="page">${p}</span>`;
+        } else {
+          html += `<button type="button" class="pag-btn pag-numero" data-pagina="${p}" aria-label="Ir a página ${p}">${p}</button>`;
+        }
+      });
+      html += '</div>';
+
+      // Botón Siguiente
+      if (paginaActual < totalPaginas) {
+        html += `<button type="button" class="pag-btn pag-btn-next" data-pagina="${paginaActual + 1}" aria-label="Página siguiente">`;
+        html += '<span class="pag-texto">Siguiente</span> <span class="pag-flecha">&gt;</span>';
+        html += '</button>';
+      } else {
+        html += '<span class="pag-btn pag-btn-next disabled" aria-disabled="true">';
+        html += '<span class="pag-texto">Siguiente</span> <span class="pag-flecha">&gt;</span>';
+        html += '</span>';
+      }
+
+      html += '</div></nav>';
+      return html;
+    }
+
+    function obtenerSiglaCarrera(nombreCarrera) {
+      if (!nombreCarrera) return 'S/C';
+      const c = String(nombreCarrera)
+        .toUpperCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .trim();
+
+      if (c.includes('SISTEMAS') || c === 'ISC') return 'ISC';
+      if (c.includes('GESTION') || c === 'IGE' || c === 'IGEM') return 'IGE';
+      if (c.includes('VETERINARIA') || c.includes('ZOOTECNIA') || c === 'LMVZ') return 'LMVZ';
+      if (c.includes('FORESTAL') || c === 'IGF') return 'IGF';
+      if (c.includes('AGRONOM') || c === 'IAGR') return 'IAGR';
+      return c.slice(0, 5);
+    }
+
+    function renderizarInscritos() {
       if (!listaInscritos) return;
       ocultarTooltipAccion();
 
-      if (inscritos.length === 0) {
+      const total = listaInscritosCache.length;
+      if (total === 0) {
         listaInscritos.innerHTML = `
           <div class="alumnos-empty-state">
             No hay alumnos inscritos en este grupo actualmente.
@@ -274,47 +364,112 @@
         return;
       }
 
-      let html = '<div class="alumnos-list-scroll">';
-      inscritos.forEach((alu) => {
+      const totalPaginas = Math.ceil(total / porPaginaInscritos);
+      if (paginaInscritos > totalPaginas) paginaInscritos = totalPaginas;
+      if (paginaInscritos < 1) paginaInscritos = 1;
+
+      const inicio = (paginaInscritos - 1) * porPaginaInscritos;
+      const fin = inicio + porPaginaInscritos;
+      const paginaItems = listaInscritosCache.slice(inicio, fin);
+
+      let html = `
+        <div class="table-responsive-modal">
+          <table class="tabla-alumnos-disponibles tabla-alumnos-inscritos" id="tablaAlumnosInscritos">
+            <colgroup>
+              <col class="col-mat" style="width: 125px;">
+              <col class="col-nom" style="width: 240px;">
+              <col class="col-cor" style="width: 240px;">
+              <col class="col-car" style="width: 100px;">
+              <col class="col-grp" style="width: 100px;">
+              <col class="col-tel" style="width: 130px;">
+              <col class="col-acc" style="width: 140px;">
+            </colgroup>
+            <thead>
+              <tr>
+                <th class="th-mat text-center">Matrícula</th>
+                <th class="th-nom">Nombre completo</th>
+                <th class="th-cor">Correo institucional</th>
+                <th class="th-car text-center">Carrera</th>
+                <th class="th-grp text-center">Grupo</th>
+                <th class="th-tel text-center">Teléfono</th>
+                <th class="th-acc text-center">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+      `;
+
+      paginaItems.forEach((alu) => {
         const nom = escaparHtml(alu.nombre_completo || alu.nombre || 'Sin nombre');
-        const mat = escaparHtml(alu.matricula);
-        const correo = escaparHtml(alu.correo_institucional || `${(alu.matricula || '').toLowerCase()}@itsjc.edu.mx`);
+        const mat = escaparHtml(String(alu.matricula || ''));
+        const correo = escaparHtml(alu.correo_institucional || (mat ? `${mat.toLowerCase()}@itsjc.edu.mx` : 'Sin correo'));
         const grupoProc = escaparHtml(alu.grupo_academico || 'S/G');
         const tel = escaparHtml(alu.telefono || 'Sin tel.');
+        const siglaCar = escaparHtml(alu.sigla_carrera || obtenerSiglaCarrera(alu.nombre_carrera));
+        const nombreCar = escaparHtml(alu.nombre_carrera || 'Sin carrera');
 
         html += `
-          <div class="alumno-item-card">
-            <div class="alumno-item-info">
-              <div class="alumno-item-meta"><span class="alumno-meta-field"><span class="alumno-meta-label">Matrícula:</span><strong>${mat}</strong></span><span class="alumno-meta-field alumno-meta-nombre"><span class="alumno-meta-label">Nombre:</span><strong>${nom}</strong></span><span class="alumno-meta-field"><span class="alumno-meta-label">Correo:</span><strong>${correo}</strong></span><span class="alumno-meta-field"><span class="alumno-meta-label">Grupo:</span><strong>${grupoProc}</strong></span><span class="alumno-meta-field"><span class="alumno-meta-label">Teléfono:</span><strong>${tel}</strong></span></div>
-            </div>
-            <div class="alumno-item-actions">
-              <button type="button" class="btn-action-sm btn-cambiar-grupo"
-                      data-id="${alu.id_asignacion_alumno}"
-                      data-nombre="${nom}"
-                      data-tooltip="Reasignar"
-                      aria-label="Reasignar el grupo de ${nom}">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16l-3-3"/><path d="M20 17H4l3 3"/></svg>
-              </button>
-              <button type="button" class="btn-action-sm btn-baja-alumno"
-                      data-id="${alu.id_asignacion_alumno}"
-                      data-nombre="${nom}"
-                      data-tooltip="Desactivar"
-                      aria-label="Desactivar la inscripción de ${nom} en este grupo">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>
-              </button>
-            </div>
-          </div>
+          <tr data-matricula="${mat}">
+            <td class="td-mat text-center"><strong>${mat}</strong></td>
+            <td class="td-nom" title="${nom}">${nom}</td>
+            <td class="td-cor" title="${correo}">${correo}</td>
+            <td class="td-car text-center">
+              <span class="badge-grupo-proc badge-carrera-sigla" title="${nombreCar}">${siglaCar}</span>
+            </td>
+            <td class="td-grp text-center"><span class="badge-grupo-proc">${grupoProc}</span></td>
+            <td class="td-tel text-center">${tel}</td>
+            <td class="td-acc text-center">
+              <div class="alumno-table-actions">
+                <button type="button" class="btn-action-sm btn-cambiar-grupo"
+                        data-id="${alu.id_asignacion_alumno}"
+                        data-nombre="${nom}"
+                        data-tooltip="Reasignar"
+                        aria-label="Reasignar el grupo de ${nom}">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16l-3-3"/><path d="M20 17H4l3 3"/></svg>
+                </button>
+                <button type="button" class="btn-action-sm btn-baja-alumno"
+                        data-id="${alu.id_asignacion_alumno}"
+                        data-nombre="${nom}"
+                        data-tooltip="Desactivar"
+                        aria-label="Desactivar la inscripción de ${nom} en este grupo">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>
+                </button>
+              </div>
+            </td>
+          </tr>
         `;
       });
-      html += '</div>';
+
+      html += `
+            </tbody>
+          </table>
+        </div>
+      `;
+
+      // Agregar paginación condicional para inscritos
+      if (totalPaginas > 1) {
+        html += `<div class="modal-paginacion-wrap">${generarHtmlPaginacionCapsula(paginaInscritos, totalPaginas)}</div>`;
+      }
+
       listaInscritos.innerHTML = html;
+
+      // Vincular navegación de paginación
+      listaInscritos.querySelectorAll('.pag-btn[data-pagina]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          const p = parseInt(btn.getAttribute('data-pagina'), 10);
+          if (!isNaN(p) && p !== paginaInscritos) {
+            paginaInscritos = p;
+            renderizarInscritos();
+          }
+        });
+      });
 
       // Vincular botones de desactivación y cambio de grupo
       vincularBotonesAccionInscritos();
     }
 
     function vincularBotonesAccionInscritos() {
-      listaInscritos.querySelectorAll('.alumno-item-actions .btn-action-sm').forEach((btn) => {
+      listaInscritos.querySelectorAll('.btn-action-sm').forEach((btn) => {
         btn.addEventListener('pointerenter', () => mostrarTooltipAccion(btn));
         btn.addEventListener('pointerleave', ocultarTooltipAccion);
         btn.addEventListener('focus', () => mostrarTooltipAccion(btn));

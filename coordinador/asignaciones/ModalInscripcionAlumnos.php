@@ -86,40 +86,52 @@ $origenVista = $origenVista ?? (str_contains($_SERVER['SCRIPT_NAME'] ?? '', '/do
 
             <!-- PANEL 1: Inscripción Manual -->
             <div class="modal-subtab-panel active" id="panelInscripcionManual" role="tabpanel" aria-labelledby="tabBtnManual">
-                <div class="manual-toolbar filter-toolbar">
+                <div class="manual-toolbar">
                     <div class="search-input-wrap">
                         <span class="search-icon" aria-hidden="true">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
                         </span>
-                        <input type="search" id="busqAlumnoManual" class="form-input search-input-styled" placeholder="Buscar alumno por matrícula o correo electrónico..." aria-label="Buscar alumno por matrícula, nombre, correo o grupo" maxlength="80" autocomplete="off">
+                        <input type="search" id="busqAlumnoManual" class="form-input search-input-styled" placeholder="Buscar por matrícula, nombre, carrera o correo..." aria-label="Buscar alumno por matrícula, nombre, carrera, correo o grupo" maxlength="80" autocomplete="off">
+                    </div>
+                    <div class="carrera-filter-wrap">
+                        <select id="filtroCarreraManual" class="carrera-filter-select" aria-label="Filtrar alumnos por carrera" title="Filtrar catálogo por carrera institucional">
+                            <option value="">Todas las carreras</option>
+                            <option value="ISC" title="Ingeniería en Sistemas Computacionales">ISC</option>
+                            <option value="IGE" title="Ingeniería en Gestión Empresarial">IGE</option>
+                            <option value="LMVZ" title="Licenciatura en Medicina Veterinaria y Zootecnia">LMVZ</option>
+                            <option value="IGF" title="Ingeniería Forestal">IGF</option>
+                            <option value="IAGR" title="Ingeniería en Agronomía">IAGR</option>
+                        </select>
                     </div>
                     <div class="manual-action-bar">
-                        <span class="counter-badge" id="contadorSeleccionadosManual">0 seleccionado(s)</span>
+                        <span class="counter-badge" id="contadorSeleccionadosManual">0 alumno(s) seleccionado(s)</span>
                         <button type="button" class="btn-primary btn-inscribir-action" id="btnInscribirManual" disabled>
-                            Inscribir Alumnos Seleccionados
+                            + Inscribir Alumnos Seleccionados
                         </button>
                     </div>
                 </div>
 
-                <div class="table-responsive-modal">
+                <div class="table-responsive-modal" style="max-height: 350px;">
                     <table class="tabla-alumnos-disponibles" id="tablaAlumnosDisponibles">
                         <colgroup>
-                            <col class="col-chk" style="width: 46px;">
-                            <col class="col-mat" style="width: 115px;">
-                            <col class="col-nom" style="width: 28%;">
-                            <col class="col-cor" style="width: 26%;">
-                            <col class="col-grp" style="width: 95px;">
-                            <col class="col-tel" style="width: 125px;">
-                            <col class="col-est" style="width: 110px;">
+                            <col class="col-chk" style="width: 48px;">
+                            <col class="col-mat" style="width: 125px;">
+                            <col class="col-nom" style="width: 240px;">
+                            <col class="col-cor" style="width: 240px;">
+                            <col class="col-car" style="width: 100px;">
+                            <col class="col-grp" style="width: 100px;">
+                            <col class="col-tel" style="width: 130px;">
+                            <col class="col-est" style="width: 130px;">
                         </colgroup>
                         <thead>
                             <tr>
                                 <th class="th-chk text-center">
-                                    <input type="checkbox" id="chkTodosDisponibles" title="Seleccionar todos los visibles" aria-label="Seleccionar todos los alumnos visibles">
+                                    <input type="checkbox" id="chkTodosDisponibles" title="Seleccionar todos los alumnos visibles" aria-label="Seleccionar todos los alumnos disponibles visibles">
                                 </th>
                                 <th class="th-mat text-center">Matrícula</th>
                                 <th class="th-nom">Nombre completo</th>
                                 <th class="th-cor">Correo institucional</th>
+                                <th class="th-car text-center">Carrera</th>
                                 <th class="th-grp text-center">Grupo</th>
                                 <th class="th-tel text-center">Teléfono</th>
                                 <th class="th-est text-center">Estado</th>
@@ -127,13 +139,16 @@ $origenVista = $origenVista ?? (str_contains($_SERVER['SCRIPT_NAME'] ?? '', '/do
                         </thead>
                         <tbody id="tbodyAlumnosDisponibles">
                             <tr>
-                                <td colspan="7" class="text-center" style="padding: 1.5rem; color: var(--text-muted);">
+                                <td colspan="8" class="text-center" style="padding: 1.5rem; color: var(--text-muted);">
                                     Cargando catálogo de alumnos disponibles...
                                 </td>
                             </tr>
                         </tbody>
                     </table>
                 </div>
+
+                <!-- Paginación de Alumnos Disponibles (5 por página) -->
+                <div id="paginacionAlumnosDisponibles" class="modal-paginacion-wrap"></div>
             </div>
 
             <!-- PANEL 2: Importación Masiva -->

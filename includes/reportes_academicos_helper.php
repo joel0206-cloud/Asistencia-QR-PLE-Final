@@ -18,6 +18,30 @@ if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
 }
 
 /**
+ * Retorna la abreviatura institucional de la carrera (ISC, IGEM, IAGR, LMVZ, IGF).
+ */
+function repAcadAbreviarCarrera(string $carrera): string
+{
+    $limpio = mb_strtoupper(trim($carrera), 'UTF-8');
+    if (str_contains($limpio, 'SISTEMAS') || str_contains($limpio, 'ISC')) {
+        return 'ISC';
+    }
+    if (str_contains($limpio, 'GESTION') || str_contains($limpio, 'GESTIÓN') || str_contains($limpio, 'IGEM')) {
+        return 'IGEM';
+    }
+    if (str_contains($limpio, 'AGRONOMIA') || str_contains($limpio, 'AGRONOMÍA') || str_contains($limpio, 'IAGR')) {
+        return 'IAGR';
+    }
+    if (str_contains($limpio, 'VETERINARIA') || str_contains($limpio, 'ZOOTECNIA') || str_contains($limpio, 'LMVZ')) {
+        return 'LMVZ';
+    }
+    if (str_contains($limpio, 'FORESTAL') || str_contains($limpio, 'IGF')) {
+        return 'IGF';
+    }
+    return $carrera !== '' ? $carrera : 'S/C';
+}
+
+/**
  * Sanitiza celdas contra inyección de fórmulas en Excel/CSV.
  */
 function repAcadSanitizarFormula(string $valor): string

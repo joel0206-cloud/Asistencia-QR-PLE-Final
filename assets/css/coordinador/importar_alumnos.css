@@ -6,7 +6,7 @@
 
 .ia-importar-container {
   width: 100%;
-  max-width: 1100px;
+  max-width: min(1680px, 98%);
   margin: 0 auto;
   padding: 1.5rem clamp(1rem, 2.2vw, 2.5rem);
   box-sizing: border-box;
@@ -555,7 +555,8 @@ html[data-theme="oscuro"] .ia-alert-close-btn:hover {
   margin: 0;
 }
 
-.ia-template-actions {
+.ia-template-actions,
+.ia-template-btns {
   display: flex;
   gap: 0.65rem;
   flex-wrap: wrap;
@@ -565,23 +566,23 @@ html[data-theme="oscuro"] .ia-alert-close-btn:hover {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  padding: 0.55rem 0.95rem;
-  border-radius: 10px;
-  font-size: 0.82rem;
+  padding: 0.5rem 1rem;
+  border-radius: 20px;
+  font-size: 0.8rem;
   font-weight: 700;
   text-decoration: none;
   transition: all 0.2s ease;
 }
 
 .ia-btn-template.csv {
-  background: #f0fdf4;
-  color: #15803d;
-  border: 1px solid #bbf7d0;
+  background: #f0f9ff;
+  color: #0369a1;
+  border: 1px solid #bae6fd;
 }
 
 .ia-btn-template.csv:hover {
-  background: #dcfce7;
-  border-color: #86efac;
+  background: #e0f2fe;
+  border-color: #7dd3fc;
 }
 
 .ia-btn-template.xlsx {
@@ -637,6 +638,8 @@ html[data-theme="oscuro"] .ia-alert-close-btn:hover {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 0.82rem;
   font-weight: 600;
+  white-space: nowrap;
+  display: inline-block;
 }
 
 .ia-preview-table-title {
@@ -725,4 +728,38 @@ html[data-theme="oscuro"] .ia-alert-close-btn:hover {
   cursor: not-allowed;
   transform: none;
   box-shadow: none;
+}
+
+/* --- Badges y Códigos para Actualización Masiva --- */
+.code-matricula-locked {
+  background: rgba(37, 99, 235, 0.08);
+  color: #2563eb;
+  border: 1px solid rgba(37, 99, 235, 0.25);
+  padding: 0.2rem 0.45rem;
+  border-radius: 6px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+html[data-theme="oscuro"] .code-matricula-locked {
+  background: rgba(59, 130, 246, 0.18) !important;
+  color: #93c5fd !important;
+  border-color: rgba(147, 197, 253, 0.35) !important;
+}
+
+.code-matricula-error {
+  background: #fee2e2;
+  color: #dc2626;
+  border: 1px solid #fca5a5;
+  padding: 0.2rem 0.45rem;
+  border-radius: 6px;
+  font-weight: 700;
+}
+
+html[data-theme="oscuro"] .code-matricula-error {
+  background: rgba(239, 68, 68, 0.18) !important;
+  color: #f87171 !important;
+  border-color: rgba(248, 113, 113, 0.35) !important;
 }

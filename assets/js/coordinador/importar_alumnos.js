@@ -13,7 +13,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const fileSizeDisplay = document.getElementById('selectedFileSize');
   const removeFileBtn = document.getElementById('removeFileBtn');
   const errorMsg = document.getElementById('archivoAlumnosError');
-  const submitBtn = document.getElementById('btnProcesarImportacion');
+  const submitBtn = document.getElementById('btnSubmitImportacion') || document.getElementById('btnProcesarImportacion');
   const formImportacion = document.getElementById('formImportarAlumnos');
 
   const MAX_SIZE_BYTES = 8 * 1024 * 1024; // 8 MB

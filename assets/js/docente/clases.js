@@ -28,6 +28,27 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     formFinalizar.addEventListener('submit', () => {
+      const payloadContainer = document.getElementById('finalizarLotePayload');
+      const formLoteManual = document.getElementById('formAsistenciaLote');
+      if (payloadContainer && formLoteManual) {
+        payloadContainer.innerHTML = '';
+        formLoteManual.querySelectorAll('.attendance-radio-input:checked').forEach((radio) => {
+          const hidden = document.createElement('input');
+          hidden.type = 'hidden';
+          hidden.name = radio.name;
+          hidden.value = radio.value;
+          payloadContainer.appendChild(hidden);
+        });
+        formLoteManual.querySelectorAll('.input-observacion-lote').forEach((obsInput) => {
+          if (obsInput.value.trim() !== '') {
+            const hiddenObs = document.createElement('input');
+            hiddenObs.type = 'hidden';
+            hiddenObs.name = obsInput.name;
+            hiddenObs.value = obsInput.value.trim();
+            payloadContainer.appendChild(hiddenObs);
+          }
+        });
+      }
       const submitBtn = formFinalizar.querySelector('button[type="submit"]');
       if (submitBtn) submitBtn.disabled = true;
     });
@@ -116,9 +137,58 @@ document.addEventListener('DOMContentLoaded', () => {
     select.classList.add(`status-select-${val}`);
   }
 
+  function actualizarContadoresCabeceraManual() {
+    const filas = document.querySelectorAll('[data-fila-alumno]');
+    if (filas.length === 0) return;
+
+    let asistencias = 0;
+    let faltas = 0;
+    let retardos = 0;
+    let permisos = 0;
+    let pendientes = 0;
+
+    filas.forEach((fila) => {
+      const checked = fila.querySelector('.attendance-radio-input:checked');
+      const val = checked ? checked.value : '';
+      if (val === 'Asistencia') asistencias++;
+      else if (val === 'Falta') faltas++;
+      else if (val === 'Retardo') retardos++;
+      else if (val === 'Permiso') permisos++;
+      else pendientes++;
+    });
+
+    const pAsist = document.querySelector('.stat-pill.is-asistencia');
+    const pFalta = document.querySelector('.stat-pill.is-falta');
+    const pRet = document.querySelector('.stat-pill.is-retardo');
+    const pPerm = document.querySelector('.stat-pill.is-permiso');
+    let pPend = document.querySelector('.stat-pill.is-pendiente');
+
+    if (pAsist) pAsist.textContent = `✓ ${asistencias} Asistencias`;
+    if (pFalta) pFalta.textContent = `✗ ${faltas} Faltas`;
+    if (pRet) pRet.textContent = `🕒 ${retardos} Retardos`;
+    if (pPerm) pPerm.textContent = `📋 ${permisos} Permisos`;
+
+    const contenedorPills = document.querySelector('.session-stats-pills');
+    if (pendientes > 0) {
+      if (!pPend && contenedorPills) {
+        pPend = document.createElement('span');
+        pPend.className = 'stat-pill is-pendiente';
+        pPend.title = 'Alumnos pendientes de registrar';
+        contenedorPills.appendChild(pPend);
+      }
+      if (pPend) {
+        pPend.style.display = '';
+        pPend.textContent = `⏳ ${pendientes} Pendientes`;
+      }
+    } else if (pPend) {
+      pPend.style.display = 'none';
+    }
+  }
+
   radioInputs.forEach((radio) => {
     radio.addEventListener('change', () => {
       marcarRadioPill(radio);
+      actualizarContadoresCabeceraManual();
     });
   });
 
@@ -136,6 +206,7 @@ document.addEventListener('DOMContentLoaded', () => {
         select.value = 'Asistencia';
         actualizarClaseSelect(select);
       });
+      actualizarContadoresCabeceraManual();
     });
   }
 
@@ -148,24 +219,24 @@ document.addEventListener('DOMContentLoaded', () => {
         select.value = 'Falta';
         actualizarClaseSelect(select);
       });
+      actualizarContadoresCabeceraManual();
     });
   }
 
   if (btnRestablecer) {
     btnRestablecer.addEventListener('click', () => {
-      const grupos = new Set();
-      radioInputs.forEach((r) => grupos.add(r.getAttribute('name')));
-      grupos.forEach((nombreGrupo) => {
-        if (!nombreGrupo) return;
-        const radios = document.querySelectorAll(`input[name="${CSS.escape(nombreGrupo)}"]`);
-        const originalVal = radios[0]?.dataset.original || 'Asistencia';
-        const targetRadio = Array.from(radios).find((r) => r.value === originalVal) || radios[0];
-        marcarRadioPill(targetRadio);
+      radioInputs.forEach((r) => {
+        r.checked = false;
+        const pill = r.closest('.attendance-pill');
+        if (pill) {
+          pill.classList.remove('is-active');
+        }
       });
       selectsAsistencia.forEach((select) => {
-        select.value = select.dataset.original || 'Asistencia';
+        select.value = '';
         actualizarClaseSelect(select);
       });
+      actualizarContadoresCabeceraManual();
     });
   }
 
@@ -174,7 +245,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const filasAlumnos = document.querySelectorAll('[data-fila-alumno]');
 
   if (inputFiltro && filasAlumnos.length > 0) {
-    inputFiltro.addEventListener('input', () => {
+    const filtrarFilas = () => {
       const termino = inputFiltro.value.trim().toLowerCase();
       filasAlumnos.forEach((fila) => {
         if (!termino) {
@@ -189,19 +260,20 @@ document.addEventListener('DOMContentLoaded', () => {
           fila.style.display = 'none';
         }
       });
-    });
+    };
+
+    inputFiltro.addEventListener('input', filtrarFilas);
+    inputFiltro.addEventListener('search', filtrarFilas);
   }
 
-  // Prevención de doble envío seguro en guardado en lote
+  // Si el usuario presiona Enter en un campo de observación manual, abrir el diálogo único de terminar pase de lista
   const formLote = document.getElementById('formAsistenciaLote');
   if (formLote) {
-    formLote.addEventListener('submit', () => {
-      const btnGuardar = document.getElementById('btnGuardarLote');
-      if (btnGuardar) {
-        setTimeout(() => {
-          btnGuardar.disabled = true;
-          btnGuardar.innerHTML = '<span>Guardando...</span>';
-        }, 10);
+    formLote.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const btnTerminar = document.getElementById('btnTerminarPaseLista');
+      if (btnTerminar) {
+        btnTerminar.click();
       }
     });
   }

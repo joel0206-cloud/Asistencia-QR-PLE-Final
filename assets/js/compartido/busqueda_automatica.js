@@ -323,6 +323,93 @@
       });
     }
 
+    function limpiarTodosLosFiltrosYActualizar() {
+      if (timerDebounce) {
+        clearTimeout(timerDebounce);
+        timerDebounce = null;
+      }
+
+      if (inputBusqueda) {
+        inputBusqueda.value = '';
+        valorAnterior = '';
+      }
+
+      // Resetear todos los selectores de filtro a su opción inicial (vacío / todos)
+      if (Array.isArray(selectoresFiltro)) {
+        selectoresFiltro.forEach(function (selRef) {
+          var selEl = typeof selRef === 'string' ? document.querySelector(selRef) : selRef;
+          if (selEl) {
+            selEl.selectedIndex = 0;
+            selEl.value = '';
+          }
+        });
+      }
+
+      if (formulario) {
+        formulario.querySelectorAll('input[type="text"]:not([readonly]), input[type="search"]:not([readonly])').forEach(function (inp) {
+          inp.value = '';
+        });
+        formulario.querySelectorAll('select').forEach(function (sel) {
+          sel.selectedIndex = 0;
+          sel.value = '';
+        });
+      }
+
+      // Construir URL limpia sin parámetros de búsqueda, filtros ni paginación
+      var cleanUrl = new URL(formulario && formulario.action ? formulario.action : window.location.href, window.location.origin);
+      
+      var paramsFiltros = [
+        paramBusqueda, 'busqueda', 'buscar', 'q', 'filtro', 'termino',
+        'carrera', 'id_carrera', 'grupo', 'id_grupo', 'inscripcion',
+        'estado', 'periodo', 'id_periodo', 'nivel', 'id_nivel', 'docente', 'numero_docente',
+        paramPagina, 'pagina', 'pagina_doc'
+      ];
+
+      var urlActual = new URL(window.location.href);
+      urlActual.searchParams.forEach(function (val, key) {
+        if (!paramsFiltros.includes(key.toLowerCase())) {
+          cleanUrl.searchParams.set(key, val);
+        }
+      });
+
+      paramsFiltros.forEach(function (key) {
+        cleanUrl.searchParams.delete(key);
+      });
+
+      if (Array.isArray(selectoresFiltro)) {
+        selectoresFiltro.forEach(function (selRef) {
+          var selEl = typeof selRef === 'string' ? document.querySelector(selRef) : selRef;
+          if (selEl) {
+            var keyName = selEl.name || selEl.id;
+            if (keyName) {
+              cleanUrl.searchParams.delete(keyName);
+            }
+          }
+        });
+      }
+
+      if (formulario) {
+        var formActualData = new FormData(formulario);
+        formActualData.forEach(function (val, key) {
+          cleanUrl.searchParams.delete(key);
+        });
+      }
+
+      // Conservar la identidad del recurso cuando la vista la declara explícitamente (ej: pestañas o IDs base)
+      (config.parametrosPersistentes || []).forEach(function (key) {
+        if (urlActual.searchParams.has(key)) {
+          cleanUrl.searchParams.set(key, urlActual.searchParams.get(key));
+        }
+      });
+
+      // Preservar hash si existe
+      if (window.location.hash) {
+        cleanUrl.hash = window.location.hash;
+      }
+
+      realizarPeticionAsincrona(cleanUrl.toString());
+    }
+
     // 1. Escuchar evento 'input' en el campo de búsqueda
     if (inputBusqueda) {
       inputBusqueda.addEventListener('input', function () {
@@ -333,22 +420,26 @@
           timerDebounce = null;
         }
 
-        // Si quedó vacío o solo contiene espacios: cancelar debounce y actualizar inmediatamente
+        // Si quedó vacío o solo contiene espacios: limpiar todos los filtros y actualizar inmediatamente
         if (valorLimpio === '') {
-          if (valorAnterior !== '') {
-            valorAnterior = '';
-            ejecutarActualizacion(true);
-          }
+          limpiarTodosLosFiltrosYActualizar();
           return;
         }
 
-        // Si hay texto escrito: aplicar debounce de 300 ms
+        // Si hay texto escrito: aplicar debounce
         timerDebounce = setTimeout(function () {
           if (valorLimpio !== valorAnterior) {
             valorAnterior = valorLimpio;
             ejecutarActualizacion(true);
           }
         }, debounceMs);
+      });
+
+      // Evento 'search' nativo al presionar la 'X' de input[type="search"]
+      inputBusqueda.addEventListener('search', function () {
+        if (inputBusqueda.value.trim() === '') {
+          limpiarTodosLosFiltrosYActualizar();
+        }
       });
 
       // Enter en el buscador fuerza búsqueda inmediata
@@ -385,86 +476,10 @@
     if (btnLimpiar) {
       btnLimpiar.addEventListener('click', function (e) {
         e.preventDefault();
-        if (timerDebounce) {
-          clearTimeout(timerDebounce);
-          timerDebounce = null;
-        }
-
+        limpiarTodosLosFiltrosYActualizar();
         if (inputBusqueda) {
-          inputBusqueda.value = '';
-          valorAnterior = '';
           inputBusqueda.focus();
         }
-
-        if (Array.isArray(selectoresFiltro)) {
-          selectoresFiltro.forEach(function (selRef) {
-            var selEl = typeof selRef === 'string' ? document.querySelector(selRef) : selRef;
-            if (selEl) {
-              selEl.selectedIndex = 0;
-              selEl.value = '';
-            }
-          });
-        }
-
-        if (formulario) {
-          formulario.querySelectorAll('input[type="text"]:not([readonly]), input[type="search"]:not([readonly])').forEach(function (inp) {
-            inp.value = '';
-          });
-          formulario.querySelectorAll('select').forEach(function (sel) {
-            sel.selectedIndex = 0;
-            sel.value = '';
-          });
-        }
-
-        var cleanUrl = new URL(formulario && formulario.action ? formulario.action : window.location.href, window.location.origin);
-        var parametrosContexto = new URLSearchParams(cleanUrl.search);
-        // Al limpiar, remover todos los parámetros de búsqueda, filtros y paginación
-        cleanUrl.searchParams.delete(paramBusqueda);
-        cleanUrl.searchParams.delete('busqueda');
-        cleanUrl.searchParams.delete('buscar');
-        cleanUrl.searchParams.delete('q');
-        cleanUrl.searchParams.delete('carrera');
-        cleanUrl.searchParams.delete('grupo');
-        cleanUrl.searchParams.delete('inscripcion');
-        cleanUrl.searchParams.delete('estado');
-        cleanUrl.searchParams.delete('periodo');
-        cleanUrl.searchParams.delete('nivel');
-        cleanUrl.searchParams.delete('docente');
-        cleanUrl.searchParams.delete(paramPagina);
-        cleanUrl.searchParams.delete('pagina');
-        cleanUrl.searchParams.delete('pagina_doc');
-
-        if (Array.isArray(selectoresFiltro)) {
-          selectoresFiltro.forEach(function (selRef) {
-            var selEl = typeof selRef === 'string' ? document.querySelector(selRef) : selRef;
-            if (selEl) {
-              var keyName = selEl.name || selEl.id;
-              if (keyName) {
-                cleanUrl.searchParams.delete(keyName);
-              }
-            }
-          });
-        }
-
-        if (formulario) {
-          var formActualData = new FormData(formulario);
-          formActualData.forEach(function (val, key) {
-            cleanUrl.searchParams.delete(key);
-          });
-        }
-
-        // Conservar la identidad del recurso cuando la vista la declara explícitamente.
-        (config.parametrosPersistentes || []).forEach(function (key) {
-          if (parametrosContexto.has(key)) {
-            cleanUrl.searchParams.set(key, parametrosContexto.get(key));
-          }
-        });
-
-        // Preservar hash si existe
-        if (window.location.hash) {
-          cleanUrl.hash = window.location.hash;
-        }
-        realizarPeticionAsincrona(cleanUrl.toString());
       });
     }
 

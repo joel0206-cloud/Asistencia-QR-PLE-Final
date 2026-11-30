@@ -613,6 +613,15 @@ require __DIR__ . '/../Cabecera.php';
           <strong>No hay alumnos inscritos en el grupo seleccionado.</strong>
           <p>Comprueba que la Coordinación haya completado la asignación de alumnos para este grupo.</p>
         </div>
+      <?php elseif ($totalClasesReporte <= 0): ?>
+        <div class="teacher-empty-state">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--text-muted); margin-bottom: 0.5rem;" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+          <strong>Aún no hay pases de lista finalizados para este grupo.</strong>
+          <p>El reporte concentrado de asistencias se generará automáticamente cuando hayas terminado al menos un pase de lista en este grupo.</p>
+        </div>
       <?php else: ?>
         <!-- Tarjetas KPI de Resumen Grupal -->
         <div class="academic-report-kpis">
@@ -711,7 +720,7 @@ require __DIR__ . '/../Cabecera.php';
                     </td>
                     <td class="rep-col-carrera">
                       <div class="history-group-cell">
-                        <span class="teacher-data-tag teacher-data-tag-neutral" style="font-size: 0.74rem;"><?= htmlspecialchars((string) $alu['nombre_carrera'], ENT_QUOTES, 'UTF-8') ?></span>
+                        <span class="teacher-data-tag teacher-data-tag-neutral" style="font-size: 0.74rem;" title="<?= htmlspecialchars((string) $alu['nombre_carrera'], ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars(repAcadAbreviarCarrera((string) $alu['nombre_carrera']), ENT_QUOTES, 'UTF-8') ?></span>
                         <?php if (!empty($alu['grupo_academico'])): ?>
                           <span class="teacher-data-tag teacher-data-tag-info" style="font-size: 0.74rem;"><?= htmlspecialchars((string) $alu['grupo_academico'], ENT_QUOTES, 'UTF-8') ?></span>
                         <?php endif; ?>

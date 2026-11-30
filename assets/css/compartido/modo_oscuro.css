@@ -1503,6 +1503,7 @@ html[data-theme="oscuro"] :is(
   .ad-btn-primary,
   .btn-nuevo-alumno,
   .btn-importar-alumnos,
+  .btn-actualizar-masivo,
   .teacher-primary-button,
   .modal-footer .btn-primary-action,
   .modal-footer .btn-primary
@@ -1521,6 +1522,7 @@ html[data-theme="oscuro"] :is(
   .ad-btn-primary,
   .btn-nuevo-alumno,
   .btn-importar-alumnos,
+  .btn-actualizar-masivo,
   .modal-footer .btn-primary-action,
   .modal-footer .btn-primary
 ) {
@@ -1532,6 +1534,7 @@ html[data-theme="oscuro"] :is(
   .ad-btn-primary,
   .btn-nuevo-alumno,
   .btn-importar-alumnos,
+  .btn-actualizar-masivo,
   .modal-footer .btn-primary-action,
   .modal-footer .btn-primary
 ):hover {

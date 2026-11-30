@@ -10,10 +10,12 @@
 
   // Referencias del DOM
   const inputBusq = document.getElementById('busqAlumnoManual');
+  const selectCarrera = document.getElementById('filtroCarreraManual');
   const tbody = document.getElementById('tbodyAlumnosDisponibles');
   const chkTodos = document.getElementById('chkTodosDisponibles');
   const badgeContador = document.getElementById('contadorSeleccionadosManual');
   const btnInscribir = document.getElementById('btnInscribirManual');
+  const paginacionContenedor = document.getElementById('paginacionAlumnosDisponibles');
 
   if (!inputBusq || !tbody || !btnInscribir) return;
 
@@ -23,6 +25,36 @@
   let seleccionados = new Set(); // Matrículas seleccionadas
   let asignacionActiva = null;
   let debounceTimer = null;
+  let paginaActual = 1;
+  const porPagina = 5;
+
+  /**
+   * Retorna la sigla abreviada institucional para una carrera dada.
+   * Ej: Ingeniería en Sistemas Computacionales -> ISC
+   */
+  function obtenerSiglaCarrera(nombreCarrera) {
+    if (!nombreCarrera) return 'S/C';
+    const c = String(nombreCarrera)
+      .toUpperCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .trim();
+
+    if (c.includes('SISTEMAS') || c === 'ISC') return 'ISC';
+    if (c.includes('GESTION') || c === 'IGE' || c === 'IGEM') return 'IGE';
+    if (c.includes('VETERINARIA') || c.includes('ZOOTECNIA') || c === 'LMVZ') return 'LMVZ';
+    if (c.includes('FORESTAL') || c === 'IGF') return 'IGF';
+    if (c.includes('AGRONOM') || c === 'IAGR') return 'IAGR';
+
+    // Sigla genérica por palabras principales
+    const omitir = ['EN', 'DE', 'DEL', 'Y', 'LA', 'LAS', 'EL', 'LOS', 'LICENCIATURA', 'INGENIERIA'];
+    const palabras = c.split(/\s+/).filter(p => !omitir.includes(p));
+    if (palabras.length > 0) {
+      const sig = palabras.map(p => p[0]).join('');
+      if (sig.length >= 2 && sig.length <= 5) return sig;
+    }
+    return c.slice(0, 5);
+  }
 
   function escaparHtml(texto) {
     if (texto === null || texto === undefined) return '';
@@ -34,12 +66,97 @@
       .replace(/'/g, '&#039;');
   }
 
+  function generarHtmlPaginacionCapsula(pagina, totalPaginas) {
+    if (totalPaginas <= 1) return '';
+
+    let html = '<nav class="paginacion-tabla" aria-label="Navegación de páginas disponibles">';
+    html += '<div class="paginacion-capsula">';
+
+    // Botón Anterior
+    if (pagina > 1) {
+      html += `<button type="button" class="pag-btn pag-btn-prev" data-pagina="${pagina - 1}" aria-label="Página anterior">`;
+      html += '<span class="pag-flecha">&lt;</span> <span class="pag-texto">Anterior</span>';
+      html += '</button>';
+    } else {
+      html += '<span class="pag-btn pag-btn-prev disabled" aria-disabled="true">';
+      html += '<span class="pag-flecha">&lt;</span> <span class="pag-texto">Anterior</span>';
+      html += '</span>';
+    }
+
+    // Lista de números de página con elipsis institucional
+    html += '<div class="pag-numeros-lista">';
+    const delta = 1;
+    const paginas = [];
+    if (totalPaginas <= 7) {
+      for (let i = 1; i <= totalPaginas; i++) paginas.push(i);
+    } else {
+      paginas.push(1);
+      let inicio = Math.max(2, pagina - delta);
+      let fin = Math.min(totalPaginas - 1, pagina + delta);
+      if (pagina <= 3) {
+        inicio = 2;
+        fin = Math.min(4 + delta, totalPaginas - 1);
+      } else if (pagina >= totalPaginas - 2) {
+        inicio = Math.max(2, totalPaginas - 3 - delta);
+        fin = totalPaginas - 1;
+      }
+      if (inicio > 2) paginas.push('...');
+      for (let i = inicio; i <= fin; i++) paginas.push(i);
+      if (fin < totalPaginas - 1) paginas.push('...');
+      paginas.push(totalPaginas);
+    }
+
+    paginas.forEach((p) => {
+      if (p === '...') {
+        html += '<span class="pag-elipsis" aria-hidden="true">&hellip;</span>';
+      } else if (Number(p) === pagina) {
+        html += `<span class="pag-btn pag-numero activo" aria-current="page">${p}</span>`;
+      } else {
+        html += `<button type="button" class="pag-btn pag-numero" data-pagina="${p}" aria-label="Ir a página ${p}">${p}</button>`;
+      }
+    });
+    html += '</div>';
+
+    // Botón Siguiente
+    if (pagina < totalPaginas) {
+      html += `<button type="button" class="pag-btn pag-btn-next" data-pagina="${pagina + 1}" aria-label="Página siguiente">`;
+      html += '<span class="pag-texto">Siguiente</span> <span class="pag-flecha">&gt;</span>';
+      html += '</button>';
+    } else {
+      html += '<span class="pag-btn pag-btn-next disabled" aria-disabled="true">';
+      html += '<span class="pag-texto">Siguiente</span> <span class="pag-flecha">&gt;</span>';
+      html += '</span>';
+    }
+
+    html += '</div></nav>';
+    return html;
+  }
+
   // Sincronizar catálogo al cargarse los datos de una asignación
   document.addEventListener('asignacion:cargada', (e) => {
     asignacionActiva = e.detail.asignacion;
     catalogoDisponibles = e.detail.disponibles || [];
     seleccionados.clear();
+    paginaActual = 1;
     if (inputBusq) inputBusq.value = '';
+    if (selectCarrera) {
+      selectCarrera.value = '';
+      // Sincronizar dinámicamente las carreras activas si se reciben del backend
+      if (Array.isArray(e.detail.carreras) && e.detail.carreras.length > 0) {
+        const valoresExistentes = new Set(Array.from(selectCarrera.options).map(o => o.value));
+        e.detail.carreras.forEach((car) => {
+          const sigla = car.sigla || obtenerSiglaCarrera(car.nombre);
+          if (sigla && !valoresExistentes.has(sigla)) {
+            const opt = document.createElement('option');
+            opt.value = sigla;
+            opt.textContent = sigla;
+            opt.title = car.nombre || sigla;
+            selectCarrera.appendChild(opt);
+            valoresExistentes.add(sigla);
+          }
+        });
+      }
+    }
     filtrarYRenderizar();
   });
 
@@ -71,21 +188,52 @@
     }
   }
 
+  /**
+   * Detecta si un texto contiene el nombre o sigla de alguna carrera institucional.
+   */
+  function detectarCarreraEnTexto(texto) {
+    if (!texto) return null;
+    const t = String(texto).toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+    if (['ISC', 'SISTEMAS', 'COMPUTACIONALES'].some(k => t === k || t.includes(k))) return 'ISC';
+    if (['IGE', 'IGEM', 'GESTION', 'EMPRESARIAL'].some(k => t === k || t.includes(k))) return 'IGE';
+    if (['LMVZ', 'VETERINARIA', 'ZOOTECNIA'].some(k => t === k || t.includes(k))) return 'LMVZ';
+    if (['IGF', 'FORESTAL'].some(k => t === k || t.includes(k))) return 'IGF';
+    if (['IAGR', 'AGRONOMIA', 'AGRONOMA', 'AGRONOMO'].some(k => t === k || t.includes(k))) return 'IAGR';
+    return null;
+  }
+
   function filtrarYRenderizar() {
-    const termino = inputBusq.value.trim().toLowerCase();
+    const termino = inputBusq ? inputBusq.value.trim().toLowerCase() : '';
+    const carreraFiltro = selectCarrera ? selectCarrera.value.trim() : '';
 
-    if (termino === '') {
-      alumnosVisibles = [...catalogoDisponibles];
-    } else {
-      alumnosVisibles = catalogoDisponibles.filter((alu) => {
-        const mat = (alu.matricula || '').toLowerCase();
-        const nom = (alu.nombre_completo || '').toLowerCase();
-        const cor = (alu.correo_institucional || `${mat}@itsjc.edu.mx`).toLowerCase();
-        const proc = (alu.grupo_academico || '').toLowerCase();
-        return mat.includes(termino) || nom.includes(termino) || cor.includes(termino) || proc.includes(termino);
-      });
-    }
+    alumnosVisibles = catalogoDisponibles.filter((alu) => {
+      const sigAlu = String(alu.sigla_carrera || obtenerSiglaCarrera(alu.nombre_carrera) || '');
+      const nomCar = String(alu.nombre_carrera || '').toLowerCase();
 
+      // 1. Filtro por carrera (sigla)
+      if (carreraFiltro !== '' && sigAlu !== carreraFiltro) {
+        return false;
+      }
+
+      // 2. Filtro por término de texto
+      if (termino === '') {
+        return true;
+      }
+
+      // Si el término escrito fue exactamente la sigla o coincide con la carrera seleccionada
+      if (termino.toUpperCase() === sigAlu || (carreraFiltro !== '' && termino.toUpperCase() === carreraFiltro)) {
+        return true;
+      }
+
+      const mat = String(alu.matricula || '').toLowerCase();
+      const nom = String(alu.nombre_completo || '').toLowerCase();
+      const cor = String(alu.correo_institucional || (mat ? `${mat}@itsjc.edu.mx` : '')).toLowerCase();
+      const proc = String(alu.grupo_academico || '').toLowerCase();
+      const sigLow = sigAlu.toLowerCase();
+      return mat.includes(termino) || nom.includes(termino) || cor.includes(termino) || proc.includes(termino) || nomCar.includes(termino) || sigLow.includes(termino);
+    });
+
+    paginaActual = 1;
     renderizarFilas();
   }
 
@@ -93,32 +241,47 @@
     if (alumnosVisibles.length === 0) {
       tbody.innerHTML = `
         <tr>
-          <td colspan="7" style="padding: 2rem; text-align: center; color: #64748b;">
-            ${catalogoDisponibles.length === 0 ? 'No hay alumnos disponibles para inscribir (todos tienen grupo activo).' : 'No se encontraron alumnos coincidentes con la búsqueda.'}
+          <td colspan="8" style="padding: 2rem; text-align: center; color: var(--text-muted, #64748b);">
+            ${catalogoDisponibles.length === 0 ? 'No hay alumnos disponibles para inscribir (todos tienen grupo activo).' : 'No se encontraron alumnos coincidentes con los filtros aplicados.'}
           </td>
         </tr>
       `;
+      if (paginacionContenedor) paginacionContenedor.innerHTML = '';
       actualizarContadorYBotones();
       return;
     }
 
+    const total = alumnosVisibles.length;
+    const totalPaginas = Math.ceil(total / porPagina);
+    if (paginaActual > totalPaginas) paginaActual = totalPaginas;
+    if (paginaActual < 1) paginaActual = 1;
+
+    const inicio = (paginaActual - 1) * porPagina;
+    const fin = inicio + porPagina;
+    const paginaItems = alumnosVisibles.slice(inicio, fin);
+
     let html = '';
-    alumnosVisibles.forEach((alu) => {
-      const mat = alu.matricula;
-      const nom = alu.nombre_completo || 'Sin nombre';
-      const cor = alu.correo_institucional || `${mat.toLowerCase()}@itsjc.edu.mx`;
-      const proc = alu.grupo_academico || 'S/G';
-      const tel = alu.telefono || 'Sin teléfono';
+    paginaItems.forEach((alu) => {
+      const mat = String(alu.matricula || '');
+      const nom = String(alu.nombre_completo || 'Sin nombre');
+      const cor = String(alu.correo_institucional || (mat ? `${mat.toLowerCase()}@itsjc.edu.mx` : 'Sin correo'));
+      const proc = String(alu.grupo_academico || 'S/G');
+      const tel = String(alu.telefono || 'Sin teléfono');
+      const sigla = alu.sigla_carrera || obtenerSiglaCarrera(alu.nombre_carrera);
+      const nombreCar = alu.nombre_carrera || 'Sin carrera';
       const isChecked = seleccionados.has(mat);
 
       html += `
-        <tr class="${isChecked ? 'selected' : ''}" data-matricula="${escaparHtml(mat)}">
+        <tr class="${isChecked ? 'selected' : ''}" data-matricula="${escaparHtml(mat)}" role="checkbox" aria-checked="${isChecked ? 'true' : 'false'}" tabindex="0">
           <td class="td-chk text-center">
-            <input type="checkbox" class="chk-alumno-manual" value="${escaparHtml(mat)}" ${isChecked ? 'checked' : ''} aria-label="Seleccionar alumno ${escaparHtml(nom)}">
+            <input type="checkbox" class="chk-alumno-manual" value="${escaparHtml(mat)}" ${isChecked ? 'checked' : ''} aria-label="Seleccionar alumno ${escaparHtml(nom)}" tabindex="-1">
           </td>
           <td class="td-mat text-center"><strong>${escaparHtml(mat)}</strong></td>
           <td class="td-nom" title="${escaparHtml(nom)}">${escaparHtml(nom)}</td>
           <td class="td-cor" title="${escaparHtml(cor)}">${escaparHtml(cor)}</td>
+          <td class="td-car text-center">
+            <span class="badge-grupo-proc badge-carrera-sigla" title="${escaparHtml(nombreCar)}">${escaparHtml(sigla)}</span>
+          </td>
           <td class="td-grp text-center"><span class="badge-grupo-proc">${escaparHtml(proc)}</span></td>
           <td class="td-tel text-center">${escaparHtml(tel)}</td>
           <td class="td-est text-center">
@@ -129,10 +292,26 @@
     });
 
     tbody.innerHTML = html;
+
+    // Renderizar barra de paginación
+    if (paginacionContenedor) {
+      paginacionContenedor.innerHTML = generarHtmlPaginacionCapsula(paginaActual, totalPaginas);
+      paginacionContenedor.querySelectorAll('.pag-btn[data-pagina]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          const p = parseInt(btn.getAttribute('data-pagina'), 10);
+          if (!isNaN(p) && p !== paginaActual) {
+            paginaActual = p;
+            renderizarFilas();
+          }
+        });
+      });
+    }
+
     actualizarContadorYBotones();
   }
 
-  // Click en la fila completa para alternar selección
+  // Click en la fila para alternar selección
   tbody.addEventListener('click', (e) => {
     if (e.target.matches('input[type="checkbox"]')) {
       return; // El evento change se encargará
@@ -146,13 +325,84 @@
     }
   });
 
-  // Evento de búsqueda con debounce de 250 ms
-  inputBusq.addEventListener('input', () => {
-    clearTimeout(debounceTimer);
-    debounceTimer = setTimeout(() => {
-      filtrarYRenderizar();
-    }, 250);
+  // Soporte de accesibilidad por teclado (Enter o Espacio para alternar fila)
+  tbody.addEventListener('keydown', (e) => {
+    if (e.key === ' ' || e.key === 'Enter') {
+      const tr = e.target.closest('tr');
+      if (tr && e.target !== tr.querySelector('.chk-alumno-manual')) {
+        e.preventDefault();
+        const chk = tr.querySelector('.chk-alumno-manual');
+        if (chk) {
+          chk.checked = !chk.checked;
+          chk.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+      }
+    }
   });
+
+  // Evento de búsqueda con reseteo instantáneo al vaciar y debounce de 150 ms al escribir
+  function procesarCambioBuscador() {
+    clearTimeout(debounceTimer);
+    const terminoInmediato = inputBusq.value.trim();
+
+    // Si el usuario borró o limpió el texto del buscador, resetear el filtro de carrera a "Todas" inmediatamente
+    if (terminoInmediato === '') {
+      if (selectCarrera) {
+        selectCarrera.selectedIndex = 0;
+        selectCarrera.value = '';
+      }
+      paginaActual = 1;
+      filtrarYRenderizar();
+      return;
+    }
+
+    debounceTimer = setTimeout(() => {
+      const termino = inputBusq.value.trim();
+
+      if (termino === '') {
+        if (selectCarrera) {
+          selectCarrera.selectedIndex = 0;
+          selectCarrera.value = '';
+        }
+      } else {
+        const carDetectada = detectarCarreraEnTexto(termino);
+        if (carDetectada && selectCarrera && selectCarrera.value !== carDetectada) {
+          selectCarrera.value = carDetectada;
+        }
+      }
+      paginaActual = 1;
+      filtrarYRenderizar();
+    }, 150);
+  }
+
+  inputBusq.addEventListener('input', procesarCambioBuscador);
+
+  // Limpieza inmediata al presionar la 'X' nativa de input[type="search"]
+  inputBusq.addEventListener('search', () => {
+    if (inputBusq.value.trim() === '') {
+      if (selectCarrera) {
+        selectCarrera.selectedIndex = 0;
+        selectCarrera.value = '';
+      }
+      paginaActual = 1;
+      filtrarYRenderizar();
+    }
+  });
+
+  // Evento de filtrado por carrera institucional (siglas)
+  if (selectCarrera) {
+    selectCarrera.addEventListener('change', () => {
+      // Si el usuario selecciona "Todas las carreras" y en el buscador había una sigla de carrera, limpiarla
+      if (selectCarrera.value === '' && inputBusq) {
+        const detectada = detectarCarreraEnTexto(inputBusq.value.trim());
+        if (detectada) {
+          inputBusq.value = '';
+        }
+      }
+      paginaActual = 1;
+      filtrarYRenderizar();
+    });
+  }
 
   // Casilla de seleccionar todos los visibles
   if (chkTodos) {
@@ -169,17 +419,20 @@
     });
   }
 
-  // Casillas individuales por fila (delegación de eventos)
+  // Casillas individuales por fila/tarjeta (delegación de eventos)
   tbody.addEventListener('change', (e) => {
     const chk = e.target.closest('.chk-alumno-manual');
     if (chk) {
       const mat = chk.value;
+      const card = chk.closest('.alumno-item-card--disponible') || chk.closest('tr');
       if (chk.checked) {
         seleccionados.add(mat);
-        chk.closest('tr')?.classList.add('selected');
+        card?.classList.add('selected');
+        card?.setAttribute('aria-checked', 'true');
       } else {
         seleccionados.delete(mat);
-        chk.closest('tr')?.classList.remove('selected');
+        card?.classList.remove('selected');
+        card?.setAttribute('aria-checked', 'false');
       }
       actualizarContadorYBotones();
     }

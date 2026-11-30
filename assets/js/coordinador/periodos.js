@@ -33,29 +33,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const fechaFinCrear = document.getElementById('crear_fecha_fin');
 
   if (formCrear && fechaInicioCrear && fechaFinCrear) {
-    const fechaActualMexico = () => {
-      const partes = new Intl.DateTimeFormat('es-MX', {
-        timeZone: 'America/Mexico_City', year: 'numeric', month: '2-digit', day: '2-digit'
-      }).formatToParts(new Date());
-      const valor = (tipo) => partes.find((parte) => parte.type === tipo)?.value || '';
-      return `${valor('year')}-${valor('month')}-${valor('day')}`;
-    };
-
     formCrear.addEventListener('submit', (evento) => {
-      const hoy = fechaActualMexico();
-      const finDelAnio = `${hoy.slice(0, 4)}-12-31`;
       let campoInvalido = null;
       let mensaje = '';
 
-      if (fechaInicioCrear.value && (fechaInicioCrear.value < hoy || fechaInicioCrear.value > finDelAnio)) {
-        campoInvalido = fechaInicioCrear;
-      } else if (fechaFinCrear.value && (fechaFinCrear.value < hoy || fechaFinCrear.value > finDelAnio)) {
-        campoInvalido = fechaFinCrear;
-      }
-
-      if (campoInvalido) {
-        mensaje = `No se puede registrar el periodo: las fechas deben estar entre hoy y el 31 de diciembre de ${hoy.slice(0, 4)}. No se permiten periodos de años futuros.`;
-      } else if (fechaInicioCrear.value && fechaFinCrear.value && fechaFinCrear.value < fechaInicioCrear.value) {
+      if (fechaInicioCrear.value && fechaFinCrear.value && fechaFinCrear.value < fechaInicioCrear.value) {
         campoInvalido = fechaFinCrear;
         mensaje = 'La fecha de fin no puede ser anterior a la fecha de inicio.';
       }

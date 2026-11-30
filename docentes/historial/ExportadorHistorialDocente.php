@@ -830,6 +830,15 @@ function manejarExportacionesHistorialDocente(PDO $pdo, string $numeroDocente): 
         $alcance = trim((string) ($_GET['alcance'] ?? 'todo'));
         $valor = trim((string) ($_GET['valor'] ?? ''));
 
+        $totalFinalizadas = obtenerTotalClasesGrupoFiltrado($pdo, $numeroDocente, $grupo, $periodo, $alcance, $valor);
+        if ($totalFinalizadas <= 0) {
+            if (function_exists('notificarError')) {
+                notificarError('No existen pases de lista finalizados para exportar en el grupo seleccionado.');
+            }
+            header('Location: Index.php?tab=reportes&rep_grupo=' . $grupo);
+            exit;
+        }
+
         if ($formato === 'xlsx') {
             exportarReporteAcademicoCompartidoXlsx($pdo, $numeroDocente, $grupo, $periodo, $nombreGrupo, $nombrePeriodo, $alcance, $valor, 'docente');
         } elseif ($formato === 'pdf') {

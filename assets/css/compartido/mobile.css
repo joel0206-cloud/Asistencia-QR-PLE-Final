@@ -788,6 +788,12 @@
     font-size: 0.86rem !important;
   }
 
+  .tabla-alumnos-disponibles,
+  .tabla-alumnos-inscritos {
+    min-width: 1120px !important;
+    font-size: 0.86rem !important;
+  }
+
   .alumnos-container .tabla-alumnos {
     min-width: 1440px !important;
   }
@@ -1068,18 +1074,27 @@
   .alumnos-container .module-actions {
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    align-items: stretch !important;
     width: 100% !important;
     gap: 0.65rem !important;
   }
 
   .alumnos-container .module-actions .btn-importar-alumnos,
+  .alumnos-container .module-actions .btn-actualizar-masivo,
   .alumnos-container .module-actions .btn-nuevo-alumno {
     width: 100% !important;
     min-width: 0 !important;
-    min-height: 50px !important;
+    min-height: 46px !important;
     justify-content: center !important;
-    padding: 0.65rem 0.5rem !important;
+    padding: 0.6rem 0.45rem !important;
+    gap: 0.35rem !important;
+    font-size: 0.8rem !important;
+    white-space: nowrap !important;
     text-align: center !important;
+  }
+
+  .alumnos-container .module-actions .btn-nuevo-alumno {
+    grid-column: 1 / -1 !important;
   }
 
   .alumnos-container .metricas-directorio {
@@ -2075,17 +2090,111 @@ tbody.busqueda-cargando {
 }
 
 @media (max-width: 767px) {
+  .ia-importar-container {
+    width: 100% !important;
+    padding: 1rem 0.75rem !important;
+  }
+
+  .ia-importar-container .ia-header {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 0.75rem !important;
+  }
+
+  .ia-importar-container .ia-header-info h2 {
+    align-items: flex-start !important;
+    font-size: 1.35rem !important;
+    line-height: 1.25 !important;
+  }
+
+  .ia-importar-container .ia-header-info h2 svg {
+    width: 24px !important;
+    height: 24px !important;
+    margin-top: 0.15rem !important;
+  }
+
+  .ia-importar-container .ia-header-actions {
+    width: 100% !important;
+  }
+
+  .ia-importar-container .ia-header-actions .ia-btn-secundario {
+    width: 100% !important;
+    justify-content: center !important;
+  }
+
   .ia-importar-container .ia-card {
-    padding: 1rem;
+    padding: 1.15rem 0.95rem !important;
+    border-radius: 14px !important;
+  }
+
+  .ia-importar-container .ia-dropzone {
+    padding: 1.75rem 0.95rem !important;
+  }
+
+  .ia-importar-container .ia-guide-header {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 0.75rem !important;
+  }
+
+  .ia-importar-container .ia-template-btns {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0.65rem !important;
+    width: 100% !important;
+  }
+
+  .ia-importar-container .ia-btn-template {
+    width: 100% !important;
+    justify-content: center !important;
+    box-sizing: border-box !important;
+  }
+
+  .ia-importar-container .ia-table-wrap {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+
+  .ia-importar-container .ia-table {
+    min-width: 680px !important;
+  }
+
+  .ia-importar-container .ia-table th,
+  .ia-importar-container .ia-table td {
+    white-space: nowrap !important;
+  }
+
+  .ia-importar-container .ia-table td:last-child {
+    white-space: normal !important;
+    min-width: 240px !important;
+  }
+
+  .ia-importar-container .ia-table code {
+    white-space: nowrap !important;
+    display: inline-block !important;
+  }
+
+  .ia-importar-container .ia-preview-table-wrap .ia-preview-table {
+    min-width: 780px !important;
+    table-layout: auto !important;
+  }
+
+  .ia-importar-container .ia-stats-grid {
+    grid-template-columns: 1fr !important;
+    gap: 0.75rem !important;
   }
 
   .ia-importar-container .ia-actions,
   .ia-importar-container .ia-actions form {
+    flex-direction: column !important;
     flex-wrap: wrap;
     width: 100%;
+    gap: 0.65rem !important;
   }
 
-  .ia-importar-container .ia-actions button {
+  .ia-importar-container .ia-actions button,
+  .ia-importar-container .ia-actions .ia-btn-secundario,
+  .ia-importar-container .ia-actions .ia-btn-submit {
     justify-content: center;
     width: 100%;
   }
@@ -2152,6 +2261,19 @@ tbody.busqueda-cargando {
     text-align: center !important;
     padding: 0.45rem 0.75rem !important;
     font-size: 0.88rem !important;
+  }
+
+  .rep-table-toolbar {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    padding: 1rem !important;
+    gap: 0.85rem !important;
+  }
+
+  .rep-table-toolbar .toolbar-actions {
+    margin-left: 0 !important;
+    width: 100% !important;
+    justify-content: flex-start !important;
   }
 
   .rep-export-toolbar,

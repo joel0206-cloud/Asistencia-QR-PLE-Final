@@ -1104,7 +1104,9 @@ html[data-theme="claro"] .teacher-list-card .modalidad-tag {
 }
 
 .teacher-list-card .teacher-attendance-status.status-permiso {
-  color: #3b82f6 !important;
+  color: #f59e0b !important;
+  border-color: rgba(245, 158, 11, 0.35) !important;
+  background: rgba(245, 158, 11, 0.12) !important;
 }
 
 .teacher-list-card .teacher-attendance-status.status-pendiente {
@@ -1302,6 +1304,7 @@ html[data-theme="oscuro"] .teacher-list-card .table-search-form .search-box .sea
 
 .teacher-list-card .paginacion-tabla a.pag-btn:hover span {
   color: #10b981 !important;
+  background: transparent !important;
 }
 
 html[data-theme="oscuro"] .teacher-list-card .paginacion-tabla a.pag-btn:hover {
@@ -1312,6 +1315,7 @@ html[data-theme="oscuro"] .teacher-list-card .paginacion-tabla a.pag-btn:hover {
 
 html[data-theme="oscuro"] .teacher-list-card .paginacion-tabla a.pag-btn:hover span {
   color: #34d399 !important;
+  background: transparent !important;
 }
 
 .teacher-list-card .paginacion-tabla .pag-btn.activo {
