@@ -143,15 +143,15 @@ $mapaExtensionesTarea = $mapaExtensionesTarea ?? [];
 
                     <div class="ple-entrega-fecha" style="display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap;">
                         <?php if (!$esEntregaTardia): ?>
-                            <span class="ple-badge" style="background-color: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; font-size: 0.78rem;">
+                            <span class="ple-badge ple-badge-fecha-neutra" style="font-size: 0.78rem;">
                                 <?= htmlspecialchars($fechaEntregaStr, ENT_QUOTES, 'UTF-8') ?>
                             </span>
                             <span class="ple-badge" style="font-size: 0.75rem;">Entrega a tiempo</span>
                         <?php else: ?>
-                            <span class="ple-badge" style="background-color: #fef2f2; color: #dc2626; border: 1px solid #fca5a5; font-weight: 600; font-size: 0.78rem;">
+                            <span class="ple-badge ple-badge-retraso" style="font-weight: 600; font-size: 0.78rem;">
                                 <?= htmlspecialchars($fechaEntregaStr, ENT_QUOTES, 'UTF-8') ?>
                             </span>
-                            <span class="ple-badge" style="background-color: #fee2e2; color: #dc2626; border: 1px solid #fca5a5; font-size: 0.75rem; font-weight: 600;">Retraso</span>
+                            <span class="ple-badge ple-badge-retraso" style="font-size: 0.75rem; font-weight: 600;">Retraso</span>
                         <?php endif; ?>
                     </div>
 
@@ -245,7 +245,7 @@ $mapaExtensionesTarea = $mapaExtensionesTarea ?? [];
 
                     <div>
                         <?php if ($fechaExtActiva !== ''): ?>
-                        <span class="ple-badge" style="background-color: #fef3c7; color: #b45309; border-color: #fde68a;">
+                        <span class="ple-badge ple-badge-prorroga">
                             Prórroga otorgada
                         </span>
                         <?php else: ?>

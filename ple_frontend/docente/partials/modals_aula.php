@@ -566,7 +566,7 @@ $tareasInactivasPorTema = $tareasInactivasPorTema ?? [];
 <div class="ple-modal-overlay" id="modalExtenderTiempo">
     <div class="ple-modal">
         <h3 class="ple-modal-title">Otorgar prórroga de entrega</h3>
-        <div style="margin: -0.75rem 0 1.25rem 0; font-size: 0.9rem; color: #475569; background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.75rem 1rem;">
+        <div class="ple-extender-info-box" style="margin: -0.75rem 0 1.25rem 0; font-size: 0.9rem; color: #475569; background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.75rem 1rem;">
             <div>Tarea: <strong id="extenderTituloTarea" style="color: #0f172a;">&mdash;</strong></div>
             <div style="margin-top: 0.25rem;">
                 Seleccionados: <strong id="extenderNombreAlumno" style="color: var(--ple-primary, #087A3D);">&mdash;</strong>
