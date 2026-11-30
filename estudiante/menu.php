@@ -23,8 +23,11 @@ $dirEstudiante = str_replace('\\', '/', realpath(__DIR__) ?: __DIR__);
 $dirScriptAlumno = dirname($scriptActualAlumno);
 
 $estaEnRaizEstudiante = ($dirScriptAlumno === $dirEstudiante);
-$urlBaseEstudiante = $estaEnRaizEstudiante ? '' : '../';
+$enModuloPleAlumno = str_contains($dirScriptAlumno, '/ple_frontend/alumno');
 $urlBaseRaizAlumno = $estaEnRaizEstudiante ? '../' : '../../';
+$urlBaseEstudiante = $enModuloPleAlumno
+    ? ($urlBaseRaizAlumno . 'estudiante/')
+    : ($estaEnRaizEstudiante ? '' : '../');
 
 $rutaMiInformacion = $urlBaseEstudiante . 'mi_informacion.php';
 $rutaAsistenciaQr  = $urlBaseEstudiante . 'asistencia/index.php';
@@ -40,6 +43,8 @@ if (!isset($seccionActivaAlumno) || $seccionActivaAlumno === '') {
         $seccionActivaAlumno = 'informacion';
     } elseif ($enAsistenciaAlumno) {
         $seccionActivaAlumno = 'asistencia';
+    } elseif ($enModuloPleAlumno) {
+        $seccionActivaAlumno = 'ple';
     } else {
         $seccionActivaAlumno = '';
     }
@@ -81,7 +86,7 @@ if (!isset($seccionActivaAlumno) || $seccionActivaAlumno === '') {
           <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
           <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
         </svg>
-        <span>Plataforma PLE</span>
+        <span>Actividades</span>
       </a>
     </li>
     <li>

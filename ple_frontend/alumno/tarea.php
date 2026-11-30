@@ -198,11 +198,12 @@ require __DIR__ . '/partials/layout_alumno_inicio.php';
           </div>
 
           <!-- Columna Derecha (2fr - Acción): Panel "Tu trabajo" con 3 Estados (No entregado | Entregado | Calificado) -->
+          <?php $esNotaReprobadaTarea = ($yaCalificado && $calificacion !== null && ((float) $calificacion['nota']) < 70.0); ?>
           <div class="ple-tarea-materiales">
             <div class="ple-tu-trabajo-header">
               <h3 class="ple-tu-trabajo-titulo">Tu trabajo</h3>
               <?php if ($yaCalificado): ?>
-                <span class="ple-badge-estado-alumno calificado">Calificado</span>
+                <span class="ple-badge-estado-alumno calificado<?= $esNotaReprobadaTarea ? ' ple-calificacion-reprobada' : '' ?>">Calificado</span>
               <?php elseif ($yaEntregado): ?>
                 <span class="ple-badge-estado-alumno entregado">Entregado</span>
               <?php else: ?>
@@ -279,7 +280,7 @@ require __DIR__ . '/partials/layout_alumno_inicio.php';
 
               <?php if ($yaCalificado && $calificacion !== null): ?>
                 <!-- ESTADO C: "Calificado" (Reemplaza el botón de "Anular entrega" por la calificación y retroalimentación del docente) -->
-                <div class="ple-calificacion-alumno-card">
+                <div class="ple-calificacion-alumno-card<?= $esNotaReprobadaTarea ? ' ple-calificacion-reprobada' : '' ?>">
                   <div class="ple-calificacion-alumno-top">
                     <span class="ple-calificacion-alumno-label">Calificación obtenida</span>
                     <span class="ple-calificacion-alumno-nota">

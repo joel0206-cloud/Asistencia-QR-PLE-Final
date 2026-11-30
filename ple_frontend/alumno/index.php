@@ -23,11 +23,66 @@ $temasCurso      = $cursoActivo !== null
     ? Tema::obtenerPorCurso($pdo, $cursoActivo->idAsignacionDocente)
     : [];
 
-$tituloPaginaAlumno = 'Mis Cursos | Portal Alumno PLE';
+$nombrePilaAlumno      = trim((string) ($usuarioSesion['nombre'] ?? ($_SESSION['nombre'] ?? '')));
+$apPaternoAlumno       = trim((string) ($usuarioSesion['apellido_paterno'] ?? ($_SESSION['apellido_paterno'] ?? '')));
+$apMaternoAlumno       = trim((string) ($usuarioSesion['apellido_materno'] ?? ($_SESSION['apellido_materno'] ?? '')));
+$partesNombreBanner    = array_filter([$nombrePilaAlumno, $apPaternoAlumno, $apMaternoAlumno], static fn(string $p): bool => $p !== '');
+$nombreCompletoBanner  = !empty($partesNombreBanner)
+    ? implode(' ', $partesNombreBanner)
+    : trim((string) ($usuarioSesion['nombre_completo'] ?? 'Estudiante'));
+$inicialesAlumnoBanner = ($nombrePilaAlumno !== '' && $apPaternoAlumno !== '')
+    ? mb_strtoupper(mb_substr($nombrePilaAlumno, 0, 1, 'UTF-8') . mb_substr($apPaternoAlumno, 0, 1, 'UTF-8'), 'UTF-8')
+    : (string) ($usuarioSesion['iniciales'] ?? 'AL');
+
+$diasSemanaBanner = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+$mesesBanner      = ['', 'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+$fechaHoyEspPle   = sprintf(
+    '%s, %s de %s de %s',
+    $diasSemanaBanner[(int) date('w')],
+    date('j'),
+    $mesesBanner[(int) date('n')],
+    date('Y')
+);
+
+$rutaFisicaEdificio = __DIR__ . '/../../assets/img/logo/edificio.webp';
+$rutaFisicaLogoTec  = __DIR__ . '/../../assets/img/logo/logo_tec.webp';
+$verEdificioPle     = is_file($rutaFisicaEdificio) ? (string) ((int) @filemtime($rutaFisicaEdificio)) : '1';
+$verLogoTecPle      = is_file($rutaFisicaLogoTec) ? (string) ((int) @filemtime($rutaFisicaLogoTec)) : '1';
+
+$tituloPaginaAlumno = 'Actividades | Portal Estudiantil';
 require __DIR__ . '/partials/layout_alumno_inicio.php';
 ?>
       <?php if ($cursoActivo === null): ?>
-        <div class="ple-empty-state" style="margin-top: 4rem; font-style: normal;">
+        <header class="student-hero-banner ple-alumno-hero-banner" aria-label="Actividades del estudiante">
+          <div class="student-hero-bg-image" style="background-image: url('../../assets/img/logo/edificio.webp?v=<?= htmlspecialchars($verEdificioPle, ENT_QUOTES, 'UTF-8') ?>');" aria-hidden="true"></div>
+
+          <div class="student-hero-brand">
+            <div class="student-hero-crest" aria-hidden="true">
+              <img src="../../assets/img/logo/logo_tec.webp?v=<?= htmlspecialchars($verLogoTecPle, ENT_QUOTES, 'UTF-8') ?>" alt="Logo del Instituto Tecnológico Superior de Jesús Carranza" width="50" height="50">
+            </div>
+            <div class="student-hero-headings">
+              <h2>Actividades — Lenguas Extranjeras</h2>
+              <p>Consulta tus unidades, materiales de apoyo y entrega tus actividades.</p>
+            </div>
+          </div>
+
+          <div class="student-hero-user">
+            <div class="student-hero-avatar" aria-hidden="true">
+              <span><?= htmlspecialchars($inicialesAlumnoBanner, ENT_QUOTES, 'UTF-8') ?></span>
+            </div>
+            <div class="student-hero-user-data">
+              <div class="student-hero-name-row">
+                <h3 class="student-hero-fullname" title="<?= htmlspecialchars($nombreCompletoBanner, ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($nombreCompletoBanner, ENT_QUOTES, 'UTF-8') ?></h3>
+                <span class="student-matricula-badge"><?= htmlspecialchars($matriculaAlumno, ENT_QUOTES, 'UTF-8') ?></span>
+              </div>
+              <div class="student-hero-meta">
+                <span><?= htmlspecialchars($fechaHoyEspPle, ENT_QUOTES, 'UTF-8') ?></span>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <div class="ple-empty-state" style="margin-top: 2rem; font-style: normal;">
           <h3 style="margin: 0 0 0.5rem 0; color: #334155; font-size: 1.15rem;">No tienes cursos activos asignados</h3>
           <p style="margin: 0; color: #64748b; font-size: 0.95rem;">
             Consulta con la Coordinación de Lenguas Extranjeras tu inscripción en el periodo actual.
@@ -35,17 +90,42 @@ require __DIR__ . '/partials/layout_alumno_inicio.php';
         </div>
       <?php else: ?>
         <?php
-        $nombreGrupoRaw    = trim((string) ($cursoActivo['nombre_grupo'] ?? ''));
+        $nombreGrupoRaw      = trim((string) ($cursoActivo['nombre_grupo'] ?? ''));
         $etiquetaGrupoLimpia = stripos($nombreGrupoRaw, 'grupo') === 0
             ? $nombreGrupoRaw
             : ($nombreGrupoRaw !== '' ? 'Grupo ' . $nombreGrupoRaw : '');
         ?>
-        <div class="ple-aula-banner">
-          <h2><?= htmlspecialchars($cursoActivo['nivel_idioma'] ?? 'Curso', ENT_QUOTES, 'UTF-8') ?><?= $etiquetaGrupoLimpia !== '' ? ' &mdash; ' . htmlspecialchars($etiquetaGrupoLimpia, ENT_QUOTES, 'UTF-8') : '' ?></h2>
-          <p>
-            Docente: <?= htmlspecialchars($cursoActivo['nombre_docente'] ?? 'Titular', ENT_QUOTES, 'UTF-8') ?>
-          </p>
-        </div>
+        <header class="student-hero-banner ple-alumno-hero-banner" aria-label="Actividades del curso activo">
+          <div class="student-hero-bg-image" style="background-image: url('../../assets/img/logo/edificio.webp?v=<?= htmlspecialchars($verEdificioPle, ENT_QUOTES, 'UTF-8') ?>');" aria-hidden="true"></div>
+
+          <!-- Lado Izquierdo: Escudo ITSJC, Curso, Subtítulo y Docente en 3 niveles -->
+          <div class="student-hero-brand">
+            <div class="student-hero-crest" aria-hidden="true">
+              <img src="../../assets/img/logo/logo_tec.webp?v=<?= htmlspecialchars($verLogoTecPle, ENT_QUOTES, 'UTF-8') ?>" alt="Logo del Instituto Tecnológico Superior de Jesús Carranza" width="50" height="50">
+            </div>
+            <div class="student-hero-headings">
+              <h2>Actividades &mdash; <?= htmlspecialchars($cursoActivo['nivel_idioma'] ?? 'Curso', ENT_QUOTES, 'UTF-8') ?><?= $etiquetaGrupoLimpia !== '' ? ' ' . htmlspecialchars($etiquetaGrupoLimpia, ENT_QUOTES, 'UTF-8') : '' ?></h2>
+              <p>Consulta tus unidades, materiales y entrega tus actividades.</p>
+              <span class="ple-alumno-hero-docente">Docente: <strong><?= htmlspecialchars($cursoActivo['nombre_docente'] ?? 'Titular', ENT_QUOTES, 'UTF-8') ?></strong></span>
+            </div>
+          </div>
+
+          <!-- Lado Derecho: Avatar, Nombre + Matrícula arriba y Fecha debajo -->
+          <div class="student-hero-user">
+            <div class="student-hero-avatar" aria-hidden="true">
+              <span><?= htmlspecialchars($inicialesAlumnoBanner, ENT_QUOTES, 'UTF-8') ?></span>
+            </div>
+            <div class="student-hero-user-data">
+              <div class="student-hero-name-row">
+                <h3 class="student-hero-fullname" title="<?= htmlspecialchars($nombreCompletoBanner, ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($nombreCompletoBanner, ENT_QUOTES, 'UTF-8') ?></h3>
+                <span class="student-matricula-badge"><?= htmlspecialchars($matriculaAlumno, ENT_QUOTES, 'UTF-8') ?></span>
+              </div>
+              <div class="student-hero-meta">
+                <span><?= htmlspecialchars($fechaHoyEspPle, ENT_QUOTES, 'UTF-8') ?></span>
+              </div>
+            </div>
+          </div>
+        </header>
 
         <?php if (empty($temasCurso)): ?>
           <div class="ple-empty-state" style="margin-top: 3rem; font-style: normal;">
@@ -134,7 +214,8 @@ require __DIR__ . '/partials/layout_alumno_inicio.php';
 
                         <div class="ple-alumno-actividad-estado">
                           <?php if ($calificacionActiva !== null): ?>
-                            <span class="ple-badge-estado-alumno calificado">
+                            <?php $esNotaReprobada = ((float) $calificacionActiva->nota) < 70.0; ?>
+                            <span class="ple-badge-estado-alumno calificado<?= $esNotaReprobada ? ' ple-calificacion-reprobada' : '' ?>">
                               Calificado: <?= number_format($calificacionActiva->nota, 0) ?> / 100
                             </span>
                           <?php elseif ($entregaActiva !== null): ?>

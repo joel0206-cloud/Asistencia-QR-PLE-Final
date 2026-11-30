@@ -153,7 +153,7 @@ function obtenerGruposAlumno(PDO $pdo, string $matricula): array
 {
     $sql = "SELECT DISTINCT g.id_grupo, g.nombre_grupo,
                    COALESCE(n.nombre_level, 'Inglés') AS nombre_level,
-                   p.id_periodo, p.nombre AS nombre_periodo
+                   p.id_periodo, p.nombre AS nombre_periodo, p.fecha_inicio
               FROM asignaciones_alumno aa
               JOIN grupos g ON g.id_grupo = aa.id_grupo
               LEFT JOIN niveles n ON n.id_nivel = g.id_nivel

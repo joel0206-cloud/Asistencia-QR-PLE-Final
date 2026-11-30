@@ -261,13 +261,13 @@ $idSesionDestacada = ($claseActiva !== null
     <!-- Menú de Navegación del Portal Estudiantil -->
     <?php require_once __DIR__ . '/../menu.php'; ?>
 
-    <!-- 1. Banner Institucional con Identidad Institucional (Blanco y Verde ITSJC) -->
+    <!-- 1. Banner Institucional con Identidad Institucional -->
     <header class="student-hero-banner" aria-label="Pase de asistencia QR estudiantil">
-      <div class="student-hero-bg-image" style="background-image: url('../../assets/imagenes/fachada-itsjc.jpg');"></div>
-      
+      <div class="student-hero-bg-image" style="background-image: url('../../assets/img/logo/edificio.webp?v=<?= htmlspecialchars(obtenerVersionRecurso(__DIR__ . '/../../assets/img/logo/edificio.webp'), ENT_QUOTES, 'UTF-8') ?>');" aria-hidden="true"></div>
+
       <div class="student-hero-brand">
-        <div class="student-hero-crest">
-          <img src="../../assets/imagenes/itsjc.png" alt="Escudo ITSJC" width="50" height="50">
+        <div class="student-hero-crest" aria-hidden="true">
+          <img src="../../assets/img/logo/logo_tec.webp?v=<?= htmlspecialchars(obtenerVersionRecurso(__DIR__ . '/../../assets/img/logo/logo_tec.webp'), ENT_QUOTES, 'UTF-8') ?>" alt="Logo del Instituto Tecnológico Superior de Jesús Carranza" width="50" height="50">
         </div>
         <div class="student-hero-headings">
           <h2>Pase de Asistencia QR</h2>
@@ -277,14 +277,14 @@ $idSesionDestacada = ($claseActiva !== null
 
       <div class="student-hero-user">
         <div class="student-hero-avatar" aria-hidden="true">
-          <?= htmlspecialchars($inicialesAlumno, ENT_QUOTES, 'UTF-8') ?>
+          <span><?= htmlspecialchars($inicialesAlumno, ENT_QUOTES, 'UTF-8') ?></span>
         </div>
         <div class="student-hero-user-data">
-          <span class="student-hero-fullname"><?= htmlspecialchars($nombreCompleto, ENT_QUOTES, 'UTF-8') ?></span>
-          <div class="student-hero-meta">
+          <div class="student-hero-name-row">
+            <h3 class="student-hero-fullname" title="<?= htmlspecialchars($nombreCompleto, ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($nombreCompleto, ENT_QUOTES, 'UTF-8') ?></h3>
             <span class="student-matricula-badge"><?= htmlspecialchars($matricula, ENT_QUOTES, 'UTF-8') ?></span>
-            <span>Estudiante Activo</span>
-            <span>•</span>
+          </div>
+          <div class="student-hero-meta">
             <span><?= htmlspecialchars($fechaHoyEsp, ENT_QUOTES, 'UTF-8') ?></span>
           </div>
         </div>

@@ -67,6 +67,10 @@ $rutaFisicaStyleDocentePle = __DIR__ . '/../../assets/css/style_docente.css';
       } catch (e) {}
     })();
   </script>
+  <!-- 0. Tipografía institucional Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <!-- 1. Estilos base del Portal Docente -->
   <link rel="stylesheet" href="<?= $urlBaseAssets ?>assets/css/docente/panel_docente.css?v=<?= htmlspecialchars(obtenerVersionRecurso($rutaFisicaPanelDocenteCss), ENT_QUOTES, 'UTF-8') ?>">
   <!-- 2. Estilos del Menú Universal RBAC -->

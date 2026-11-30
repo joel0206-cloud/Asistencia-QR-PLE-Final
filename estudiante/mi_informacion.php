@@ -161,16 +161,18 @@ $porcentajeAsistencia = $metricasAlumno['porcentaje'];
         </div>
       </div>
 
-      <!-- Lado Derecho: Avatar, Nombre del Alumno y Fecha -->
+      <!-- Lado Derecho: Avatar, Nombre + Matrícula arriba y Fecha debajo -->
       <div class="student-hero-user">
         <div class="student-hero-avatar" aria-hidden="true">
           <span><?= htmlspecialchars($inicialesAlumno, ENT_QUOTES, 'UTF-8') ?></span>
         </div>
         <div class="student-hero-user-data">
-          <h3 class="student-hero-fullname"><?= htmlspecialchars($nombreCompleto, ENT_QUOTES, 'UTF-8') ?></h3>
-          <div class="student-hero-meta">
+          <div class="student-hero-name-row">
+            <h3 class="student-hero-fullname" title="<?= htmlspecialchars($nombreCompleto, ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($nombreCompleto, ENT_QUOTES, 'UTF-8') ?></h3>
             <span class="student-matricula-badge"><?= htmlspecialchars((string) $alumnoActual['matricula'], ENT_QUOTES, 'UTF-8') ?></span>
-            <span>· <?= htmlspecialchars($fechaHoyEsp, ENT_QUOTES, 'UTF-8') ?></span>
+          </div>
+          <div class="student-hero-meta">
+            <span><?= htmlspecialchars($fechaHoyEsp, ENT_QUOTES, 'UTF-8') ?></span>
           </div>
         </div>
       </div>
