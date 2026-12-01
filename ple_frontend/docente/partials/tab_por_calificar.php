@@ -56,65 +56,83 @@ $actividadesPorCalificar = $actividadesPorCalificar ?? [];
             </span>
         </summary>
 
+        <?php $claseScrollPorCalificar = $conteoPendientes > 8 ? ' ple-tabla-scroll-activo ple-tabla-scroll-8' : ''; ?>
         <div class="ple-entregas-tabla">
-            <div class="ple-entrega-header">
-                <span>Alumno</span>
-                <span>Fecha de entrega</span>
-                <span>Estado de envío</span>
-                <span>Acción</span>
+            <div class="ple-calificados-scroll-wrap<?= $claseScrollPorCalificar ?>">
+                <table class="ple-calificados-tabla ple-por-calificar-tabla">
+                    <thead>
+                        <tr>
+                            <th scope="col" class="ple-calificados-col-num">#</th>
+                            <th scope="col">Alumno</th>
+                            <th scope="col" class="ple-por-calificar-col-fecha">Fecha de entrega</th>
+                            <th scope="col" class="ple-por-calificar-col-estado">Estado de envío</th>
+                            <th scope="col" class="ple-por-calificar-col-accion">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php $numeroFilaPorCalificar = 1; ?>
+                        <?php foreach ($grupoAct['entregas'] as $itemEntrega): ?>
+                        <?php
+                        $idEntregaItem = (int) ($itemEntrega['entrega_id'] ?? 0);
+                        $nombreAlumno  = (string) ($itemEntrega['nombre_alumno'] ?? 'Alumno');
+                        $matriculaItem = (string) ($itemEntrega['matricula'] ?? '');
+                        $fechaEnvio    = (string) ($itemEntrega['fecha_entrega'] ?? '');
+                        $rutaDbPend    = trim((string) ($itemEntrega['archivos_ruta'] ?? ''));
+                        $archivoRuta   = '';
+                        if ($rutaDbPend !== '' && $rutaDbPend !== 'null') {
+                            $rutaNormalizada = preg_replace('#^(\.\./)+#', '', ltrim($rutaDbPend, '/'));
+                            if ($rutaNormalizada !== '') {
+                                $archivoRuta = '../../' . $rutaNormalizada;
+                            }
+                        }
+                        $esTardio = ((int) ($itemEntrega['tardio'] ?? 0)) === 1;
+                        ?>
+                        <tr>
+                            <td class="ple-calificados-col-num">
+                                <?= $numeroFilaPorCalificar++ ?>
+                            </td>
+
+                            <td class="ple-calificados-col-alumno">
+                                <div class="ple-entrega-alumno">
+                                    <span class="ple-entrega-alumno-nombre" title="<?= htmlspecialchars($nombreAlumno, ENT_QUOTES, 'UTF-8') ?>">
+                                        <?= htmlspecialchars($nombreAlumno, ENT_QUOTES, 'UTF-8') ?>
+                                    </span>
+                                    <span class="ple-entrega-alumno-matricula">
+                                        Matrícula: <?= htmlspecialchars($matriculaItem, ENT_QUOTES, 'UTF-8') ?>
+                                    </span>
+                                </div>
+                            </td>
+
+                            <td class="ple-por-calificar-col-fecha">
+                                <span class="ple-entrega-fecha">
+                                    <?= htmlspecialchars($fechaEnvio, ENT_QUOTES, 'UTF-8') ?>
+                                </span>
+                            </td>
+
+                            <td class="ple-por-calificar-col-estado">
+                                <?php if ($esTardio): ?>
+                                <span class="ple-badge-entrega con-retraso">Con retraso</span>
+                                <?php else: ?>
+                                <span class="ple-badge-entrega en-tiempo">En tiempo</span>
+                                <?php endif; ?>
+                            </td>
+
+                            <td class="ple-por-calificar-col-accion">
+                                <button type="button" class="ple-btn-aula ple-btn-submit btn-revisar-entrega"
+                                    data-entrega-id="<?= $idEntregaItem ?>"
+                                    data-alumno="<?= htmlspecialchars($nombreAlumno, ENT_QUOTES, 'UTF-8') ?>"
+                                    data-matricula="<?= htmlspecialchars($matriculaItem, ENT_QUOTES, 'UTF-8') ?>"
+                                    data-actividad="<?= htmlspecialchars($grupoAct['actividad_titulo'], ENT_QUOTES, 'UTF-8') ?>"
+                                    data-archivo-ruta="<?= htmlspecialchars($archivoRuta, ENT_QUOTES, 'UTF-8') ?>"
+                                    data-tardio="<?= $esTardio ? '1' : '0' ?>">
+                                    Revisar
+                                </button>
+                            </td>
+                        </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
             </div>
-
-            <?php foreach ($grupoAct['entregas'] as $itemEntrega): ?>
-            <?php
-            $idEntregaItem = (int) ($itemEntrega['entrega_id'] ?? 0);
-            $nombreAlumno  = (string) ($itemEntrega['nombre_alumno'] ?? 'Alumno');
-            $matriculaItem = (string) ($itemEntrega['matricula'] ?? '');
-            $fechaEnvio    = (string) ($itemEntrega['fecha_entrega'] ?? '');
-            $rutaDbPend    = trim((string) ($itemEntrega['archivos_ruta'] ?? ''));
-            $archivoRuta   = '';
-            if ($rutaDbPend !== '' && $rutaDbPend !== 'null') {
-                $rutaNormalizada = preg_replace('#^(\.\./)+#', '', ltrim($rutaDbPend, '/'));
-                if ($rutaNormalizada !== '') {
-                    $archivoRuta = '../../' . $rutaNormalizada;
-                }
-            }
-            $esTardio = ((int) ($itemEntrega['tardio'] ?? 0)) === 1;
-            ?>
-            <div class="ple-entrega-fila">
-                <div class="ple-entrega-alumno">
-                    <span class="ple-entrega-alumno-nombre" title="<?= htmlspecialchars($nombreAlumno, ENT_QUOTES, 'UTF-8') ?>">
-                        <?= htmlspecialchars($nombreAlumno, ENT_QUOTES, 'UTF-8') ?>
-                    </span>
-                    <span class="ple-entrega-alumno-matricula">
-                        Matrícula: <?= htmlspecialchars($matriculaItem, ENT_QUOTES, 'UTF-8') ?>
-                    </span>
-                </div>
-
-                <div class="ple-entrega-fecha">
-                    <?= htmlspecialchars($fechaEnvio, ENT_QUOTES, 'UTF-8') ?>
-                </div>
-
-                <div>
-                    <?php if ($esTardio): ?>
-                    <span class="ple-badge-entrega con-retraso">Con retraso</span>
-                    <?php else: ?>
-                    <span class="ple-badge-entrega en-tiempo">En tiempo</span>
-                    <?php endif; ?>
-                </div>
-
-                <div>
-                    <button type="button" class="ple-btn-aula ple-btn-submit btn-revisar-entrega"
-                        data-entrega-id="<?= $idEntregaItem ?>"
-                        data-alumno="<?= htmlspecialchars($nombreAlumno, ENT_QUOTES, 'UTF-8') ?>"
-                        data-matricula="<?= htmlspecialchars($matriculaItem, ENT_QUOTES, 'UTF-8') ?>"
-                        data-actividad="<?= htmlspecialchars($grupoAct['actividad_titulo'], ENT_QUOTES, 'UTF-8') ?>"
-                        data-archivo-ruta="<?= htmlspecialchars($archivoRuta, ENT_QUOTES, 'UTF-8') ?>"
-                        data-tardio="<?= $esTardio ? '1' : '0' ?>">
-                        Revisar
-                    </button>
-                </div>
-            </div>
-            <?php endforeach; ?>
         </div>
     </details>
     <?php endforeach; ?>

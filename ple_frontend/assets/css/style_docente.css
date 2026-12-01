@@ -4049,6 +4049,10 @@ html[data-theme="oscuro"] body.portal-docente .ple-lote-prorroga-bar > span {
   overflow-x: auto;
 }
 
+.ple-calificados-scroll-wrap.ple-tabla-scroll-activo.ple-tabla-scroll-8 {
+  max-height: 554px;
+}
+
 .ple-calificados-scroll-wrap::-webkit-scrollbar {
   width: 7px;
   height: 7px;
@@ -4170,6 +4174,22 @@ html[data-theme="oscuro"] body.portal-docente .ple-lote-prorroga-bar > span {
 .ple-calificados-tabla .ple-sin-entregar-col-sel .ple-col-seleccionar-lote {
   min-width: 0;
   justify-content: flex-end;
+}
+
+.ple-calificados-tabla .ple-por-calificar-col-fecha {
+  width: 175px;
+  white-space: nowrap;
+}
+
+.ple-calificados-tabla .ple-por-calificar-col-estado {
+  width: 145px;
+  white-space: nowrap;
+}
+
+.ple-calificados-tabla .ple-por-calificar-col-accion {
+  width: 120px;
+  text-align: right;
+  white-space: nowrap;
 }
 
 html[data-theme="oscuro"] body.portal-docente .ple-calificados-scroll-wrap {
