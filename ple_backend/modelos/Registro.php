@@ -167,5 +167,65 @@ class Registro
             $filas
         );
     }
+
+    /**
+     * Obtiene todo el historial de auditoría de un curso/acta (`id_asignacion_docente`),
+     * enriquecido con datos del alumno, actividad, unidad y docente titular,
+     * ordenado desde el cambio más reciente hasta el más antiguo.
+     *
+     * @param PDO $pdo Conexión activa
+     * @param int $idAsignacionDocente Identificador de la asignación docente (curso/grupo)
+     * @return array<int, array<string, mixed>>
+     */
+    public static function obtenerAuditoriaPorCurso(
+        PDO $pdo,
+        int $idAsignacionDocente
+    ): array {
+        if ($idAsignacionDocente <= 0) {
+            return [];
+        }
+
+        $sql = "
+            SELECT
+                r.registro_id,
+                r.calificacion_id,
+                r.nota_anterior,
+                r.nota_nueva,
+                r.comentario_anterior,
+                r.comentario_nuevo,
+                r.fecha_modificacion,
+                c.entrega_id,
+                c.matricula,
+                a.actividad_id,
+                a.titulo AS actividad_titulo,
+                t.tema_id,
+                t.titulo AS tema_titulo,
+                t.id_asignacion_docente,
+                ad.numero_docente,
+                TRIM(CONCAT_WS(' ', al.nombre, al.apellido_paterno, NULLIF(al.apellido_materno, ''))) AS alumno_nombre,
+                TRIM(CONCAT_WS(' ', u.nombre, u.apellido_paterno, NULLIF(u.apellido_materno, ''))) AS docente_nombre
+            FROM registros r
+            INNER JOIN calificaciones c
+                ON c.calificacion_id = r.calificacion_id
+            INNER JOIN entregas e
+                ON e.entrega_id = c.entrega_id
+            INNER JOIN actividades a
+                ON a.actividad_id = e.actividad_id
+            INNER JOIN temas t
+                ON t.tema_id = a.tema_id
+            INNER JOIN asignaciones_docente ad
+                ON ad.id_asignacion_docente = t.id_asignacion_docente
+            INNER JOIN alumnos al
+                ON al.matricula = c.matricula
+            INNER JOIN usuarios u
+                ON u.numero_identificador = ad.numero_docente
+            WHERE t.id_asignacion_docente = :id_asignacion_docente
+            ORDER BY r.fecha_modificacion DESC, r.registro_id DESC
+        ";
+
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute([':id_asignacion_docente' => $idAsignacionDocente]);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
 }
 

@@ -13,6 +13,7 @@ require_once __DIR__ . '/../../includes/auth_coordinador.php';
 require_once __DIR__ . '/../../includes/notificaciones.php';
 require_once __DIR__ . '/../../includes/paginacion.php';
 require_once __DIR__ . '/../../ple_backend/modelos/Acta.php';
+require_once __DIR__ . '/../../ple_backend/modelos/Registro.php';
 
 /**
  * Formatea el nombre del grupo evitando duplicar el prefijo "Grupo ".
@@ -154,6 +155,20 @@ $paramsPaginacion = ['id' => (int) $idAsignacion];
 if ($busquedaAlumno !== '') {
     $paramsPaginacion['busqueda'] = $busquedaAlumno;
 }
+
+// Pestañas del acta (Concentrado de Calificaciones / Registro de Auditoría)
+$tabActivo = trim((string) ($_GET['tab'] ?? 'calificaciones'));
+if (!in_array($tabActivo, ['calificaciones', 'auditoria'], true)) {
+    $tabActivo = 'calificaciones';
+}
+
+// Historial de auditoría de calificaciones del grupo (solo lectura)
+$auditoriaRegistros = Registro::obtenerAuditoriaPorCurso($pdo, (int) $idAsignacion);
+$totalAuditoria = count($auditoriaRegistros);
+$paginaAudSolicitada = max(1, (int) ($_GET['pagina_aud'] ?? 1));
+$paginacionAud = calcularParametrosPaginacion($totalAuditoria, $paginaAudSolicitada, 5);
+$auditoriaPaginada = array_slice($auditoriaRegistros, $paginacionAud['desplazamiento'], $paginacionAud['por_pagina']);
+$paramsPaginacionAud = ['id' => (int) $idAsignacion, 'tab' => 'auditoria'];
 
 $urlVolver = 'Index.php?periodo=' . (int) $asignacion['id_periodo'];
 $nombreGrupoFmt = verActaFormatearGrupo((string) $asignacion['nombre_grupo']);
@@ -368,7 +383,139 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr(trim((string) $nom
           </div>
         </section>
 
-        <?php if (!$hayUnidadesCompletas): ?>
+        <!-- Pestañas de navegación del Acta -->
+        <nav class="actas-tabs" role="tablist" aria-label="Secciones del acta de calificaciones">
+          <a href="VerActa.php?id=<?= (int) $idAsignacion ?>"
+             class="actas-tab-btn <?= $tabActivo === 'calificaciones' ? 'active' : '' ?>"
+             role="tab"
+             aria-selected="<?= $tabActivo === 'calificaciones' ? 'true' : 'false' ?>">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="8" y1="13" x2="16" y2="13"></line>
+              <line x1="8" y1="17" x2="16" y2="17"></line>
+            </svg>
+            <span>Concentrado de Calificaciones</span>
+          </a>
+
+          <a href="VerActa.php?id=<?= (int) $idAsignacion ?>&amp;tab=auditoria"
+             class="actas-tab-btn <?= $tabActivo === 'auditoria' ? 'active' : '' ?>"
+             role="tab"
+             aria-selected="<?= $tabActivo === 'auditoria' ? 'true' : 'false' ?>">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+            <span>Registro de Auditoría</span>
+            <span class="actas-tab-badge"><?= $totalAuditoria ?></span>
+          </a>
+        </nav>
+
+        <?php if ($tabActivo === 'auditoria'): ?>
+          <?php if ($totalAuditoria === 0): ?>
+            <div class="actas-empty-card">
+              <div class="actas-empty-icon" aria-hidden="true">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+              </div>
+              <h3>Sin modificaciones registradas</h3>
+              <p>No se han realizado cambios posteriores a las calificaciones o comentarios asentados en este grupo.</p>
+            </div>
+          <?php else: ?>
+            <section class="tabla-contenedor actas-table-card" aria-label="Registro de auditoría de calificaciones">
+              <div class="tabla-cabecera-info actas-table-header">
+                <div>
+                  <strong>Historial Inmutable de Modificaciones</strong>
+                  <span class="actas-table-sub"> &bull; Ordenado del cambio más reciente al más antiguo</span>
+                </div>
+                <span class="actas-unidades-badge">
+                  <?= $totalAuditoria ?> <?= $totalAuditoria === 1 ? 'modificación registrada' : 'modificaciones registradas' ?>
+                </span>
+              </div>
+
+              <div class="tabla-scroll actas-table-responsive">
+                <table class="actas-table actas-audit-table">
+                  <thead>
+                    <tr>
+                      <th scope="col" class="col-num">#</th>
+                      <th scope="col" class="col-fecha">Fecha y Hora</th>
+                      <th scope="col" class="col-audit-alumno">Alumno</th>
+                      <th scope="col" class="col-actividad">Actividad / Unidad</th>
+                      <th scope="col" class="col-cambio-nota">Calificación</th>
+                      <th scope="col" class="col-comentario">Comentario Anterior</th>
+                      <th scope="col" class="col-comentario">Comentario Nuevo</th>
+                      <th scope="col" class="col-docente">Docente</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <?php $numAud = $paginacionAud['desplazamiento'] + 1; ?>
+                    <?php foreach ($auditoriaPaginada as $reg): ?>
+                      <?php
+                      $notaAnt = (float) ($reg['nota_anterior'] ?? 0.0);
+                      $notaNva = (float) ($reg['nota_nueva'] ?? 0.0);
+                      $claseDelta = 'is-equal';
+                      if ($notaNva > $notaAnt) {
+                          $claseDelta = 'is-up';
+                      } elseif ($notaNva < $notaAnt) {
+                          $claseDelta = 'is-down';
+                      }
+
+                      $comAnt = trim((string) ($reg['comentario_anterior'] ?? ''));
+                      $comNvo = trim((string) ($reg['comentario_nuevo'] ?? ''));
+                      $fechaRaw = (string) ($reg['fecha_modificacion'] ?? '');
+                      $fechaFmt = $fechaRaw !== '' ? date('d/m/Y H:i', strtotime($fechaRaw)) : '—';
+                      ?>
+                      <tr>
+                        <td class="col-num">#<?= $numAud++ ?></td>
+                        <td class="col-fecha"><?= htmlspecialchars($fechaFmt, ENT_QUOTES, 'UTF-8') ?></td>
+                        <td class="col-audit-alumno">
+                          <div class="actas-audit-student">
+                            <span class="actas-audit-student-name"><?= htmlspecialchars((string) ($reg['alumno_nombre'] ?? 'Alumno'), ENT_QUOTES, 'UTF-8') ?></span>
+                            <span class="matricula-col"><?= htmlspecialchars((string) ($reg['matricula'] ?? ''), ENT_QUOTES, 'UTF-8') ?></span>
+                          </div>
+                        </td>
+                        <td class="col-actividad">
+                          <div class="actas-audit-activity">
+                            <strong><?= htmlspecialchars((string) ($reg['actividad_titulo'] ?? ''), ENT_QUOTES, 'UTF-8') ?></strong>
+                            <span><?= htmlspecialchars((string) ($reg['tema_titulo'] ?? ''), ENT_QUOTES, 'UTF-8') ?></span>
+                          </div>
+                        </td>
+                        <td class="col-cambio-nota">
+                          <div class="actas-grade-diff <?= $claseDelta ?>">
+                            <span class="actas-grade-old"><?= number_format($notaAnt, 2) ?></span>
+                            <span class="actas-diff-arrow" aria-hidden="true">&rarr;</span>
+                            <span class="actas-grade-new"><?= number_format($notaNva, 2) ?></span>
+                          </div>
+                        </td>
+                        <td class="col-comentario">
+                          <div class="actas-comment-box <?= $comAnt === '' ? 'actas-comment-empty' : 'actas-comment-old' ?>">
+                            <?= $comAnt !== '' ? nl2br(htmlspecialchars($comAnt, ENT_QUOTES, 'UTF-8')) : 'Sin comentario' ?>
+                          </div>
+                        </td>
+                        <td class="col-comentario">
+                          <div class="actas-comment-box <?= $comNvo === '' ? 'actas-comment-empty' : 'actas-comment-new' ?>">
+                            <?= $comNvo !== '' ? nl2br(htmlspecialchars($comNvo, ENT_QUOTES, 'UTF-8')) : 'Sin comentario' ?>
+                          </div>
+                        </td>
+                        <td class="col-docente"><?= htmlspecialchars((string) ($reg['docente_nombre'] ?? ''), ENT_QUOTES, 'UTF-8') ?></td>
+                      </tr>
+                    <?php endforeach; ?>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="table-footer">
+                <span>
+                  Mostrando <strong><?= $paginacionAud['desplazamiento'] + 1 ?>–<?= $paginacionAud['desplazamiento'] + count($auditoriaPaginada) ?></strong> de <?= $totalAuditoria ?> <?= $totalAuditoria === 1 ? 'modificación' : 'modificaciones' ?>
+                </span>
+                <?= renderizarPaginacion($paginacionAud['pagina_actual'], $paginacionAud['total_paginas'], $paramsPaginacionAud, 'pagina_aud') ?>
+                <span>ASISTENCIA QR &bull; Programa de Inglés</span>
+              </div>
+            </section>
+          <?php endif; ?>
+        <?php elseif (!$hayUnidadesCompletas): ?>
           <div class="actas-alert-info" role="status">
             <div class="actas-alert-icon" aria-hidden="true">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">

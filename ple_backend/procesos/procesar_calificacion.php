@@ -156,13 +156,39 @@ try {
                         ]
                     );
                 } else {
-                    // Caso B: Modificación de calificación existente (Auditoría en `registros` + UPDATE en `calificaciones`)
+                    // Caso B: Modificación de calificación existente (solo audita si hubo cambio real en nota o comentario)
+                    $notaAnterior       = round((float) $calificacionExistente->nota, 2);
+                    $comentarioAnterior = ($calificacionExistente->comentario !== null && trim($calificacionExistente->comentario) !== '')
+                        ? trim($calificacionExistente->comentario)
+                        : null;
+                    $comentarioNuevo    = ($comentario !== null && trim($comentario) !== '')
+                        ? trim($comentario)
+                        : null;
+
+                    $huboCambioNota       = abs($notaAnterior - $nota) >= 0.005;
+                    $huboCambioComentario = ($comentarioAnterior !== $comentarioNuevo);
+
+                    if (!$huboCambioNota && !$huboCambioComentario) {
+                        $pdo->commit();
+
+                        responderJsonCalificacion(
+                            true,
+                            'La calificación se mantiene sin cambios.',
+                            200,
+                            [
+                                'calificacion_id' => $calificacionExistente->calificacion_id,
+                                'nota'            => $notaAnterior,
+                                'auditada'        => false,
+                            ]
+                        );
+                    }
+
                     $registro = new Registro([
                         'calificacion_id'     => $calificacionExistente->calificacion_id,
-                        'nota_anterior'       => $calificacionExistente->nota,
+                        'nota_anterior'       => $notaAnterior,
                         'nota_nueva'          => $nota,
-                        'comentario_anterior' => $calificacionExistente->comentario,
-                        'comentario_nuevo'    => $comentario,
+                        'comentario_anterior' => $comentarioAnterior,
+                        'comentario_nuevo'    => $comentarioNuevo,
                     ]);
 
                     $registro->registrarCambio($pdo);
@@ -172,7 +198,7 @@ try {
                     }
 
                     $calificacionExistente->nota       = $nota;
-                    $calificacionExistente->comentario = $comentario;
+                    $calificacionExistente->comentario = $comentarioNuevo;
 
                     if (!$calificacionExistente->guardar($pdo)) {
                         throw new RuntimeException('No se pudo actualizar la calificación.');

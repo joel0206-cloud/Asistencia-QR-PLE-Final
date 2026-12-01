@@ -920,6 +920,218 @@
 }
 
 /* --------------------------------------------------------------------------
+   8b. Pestañas y Tabla de Registro de Auditoría (VerActa.php)
+   -------------------------------------------------------------------------- */
+.actas-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+  border-bottom: 2px solid var(--border-color, #fce7f3);
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.actas-tabs::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.actas-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.72rem 1.2rem;
+  font-size: 0.91rem;
+  font-weight: 700;
+  color: var(--text-muted, #865d86);
+  background: transparent;
+  border: none;
+  border-bottom: 3px solid transparent;
+  border-radius: 8px 8px 0 0;
+  margin-bottom: -2px;
+  cursor: pointer;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.actas-tab-btn:hover:not(.active) {
+  color: var(--primary, #db2777);
+  background: rgba(219, 39, 119, 0.06);
+}
+
+.actas-tab-btn.active {
+  color: var(--primary, #db2777);
+  background: rgba(219, 39, 119, 0.08);
+  border-bottom-color: var(--primary, #db2777);
+}
+
+.actas-tab-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 0.45rem;
+  border-radius: 9999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  background: var(--border-color, #fce7f3);
+  color: var(--text-main, #27102a);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.actas-tab-btn.active .actas-tab-badge {
+  background: var(--primary, #db2777);
+  color: #ffffff;
+}
+
+.actas-audit-table .col-fecha {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.84rem;
+  color: var(--text-muted, #865d86);
+  width: 132px;
+}
+
+.actas-audit-table .col-audit-alumno {
+  min-width: 185px;
+}
+
+.actas-audit-student {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+}
+
+.actas-audit-student-name {
+  font-weight: 600;
+  color: var(--text-main, #27102a);
+}
+
+.actas-audit-table .col-actividad {
+  min-width: 195px;
+  max-width: 250px;
+  white-space: normal;
+}
+
+.actas-audit-activity {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.actas-audit-activity strong {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--text-main, #27102a);
+  line-height: 1.3;
+}
+
+.actas-audit-activity span {
+  font-size: 0.77rem;
+  color: var(--text-muted, #865d86);
+  line-height: 1.25;
+}
+
+.actas-audit-table .col-cambio-nota {
+  white-space: nowrap;
+  text-align: center;
+  width: 165px;
+}
+
+.actas-grade-diff {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.28rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  border: 1px solid var(--border-subtle, #fbcfe8);
+  background: var(--bg-body, #fdf4f8);
+  color: var(--text-main, #27102a);
+}
+
+.actas-grade-diff.is-up {
+  background: #ecfdf5;
+  border-color: #86efac;
+  color: #15803d;
+}
+
+.actas-grade-diff.is-down {
+  background: #fef2f2;
+  border-color: #fca5a5;
+  color: #b91c1c;
+}
+
+.actas-grade-old {
+  opacity: 0.78;
+  text-decoration: line-through;
+}
+
+.actas-diff-arrow {
+  font-weight: 800;
+  opacity: 0.72;
+}
+
+.actas-audit-table .col-comentario {
+  min-width: 160px;
+  max-width: 230px;
+  white-space: normal;
+  word-break: break-word;
+}
+
+.actas-audit-table th.col-comentario {
+  vertical-align: middle;
+}
+
+.actas-audit-table td.col-comentario {
+  vertical-align: top;
+}
+
+.actas-comment-box {
+  font-size: 0.83rem;
+  line-height: 1.4;
+  max-height: 84px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-subtle, #fbcfe8) transparent;
+  padding-right: 0.25rem;
+}
+
+.actas-comment-old {
+  color: var(--text-muted, #865d86);
+}
+
+.actas-comment-new {
+  color: var(--text-main, #27102a);
+  font-weight: 600;
+}
+
+.actas-comment-empty {
+  font-style: italic;
+  color: var(--text-muted, #865d86);
+  opacity: 0.82;
+}
+
+.actas-audit-table .col-docente {
+  min-width: 155px;
+  font-weight: 600;
+  color: var(--text-main, #27102a);
+}
+
+/* --------------------------------------------------------------------------
    9. Modo Oscuro (html[data-theme="oscuro"])
    -------------------------------------------------------------------------- */
 html[data-theme="oscuro"] .breadcrumb-link {
@@ -1031,6 +1243,53 @@ html[data-theme="oscuro"] .actas-badge-aprobado {
 }
 
 html[data-theme="oscuro"] .actas-badge-reprobado {
+  background: rgba(239, 68, 68, 0.2);
+  border-color: rgba(248, 113, 113, 0.45);
+  color: #fecaca;
+}
+
+html[data-theme="oscuro"] .actas-tabs {
+  border-bottom-color: var(--border-color);
+}
+
+html[data-theme="oscuro"] .actas-tab-btn {
+  color: #94a3b8;
+}
+
+html[data-theme="oscuro"] .actas-tab-btn:hover:not(.active) {
+  color: #f472b6;
+  background: rgba(244, 114, 182, 0.08);
+}
+
+html[data-theme="oscuro"] .actas-tab-btn.active {
+  color: #f472b6;
+  background: rgba(244, 114, 182, 0.12);
+  border-bottom-color: #f472b6;
+}
+
+html[data-theme="oscuro"] .actas-tab-badge {
+  background: rgba(255, 255, 255, 0.1);
+  color: #f1f5f9;
+}
+
+html[data-theme="oscuro"] .actas-tab-btn.active .actas-tab-badge {
+  background: #db2777;
+  color: #ffffff;
+}
+
+html[data-theme="oscuro"] .actas-grade-diff {
+  background: var(--bg-input, #131926);
+  border-color: var(--border-subtle);
+  color: var(--text-main);
+}
+
+html[data-theme="oscuro"] .actas-grade-diff.is-up {
+  background: rgba(16, 185, 129, 0.2);
+  border-color: rgba(52, 211, 153, 0.45);
+  color: #6ee7b7;
+}
+
+html[data-theme="oscuro"] .actas-grade-diff.is-down {
   background: rgba(239, 68, 68, 0.2);
   border-color: rgba(248, 113, 113, 0.45);
   color: #fecaca;

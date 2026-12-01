@@ -82,27 +82,35 @@ try {
         : Calificacion::obtenerPorEntrega($pdo, $idEntrega);
 
     if ($calificacionExistente !== null) {
-        $notaAnterior       = (float) $calificacionExistente->nota;
-        $comentarioAnterior = $calificacionExistente->comentario;
+        $notaAnterior       = round((float) $calificacionExistente->nota, 2);
+        $comentarioAnterior = ($calificacionExistente->comentario !== null && trim($calificacionExistente->comentario) !== '')
+            ? trim($calificacionExistente->comentario)
+            : null;
+        $comentarioNuevo    = $comentario !== '' ? $comentario : null;
 
-        $calificacionExistente->nota       = $notaNueva;
-        $calificacionExistente->comentario = $comentario !== '' ? $comentario : null;
+        $huboCambioNota       = abs($notaAnterior - $notaNueva) >= 0.005;
+        $huboCambioComentario = ($comentarioAnterior !== $comentarioNuevo);
 
-        if (!$calificacionExistente->guardar($pdo)) {
-            throw new RuntimeException('Error al actualizar la calificación en la base de datos.');
-        }
+        if ($huboCambioNota || $huboCambioComentario) {
+            $calificacionExistente->nota       = $notaNueva;
+            $calificacionExistente->comentario = $comentarioNuevo;
 
-        // Registrar evento inmutable en la bitácora de auditoría (RF7)
-        $registro = new Registro([
-            'calificacion_id'     => $calificacionExistente->calificacion_id,
-            'nota_anterior'       => $notaAnterior,
-            'nota_nueva'          => $notaNueva,
-            'comentario_anterior' => $comentarioAnterior,
-            'comentario_nuevo'    => $comentario !== '' ? $comentario : null,
-        ]);
+            if (!$calificacionExistente->guardar($pdo)) {
+                throw new RuntimeException('Error al actualizar la calificación en la base de datos.');
+            }
 
-        if (!$registro->guardar($pdo)) {
-            throw new RuntimeException('Error al registrar la bitácora inmutable de auditoría.');
+            // Registrar evento inmutable en la bitácora de auditoría (RF7)
+            $registro = new Registro([
+                'calificacion_id'     => $calificacionExistente->calificacion_id,
+                'nota_anterior'       => $notaAnterior,
+                'nota_nueva'          => $notaNueva,
+                'comentario_anterior' => $comentarioAnterior,
+                'comentario_nuevo'    => $comentarioNuevo,
+            ]);
+
+            if (!$registro->guardar($pdo)) {
+                throw new RuntimeException('Error al registrar la bitácora inmutable de auditoría.');
+            }
         }
     } else {
         $nuevaCalificacion = new Calificacion([
