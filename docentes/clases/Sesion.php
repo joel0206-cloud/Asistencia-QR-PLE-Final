@@ -495,20 +495,30 @@ require __DIR__ . '/../Cabecera.php';
   </div>
 
   <?php if ($puedeRegistrar): ?>
-    <!-- Único botón unificado para guardar y finalizar el pase de lista (Modo Manual y Modo QR) -->
+    <!-- Barra unificada para cancelar o guardar/finalizar el pase de lista (Modo Manual y Modo QR) -->
     <div class="attendance-save-bar">
       <div>
         <strong style="color: var(--text-color); font-size: 0.95rem;">¿Terminaste el pase de lista?</strong>
         <p style="margin: 0.2rem 0 0; color: var(--text-muted); font-size: 0.82rem;">Al confirmar se guardarán las asistencias registradas, se asentará falta a los pendientes y se reflejará en el historial y reportes.</p>
       </div>
-      <button type="button"
-              class="btn-save-attendance"
-              id="btnTerminarPaseLista"
-              data-finish-id="<?= (int) $sesion['id_sesion'] ?>"
-              data-group-name="<?= htmlspecialchars((string) $sesion['nombre_grupo'], ENT_QUOTES, 'UTF-8') ?>">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
-        <span>Terminar Pase de Lista</span>
-      </button>
+      <div class="attendance-save-actions">
+        <button type="button"
+                class="btn-cancel-attendance"
+                id="btnCancelarPaseLista"
+                data-cancel-id="<?= (int) $sesion['id_sesion'] ?>"
+                data-group-name="<?= htmlspecialchars((string) $sesion['nombre_grupo'], ENT_QUOTES, 'UTF-8') ?>">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>
+          <span>Cancelar Pase de Lista</span>
+        </button>
+        <button type="button"
+                class="btn-save-attendance"
+                id="btnTerminarPaseLista"
+                data-finish-id="<?= (int) $sesion['id_sesion'] ?>"
+                data-group-name="<?= htmlspecialchars((string) $sesion['nombre_grupo'], ENT_QUOTES, 'UTF-8') ?>">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+          <span>Terminar Pase de Lista</span>
+        </button>
+      </div>
     </div>
   <?php endif; ?>
 </div>
@@ -526,6 +536,22 @@ require __DIR__ . '/../Cabecera.php';
     <div class="teacher-class-dialog-actions">
       <button type="button" id="cancelarFinClase" class="teacher-secondary-link">Cancelar</button>
       <button type="submit" class="teacher-class-confirm">Confirmar y terminar</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Modal para Cancelar y Descartar Pase de Lista -->
+<dialog class="teacher-class-dialog" id="cancelarClaseDialog" aria-labelledby="cancelarClaseTitulo" aria-describedby="cancelarClaseDescripcion">
+  <form action="CrudClases.php" method="post" id="cancelarClaseForm">
+    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf, ENT_QUOTES, 'UTF-8') ?>">
+    <input type="hidden" name="accion" value="cancelar">
+    <input type="hidden" name="id_sesion" id="cancelarClaseId">
+    <input type="hidden" name="retorno" value="../panel_docente.php">
+    <h3 id="cancelarClaseTitulo">Cancelar pase de lista</h3>
+    <p id="cancelarClaseDescripcion">¿Seguro que deseas cancelar el pase de lista del grupo <strong id="cancelarClaseGrupo"></strong>? Se descartará la sesión actual y <strong>no se guardarán asistencias ni faltas</strong> en el historial.</p>
+    <div class="teacher-class-dialog-actions">
+      <button type="button" id="cerrarCancelarClase" class="teacher-secondary-link">Volver</button>
+      <button type="submit" class="teacher-class-confirm">Sí, cancelar pase de lista</button>
     </div>
   </form>
 </dialog>

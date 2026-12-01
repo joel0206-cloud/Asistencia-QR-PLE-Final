@@ -214,6 +214,24 @@ function cambiarEstadoAsignacionDocente(PDO $pdo, int $idAsignacionDocente): arr
     $nuevoEstado = ($actual['estado'] === 'Activa') ? 'Inactiva' : 'Activa';
     $nombreDescriptivo = $actual['nombre_level'] . ' - ' . $actual['nombre_grupo'];
 
+    // Si se desea desactivar, bloquear si existe un pase de lista en curso
+    if ($nuevoEstado === 'Inactiva') {
+        $stmtSesionActiva = $pdo->prepare(
+            "SELECT 1
+               FROM sesiones_asistencia
+              WHERE id_asignacion_docente = :id_asignacion
+                AND estado = 'Iniciada'
+              LIMIT 1"
+        );
+        $stmtSesionActiva->execute([':id_asignacion' => $idAsignacionDocente]);
+        if ($stmtSesionActiva->fetchColumn()) {
+            return resultadoAsignacion(
+                false,
+                'No se puede desactivar este grupo porque tiene un pase de lista en curso.'
+            );
+        }
+    }
+
     // Si se desea activar, verificar que no haya otro docente activo en este grupo y periodo
     if ($nuevoEstado === 'Activa') {
         $stmtCheck = $pdo->prepare("SELECT 1 FROM asignaciones_docente 

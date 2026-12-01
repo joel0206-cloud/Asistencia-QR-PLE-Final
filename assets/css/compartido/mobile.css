@@ -54,6 +54,8 @@
   .portal-docente .attendance-quick-bar { flex-direction: column; align-items: stretch; gap: 0.65rem; }
   .portal-docente .quick-search-box { max-width: 100%; width: 100%; }
   .portal-docente .attendance-save-bar { flex-direction: column; align-items: stretch; }
+  .portal-docente .attendance-save-bar .attendance-save-actions { flex-direction: column-reverse; width: 100%; }
+  .portal-docente .attendance-save-bar .btn-cancel-attendance,
   .portal-docente .attendance-save-bar .btn-save-attendance { width: 100%; justify-content: center; }
   .teacher-class-dialog { width: min(94vw, 420px) !important; padding: 1.25rem !important; }
 

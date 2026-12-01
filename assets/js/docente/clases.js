@@ -55,6 +55,37 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // -------------------------------------------------------------------------
+  // 1.1 DIALOG DE CANCELACIÓN DE PASE DE LISTA
+  // -------------------------------------------------------------------------
+  const cancelarDialog = document.getElementById('cancelarClaseDialog');
+  const formCancelar = document.getElementById('cancelarClaseForm');
+  const cancelarIdInput = document.getElementById('cancelarClaseId');
+  const cancelarGrupoText = document.getElementById('cancelarClaseGrupo');
+  const btnCerrarCancelar = document.getElementById('cerrarCancelarClase');
+
+  if (cancelarDialog && formCancelar && cancelarIdInput && cancelarGrupoText && btnCerrarCancelar) {
+    document.addEventListener('click', (event) => {
+      const boton = event.target.closest('[data-cancel-id]');
+      if (!boton) return;
+      cancelarIdInput.value = boton.dataset.cancelId || '';
+      cancelarGrupoText.textContent = boton.dataset.groupName || '';
+      cancelarDialog.showModal();
+      btnCerrarCancelar.focus();
+    });
+
+    btnCerrarCancelar.addEventListener('click', () => cancelarDialog.close());
+
+    cancelarDialog.addEventListener('click', (event) => {
+      if (event.target === cancelarDialog) cancelarDialog.close();
+    });
+
+    formCancelar.addEventListener('submit', () => {
+      const submitBtn = formCancelar.querySelector('button[type="submit"]');
+      if (submitBtn) submitBtn.disabled = true;
+    });
+  }
+
+  // -------------------------------------------------------------------------
   // 2. SWITCHER DE MODALIDAD (Modo Manual vs Modo Escáner QR)
   // -------------------------------------------------------------------------
   const btnTabManual = document.getElementById('tabBtnModoManual');

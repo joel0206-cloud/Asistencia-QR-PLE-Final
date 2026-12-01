@@ -266,9 +266,27 @@ function procesarToggleEstadoGrupo(PDO $pdo): array
     $nuevoEstado = ($grupo['estado'] === 'Activo') ? 'Inactivo' : 'Activo';
     $nombreGrupo = (string) $grupo['nombre_grupo'];
 
-    // Comprobar dependencias si se va a desactivar
+    // Comprobar dependencias y bloquear si hay un pase de lista en curso al desactivar
     $notaDependencias = '';
     if ($nuevoEstado === 'Inactivo') {
+        $stmtSesionActiva = $pdo->prepare(
+            "SELECT 1
+               FROM sesiones_asistencia s
+               INNER JOIN asignaciones_docente ad ON ad.id_asignacion_docente = s.id_asignacion_docente
+              WHERE ad.id_grupo = :id_grupo
+                AND s.estado = 'Iniciada'
+              LIMIT 1"
+        );
+        $stmtSesionActiva->execute([':id_grupo' => $idGrupo]);
+        if ($stmtSesionActiva->fetchColumn()) {
+            return [
+                'tipo'   => 'error',
+                'texto'  => 'No se puede desactivar este grupo porque tiene un pase de lista en curso.',
+                'accion' => 'error',
+                'nombre' => $nombreGrupo,
+            ];
+        }
+
         $deps = contarDependenciasGrupo($pdo, $idGrupo);
         if ($deps['total'] > 0) {
             $notaDependencias = " (Nota: el grupo conserva {$deps['alumnos']} alumno(s) y {$deps['docentes']} docente(s) asignados en el historial).";
