@@ -446,6 +446,7 @@ body.sidebar-collapsed .ple-logout-link span {
   flex-direction: column;
   justify-content: space-between;
   gap: 16px;
+  min-width: 0;
   min-height: 0;
   overflow: visible;
 }
@@ -454,22 +455,35 @@ body.sidebar-collapsed .ple-logout-link span {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  min-width: 0;
 }
 
 .ple-curso-nivel {
+  display: block;
+  min-width: 0;
   font-size: 0.82rem;
   font-weight: 600;
   color: var(--ple-primary, #087A3D);
   text-transform: uppercase;
   letter-spacing: 0.04em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 
 .ple-curso-grupo {
   margin: 0;
+  display: block;
+  min-width: 0;
   font-size: 1.45rem;
   font-weight: 700;
   line-height: 1.2;
   color: var(--ple-text-main, #17251D);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 
 .ple-curso-info {
@@ -1068,6 +1082,7 @@ html[data-theme="oscuro"] body.portal-docente .btn-filtro-calificados.active {
   align-items: center;
   gap: 1rem;
   width: 100%;
+  min-width: 0;
 }
 
 .ple-unidad-titulo-wrap {
@@ -1075,6 +1090,7 @@ html[data-theme="oscuro"] body.portal-docente .btn-filtro-calificados.active {
   align-items: center;
   gap: 0.65rem;
   min-width: 0;
+  flex: 1;
 }
 
 .ple-unidad-chevron {
@@ -1088,11 +1104,20 @@ html[data-theme="oscuro"] body.portal-docente .btn-filtro-calificados.active {
 }
 
 .unidad-header-top h3,
-.ple-tema-header-info h3 {
+.ple-tema-header-info h3,
+.ple-unidad-titulo-wrap h3,
+.ple-alumno-unidad-info h3 {
   margin: 0;
   color: var(--ple-text-main, #17251D);
   font-size: 1.25rem;
   font-weight: 700;
+  min-width: 0;
+  flex: 1;
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 
 .ple-tema-descripcion,
@@ -1102,6 +1127,12 @@ html[data-theme="oscuro"] body.portal-docente .btn-filtro-calificados.active {
   color: var(--ple-text-muted, #66756B);
   font-size: 0.9rem;
   line-height: 1.45;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
 }
 
 /* Estado Vacío dentro de un Tema (.tema-vacio) */
@@ -1134,7 +1165,7 @@ html[data-theme="oscuro"] body.portal-docente .btn-filtro-calificados.active {
 /* Fila de Tarea: Grid 3fr (60%) Izquierda | 2fr (40%) Derecha */
 .ple-tarea-row {
   display: grid;
-  grid-template-columns: 3fr 2fr;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
   align-items: stretch;
   border-bottom: 1px solid var(--ple-border, #DDE7E0);
 }
@@ -1153,11 +1184,22 @@ html[data-theme="oscuro"] body.portal-docente .btn-filtro-calificados.active {
   gap: 0.5rem;
 }
 
+.ple-tarea-info h2 {
+  overflow-wrap: anywhere;
+}
+
 .ple-tarea-titulo {
   margin: 0;
+  min-width: 0;
+  flex: 1;
+  display: block;
   font-size: 1.05rem;
   font-weight: 600;
   color: var(--ple-text-main, #17251D);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 
 .ple-tarea-instrucciones {
@@ -1165,6 +1207,16 @@ html[data-theme="oscuro"] body.portal-docente .btn-filtro-calificados.active {
   color: var(--ple-text-muted, #66756B);
   font-size: 0.92rem;
   line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+p.ple-tarea-instrucciones {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
 }
 
 .ple-tarea-metricas {
@@ -1455,6 +1507,12 @@ html[data-theme="oscuro"] body.portal-docente .btn-filtro-calificados.active {
   flex-wrap: wrap;
 }
 
+.ple-tema-header-acciones .ple-btn-aula,
+.ple-tema-header-acciones .ple-btn-subtle {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
 /* Botón subordinado para acciones secundarias en cabecera de Unidad (ej. Tareas desactivadas) */
 .ple-btn-subtle {
   background: var(--ple-bg-card, #FFFFFF);
@@ -1468,6 +1526,7 @@ html[data-theme="oscuro"] body.portal-docente .btn-filtro-calificados.active {
   align-items: center;
   gap: 0.4rem;
   cursor: pointer;
+  flex-shrink: 0;
   white-space: nowrap;
   transition: all 0.2s ease;
 }
@@ -1482,8 +1541,9 @@ html[data-theme="oscuro"] body.portal-docente .btn-filtro-calificados.active {
 .ple-tarea-header-top {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: center;
   gap: 0.75rem;
+  min-width: 0;
 }
 
 /* Menú Contextual Desplegable (Kebab Menu &#8942;) */
@@ -1497,6 +1557,7 @@ html[data-theme="oscuro"] body.portal-docente .btn-filtro-calificados.active {
 .ple-kebab-btn {
   width: 34px;
   height: 34px;
+  flex-shrink: 0;
   border-radius: 50%;
   border: 1px solid transparent;
   background-color: transparent;
@@ -1804,6 +1865,13 @@ html[data-theme="oscuro"] body.portal-docente .btn-filtro-calificados.active {
   align-items: center;
   gap: 0.75rem;
   min-width: 0;
+  flex: 1;
+}
+
+.ple-acordeon-titulo-wrap > div,
+.ple-acordeon-titulo-texto {
+  min-width: 0;
+  flex: 1;
 }
 
 .ple-acordeon-chevron {
@@ -1819,15 +1887,25 @@ html[data-theme="oscuro"] body.portal-docente .btn-filtro-calificados.active {
 
 .ple-acordeon-titulo {
   margin: 0;
+  display: block;
   font-size: 1.05rem;
   font-weight: 700;
   color: var(--ple-text-main, #17251D);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 
 .ple-acordeon-sub {
+  display: block;
   font-size: 0.8rem;
   color: var(--ple-text-muted, #66756B);
   font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 
 .ple-badge-pendientes {
@@ -1854,7 +1932,7 @@ html[data-theme="oscuro"] body.portal-docente .btn-filtro-calificados.active {
 .ple-entrega-header,
 .ple-entrega-fila {
   display: grid;
-  grid-template-columns: 2fr 1.4fr 1.1fr auto;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1.4fr) minmax(0, 1.1fr) auto;
   align-items: center;
   gap: 1rem;
   padding: 0.95rem 1.5rem;
@@ -1891,9 +1969,14 @@ html[data-theme="oscuro"] body.portal-docente .btn-filtro-calificados.active {
 }
 
 .ple-entrega-alumno-nombre {
+  display: block;
   font-size: 0.94rem;
   font-weight: 600;
   color: var(--ple-text-main, #17251D);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 
 .ple-entrega-alumno-matricula {
@@ -2214,6 +2297,8 @@ html:not([data-theme="oscuro"]) body.portal-alumno.portal-estudiante {
   font-size: 0.78rem;
   font-weight: 600;
   padding: 0.28rem 0.75rem;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .ple-alumno-unidad-chevron {
@@ -2245,9 +2330,9 @@ html:not([data-theme="oscuro"]) body.portal-alumno.portal-estudiante {
   display: block;
 }
 
-/* Filas de actividad del Alumno (Escritorio: Grid 4 columnas intacto) */
+/* Filas de actividad del Alumno (Escritorio: 1fr flexible para título + columnas auto protegidas) */
 .ple-alumno-actividad-fila {
-  grid-template-columns: 2.5fr 1.2fr 1fr auto;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
 }
 
 .ple-alumno-actividad-metas {
@@ -2258,7 +2343,17 @@ html:not([data-theme="oscuro"]) body.portal-alumno.portal-estudiante {
   display: flex;
   gap: 0.5rem;
   align-items: center;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
+}
+
+.ple-alumno-actividad-fechas .ple-badge,
+.ple-alumno-actividad-estado,
+.ple-alumno-actividad-estado .ple-badge-estado-alumno,
+.ple-alumno-actividad-accion,
+.ple-alumno-actividad-accion .ple-btn-aula {
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 /* =========================================================================
@@ -2278,12 +2373,15 @@ html:not([data-theme="oscuro"]) body.portal-alumno.portal-estudiante {
 
   .ple-alumno-unidad-info {
     width: 100%;
+    min-width: 0;
   }
 
   .ple-alumno-unidad-info h3 {
+    display: block;
     width: 100%;
-    white-space: normal;
-    word-break: break-word;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .ple-alumno-unidad-meta {
@@ -2303,16 +2401,18 @@ html:not([data-theme="oscuro"]) body.portal-alumno.portal-estudiante {
     padding: 16px;
   }
 
-  /* Bloque 1: Título completo y valor debajo */
+  /* Bloque 1: Título en 1 línea truncada con ellipsis y valor debajo */
   .ple-alumno-actividad-fila .ple-entrega-alumno {
     width: 100%;
+    min-width: 0;
   }
 
   .ple-alumno-actividad-fila .ple-entrega-alumno-nombre {
+    display: block;
     width: 100%;
-    white-space: normal;
-    overflow: visible;
-    word-break: break-word;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
     line-height: 1.35;
   }
 
@@ -2332,6 +2432,7 @@ html:not([data-theme="oscuro"]) body.portal-alumno.portal-estudiante {
 
   .ple-alumno-actividad-metas .ple-badge,
   .ple-alumno-actividad-metas .ple-badge-estado-alumno {
+    flex-shrink: 0;
     white-space: nowrap;
     font-size: 0.73rem;
     padding: 0.22rem 0.55rem;
@@ -3065,6 +3166,7 @@ html[data-theme="oscuro"] body.portal-alumno .ple-calificar-visor {
   display: flex;
   align-items: center;
   gap: 0.75rem;
+  min-width: 0;
   margin-bottom: 0.85rem;
   padding-bottom: 0.5rem;
   border-bottom: 2px solid var(--ple-border, #DDE7E0);
@@ -3072,9 +3174,15 @@ html[data-theme="oscuro"] body.portal-alumno .ple-calificar-visor {
 
 .ple-unidad-calificados-header h3 {
   margin: 0;
+  min-width: 0;
+  flex: 1;
   font-size: 1.15rem;
   font-weight: 700;
   color: var(--ple-text-main, #17251D);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 
 .ple-badge-unidad {
@@ -3087,6 +3195,8 @@ html[data-theme="oscuro"] body.portal-alumno .ple-calificar-visor {
   letter-spacing: 0.04em;
   padding: 0.25rem 0.6rem;
   border-radius: 6px;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .ple-badge-calificados {
@@ -3212,6 +3322,7 @@ html[data-theme="oscuro"] body.portal-alumno .ple-calificar-visor {
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
+  min-width: 0;
 }
 
 .ple-badge-finalizado {
@@ -3224,6 +3335,8 @@ html[data-theme="oscuro"] body.portal-alumno .ple-calificar-visor {
   background-color: var(--ple-bg-body, #F5F8F6);
   color: var(--ple-text-muted, #66756B);
   border: 1px solid var(--ple-border-subtle, #C9D9CF);
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .ple-historial-banner-top {
@@ -3604,8 +3717,9 @@ html[data-theme="oscuro"] body.portal-docente .ple-historial-readonly-pill {
   .ple-summary-unidad .ple-unidad-titulo-wrap h3 {
     font-size: 1.08rem;
     line-height: 1.3;
-    white-space: normal;
-    word-break: break-word;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .ple-summary-unidad .ple-kebab-container {

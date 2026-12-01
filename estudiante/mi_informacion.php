@@ -282,68 +282,6 @@ $porcentajeAsistencia = $metricasAlumno['porcentaje'];
       </div>
     <?php endif; ?>
 
-    <!-- 2. Sección de Accesos Rápidos (Quick Cards) -->
-    <section class="student-quick-grid" aria-label="Accesos rápidos del estudiante">
-      <!-- Tarjeta: Pasar Asistencia con QR -->
-      <a href="asistencia/index.php" class="student-quick-card is-featured">
-        <div style="display: flex; align-items: center; gap: 0.85rem;">
-          <div class="student-quick-icon green">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="3" width="7" height="7"></rect>
-              <rect x="14" y="3" width="7" height="7"></rect>
-              <rect x="14" y="14" width="7" height="7"></rect>
-              <rect x="3" y="14" width="7" height="7"></rect>
-            </svg>
-          </div>
-          <div class="student-quick-info">
-            <h4>PASAR ASISTENCIA</h4>
-            <p>Abre la cámara o escanea tu credencial</p>
-          </div>
-        </div>
-        <div class="student-quick-arrow" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
-        </div>
-      </a>
-
-      <!-- Tarjeta: Mi Información Escolar -->
-      <a href="#infoAcademica" class="student-quick-card">
-        <div style="display: flex; align-items: center; gap: 0.85rem;">
-          <div class="student-quick-icon blue">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-              <circle cx="12" cy="7" r="4"></circle>
-            </svg>
-          </div>
-          <div class="student-quick-info">
-            <h4>DATOS ACADÉMICOS</h4>
-            <p>Carrera, semestre y matrícula</p>
-          </div>
-        </div>
-        <div class="student-quick-arrow" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
-        </div>
-      </a>
-
-      <!-- Tarjeta: Historial de Asistencias -->
-      <a href="asistencia/index.php" class="student-quick-card">
-        <div style="display: flex; align-items: center; gap: 0.85rem;">
-          <div class="student-quick-icon purple">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="10"></circle>
-              <polyline points="12 6 12 12 16 14"></polyline>
-            </svg>
-          </div>
-          <div class="student-quick-info">
-            <h4>HISTORIAL DE CLASES</h4>
-            <p>Revisa tus asistencias registradas</p>
-          </div>
-        </div>
-        <div class="student-quick-arrow" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
-        </div>
-      </a>
-    </section>
-
     <!-- 3. Resumen de Desempeño y Asistencia -->
     <section class="student-info-card" aria-label="Resumen de asistencia del estudiante">
       <div class="student-info-card-header">
@@ -497,24 +435,30 @@ $porcentajeAsistencia = $metricasAlumno['porcentaje'];
         </div>
 
         <?php if ($grupoInglesActual): ?>
-          <div class="student-info-rows">
-            <div class="student-info-row">
-              <span class="student-info-label"><?= htmlspecialchars($etiquetaFilaGrupoNivel, ENT_QUOTES, 'UTF-8') ?></span>
-              <span class="student-info-value" style="color: var(--student-primary); font-size: 0.95rem;">
+          <div class="student-english-grid">
+            <div class="student-english-item">
+              <span class="student-english-label"><?= htmlspecialchars($etiquetaFilaGrupoNivel, ENT_QUOTES, 'UTF-8') ?></span>
+              <span class="student-english-value is-primary">
                 <?= htmlspecialchars($etiquetaGrupoIngles, ENT_QUOTES, 'UTF-8') ?>
-                <span style="font-size: 0.8rem; color: var(--student-text-muted); font-weight: normal;">(<?= htmlspecialchars((string) $grupoInglesActual['nombre_level'], ENT_QUOTES, 'UTF-8') ?>)</span>
+                <span class="student-english-level">(<?= htmlspecialchars((string) $grupoInglesActual['nombre_level'], ENT_QUOTES, 'UTF-8') ?>)</span>
               </span>
             </div>
-            <div class="student-info-row">
-              <span class="student-info-label">Docente titular</span>
-              <span class="student-info-value"><?= !empty($grupoInglesActual['nombre_docente']) ? htmlspecialchars((string) $grupoInglesActual['nombre_docente'], ENT_QUOTES, 'UTF-8') : 'Asignado' ?></span>
+            <div class="student-english-item">
+              <span class="student-english-label">Docente titular</span>
+              <span class="student-english-value"><?= !empty($grupoInglesActual['nombre_docente']) ? htmlspecialchars((string) $grupoInglesActual['nombre_docente'], ENT_QUOTES, 'UTF-8') : 'Asignado' ?></span>
             </div>
-            <div class="student-info-row">
-              <span class="student-info-label">Días y Horario de Clases</span>
-              <span class="student-info-value">
-                <?= htmlspecialchars((string) ($grupoInglesActual['dias_semana'] ?? 'Lunes a Viernes'), ENT_QUOTES, 'UTF-8') ?>
-                <?php if (!empty($grupoInglesActual['hora_inicio']) && !empty($grupoInglesActual['hora_fin'])): ?>
-                  · <?= htmlspecialchars(substr((string) $grupoInglesActual['hora_inicio'], 0, 5) . ' a ' . substr((string) $grupoInglesActual['hora_fin'], 0, 5) . ' hrs', ENT_QUOTES, 'UTF-8') ?>
+            <?php
+              $diasClaseTexto     = trim((string) ($grupoInglesActual['dias_semana'] ?? '')) ?: 'Lunes a Viernes';
+              $horaInicioClase    = trim((string) ($grupoInglesActual['hora_inicio'] ?? ''));
+              $horaFinClase       = trim((string) ($grupoInglesActual['hora_fin'] ?? ''));
+              $tieneHorarioClases = ($horaInicioClase !== '' && $horaFinClase !== '');
+            ?>
+            <div class="student-english-item">
+              <span class="student-english-label"><?= $tieneHorarioClases ? 'Días y Horario de Clases' : 'Días de Clases' ?></span>
+              <span class="student-english-value">
+                <?= htmlspecialchars($diasClaseTexto, ENT_QUOTES, 'UTF-8') ?>
+                <?php if ($tieneHorarioClases): ?>
+                  · <?= htmlspecialchars(substr($horaInicioClase, 0, 5) . ' a ' . substr($horaFinClase, 0, 5) . ' hrs', ENT_QUOTES, 'UTF-8') ?>
                 <?php endif; ?>
               </span>
             </div>

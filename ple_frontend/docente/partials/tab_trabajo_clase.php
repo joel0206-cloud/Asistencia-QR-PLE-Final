@@ -56,7 +56,7 @@ $totalAlumnosGrupo      = isset($totalAlumnosGrupo) ? (int) $totalAlumnosGrupo :
                         stroke-linejoin="round" aria-hidden="true">
                         <polyline points="6 9 12 15 18 9"></polyline>
                     </svg>
-                    <h3><?= htmlspecialchars($tema['titulo'] ?? 'Sin título', ENT_QUOTES, 'UTF-8') ?></h3>
+                    <h3 title="<?= htmlspecialchars($tema['titulo'] ?? 'Sin título', ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($tema['titulo'] ?? 'Sin título', ENT_QUOTES, 'UTF-8') ?></h3>
                 </div>
 
                 <div class="ple-tema-header-acciones">
@@ -142,7 +142,7 @@ $totalAlumnosGrupo      = isset($totalAlumnosGrupo) ? (int) $totalAlumnosGrupo :
             </div>
 
             <?php if (!empty($tema['descripcion'])): ?>
-            <p class="ple-tema-descripcion">
+            <p class="ple-tema-descripcion" title="<?= htmlspecialchars((string) $tema['descripcion'], ENT_QUOTES, 'UTF-8') ?>">
                 <?= htmlspecialchars((string) $tema['descripcion'], ENT_QUOTES, 'UTF-8') ?>
             </p>
             <?php endif; ?>
@@ -168,7 +168,7 @@ $totalAlumnosGrupo      = isset($totalAlumnosGrupo) ? (int) $totalAlumnosGrupo :
             <!-- Columna Izquierda (3/5): Información de la Tarea y Kebab Menu &#8942; -->
             <div class="ple-tarea-info">
                 <div class="ple-tarea-header-top">
-                    <h3 class="ple-tarea-titulo">
+                    <h3 class="ple-tarea-titulo" title="<?= htmlspecialchars($actividad['titulo'] ?? 'Sin título', ENT_QUOTES, 'UTF-8') ?>">
                         <?= htmlspecialchars($actividad['titulo'] ?? 'Sin título', ENT_QUOTES, 'UTF-8') ?>
                     </h3>
 
@@ -213,7 +213,7 @@ $totalAlumnosGrupo      = isset($totalAlumnosGrupo) ? (int) $totalAlumnosGrupo :
                 </div>
 
                 <?php if (!empty($actividad['descripcion'])): ?>
-                <p class="ple-tarea-instrucciones">
+                <p class="ple-tarea-instrucciones" title="<?= htmlspecialchars((string) $actividad['descripcion'], ENT_QUOTES, 'UTF-8') ?>">
                     <?= htmlspecialchars((string) $actividad['descripcion'], ENT_QUOTES, 'UTF-8') ?>
                 </p>
                 <?php endif; ?>

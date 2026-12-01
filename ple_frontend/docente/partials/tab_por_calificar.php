@@ -39,11 +39,11 @@ $actividadesPorCalificar = $actividadesPorCalificar ?? [];
                     stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                     <polyline points="9 18 15 12 9 6"></polyline>
                 </svg>
-                <div>
-                    <h3 class="ple-acordeon-titulo">
+                <div class="ple-acordeon-titulo-texto">
+                    <h3 class="ple-acordeon-titulo" title="<?= htmlspecialchars($grupoAct['actividad_titulo'], ENT_QUOTES, 'UTF-8') ?>">
                         <?= htmlspecialchars($grupoAct['actividad_titulo'], ENT_QUOTES, 'UTF-8') ?>
                     </h3>
-                    <span class="ple-acordeon-sub">
+                    <span class="ple-acordeon-sub" title="<?= htmlspecialchars($grupoAct['tema_titulo'], ENT_QUOTES, 'UTF-8') ?>">
                         <?= htmlspecialchars($grupoAct['tema_titulo'], ENT_QUOTES, 'UTF-8') ?> &bull;
                         Ponderación: <?= number_format($grupoAct['ponderacion'], 0) ?>%
                     </span>
@@ -82,7 +82,7 @@ $actividadesPorCalificar = $actividadesPorCalificar ?? [];
             ?>
             <div class="ple-entrega-fila">
                 <div class="ple-entrega-alumno">
-                    <span class="ple-entrega-alumno-nombre">
+                    <span class="ple-entrega-alumno-nombre" title="<?= htmlspecialchars($nombreAlumno, ENT_QUOTES, 'UTF-8') ?>">
                         <?= htmlspecialchars($nombreAlumno, ENT_QUOTES, 'UTF-8') ?>
                     </span>
                     <span class="ple-entrega-alumno-matricula">

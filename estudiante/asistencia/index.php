@@ -307,30 +307,11 @@ $idSesionDestacada = ($claseActiva !== null
 
         <?php if ($claseActiva !== null): ?>
           <?php
-            $yaRegistrado       = !empty($claseActiva['id_asistencia']) && $claseActiva['estado_asistencia'] !== null;
-            $etiquetaGrupoClase = formatearNombreGrupo((string) ($claseActiva['nombre_grupo'] ?? '')) ?: 'Grupo';
+            $yaRegistrado = !empty($claseActiva['id_asistencia']) && $claseActiva['estado_asistencia'] !== null;
           ?>
           <div class="status-live-banner">
             <span class="pulse-dot" aria-hidden="true"></span>
             <span>Pase de lista abierto en este momento por tu docente</span>
-          </div>
-
-          <div class="class-info-card">
-            <div class="class-info-header">
-              <strong class="class-info-title"><?= htmlspecialchars($etiquetaGrupoClase, ENT_QUOTES, 'UTF-8') ?></strong>
-              <span class="class-info-badge">
-                <?= htmlspecialchars((string) $claseActiva['nombre_level'], ENT_QUOTES, 'UTF-8') ?>
-              </span>
-            </div>
-            <p class="class-info-teacher">
-              👨‍🏫 Docente: <strong><?= htmlspecialchars((string) $claseActiva['nombre_docente'], ENT_QUOTES, 'UTF-8') ?></strong>
-            </p>
-            <p class="class-info-schedule">
-              🕒 <?= htmlspecialchars((string) ($claseActiva['dias_semana'] ?? ''), ENT_QUOTES, 'UTF-8') ?>
-              <?php if (!empty($claseActiva['hora_inicio']) && !empty($claseActiva['hora_fin'])): ?>
-                (<?= htmlspecialchars(substr((string) $claseActiva['hora_inicio'], 0, 5) . ' a ' . substr((string) $claseActiva['hora_fin'], 0, 5) . ' hrs', ENT_QUOTES, 'UTF-8') ?>)
-              <?php endif; ?>
-            </p>
           </div>
 
           <?php if ($yaRegistrado): ?>

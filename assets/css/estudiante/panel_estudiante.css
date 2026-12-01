@@ -323,97 +323,13 @@ body.portal-estudiante {
 }
 
 /* ==========================================================================
-   Tarjetas de Accesos Rápidos
-   ========================================================================== */
-.student-quick-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 1rem;
-}
-
-.student-quick-card {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 1.15rem 1.35rem;
-  border-radius: 16px;
-  background: var(--student-bg-card);
-  border: 1px solid var(--student-border);
-  text-decoration: none;
-  color: inherit;
-  transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: var(--student-shadow-sm);
-}
-
-.student-quick-card:hover {
-  transform: translateY(-2px);
-  border-color: var(--student-accent);
-  box-shadow: 0 6px 20px rgba(14, 165, 233, 0.15);
-}
-
-.student-quick-card.is-featured {
-  background: linear-gradient(135deg, rgba(2, 132, 199, 0.06) 0%, rgba(14, 165, 233, 0.13) 100%);
-  border-color: rgba(56, 189, 248, 0.45);
-}
-
-.student-quick-icon {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.student-quick-icon.green {
-  background: #0284c7;
-  color: #ffffff;
-  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3);
-}
-
-.student-quick-icon.blue {
-  background: #0284c7;
-  color: #ffffff;
-  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3);
-}
-
-.student-quick-icon.purple {
-  background: #7c3aed;
-  color: #ffffff;
-  box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3);
-}
-
-.student-quick-info h4 {
-  margin: 0;
-  font-size: 0.95rem;
-  font-weight: 800;
-  color: var(--student-text-heading);
-}
-
-.student-quick-info p {
-  margin: 0.2rem 0 0;
-  font-size: 0.78rem;
-  color: var(--student-text-muted);
-}
-
-.student-quick-arrow {
-  color: var(--student-accent);
-  transition: transform 0.2s ease;
-}
-
-.student-quick-card:hover .student-quick-arrow {
-  transform: translateX(3px);
-}
-
-/* ==========================================================================
    Grids de Información y Tarjetas Académicas
    ========================================================================== */
 .student-dashboard-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.25rem;
+  width: 100%;
 }
 
 .student-info-card {
@@ -483,6 +399,48 @@ body.portal-estudiante {
   font-weight: 700;
   text-align: right;
   word-break: break-word;
+}
+
+.student-english-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.student-english-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.9rem 1rem;
+  border-radius: 12px;
+  background: var(--student-bg-body);
+  border: 1px solid var(--student-border);
+  min-width: 0;
+}
+
+.student-english-label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--student-text-muted);
+}
+
+.student-english-value {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--student-text-main);
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+.student-english-value.is-primary {
+  color: var(--student-primary);
+}
+
+.student-english-level {
+  font-weight: 700;
+  color: var(--student-text-heading);
 }
 
 /* ==========================================================================
@@ -749,7 +707,8 @@ html[data-theme="oscuro"] .toast-popup.toast-danger .toast-popup-icon {
     width: 100%;
     opacity: 0.08;
   }
-  .student-dashboard-grid {
+  .student-dashboard-grid,
+  .student-english-grid {
     grid-template-columns: 1fr;
   }
   .top-nav-bar.student-nav {

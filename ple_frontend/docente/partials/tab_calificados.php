@@ -38,7 +38,7 @@ $mapaExtensionesTarea = $mapaExtensionesTarea ?? [];
     <div class="ple-unidad-calificados-bloque">
         <div class="ple-unidad-calificados-header">
             <span class="ple-badge-unidad">Unidad <?= (int) $unidadCalificada['tema_orden'] ?></span>
-            <h3><?= htmlspecialchars((string) $unidadCalificada['tema_titulo'], ENT_QUOTES, 'UTF-8') ?></h3>
+            <h3 title="<?= htmlspecialchars((string) $unidadCalificada['tema_titulo'], ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars((string) $unidadCalificada['tema_titulo'], ENT_QUOTES, 'UTF-8') ?></h3>
         </div>
 
         <?php foreach ($unidadCalificada['tareas'] as $tareaCalificada): ?>
@@ -56,8 +56,8 @@ $mapaExtensionesTarea = $mapaExtensionesTarea ?? [];
                         stroke-linejoin="round">
                         <polyline points="9 18 15 12 9 6"></polyline>
                     </svg>
-                    <div>
-                        <h3 class="ple-acordeon-titulo">
+                    <div class="ple-acordeon-titulo-texto">
+                        <h3 class="ple-acordeon-titulo" title="<?= htmlspecialchars((string) $tareaCalificada['actividad_titulo'], ENT_QUOTES, 'UTF-8') ?>">
                             <?= htmlspecialchars((string) $tareaCalificada['actividad_titulo'], ENT_QUOTES, 'UTF-8') ?>
                         </h3>
                         <span class="ple-acordeon-sub">
@@ -133,7 +133,7 @@ $mapaExtensionesTarea = $mapaExtensionesTarea ?? [];
                 ?>
                 <div class="ple-entrega-fila">
                     <div class="ple-entrega-alumno">
-                        <span class="ple-entrega-alumno-nombre">
+                        <span class="ple-entrega-alumno-nombre" title="<?= htmlspecialchars($nombreAlumno, ENT_QUOTES, 'UTF-8') ?>">
                             <?= htmlspecialchars($nombreAlumno, ENT_QUOTES, 'UTF-8') ?>
                         </span>
                         <span class="ple-entrega-alumno-matricula">
@@ -235,7 +235,7 @@ $mapaExtensionesTarea = $mapaExtensionesTarea ?? [];
                 ?>
                 <div class="ple-entrega-fila">
                     <div class="ple-entrega-alumno">
-                        <span class="ple-entrega-alumno-nombre">
+                        <span class="ple-entrega-alumno-nombre" title="<?= htmlspecialchars($nombreSin, ENT_QUOTES, 'UTF-8') ?>">
                             <?= htmlspecialchars($nombreSin, ENT_QUOTES, 'UTF-8') ?>
                         </span>
                         <span class="ple-entrega-alumno-matricula">

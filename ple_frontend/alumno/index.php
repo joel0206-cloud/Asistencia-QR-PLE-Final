@@ -153,9 +153,9 @@ require __DIR__ . '/partials/layout_alumno_inicio.php';
                       aria-controls="<?= htmlspecialchars($idPanelUnidad, ENT_QUOTES, 'UTF-8') ?>">
                 <div class="unidad-header-top">
                   <div class="ple-alumno-unidad-info">
-                    <h3><?= htmlspecialchars($tema['titulo'] ?? 'Unidad', ENT_QUOTES, 'UTF-8') ?></h3>
+                    <h3 title="<?= htmlspecialchars($tema['titulo'] ?? 'Unidad', ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($tema['titulo'] ?? 'Unidad', ENT_QUOTES, 'UTF-8') ?></h3>
                     <?php if (!empty($tema['descripcion'])): ?>
-                      <p class="ple-tema-descripcion">
+                      <p class="ple-tema-descripcion" title="<?= htmlspecialchars((string) $tema['descripcion'], ENT_QUOTES, 'UTF-8') ?>">
                         <?= htmlspecialchars((string) $tema['descripcion'], ENT_QUOTES, 'UTF-8') ?>
                       </p>
                     <?php endif; ?>
@@ -192,7 +192,7 @@ require __DIR__ . '/partials/layout_alumno_inicio.php';
                     ?>
                     <div class="ple-entrega-fila ple-alumno-actividad-fila">
                       <div class="ple-entrega-alumno">
-                        <span class="ple-entrega-alumno-nombre">
+                        <span class="ple-entrega-alumno-nombre" title="<?= htmlspecialchars($actividad['titulo'] ?? 'Actividad', ENT_QUOTES, 'UTF-8') ?>">
                           <?= htmlspecialchars($actividad['titulo'] ?? 'Actividad', ENT_QUOTES, 'UTF-8') ?>
                         </span>
                         <span class="ple-entrega-alumno-matricula">

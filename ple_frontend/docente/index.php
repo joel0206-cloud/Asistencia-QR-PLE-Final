@@ -61,8 +61,8 @@ require __DIR__ . '/partials/layout_docente_inicio.php';
                         ?>
                         <article class="ple-curso-card">
                             <div class="ple-curso-card-head">
-                                <span class="ple-curso-nivel"><?= htmlspecialchars((string) ($curso['nivel_idioma'] ?? 'N/A'), ENT_QUOTES, 'UTF-8') ?></span>
-                                <h3 class="ple-curso-grupo"><?= htmlspecialchars($etiquetaGrupo, ENT_QUOTES, 'UTF-8') ?></h3>
+                                <span class="ple-curso-nivel" title="<?= htmlspecialchars((string) ($curso['nivel_idioma'] ?? 'N/A'), ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars((string) ($curso['nivel_idioma'] ?? 'N/A'), ENT_QUOTES, 'UTF-8') ?></span>
+                                <h3 class="ple-curso-grupo" title="<?= htmlspecialchars($etiquetaGrupo, ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($etiquetaGrupo, ENT_QUOTES, 'UTF-8') ?></h3>
                             </div>
                             <div class="ple-curso-info">
                                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
