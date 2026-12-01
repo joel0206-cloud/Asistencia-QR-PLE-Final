@@ -900,7 +900,7 @@ $tituloPagina = $tabActivo === 'reportes_terminados'
             </div>
 
             <!-- Tabla Nominal de Alumnos del Maestro -->
-            <div class="table-card">
+            <div class="table-card rep-table-card">
               <div class="table-header-bar" style="display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.25rem; border-bottom: 1px solid var(--border-color); flex-wrap: wrap; gap: 0.75rem;">
                 <div>
                   <h3 style="margin: 0; font-size: 1rem; font-weight: 700; color: var(--text-main);">
@@ -1206,7 +1206,7 @@ $tituloPagina = $tabActivo === 'reportes_terminados'
               </div>
 
               <!-- Tabla Nominal de Alumnos y Exportaciones del Grupo -->
-              <div class="table-card">
+              <div class="table-card rep-table-card">
                 <div class="rep-table-toolbar">
                   <div class="rep-table-meta">
                     <h3 class="rep-table-title">Concentrado Nominal de Asistencias</h3>

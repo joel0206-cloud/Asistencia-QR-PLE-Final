@@ -241,6 +241,34 @@
 /* --------------------------------------------------------------------------
    3. Tabla de Reportes Académicos y Columnas Especiales (Coordinador & Docente)
    -------------------------------------------------------------------------- */
+/* Contenedor de tarjeta con popover de exportación: permite sobresalir sin recortar esquinas */
+.table-card.rep-table-card,
+.table-card:has(.rep-smart-export-wrap) {
+  overflow: visible !important;
+  position: relative;
+}
+
+.table-card.rep-table-card > .table-header-bar,
+.table-card.rep-table-card > .rep-table-toolbar,
+.table-card:has(.rep-smart-export-wrap) > .table-header-bar,
+.table-card:has(.rep-smart-export-wrap) > .rep-table-toolbar {
+  border-radius: 15px 15px 0 0;
+  overflow: visible;
+  position: relative;
+  z-index: 20;
+}
+
+.table-card.rep-table-card > .table-responsive,
+.table-card:has(.rep-smart-export-wrap) > .table-responsive {
+  overflow-x: auto;
+  overflow-y: visible;
+}
+
+.table-card.rep-table-card > .table-footer,
+.table-card:has(.rep-smart-export-wrap) > .table-footer {
+  border-radius: 0 0 15px 15px;
+}
+
 .rep-table-toolbar {
   display: flex;
   align-items: center;
@@ -558,7 +586,7 @@
   border-radius: 16px;
   box-shadow: var(--rep-shadow);
   padding: 1rem;
-  z-index: 90;
+  z-index: 850;
   display: none;
   text-align: left;
 }
