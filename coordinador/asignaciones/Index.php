@@ -464,6 +464,7 @@ $exportPrefix = $queryStringExport !== '' ? '&' . $queryStringExport : '';
                         <div class="table-actions-cell">
                           <button type="button" class="btn-action-sm reasignar btn-reasignar"
                             data-id="<?= $a['id_asignacion_docente'] ?>"
+                            data-numero-docente="<?= htmlspecialchars((string) ($a['numero_docente'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"
                             data-docente="<?= htmlspecialchars($a['docente_nombre'], ENT_QUOTES, 'UTF-8') ?>"
                             data-grupo="<?= htmlspecialchars($a['nombre_level'] . ' — ' . $a['nombre_grupo'], ENT_QUOTES, 'UTF-8') ?>"
                             data-dias="<?= htmlspecialchars((string) ($a['dias_semana'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"

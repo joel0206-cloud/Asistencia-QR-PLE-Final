@@ -95,6 +95,87 @@ $fechaHoyEsp = "{$diaNom}, {$diaNum} de {$mesNom} de {$anio}";
 // Métricas, funciones compartidas y estado de pase de lista en tiempo real
 require_once __DIR__ . '/asistencia/ConsultasAsistencia.php';
 
+/**
+ * Convierte el texto de días de clase (listas o rangos como "Lunes a Viernes")
+ * en un arreglo ordenado de abreviaturas de 2 letras con su nombre completo.
+ */
+function parsearDiasClaseBadges(string $textoDias): array
+{
+    $limpio = trim($textoDias);
+    if ($limpio === '') {
+        return [];
+    }
+
+    $catalogo = [
+        0 => ['abbr' => 'Lu', 'nombre' => 'Lunes'],
+        1 => ['abbr' => 'Ma', 'nombre' => 'Martes'],
+        2 => ['abbr' => 'Mi', 'nombre' => 'Miércoles'],
+        3 => ['abbr' => 'Ju', 'nombre' => 'Jueves'],
+        4 => ['abbr' => 'Vi', 'nombre' => 'Viernes'],
+        5 => ['abbr' => 'Sá', 'nombre' => 'Sábado'],
+        6 => ['abbr' => 'Do', 'nombre' => 'Domingo'],
+    ];
+    $alias = [
+        'lunes' => 0, 'lun' => 0, 'lu' => 0, 'l' => 0,
+        'martes' => 1, 'mar' => 1, 'ma' => 1,
+        'miercoles' => 2, 'mie' => 2, 'mi' => 2,
+        'jueves' => 3, 'jue' => 3, 'ju' => 3, 'j' => 3,
+        'viernes' => 4, 'vie' => 4, 'vi' => 4, 'v' => 4,
+        'sabado' => 5, 'sab' => 5, 'sa' => 5, 's' => 5,
+        'domingo' => 6, 'dom' => 6, 'do' => 6, 'd' => 6,
+    ];
+
+    $sinAcentos = strtr(mb_strtolower($limpio, 'UTF-8'), [
+        'á' => 'a', 'é' => 'e', 'í' => 'i', 'ó' => 'o', 'ú' => 'u',
+    ]);
+    $segmentos = preg_split('/\s*(?:,|;|\/|\by\b)\s*/u', $sinAcentos, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+    $encontrados = [];
+
+    foreach ($segmentos as $segmento) {
+        $seg = trim($segmento);
+        if ($seg === '') {
+            continue;
+        }
+        if (preg_match('/^([a-z]+)(?:\s+(?:a|al)\s+|\s*[-–—]\s*)([a-z]+)$/u', $seg, $m)
+            && isset($alias[$m[1]], $alias[$m[2]])) {
+            $ini = $alias[$m[1]];
+            $fin = $alias[$m[2]];
+            if ($ini <= $fin) {
+                for ($i = $ini; $i <= $fin; $i++) {
+                    $encontrados[$i] = true;
+                }
+            } else {
+                for ($offset = 0; $offset < 7; $offset++) {
+                    $idx = ($ini + $offset) % 7;
+                    $encontrados[$idx] = true;
+                    if ($idx === $fin) {
+                        break;
+                    }
+                }
+            }
+            continue;
+        }
+
+        $palabras = preg_split('/[^a-z]+/u', $seg, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+        foreach ($palabras as $pal) {
+            if (isset($alias[$pal])) {
+                $encontrados[$alias[$pal]] = true;
+            }
+        }
+    }
+
+    if (empty($encontrados)) {
+        return [];
+    }
+
+    ksort($encontrados);
+    $resultado = [];
+    foreach (array_keys($encontrados) as $idx) {
+        $resultado[] = $catalogo[$idx];
+    }
+    return $resultado;
+}
+
 // Consultar grupo de inglés en 3 estados:
 // 1. Ciclo Activo (p.fecha_inicio <= hoy AND p.fecha_fin >= hoy)
 // 2. Próximo Ciclo (p.fecha_inicio > hoy)
@@ -164,7 +245,7 @@ if ($grupoInglesActual === null) {
                                        p.nombre AS nombre_periodo, p.estado AS estado_periodo,
                                        p.fecha_inicio AS periodo_inicio, p.fecha_fin AS periodo_fin,
                                        CONCAT(u.nombre, ' ', u.apellido_paterno, IFNULL(CONCAT(' ', u.apellido_materno), '')) AS nombre_docente,
-                                       ad.dias_semana, ad.hora_inicio, ad.hora_fin
+                                       ad.id_asignacion_docente, ad.dias_semana, ad.hora_inicio, ad.hora_fin
                                   FROM asignaciones_alumno aa
                                   JOIN grupos g ON g.id_grupo = aa.id_grupo
                                   LEFT JOIN niveles n ON n.id_nivel = g.id_nivel
@@ -189,6 +270,146 @@ if ($grupoInglesActual === null) {
         $estadoCicloIngles = 'finalizado';
     }
 }
+
+/**
+ * Calcula el promedio final de un ciclo finalizado usando la misma lógica
+ * y tablas de calificaciones PLE que `Acta::construir()`:
+ * promedia las unidades activas completas (ponderación total == 100%)
+ * y retorna null si no existen calificaciones registradas para el alumno.
+ *
+ * @return array{promedio: float, aprobado: bool}|null
+ */
+function obtenerPromedioCicloFinalizadoAlumno(PDO $pdo, int $idAsignacionDocente, string $matricula): ?array
+{
+    if ($idAsignacionDocente <= 0 || trim($matricula) === '') {
+        return null;
+    }
+
+    try {
+        $sqlUnidades = "
+            SELECT t.tema_id,
+                   (
+                       SELECT COALESCE(SUM(ta.ponderacion), 0)
+                         FROM actividades ta
+                        WHERE ta.tema_id = t.tema_id
+                          AND ta.activo = 1
+                   ) AS total_ponderacion,
+                   a.actividad_id,
+                   a.ponderacion
+              FROM temas t
+              LEFT JOIN actividades a
+                ON a.tema_id = t.tema_id
+               AND a.activo = 1
+             WHERE t.id_asignacion_docente = :curso_id
+               AND t.activo = 1
+             ORDER BY t.orden ASC, t.tema_id ASC, a.actividad_id ASC
+        ";
+        $stmtUnidades = $pdo->prepare($sqlUnidades);
+        $stmtUnidades->execute([':curso_id' => $idAsignacionDocente]);
+
+        $unidades = [];
+        foreach ($stmtUnidades->fetchAll(PDO::FETCH_ASSOC) as $fila) {
+            $temaId           = (int) $fila['tema_id'];
+            $totalPonderacion = round((float) ($fila['total_ponderacion'] ?? 0), 2);
+            if (!isset($unidades[$temaId])) {
+                $unidades[$temaId] = [
+                    'completa'    => abs($totalPonderacion - 100.0) < 0.001,
+                    'actividades' => [],
+                ];
+            }
+            if (!empty($fila['actividad_id'])) {
+                $unidades[$temaId]['actividades'][] = [
+                    'actividad_id' => (int) $fila['actividad_id'],
+                    'ponderacion'  => (float) $fila['ponderacion'],
+                ];
+            }
+        }
+
+        $sqlNotas = "
+            SELECT e.actividad_id, c.nota
+              FROM calificaciones c
+              INNER JOIN entregas e
+                 ON e.entrega_id = c.entrega_id
+                AND e.activo = 1
+              INNER JOIN actividades a
+                 ON a.actividad_id = e.actividad_id
+                AND a.activo = 1
+              INNER JOIN temas t
+                 ON t.tema_id = a.tema_id
+                AND t.activo = 1
+             WHERE c.activo = 1
+               AND e.matricula = :mat
+               AND t.id_asignacion_docente = :curso_id
+        ";
+        $stmtNotas = $pdo->prepare($sqlNotas);
+        $stmtNotas->execute([
+            ':mat'      => $matricula,
+            ':curso_id' => $idAsignacionDocente,
+        ]);
+
+        $notasAlumno = [];
+        foreach ($stmtNotas->fetchAll(PDO::FETCH_ASSOC) as $filaNota) {
+            $notasAlumno[(int) $filaNota['actividad_id']] = (float) $filaNota['nota'];
+        }
+
+        if (empty($notasAlumno)) {
+            $sqlTieneNotasGrupo = "
+                SELECT 1
+                  FROM calificaciones c
+                  INNER JOIN entregas e
+                     ON e.entrega_id = c.entrega_id
+                    AND e.activo = 1
+                  INNER JOIN actividades a
+                     ON a.actividad_id = e.actividad_id
+                    AND a.activo = 1
+                  INNER JOIN temas t
+                     ON t.tema_id = a.tema_id
+                    AND t.activo = 1
+                 WHERE c.activo = 1
+                   AND t.id_asignacion_docente = :curso_id
+                 LIMIT 1
+            ";
+            $stmtTieneNotas = $pdo->prepare($sqlTieneNotasGrupo);
+            $stmtTieneNotas->execute([':curso_id' => $idAsignacionDocente]);
+            if (!$stmtTieneNotas->fetchColumn()) {
+                return null;
+            }
+        }
+
+        $totalUnidadesValidas  = 0;
+        $sumaPromediosUnidades = 0.0;
+        foreach ($unidades as $unidad) {
+            if (empty($unidad['completa'])) {
+                continue;
+            }
+            $totalUnidadesValidas++;
+            $promedioUnidad = 0.0;
+            foreach ($unidad['actividades'] as $act) {
+                $idAct       = (int) $act['actividad_id'];
+                $ponderacion = (float) $act['ponderacion'];
+                $nota        = isset($notasAlumno[$idAct]) ? (float) $notasAlumno[$idAct] : 0.0;
+                $promedioUnidad += $nota * ($ponderacion / 100.0);
+            }
+            $sumaPromediosUnidades += $promedioUnidad;
+        }
+
+        if ($totalUnidadesValidas === 0) {
+            return null;
+        }
+
+        $promedioFinal = round($sumaPromediosUnidades / $totalUnidadesValidas, 2);
+        return [
+            'promedio' => $promedioFinal,
+            'aprobado' => $promedioFinal >= 70.0,
+        ];
+    } catch (Throwable $e) {
+        return null;
+    }
+}
+
+$resumenPromedioFinalizado = ($estadoCicloIngles === 'finalizado' && $grupoInglesActual !== null)
+    ? obtenerPromedioCicloFinalizadoAlumno($pdo, (int) ($grupoInglesActual['id_asignacion_docente'] ?? 0), $matricula)
+    : null;
 
 $etiquetaGrupoIngles = $grupoInglesActual !== null
     ? (formatearNombreGrupo((string) ($grupoInglesActual['nombre_grupo'] ?? '')) ?: 'Grupo')
@@ -447,21 +668,62 @@ $porcentajeAsistencia = $metricasAlumno['porcentaje'];
               <span class="student-english-label">Docente titular</span>
               <span class="student-english-value"><?= !empty($grupoInglesActual['nombre_docente']) ? htmlspecialchars((string) $grupoInglesActual['nombre_docente'], ENT_QUOTES, 'UTF-8') : 'Asignado' ?></span>
             </div>
-            <?php
-              $diasClaseTexto     = trim((string) ($grupoInglesActual['dias_semana'] ?? '')) ?: 'Lunes a Viernes';
-              $horaInicioClase    = trim((string) ($grupoInglesActual['hora_inicio'] ?? ''));
-              $horaFinClase       = trim((string) ($grupoInglesActual['hora_fin'] ?? ''));
-              $tieneHorarioClases = ($horaInicioClase !== '' && $horaFinClase !== '');
-            ?>
-            <div class="student-english-item">
-              <span class="student-english-label"><?= $tieneHorarioClases ? 'Días y Horario de Clases' : 'Días de Clases' ?></span>
-              <span class="student-english-value">
-                <?= htmlspecialchars($diasClaseTexto, ENT_QUOTES, 'UTF-8') ?>
-                <?php if ($tieneHorarioClases): ?>
-                  · <?= htmlspecialchars(substr($horaInicioClase, 0, 5) . ' a ' . substr($horaFinClase, 0, 5) . ' hrs', ENT_QUOTES, 'UTF-8') ?>
+            <?php if ($estadoCicloIngles === 'finalizado'): ?>
+              <div class="student-english-item">
+                <span class="student-english-label">Promedio Obtenido</span>
+                <?php if ($resumenPromedioFinalizado !== null): ?>
+                  <?php
+                    $promedioFormateado = rtrim(rtrim(number_format((float) $resumenPromedioFinalizado['promedio'], 2, '.', ''), '0'), '.');
+                    $esAprobadoCiclo    = !empty($resumenPromedioFinalizado['aprobado']);
+                  ?>
+                  <div class="student-grade-box">
+                    <span class="student-grade-value"><?= htmlspecialchars($promedioFormateado, ENT_QUOTES, 'UTF-8') ?></span>
+                    <span class="student-grade-scale">/ 100</span>
+                    <span class="student-grade-badge <?= $esAprobadoCiclo ? 'is-aprobado' : 'is-reprobado' ?>">
+                      <?= $esAprobadoCiclo ? 'Aprobado' : 'Reprobado' ?>
+                    </span>
+                  </div>
+                <?php else: ?>
+                  <span class="student-schedule-empty">Sin calificaciones registradas</span>
                 <?php endif; ?>
-              </span>
-            </div>
+              </div>
+            <?php else: ?>
+              <?php
+                $diasClaseRaw       = trim((string) ($grupoInglesActual['dias_semana'] ?? ''));
+                $horaInicioClase    = trim((string) ($grupoInglesActual['hora_inicio'] ?? ''));
+                $horaFinClase       = trim((string) ($grupoInglesActual['hora_fin'] ?? ''));
+                $tieneHorarioClases = ($horaInicioClase !== '' && $horaFinClase !== '');
+                $diasBadges         = $diasClaseRaw !== '' ? parsearDiasClaseBadges($diasClaseRaw) : [];
+              ?>
+              <div class="student-english-item">
+                <span class="student-english-label">Días y Horario de Clases</span>
+                <?php if ($diasClaseRaw === '' && !$tieneHorarioClases): ?>
+                  <span class="student-schedule-empty">Horario no establecido</span>
+                <?php else: ?>
+                  <div class="student-schedule-box">
+                    <?php if (!empty($diasBadges)): ?>
+                      <div class="student-days-pills" aria-label="Días de clase">
+                        <?php foreach ($diasBadges as $diaItem): ?>
+                          <span class="student-day-pill" title="<?= htmlspecialchars($diaItem['nombre'], ENT_QUOTES, 'UTF-8') ?>">
+                            <?= htmlspecialchars($diaItem['abbr'], ENT_QUOTES, 'UTF-8') ?>
+                          </span>
+                        <?php endforeach; ?>
+                      </div>
+                    <?php elseif ($diasClaseRaw !== ''): ?>
+                      <span class="student-english-value"><?= htmlspecialchars($diasClaseRaw, ENT_QUOTES, 'UTF-8') ?></span>
+                    <?php endif; ?>
+
+                    <?php if ($tieneHorarioClases): ?>
+                      <span class="student-schedule-time">
+                        <?= htmlspecialchars(substr($horaInicioClase, 0, 5) . ' – ' . substr($horaFinClase, 0, 5) . ' hrs', ENT_QUOTES, 'UTF-8') ?>
+                      </span>
+                    <?php else: ?>
+                      <span class="student-schedule-pending">Hora por definir</span>
+                    <?php endif; ?>
+                  </div>
+                <?php endif; ?>
+              </div>
+            <?php endif; ?>
           </div>
         <?php else: ?>
           <div style="padding: 1.5rem 1rem; text-align: center; color: var(--student-text-muted); font-size: 0.88rem;">

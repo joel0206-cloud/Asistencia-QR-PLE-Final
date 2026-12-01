@@ -215,12 +215,14 @@ document.addEventListener('DOMContentLoaded', () => {
       const titulo = document.getElementById('tituloDocente');
       const accion = document.getElementById('accionDocente');
       const idAsig = document.getElementById('idAsignacionDocente');
+      const selectDocente = document.getElementById('docenteSeleccionado');
       const fgPeriodo = document.getElementById('periodoDocente')?.closest('.form-group');
       const fgGrupo = document.getElementById('grupoDocente')?.closest('.form-group');
 
       if (titulo) titulo.textContent = 'Asignar Docente a Grupo';
       if (accion) accion.value = 'crear_docente';
       if (idAsig) idAsig.value = '';
+      if (selectDocente && selectDocente.options.length > 0) selectDocente.selectedIndex = 0;
       if (fgPeriodo) fgPeriodo.style.display = '';
       if (fgGrupo) fgGrupo.style.display = '';
 
@@ -246,6 +248,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!boton) return;
 
     const id = boton.dataset.id;
+    const numeroDocenteActual = (boton.dataset.numeroDocente || '').trim();
     const docenteActual = boton.dataset.docente || '';
     const grupoNombre = boton.dataset.grupo || '';
     const dias = boton.dataset.dias || '';
@@ -255,6 +258,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const titulo = document.getElementById('tituloDocente');
     const accion = document.getElementById('accionDocente');
     const idAsig = document.getElementById('idAsignacionDocente');
+    const selectDocente = document.getElementById('docenteSeleccionado');
     const fgPeriodo = document.getElementById('periodoDocente')?.closest('.form-group');
     const fgGrupo = document.getElementById('grupoDocente')?.closest('.form-group');
 
@@ -263,6 +267,27 @@ document.addEventListener('DOMContentLoaded', () => {
     if (idAsig) idAsig.value = id;
     if (fgPeriodo) fgPeriodo.style.display = 'none';
     if (fgGrupo) fgGrupo.style.display = 'none';
+
+    if (selectDocente) {
+      const opciones = Array.from(selectDocente.options);
+      let opcionDocente = null;
+
+      if (numeroDocenteActual !== '') {
+        opcionDocente = opciones.find((opt) => opt.value.trim() === numeroDocenteActual) || null;
+      }
+
+      if (!opcionDocente && docenteActual.trim() !== '') {
+        const docenteActualNorm = normalizarCadenaDia(docenteActual);
+        opcionDocente = opciones.find((opt) => {
+          const textoOptNorm = normalizarCadenaDia(opt.textContent.split('—')[0]);
+          return textoOptNorm === docenteActualNorm || normalizarCadenaDia(opt.textContent).startsWith(docenteActualNorm);
+        }) || null;
+      }
+
+      if (opcionDocente) {
+        selectDocente.value = opcionDocente.value;
+      }
+    }
 
     establecerDiasDocente(dias);
 

@@ -403,7 +403,7 @@ body.portal-estudiante {
 
 .student-english-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr) minmax(0, 1.3fr);
   gap: 1rem;
 }
 
@@ -441,6 +441,115 @@ body.portal-estudiante {
 .student-english-level {
   font-weight: 700;
   color: var(--student-text-heading);
+}
+
+.student-schedule-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.student-days-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.student-day-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  padding: 0.2rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  line-height: 1.2;
+  background: var(--student-accent-light);
+  color: var(--student-primary);
+  border: 1px solid var(--student-border-accent);
+}
+
+.student-schedule-time {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--student-text-main);
+  line-height: 1.35;
+}
+
+.student-schedule-empty,
+.student-schedule-pending {
+  font-size: 0.88rem;
+  font-weight: 600;
+  font-style: italic;
+  color: var(--student-text-muted);
+  line-height: 1.4;
+}
+
+html[data-theme="oscuro"] .student-day-pill {
+  background: rgba(56, 189, 248, 0.16);
+  color: #7dd3fc;
+  border-color: rgba(56, 189, 248, 0.42);
+}
+
+html[data-theme="oscuro"] .student-schedule-empty,
+html[data-theme="oscuro"] .student-schedule-pending {
+  color: #94a3b8;
+}
+
+.student-grade-box {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.student-grade-value {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--student-text-heading);
+  line-height: 1.2;
+}
+
+.student-grade-scale {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--student-text-muted);
+}
+
+.student-grade-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  border: 1px solid transparent;
+  line-height: 1.2;
+}
+
+.student-grade-badge.is-aprobado {
+  background: #e9f7ee;
+  border-color: #bce8cb;
+  color: #087a3d;
+}
+
+.student-grade-badge.is-reprobado {
+  background: #fdecec;
+  border-color: #fecaca;
+  color: #dc2626;
+}
+
+html[data-theme="oscuro"] .student-grade-badge.is-aprobado {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(52, 211, 153, 0.38);
+  color: #34d399;
+}
+
+html[data-theme="oscuro"] .student-grade-badge.is-reprobado {
+  background: rgba(239, 68, 68, 0.16);
+  border-color: rgba(248, 113, 113, 0.38);
+  color: #f87171;
 }
 
 /* ==========================================================================
