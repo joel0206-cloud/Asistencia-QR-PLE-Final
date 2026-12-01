@@ -109,7 +109,6 @@
   }
 
   .sidebar.collapsed .brand-text,
-  .sidebar.collapsed .profile-info,
   .sidebar.collapsed .nav-section-title,
   .sidebar.collapsed .nav-link-item span,
   .sidebar.collapsed .sidebar-footer span,
@@ -128,10 +127,6 @@
   .sidebar.collapsed .brand {
     justify-content: flex-start !important;
     gap: 0.75rem !important;
-  }
-
-  .sidebar.collapsed .profile-avatar {
-    margin: 0 !important;
   }
 
   .sidebar.collapsed .nav-link-item {

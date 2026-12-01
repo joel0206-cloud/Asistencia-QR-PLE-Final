@@ -370,8 +370,8 @@ if (!function_exists('menuGlobalObtenerCatalogoRoles')) {
                 'marca_titulo'            => 'Asistencia QR',
                 'marca_subtitulo'         => 'Portal Docente',
                 'cookie_colapsado'        => 'asistencia_qr_docente_sidebar_colapsado',
-                'mostrar_perfil_sidebar'  => true, // El Docente muestra su tarjeta .teacher-profile en el sidebar
-                'clase_perfil_sidebar'    => 'teacher-profile',
+                'mostrar_perfil_sidebar'  => false, // El Docente muestra su perfil en .header-user-badge, no en sidebar
+                'clase_perfil_sidebar'    => '',
                 'nombre_fallback'         => 'Docente',
                 'iniciales_fallback'      => 'DC',
                 'uid_fallback_tema'       => 'docente',
@@ -439,17 +439,6 @@ if (!function_exists('menuGlobalObtenerCatalogoRoles')) {
                                 'tooltip'    => 'Historial y Reportes',
                                 'aria_label' => 'Historial y Reportes académicos',
                             ],
-                            [
-                                'id'        => 'doc_perfil',
-                                'etiqueta'  => 'Perfil',
-                                'ruta'      => 'docentes/perfil/Index.php',
-                                'icono_svg' => menuGlobalObtenerIconoSvg('usuario'),
-                                'rol'       => MENU_ROL_DOCENTE,
-                                'seccion'   => 'perfil',
-                                'tipo'      => 'link',
-                                'estado'    => 'activo',
-                                'tooltip'   => 'Mi perfil',
-                            ],
                         ],
                     ],
                     [
@@ -499,6 +488,17 @@ if (!function_exists('menuGlobalObtenerCatalogoRoles')) {
                     [
                         'titulo_grupo' => 'Sistema',
                         'items'        => [
+                            [
+                                'id'        => 'doc_perfil',
+                                'etiqueta'  => 'Perfil',
+                                'ruta'      => 'docentes/perfil/Index.php',
+                                'icono_svg' => menuGlobalObtenerIconoSvg('usuario'),
+                                'rol'       => MENU_ROL_DOCENTE,
+                                'seccion'   => 'perfil',
+                                'tipo'      => 'link',
+                                'estado'    => 'activo',
+                                'tooltip'   => 'Mi perfil',
+                            ],
                             [
                                 'id'        => 'doc_ajustes',
                                 'etiqueta'  => 'Ajustes Generales',

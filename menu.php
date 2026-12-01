@@ -113,15 +113,6 @@ if ($idRolMenuGlobal === MENU_ROL_COORDINADOR) {
         : (string) ($usuarioMenuGlobal['nombre_completo'] ?? $nombreFallbackRol);
 }
 
-$inicialesFallbackRol = (string) ($configMenuRol['iniciales_fallback'] ?? 'US');
-$inicialesUsuarioMostrar = (string) (
-    $iniciales
-    ?? ($usuarioMenuGlobal['iniciales']
-        ?? (trim($nombreUsuarioMostrar) !== ''
-            ? strtoupper(substr(trim($nombreUsuarioMostrar), 0, 2))
-            : $inicialesFallbackRol))
-);
-
 // 8. Clave de almacenamiento de Tema Claro/Oscuro en localStorage
 $uidFallbackTema = (string) ($configMenuRol['uid_fallback_tema'] ?? 'user');
 $uidTemaUsuario  = (string) (
@@ -189,21 +180,6 @@ $modalAjustesConf = isset($configMenuRol['modal_ajustes']) && is_array($configMe
       <?= menuGlobalObtenerIconoSvg('close_x') ?>
     </button>
   </div>
-
-  <?php if (!empty($configMenuRol['mostrar_perfil_sidebar'])): ?>
-  <!-- Perfil del Usuario en Sidebar (Habilitado en Portal Docente) -->
-  <div class="<?= menuGlobalEscapar((string) ($configMenuRol['clase_perfil_sidebar'] ?? 'teacher-profile')) ?>">
-    <div class="profile-avatar" aria-hidden="true">
-      <span><?= menuGlobalEscapar($inicialesUsuarioMostrar) ?></span>
-    </div>
-    <div class="profile-info">
-      <p class="profile-name" title="<?= menuGlobalEscapar($nombreUsuarioMostrar) ?>">
-        <?= menuGlobalEscapar($nombreUsuarioMostrar) ?>
-      </p>
-      <span class="profile-role"><?= menuGlobalEscapar((string) ($configMenuRol['nombre_rol'] ?? 'Docente')) ?></span>
-    </div>
-  </div>
-  <?php endif; ?>
 
   <!-- Navegación Principal -->
   <nav class="sidebar-nav" aria-label="<?= menuGlobalEscapar($ariaLabelNav) ?>">
