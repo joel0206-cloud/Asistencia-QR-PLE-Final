@@ -274,6 +274,9 @@ if (!function_exists('menuGlobalResolverSeccionActiva')) {
             if (str_contains($scriptActual, '/historial/')) {
                 return 'historial';
             }
+            if (str_contains($scriptActual, '/actas/')) {
+                return 'actas';
+            }
             if ($paginaActual === 'PanelCoordinador.php') {
                 return 'inicio';
             }

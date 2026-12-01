@@ -1,0 +1,1070 @@
+/* ==========================================================================
+   ASISTENCIA QR - Módulo Actas de Calificaciones (Coordinador)
+   Archivo: assets/css/coordinador/actas.css
+   Referencia visual: coordinador/alumnos/Index.php + alumnos.css
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Contenedor Principal de la Vista (idéntico a .alumnos-container)
+   -------------------------------------------------------------------------- */
+.actas-container {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 1.5rem clamp(1rem, 2.2vw, 2.5rem);
+  box-sizing: border-box;
+}
+
+@media (max-width: 640px) {
+  .actas-container {
+    padding: 1rem 0.85rem;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   2. Barra de Ruta de Navegación (Breadcrumbs, idéntico a alumnos.css)
+   -------------------------------------------------------------------------- */
+.breadcrumb-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.84rem;
+  color: var(--text-muted, #865d86);
+  margin-bottom: 1.25rem;
+}
+
+.breadcrumb-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--primary, #db2777);
+  text-decoration: none;
+  font-weight: 600;
+  transition: color 0.2s ease;
+}
+
+.breadcrumb-link:hover {
+  color: var(--primary-hover, #be185d);
+  text-decoration: underline;
+}
+
+.breadcrumb-separator {
+  color: var(--border-subtle, #fbcfe8);
+  font-weight: 400;
+}
+
+.breadcrumb-current {
+  color: var(--text-muted, #865d86);
+  font-weight: 600;
+}
+
+/* --------------------------------------------------------------------------
+   3. Cabecera del Módulo
+   -------------------------------------------------------------------------- */
+.module-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.module-title h2 {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--text-main, #27102a);
+  letter-spacing: -0.02em;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin: 0;
+}
+
+.module-title h2 svg {
+  color: var(--primary, #db2777);
+  flex-shrink: 0;
+}
+
+.module-title p {
+  color: var(--text-muted, #865d86);
+  font-size: 0.92rem;
+  margin: 0.25rem 0 0;
+}
+
+.actas-periodo-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  border: 1px solid var(--primary-border, #fbcfe8);
+  background: var(--primary-light, #fdf2f8);
+  color: var(--primary-hover, #be185d);
+}
+
+.actas-periodo-pill.is-activo .actas-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+}
+
+.actas-periodo-pill.is-inactivo {
+  background: rgba(100, 116, 139, 0.1);
+  border-color: rgba(148, 163, 184, 0.35);
+  color: var(--text-muted);
+}
+
+.actas-periodo-pill.is-inactivo .actas-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #64748b;
+}
+
+/* --------------------------------------------------------------------------
+   4. Barra de Búsqueda y Filtrado Compacta (integrada con filtros.css)
+   -------------------------------------------------------------------------- */
+.toolbar-actas {
+  margin-bottom: 1.25rem;
+}
+
+.toolbar-actas .filtros-formulario {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.toolbar-actas .campo-busqueda {
+  flex: 1.6 1 240px;
+  min-width: 210px;
+}
+
+.toolbar-actas .campo-busqueda input[type="text"] {
+  width: 100%;
+  padding-left: 0.9rem !important;
+  padding-right: 0.9rem;
+  min-height: 38px;
+  height: 38px;
+  box-sizing: border-box;
+}
+
+.toolbar-actas .campo-filtro-periodo {
+  flex: 1.2 1 250px;
+  min-width: 220px;
+}
+
+.toolbar-actas .campo-filtro-nivel {
+  flex: 0.8 1 170px;
+  min-width: 155px;
+}
+
+.btn-primary-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.55rem 1.05rem;
+  min-height: 38px;
+  border-radius: 12px;
+  border: none;
+  background: linear-gradient(135deg, #e11d48 0%, #db2777 50%, #be185d 100%);
+  color: #ffffff;
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(219, 39, 119, 0.28);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  white-space: nowrap;
+}
+
+.btn-primary-action:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(219, 39, 119, 0.35);
+}
+
+.toolbar-actas .btn-limpiar {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 38px;
+  padding: 0.52rem 0.9rem;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle, #fbcfe8);
+  background: var(--bg-card, #ffffff);
+  color: var(--text-muted, #865d86);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.toolbar-actas .btn-limpiar:hover {
+  border-color: var(--primary, #db2777);
+  color: var(--primary, #db2777);
+  background: var(--primary-light, #fdf2f8);
+}
+
+/* --------------------------------------------------------------------------
+   5. Resumen Compacto del Periodo y Bloques por Nivel -> Grupo
+   -------------------------------------------------------------------------- */
+.actas-summary-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem;
+  margin-bottom: 1.25rem;
+}
+
+.actas-summary-chip {
+  background: var(--bg-card, #ffffff);
+  border: 1px solid var(--border-color, #fce7f3);
+  border-radius: 14px;
+  padding: 0.65rem 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  box-shadow: 0 2px 6px rgba(190, 24, 93, 0.03);
+}
+
+.actas-summary-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-muted, #865d86);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.actas-summary-value {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--primary, #db2777);
+  font-variant-numeric: tabular-nums;
+}
+
+.actas-niveles-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.actas-nivel-section {
+  background: var(--bg-card, #ffffff);
+  border: 1px solid var(--border-color, #fce7f3);
+  border-radius: 16px;
+  padding: 1rem 1.15rem;
+  box-shadow: 0 2px 8px rgba(190, 24, 93, 0.03);
+}
+
+.actas-nivel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 0.7rem;
+  margin-bottom: 0.9rem;
+  border-bottom: 1px solid var(--border-color, #fce7f3);
+}
+
+.actas-nivel-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.actas-nivel-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.55rem;
+  border-radius: 7px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  background: var(--primary-light, #fdf2f8);
+  color: var(--primary-hover, #be185d);
+  border: 1px solid var(--primary-border, #fbcfe8);
+}
+
+.actas-nivel-header h3 {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--text-main, #27102a);
+}
+
+.actas-nivel-count {
+  font-size: 0.79rem;
+  font-weight: 700;
+  color: var(--text-muted, #865d86);
+  background: var(--bg-body, #fdf4f8);
+  border: 1px solid var(--border-color, #fce7f3);
+  padding: 0.24rem 0.68rem;
+  border-radius: 999px;
+}
+
+.actas-grupos-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(360px, 420px));
+  gap: 0.95rem;
+  width: 100%;
+}
+
+.actas-grupo-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.9rem 1rem;
+  border-radius: 14px;
+  border: 1px solid var(--border-color, #fce7f3);
+  background: var(--bg-body, #fdf4f8);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.actas-grupo-card:hover {
+  border-color: var(--primary-border, #fbcfe8);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
+}
+
+.actas-grupo-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.actas-grupo-heading h4 {
+  margin: 0 0 0.15rem;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--text-main, #27102a);
+}
+
+.actas-grupo-schedule {
+  display: block;
+  font-size: 0.76rem;
+  color: var(--text-muted, #865d86);
+  font-weight: 500;
+}
+
+.actas-status-tag.is-inactiva {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.18rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: rgba(239, 68, 68, 0.12);
+  color: #b91c1c;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  white-space: nowrap;
+}
+
+.actas-grupo-meta {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.actas-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.actas-meta-row dt {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.79rem;
+  font-weight: 600;
+  color: var(--text-muted, #865d86);
+}
+
+.actas-meta-row dd {
+  margin: 0;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-main, #27102a);
+  text-align: right;
+}
+
+.actas-alumnos-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.16rem 0.55rem;
+  border-radius: 999px;
+  background: var(--primary-light, #fdf2f8);
+  color: var(--primary-hover, #be185d);
+  border: 1px solid var(--primary-border, #fbcfe8);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.actas-grupo-footer {
+  padding-top: 0.65rem;
+  border-top: 1px dashed var(--border-subtle, #fbcfe8);
+  display: flex;
+}
+
+.actas-btn-ver {
+  width: 100%;
+  min-height: 36px;
+  padding: 0.48rem 0.9rem;
+}
+
+/* --------------------------------------------------------------------------
+   6. Vista VerActa.php: Encabezado del Acta y Tarjetas KPI
+   -------------------------------------------------------------------------- */
+.actas-acta-header {
+  background: var(--bg-card, #ffffff);
+  border: 1px solid var(--border-color, #fce7f3);
+  border-radius: 16px;
+  padding: 1.1rem 1.3rem;
+  margin-bottom: 1.15rem;
+  box-shadow: 0 2px 6px rgba(190, 24, 93, 0.03);
+}
+
+.actas-acta-header-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+  padding-bottom: 0.9rem;
+  margin-bottom: 0.9rem;
+  border-bottom: 1px solid var(--border-color, #fce7f3);
+}
+
+.actas-readonly-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.71rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: var(--primary-light, #fdf2f8);
+  color: var(--primary-hover, #be185d);
+  border: 1px solid var(--primary-border, #fbcfe8);
+  margin-bottom: 0.4rem;
+}
+
+.actas-acta-title-block h2 {
+  margin: 0;
+  font-size: 1.24rem;
+  font-weight: 700;
+  color: var(--text-main, #27102a);
+}
+
+.actas-acta-schedule {
+  margin: 0.2rem 0 0;
+  font-size: 0.84rem;
+  color: var(--text-muted, #865d86);
+}
+
+.actas-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.actas-meta-box {
+  background: var(--bg-body, #fdf4f8);
+  border: 1px solid var(--border-color, #fce7f3);
+  border-radius: 12px;
+  padding: 0.65rem 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.actas-meta-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted, #865d86);
+}
+
+.actas-meta-value {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text-main, #27102a);
+  word-break: break-word;
+}
+
+.actas-inline-estado.is-activo {
+  color: #059669;
+}
+
+.actas-inline-estado.is-inactivo {
+  color: var(--text-muted);
+}
+
+/* Tarjetas KPI compactas (estilo .metricas-directorio / .tarjeta-metrica) */
+.actas-resumen-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.9rem;
+  margin-bottom: 1.25rem;
+}
+
+.actas-stat-card {
+  background: var(--bg-card, #ffffff);
+  border: 1px solid var(--border-color, #fce7f3);
+  border-radius: 16px;
+  padding: 0.9rem 1.05rem;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  box-shadow: 0 2px 8px rgba(190, 24, 93, 0.03);
+}
+
+.actas-stat-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.actas-stat-card.is-primary .actas-stat-icon {
+  background: #fdf2f8;
+  color: #db2777;
+  border: 1px solid #fbcfe8;
+}
+
+.actas-stat-card.is-success .actas-stat-icon {
+  background: #ecfdf5;
+  color: #059669;
+  border: 1px solid #a7f3d0;
+}
+
+.actas-stat-card.is-danger .actas-stat-icon {
+  background: #fef2f2;
+  color: #dc2626;
+  border: 1px solid #fecaca;
+}
+
+.actas-stat-card.is-info .actas-stat-icon {
+  background: #faf5ff;
+  color: #9333ea;
+  border: 1px solid #e9d5ff;
+}
+
+.actas-stat-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.actas-stat-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted, #865d86);
+}
+
+.actas-stat-value {
+  font-size: clamp(1.3rem, 1.5vw, 1.55rem);
+  font-weight: 700;
+  color: var(--text-main, #27102a);
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------------------------------------------------------
+   7. Alertas y Estados Vacíos
+   -------------------------------------------------------------------------- */
+.actas-empty-card,
+.actas-alert-info {
+  background: var(--bg-card, #ffffff);
+  border: 1px solid var(--border-color, #fce7f3);
+  border-radius: 16px;
+  padding: 2rem 1.4rem;
+  box-shadow: 0 2px 8px rgba(190, 24, 93, 0.03);
+}
+
+.actas-empty-card {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.actas-empty-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--primary-light, #fdf2f8);
+  color: var(--primary, #db2777);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0.2rem;
+}
+
+.actas-empty-card h3 {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--text-main, #27102a);
+}
+
+.actas-empty-card p {
+  margin: 0;
+  max-width: 540px;
+  color: var(--text-muted, #865d86);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.actas-alert-info {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  border-left: 4px solid var(--primary, #db2777);
+  padding: 1.25rem 1.4rem;
+}
+
+.actas-alert-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--primary-light, #fdf2f8);
+  color: var(--primary-hover, #be185d);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.actas-alert-content h3 {
+  margin: 0 0 0.3rem;
+  font-size: 1.04rem;
+  font-weight: 700;
+  color: var(--text-main, #27102a);
+}
+
+.actas-alert-content p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--text-muted, #865d86);
+  line-height: 1.5;
+}
+
+.actas-unidades-pendientes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+}
+
+.actas-unidad-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.79rem;
+  background: var(--bg-body, #fdf4f8);
+  border: 1px solid var(--primary-border, #fbcfe8);
+  color: var(--text-main, #27102a);
+}
+
+.actas-notice-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+  border-radius: 12px;
+  background: var(--primary-light, #fdf2f8);
+  border: 1px solid var(--primary-border, #fbcfe8);
+  color: var(--primary-hover, #be185d);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+/* --------------------------------------------------------------------------
+   8. Tabla Compacta de Calificaciones (idéntica a Directorio de Alumnos)
+   -------------------------------------------------------------------------- */
+.tabla-contenedor.actas-table-card {
+  background: var(--bg-card, #ffffff);
+  border: 1px solid var(--border-color, #fce7f3);
+  border-radius: 16px;
+  box-shadow: 0 2px 8px rgba(190, 24, 93, 0.03);
+  overflow: hidden;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.tabla-cabecera-info.actas-table-header {
+  padding: 0.85rem clamp(1rem, 1.5vw, 1.4rem);
+  background: #faf5f8;
+  border-bottom: 1px solid var(--border-color, #fce7f3);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  font-size: 0.84rem;
+  color: var(--text-muted, #865d86);
+}
+
+.tabla-cabecera-info.actas-table-header strong {
+  color: var(--text-main, #27102a);
+  font-weight: 700;
+}
+
+.actas-unidades-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  background: var(--primary-light, #fdf2f8);
+  color: var(--primary-hover, #be185d);
+  border: 1px solid var(--primary-border, #fbcfe8);
+}
+
+.tabla-scroll.actas-table-responsive {
+  width: 100%;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-subtle, #fbcfe8) transparent;
+  -webkit-overflow-scrolling: touch;
+}
+
+.actas-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.88rem;
+}
+
+.actas-table thead th {
+  padding: 0.82rem 0.72rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted, #865d86);
+  border-bottom: 1px solid var(--border-color, #fce7f3);
+  background: #fdf4f8;
+  vertical-align: middle;
+}
+
+.actas-table tbody td {
+  padding: 0.82rem 0.72rem;
+  font-size: 0.88rem;
+  color: var(--text-main, #27102a);
+  border-bottom: 1px solid #fdf2f8;
+  vertical-align: middle;
+}
+
+.actas-table tbody tr {
+  transition: background-color 0.15s ease;
+}
+
+.actas-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.actas-table tbody tr:hover {
+  background-color: #fdf6fa;
+}
+
+.actas-table .col-num {
+  width: 48px;
+  text-align: center;
+  font-weight: 700;
+  color: var(--text-muted, #865d86);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.actas-table .col-mat {
+  width: 112px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.matricula-col {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.84rem;
+  color: #831843;
+  font-weight: 700;
+  background: #fdf2f8;
+  padding: 0.22rem 0.56rem;
+  border-radius: 6px;
+  border: 1px solid #fbcfe8;
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.actas-table .col-alumno {
+  font-weight: 600;
+  min-width: 175px;
+  text-align: left;
+}
+
+.actas-table .col-unidad {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.actas-table th.col-unidad {
+  max-width: 135px;
+  min-width: 82px;
+  white-space: normal;
+  line-height: 1.2;
+}
+
+.actas-table td.col-unidad {
+  white-space: nowrap;
+}
+
+.actas-th-unidad {
+  display: block;
+}
+
+.actas-th-sub {
+  display: block;
+  font-size: 0.67rem;
+  font-weight: 600;
+  opacity: 0.78;
+  margin-top: 0.12rem;
+}
+
+.actas-table .col-promedio {
+  width: 96px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.actas-table td.col-promedio strong {
+  font-size: 0.94rem;
+  font-weight: 800;
+}
+
+.actas-table .col-estatus {
+  width: 108px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.actas-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.24rem 0.68rem;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.actas-badge-aprobado {
+  background: #dcfce7;
+  color: #15803d;
+  border: 1px solid #86efac;
+}
+
+.actas-badge-reprobado {
+  background: #fee2e2;
+  color: #b91c1c;
+  border: 1px solid #fca5a5;
+}
+
+.estado-vacio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2.25rem 1rem;
+  gap: 0.45rem;
+  text-align: center;
+  color: var(--text-muted, #865d86);
+}
+
+.estado-vacio p {
+  margin: 0.25rem 0 0;
+  font-weight: 700;
+  color: var(--text-main, #27102a);
+}
+
+.estado-vacio span {
+  font-size: 0.86rem;
+}
+
+/* --------------------------------------------------------------------------
+   9. Modo Oscuro (html[data-theme="oscuro"])
+   -------------------------------------------------------------------------- */
+html[data-theme="oscuro"] .breadcrumb-link {
+  color: #f472b6;
+}
+
+html[data-theme="oscuro"] .breadcrumb-link:hover {
+  color: #f9a8d4;
+}
+
+html[data-theme="oscuro"] .breadcrumb-separator {
+  color: var(--border-subtle);
+}
+
+html[data-theme="oscuro"] .actas-periodo-pill {
+  color: #f9a8d4;
+}
+
+html[data-theme="oscuro"] .actas-periodo-pill.is-inactivo {
+  background: rgba(148, 163, 184, 0.12);
+  border-color: var(--border-subtle);
+  color: var(--text-muted);
+}
+
+html[data-theme="oscuro"] .actas-grupo-card,
+html[data-theme="oscuro"] .actas-meta-box {
+  background: var(--bg-elevated, #21293c);
+  border-color: var(--border-color);
+}
+
+html[data-theme="oscuro"] .actas-nivel-count,
+html[data-theme="oscuro"] .actas-unidad-chip {
+  background: var(--bg-input, #131926);
+  border-color: var(--border-subtle);
+  color: var(--text-main);
+}
+
+html[data-theme="oscuro"] .actas-nivel-badge,
+html[data-theme="oscuro"] .actas-alumnos-pill,
+html[data-theme="oscuro"] .actas-readonly-badge,
+html[data-theme="oscuro"] .actas-unidades-badge,
+html[data-theme="oscuro"] .actas-notice-bar {
+  color: #f9a8d4;
+}
+
+html[data-theme="oscuro"] .actas-status-tag.is-inactiva {
+  background: rgba(239, 68, 68, 0.18);
+  border-color: rgba(248, 113, 113, 0.45);
+  color: #fecaca;
+}
+
+html[data-theme="oscuro"] .actas-inline-estado.is-activo {
+  color: #6ee7b7;
+}
+
+html[data-theme="oscuro"] .actas-stat-card.is-primary .actas-stat-icon {
+  background: rgba(236, 72, 153, 0.16);
+  border-color: rgba(244, 114, 182, 0.34);
+  color: #f9a8d4;
+}
+
+html[data-theme="oscuro"] .actas-stat-card.is-success .actas-stat-icon {
+  background: rgba(16, 185, 129, 0.18);
+  border-color: rgba(52, 211, 153, 0.4);
+  color: #6ee7b7;
+}
+
+html[data-theme="oscuro"] .actas-stat-card.is-danger .actas-stat-icon {
+  background: rgba(239, 68, 68, 0.18);
+  border-color: rgba(248, 113, 113, 0.42);
+  color: #fecaca;
+}
+
+html[data-theme="oscuro"] .actas-stat-card.is-info .actas-stat-icon {
+  background: rgba(192, 132, 252, 0.18);
+  border-color: rgba(216, 180, 254, 0.4);
+  color: #e9d5ff;
+}
+
+html[data-theme="oscuro"] .tabla-cabecera-info.actas-table-header {
+  background: var(--bg-elevated, #21293c);
+  border-bottom-color: var(--border-color);
+}
+
+html[data-theme="oscuro"] .actas-table thead th {
+  background: rgba(236, 72, 153, 0.14);
+  color: #f9a8d4;
+  border-bottom-color: rgba(244, 114, 182, 0.34);
+}
+
+html[data-theme="oscuro"] .actas-table tbody td {
+  border-bottom-color: var(--border-color);
+}
+
+html[data-theme="oscuro"] .actas-table tbody tr:hover {
+  background: var(--row-hover-bg, rgba(236, 72, 153, 0.07));
+}
+
+html[data-theme="oscuro"] .matricula-col {
+  background: rgba(236, 72, 153, 0.16);
+  border-color: rgba(244, 114, 182, 0.36);
+  color: #f9a8d4;
+}
+
+html[data-theme="oscuro"] .actas-badge-aprobado {
+  background: rgba(16, 185, 129, 0.2);
+  border-color: rgba(52, 211, 153, 0.45);
+  color: #6ee7b7;
+}
+
+html[data-theme="oscuro"] .actas-badge-reprobado {
+  background: rgba(239, 68, 68, 0.2);
+  border-color: rgba(248, 113, 113, 0.45);
+  color: #fecaca;
+}
+
+/* --------------------------------------------------------------------------
+   10. Responsividad Tablet y Móvil
+   -------------------------------------------------------------------------- */
+@media (max-width: 1023px) {
+  .actas-meta-grid,
+  .actas-resumen-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767px) {
+  .actas-summary-strip,
+  .actas-meta-grid,
+  .actas-resumen-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .actas-grupos-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .actas-acta-header,
+  .actas-nivel-section {
+    padding: 0.95rem;
+  }
+
+  .toolbar-actas .actas-btn-buscar,
+  .toolbar-actas .btn-limpiar {
+    width: 100%;
+    justify-content: center;
+  }
+}

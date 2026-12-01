@@ -120,6 +120,14 @@ if (!function_exists('menuGlobalObtenerIconoSvg')) {
                 . '<line x1="6" y1="20" x2="6" y2="14"></line>'
                 . '</svg>',
 
+            'actas' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+                . '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>'
+                . '<polyline points="14 2 14 8 20 8"></polyline>'
+                . '<line x1="8" y1="13" x2="16" y2="13"></line>'
+                . '<line x1="8" y1="17" x2="13" y2="17"></line>'
+                . '<polyline points="14 17 15.5 18.5 18 16"></polyline>'
+                . '</svg>',
+
             'configuracion' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
                 . '<circle cx="12" cy="12" r="3"></circle>'
                 . '<path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>'
@@ -228,30 +236,6 @@ if (!function_exists('menuGlobalObtenerCatalogoRoles')) {
                                 'aria_current_paginas' => ['PanelCoordinador.php'],
                             ],
                             [
-                                'id'                   => 'coord_carreras',
-                                'etiqueta'             => 'Gestión de Carreras',
-                                'ruta'                 => 'coordinador/carreras/Index.php',
-                                'icono_svg'            => menuGlobalObtenerIconoSvg('carreras'),
-                                'rol'                  => MENU_ROL_COORDINADOR,
-                                'seccion'              => 'carreras',
-                                'tipo'                 => 'link',
-                                'estado'               => 'activo',
-                                'tooltip'              => 'Gestión de Carreras',
-                                'aria_current_paginas' => ['Index.php'],
-                            ],
-                            [
-                                'id'                   => 'coord_periodos',
-                                'etiqueta'             => 'Periodos Escolares',
-                                'ruta'                 => 'coordinador/periodos/Index.php',
-                                'icono_svg'            => menuGlobalObtenerIconoSvg('periodos'),
-                                'rol'                  => MENU_ROL_COORDINADOR,
-                                'seccion'              => 'periodos',
-                                'tipo'                 => 'link',
-                                'estado'               => 'activo',
-                                'tooltip'              => 'Periodos Escolares',
-                                'aria_current_paginas' => ['Index.php'],
-                            ],
-                            [
                                 'id'                   => 'coord_docentes',
                                 'etiqueta'             => 'Gestión de Docentes',
                                 'ruta'                 => 'coordinador/docentes/AltaDocentes.php',
@@ -274,6 +258,42 @@ if (!function_exists('menuGlobalObtenerCatalogoRoles')) {
                                 'estado'               => 'activo',
                                 'tooltip'              => 'Asignaciones Académicas',
                                 'aria_current_paginas' => ['AltaDocentes.php', 'Index.php'],
+                            ],
+                            [
+                                'id'                   => 'coord_alumnos',
+                                'etiqueta'             => 'Alumnos',
+                                'ruta'                 => 'coordinador/alumnos/Index.php',
+                                'icono_svg'            => menuGlobalObtenerIconoSvg('usuario'),
+                                'rol'                  => MENU_ROL_COORDINADOR,
+                                'seccion'              => 'alumnos',
+                                'tipo'                 => 'link',
+                                'estado'               => 'activo',
+                                'tooltip'              => 'Alumnos',
+                                'aria_current_paginas' => ['Index.php'],
+                            ],
+                            [
+                                'id'                   => 'coord_carreras',
+                                'etiqueta'             => 'Gestión de Carreras',
+                                'ruta'                 => 'coordinador/carreras/Index.php',
+                                'icono_svg'            => menuGlobalObtenerIconoSvg('carreras'),
+                                'rol'                  => MENU_ROL_COORDINADOR,
+                                'seccion'              => 'carreras',
+                                'tipo'                 => 'link',
+                                'estado'               => 'activo',
+                                'tooltip'              => 'Gestión de Carreras',
+                                'aria_current_paginas' => ['Index.php'],
+                            ],
+                            [
+                                'id'                   => 'coord_periodos',
+                                'etiqueta'             => 'Periodos Escolares',
+                                'ruta'                 => 'coordinador/periodos/Index.php',
+                                'icono_svg'            => menuGlobalObtenerIconoSvg('periodos'),
+                                'rol'                  => MENU_ROL_COORDINADOR,
+                                'seccion'              => 'periodos',
+                                'tipo'                 => 'link',
+                                'estado'               => 'activo',
+                                'tooltip'              => 'Periodos Escolares',
+                                'aria_current_paginas' => ['Index.php'],
                             ],
                             [
                                 'id'                   => 'coord_niveles',
@@ -300,18 +320,6 @@ if (!function_exists('menuGlobalObtenerCatalogoRoles')) {
                                 'aria_current_paginas' => ['Index.php', 'AltaGrupos.php'],
                             ],
                             [
-                                'id'                   => 'coord_alumnos',
-                                'etiqueta'             => 'Alumnos',
-                                'ruta'                 => 'coordinador/alumnos/Index.php',
-                                'icono_svg'            => menuGlobalObtenerIconoSvg('usuario'),
-                                'rol'                  => MENU_ROL_COORDINADOR,
-                                'seccion'              => 'alumnos',
-                                'tipo'                 => 'link',
-                                'estado'               => 'activo',
-                                'tooltip'              => 'Alumnos',
-                                'aria_current_paginas' => ['Index.php'],
-                            ],
-                            [
                                 'id'                   => 'coord_historial',
                                 'etiqueta'             => 'Historial y Métricas',
                                 'ruta'                 => 'coordinador/historial/Index.php',
@@ -324,16 +332,16 @@ if (!function_exists('menuGlobalObtenerCatalogoRoles')) {
                                 'aria_current_paginas' => ['Index.php', 'Detalle.php', 'DetalleSesion.php'],
                             ],
                             [
-                                'id'        => 'coord_asistencias',
-                                'etiqueta'  => 'Control de Asistencias',
-                                'ruta'      => '#',
-                                'icono_svg' => menuGlobalObtenerIconoSvg('asistencia'),
-                                'rol'       => MENU_ROL_COORDINADOR,
-                                'seccion'   => 'asistencias',
-                                'tipo'      => 'link_pendiente',
-                                'estado'    => 'pendiente',
-                                'badge'     => 'Pendiente',
-                                'tooltip'   => 'Control de Asistencias',
+                                'id'                   => 'coord_actas',
+                                'etiqueta'             => 'Actas de Calificaciones',
+                                'ruta'                 => 'coordinador/actas/Index.php',
+                                'icono_svg'            => menuGlobalObtenerIconoSvg('actas'),
+                                'rol'                  => MENU_ROL_COORDINADOR,
+                                'seccion'              => 'actas',
+                                'tipo'                 => 'link',
+                                'estado'               => 'activo',
+                                'tooltip'              => 'Actas de Calificaciones',
+                                'aria_current_paginas' => ['Index.php'],
                             ],
                         ],
                     ],

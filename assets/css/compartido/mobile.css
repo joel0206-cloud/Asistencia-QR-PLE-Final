@@ -148,6 +148,7 @@
   .alumnos-container,
   .periodos-container,
   .asignaciones-container,
+  .actas-container,
   .ad-content,
   .portal-docente-container {
     padding: 0.85rem 0.95rem !important;
@@ -784,7 +785,8 @@
   .carreras-table,
   .tabla-alumnos,
   .docente-table,
-  .rep-academic-table {
+  .rep-academic-table,
+  .actas-table {
     min-width: 920px !important; /* Mantiene integridad y legibilidad de columnas */
     font-size: 0.86rem !important;
   }
@@ -816,7 +818,9 @@
   .docente-table th,
   .docente-table td,
   .rep-academic-table th,
-  .rep-academic-table td {
+  .rep-academic-table td,
+  .actas-table th,
+  .actas-table td {
     padding: 0.75rem 0.65rem !important;
   }
 
