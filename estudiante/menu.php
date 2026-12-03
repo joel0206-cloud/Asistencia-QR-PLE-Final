@@ -42,9 +42,33 @@ if (!isset($seccionActivaAlumno) || $seccionActivaAlumno === '') {
         $seccionActivaAlumno = '';
     }
 }
+
+$navAlumnoNombre = $nombreCompleto ?? trim((string) ($_SESSION['nombre'] ?? '') . ' ' . (string) ($_SESSION['apellido_paterno'] ?? '') . ' ' . (string) ($_SESSION['apellido_materno'] ?? ''));
+$navAlumnoMatricula = (string) ($alumnoActual['matricula'] ?? ($_SESSION['matricula'] ?? ($_SESSION['numero_identificador'] ?? '')));
+$navAlumnoIniciales = $inicialesAlumno ?? strtoupper(mb_substr((string) ($_SESSION['nombre'] ?? 'A'), 0, 1) . mb_substr((string) ($_SESSION['apellido_paterno'] ?? 'L'), 0, 1));
+$navDias = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+$navMeses = ['', 'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+$navFechaHoy = $fechaHoyEsp ?? ($navDias[(int) date('w')] . ', ' . date('j') . ' de ' . $navMeses[(int) date('n')] . ' de ' . date('Y'));
 ?>
 <nav class="top-nav-bar student-nav" aria-label="Navegación del portal estudiantil">
-  <span class="student-nav-brand">PORTAL ESTUDIANTIL</span>
+  <div class="student-nav-left" style="display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;">
+    <?php if ($navAlumnoNombre !== ''): ?>
+      <div class="student-hero-user" style="padding: 0.25rem 0.75rem 0.25rem 0.35rem; gap: 0.65rem;">
+        <div class="student-hero-avatar" style="width: 34px; height: 34px; font-size: 0.85rem; border-radius: 10px;" aria-hidden="true">
+          <span><?= htmlspecialchars($navAlumnoIniciales, ENT_QUOTES, 'UTF-8') ?></span>
+        </div>
+        <div class="student-hero-user-data">
+          <div class="student-hero-fullname" style="font-size: 0.84rem; line-height: 1.15;"><?= htmlspecialchars($navAlumnoNombre, ENT_QUOTES, 'UTF-8') ?></div>
+          <div class="student-hero-meta" style="font-size: 0.74rem;">
+            <?php if ($navAlumnoMatricula !== ''): ?>
+              <span class="student-matricula-badge" style="padding: 0.08rem 0.45rem; font-size: 0.72rem;"><?= htmlspecialchars($navAlumnoMatricula, ENT_QUOTES, 'UTF-8') ?></span>
+            <?php endif; ?>
+            <span>· <?= htmlspecialchars($navFechaHoy, ENT_QUOTES, 'UTF-8') ?></span>
+          </div>
+        </div>
+      </div>
+    <?php endif; ?>
+  </div>
   <ul class="student-nav-list">
     <li>
       <a href="<?= htmlspecialchars($rutaMiInformacion, ENT_QUOTES, 'UTF-8') ?>"

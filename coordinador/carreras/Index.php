@@ -279,7 +279,7 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCompleto, 0
                         $totalGrupos = (int) ($car['total_grupos'] ?? 0);
                       ?>
                       <tr data-id="<?= $id ?>" data-nombre="<?= $nombre ?>" data-terminacion="<?= htmlspecialchars($terminacion, ENT_QUOTES, 'UTF-8') ?>" data-grupos="<?= $totalGrupos ?>" data-estado="<?= $estado ?>">
-                        <td class="carrera-id-cell col-num">#<?= $numeroFilaCarrera++ ?></td>
+                        <td class="carrera-id-cell col-num"><?= $numeroFilaCarrera++ ?></td>
                         <td class="col-nombre">
                           <strong class="carrera-nombre-text" style="color: var(--text-color);"><?= $nombre ?></strong>
                         </td>

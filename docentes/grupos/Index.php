@@ -96,7 +96,7 @@ require __DIR__ . '/../Cabecera.php';
           <select name="periodo">
             <option value="">Todos los periodos</option>
             <?php foreach ($periodos as $item): ?>
-              <option value="<?= (int) $item['id_periodo'] ?>" <?= $periodo === (int) $item['id_periodo'] ? 'selected' : '' ?>><?= htmlspecialchars((string) $item['nombre'], ENT_QUOTES, 'UTF-8') . ($item['estado'] === 'Activo' ? ' (Ciclo Activo)' : ' (Concluido)') ?></option>
+              <option value="<?= (int) $item['id_periodo'] ?>" <?= $periodo === (int) $item['id_periodo'] ? 'selected' : '' ?>><?= htmlspecialchars((string) $item['nombre'], ENT_QUOTES, 'UTF-8') . ($item['estado'] === 'Activo' ? ' (Ciclo Activo)' : ($item['estado'] === 'Pausado' ? ' (En Pausa)' : ' (Concluido)')) ?></option>
             <?php endforeach; ?>
           </select>
         </label>
@@ -148,17 +148,18 @@ require __DIR__ . '/../Cabecera.php';
                     ? substr((string) $grupo['hora_inicio'], 0, 5) . ' - ' . substr((string) $grupo['hora_fin'], 0, 5) . ' hrs'
                     : 'Horario libre';
                 $textoDias = !empty($grupo['dias_semana']) ? (string) $grupo['dias_semana'] : 'Días no especificados';
-                $esPeriodoActivoGrupo = (($grupo['estado_periodo'] ?? '') === 'Activo')
+                $esPeriodoActivoGrupo = (($grupo['estado_periodo'] ?? '') !== 'Cerrado')
                     && (($grupo['estado_grupo'] ?? 'Activo') === 'Activo')
                     && (($grupo['estado_asignacion'] ?? 'Activa') === 'Activa');
+                $esPeriodoPausadoGrupo = (($grupo['estado_periodo'] ?? '') === 'Pausado');
                 $puedePasarAsistenciaGrupo = $esPeriodoActivoGrupo
                     && !empty($grupo['fecha_inicio'])
                     && !empty($grupo['fecha_fin'])
                     && $hoyFecha >= (string) $grupo['fecha_inicio']
-                    && $hoyFecha <= (string) $grupo['fecha_fin'];
+                    && ($esPeriodoPausadoGrupo || $hoyFecha <= (string) $grupo['fecha_fin']);
                 ?>
                 <tr>
-                  <td class="teacher-row-number">#<?= $paginacion['desplazamiento'] + $indice + 1 ?></td>
+                  <td class="teacher-row-number"><?= $paginacion['desplazamiento'] + $indice + 1 ?></td>
                   <td><span class="teacher-data-tag teacher-data-tag-primary"><?= htmlspecialchars((string) $grupo['nombre_grupo'], ENT_QUOTES, 'UTF-8') ?></span></td>
                   <td><span class="teacher-data-tag teacher-data-tag-info"><?= htmlspecialchars((string) $grupo['nombre_level'], ENT_QUOTES, 'UTF-8') ?></span></td>
                   <td><span class="teacher-data-tag teacher-data-tag-neutral"><?= htmlspecialchars((string) $grupo['nombre_periodo'], ENT_QUOTES, 'UTF-8') ?></span></td>
@@ -252,11 +253,12 @@ require __DIR__ . '/../Cabecera.php';
         <?php foreach ($gruposAsistencia as $g): ?>
           <?php
             $motivoNoDisponible = null;
-            if ($g['estado_periodo'] !== 'Activo') {
+            $periodoPausadoGrupo = ($g['estado_periodo'] ?? '') === 'Pausado';
+            if (($g['estado_periodo'] ?? '') === 'Cerrado') {
                 $motivoNoDisponible = 'El periodo escolar está cerrado. No se puede iniciar el pase de lista.';
             } elseif ($hoyFecha < $g['fecha_inicio']) {
                 $motivoNoDisponible = 'El periodo escolar inicia el ' . $g['fecha_inicio'] . '. Aún no se puede pasar asistencia.';
-            } elseif ($hoyFecha > $g['fecha_fin']) {
+            } elseif (!$periodoPausadoGrupo && $hoyFecha > $g['fecha_fin']) {
                 $motivoNoDisponible = 'El periodo escolar terminó el ' . $g['fecha_fin'] . '. No se admiten nuevos pases de lista.';
             }
             $sesionActivaId = !empty($g['id_sesion_activa']) ? (int) $g['id_sesion_activa'] : null;

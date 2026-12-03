@@ -36,17 +36,18 @@ $nombre = '';
 try {
     $pdo->beginTransaction();
     if ($accion === 'crear') {
-        $stmt = $pdo->prepare("SELECT ad.id_asignacion_docente, g.nombre_grupo, p.fecha_inicio, p.fecha_fin
+        $stmt = $pdo->prepare("SELECT ad.id_asignacion_docente, g.nombre_grupo, p.fecha_inicio, p.fecha_fin, p.estado AS estado_periodo
                                  FROM asignaciones_docente ad
                                  JOIN grupos g ON g.id_grupo = ad.id_grupo
                                  JOIN periodos_escolares p ON p.id_periodo = ad.id_periodo
                                 WHERE ad.id_asignacion_docente = :id AND ad.numero_docente = :docente
-                                  AND ad.estado = 'Activa' AND g.estado = 'Activo' AND p.estado = 'Activo'
+                                  AND ad.estado = 'Activa' AND g.estado = 'Activo' AND p.estado IN ('Activo', 'Pausado')
                                 FOR UPDATE");
         $stmt->execute([':id' => $id, ':docente' => $docente]);
         $asignacion = $stmt->fetch(PDO::FETCH_ASSOC);
         $hoy = (new DateTimeImmutable('now', new DateTimeZone('America/Mexico_City')))->format('Y-m-d');
-        if (!$asignacion || $hoy < $asignacion['fecha_inicio'] || $hoy > $asignacion['fecha_fin']) {
+        $periodoPausado = ($asignacion['estado_periodo'] ?? '') === 'Pausado';
+        if (!$asignacion || $hoy < $asignacion['fecha_inicio'] || (!$periodoPausado && $hoy > $asignacion['fecha_fin'])) {
             throw new DomainException('El grupo ya no está disponible para crear una clase en este periodo.');
         }
         $abierta = $pdo->prepare("SELECT id_sesion FROM sesiones_asistencia WHERE id_asignacion_docente = :id AND estado = 'Iniciada' LIMIT 1");
@@ -73,7 +74,7 @@ try {
         if (!$clase || $clase['estado'] !== 'Iniciada') {
             throw new DomainException('La clase ya fue finalizada o no está disponible.');
         }
-        if (($clase['estado_periodo'] ?? '') !== 'Activo') {
+        if (($clase['estado_periodo'] ?? '') === 'Cerrado') {
             throw new DomainException('El periodo escolar ha concluido y sus registros están bloqueados contra modificaciones.');
         }
         $fin = (new DateTimeImmutable('now', new DateTimeZone('America/Mexico_City')))->format('Y-m-d H:i:s');

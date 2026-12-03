@@ -345,8 +345,8 @@
       if (c.includes('SISTEMAS') || c === 'ISC') return 'ISC';
       if (c.includes('GESTION') || c === 'IGE' || c === 'IGEM') return 'IGE';
       if (c.includes('VETERINARIA') || c.includes('ZOOTECNIA') || c === 'LMVZ') return 'LMVZ';
-      if (c.includes('FORESTAL') || c === 'IGF') return 'IGF';
-      if (c.includes('AGRONOM') || c === 'IAGR') return 'IAGR';
+      if (c.includes('FORESTAL') || c === 'IGFO' || c === 'IGF') return 'IGFO';
+      if (c.includes('AGRONOM') || c === 'IAGRO' || c === 'IAGR') return 'IAGRO';
       return c.slice(0, 5);
     }
 

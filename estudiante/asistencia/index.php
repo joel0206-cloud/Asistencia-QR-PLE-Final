@@ -107,7 +107,7 @@ if ($idGrupoFiltro !== null && !in_array($idGrupoFiltro, $idsGruposValidos, true
 // Periodo por defecto: el activo; si no hay, el más reciente
 if ($idPeriodoFiltro === null && $idGrupoFiltro === null) {
     foreach ($periodosAlumno as $periodo) {
-        if (strcasecmp((string) $periodo['estado'], 'Activo') === 0) {
+        if (in_array(strtolower((string) $periodo['estado']), ['activo', 'pausado'], true)) {
             $idPeriodoFiltro = (int) $periodo['id_periodo'];
             break;
         }

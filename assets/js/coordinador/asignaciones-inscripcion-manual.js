@@ -43,8 +43,8 @@
     if (c.includes('SISTEMAS') || c === 'ISC') return 'ISC';
     if (c.includes('GESTION') || c === 'IGE' || c === 'IGEM') return 'IGE';
     if (c.includes('VETERINARIA') || c.includes('ZOOTECNIA') || c === 'LMVZ') return 'LMVZ';
-    if (c.includes('FORESTAL') || c === 'IGF') return 'IGF';
-    if (c.includes('AGRONOM') || c === 'IAGR') return 'IAGR';
+    if (c.includes('FORESTAL') || c === 'IGFO' || c === 'IGF') return 'IGFO';
+    if (c.includes('AGRONOM') || c === 'IAGRO' || c === 'IAGR') return 'IAGRO';
 
     // Sigla genérica por palabras principales
     const omitir = ['EN', 'DE', 'DEL', 'Y', 'LA', 'LAS', 'EL', 'LOS', 'LICENCIATURA', 'INGENIERIA'];
@@ -197,8 +197,8 @@
     if (['ISC', 'SISTEMAS', 'COMPUTACIONALES'].some(k => t === k || t.includes(k))) return 'ISC';
     if (['IGE', 'IGEM', 'GESTION', 'EMPRESARIAL'].some(k => t === k || t.includes(k))) return 'IGE';
     if (['LMVZ', 'VETERINARIA', 'ZOOTECNIA'].some(k => t === k || t.includes(k))) return 'LMVZ';
-    if (['IGF', 'FORESTAL'].some(k => t === k || t.includes(k))) return 'IGF';
-    if (['IAGR', 'AGRONOMIA', 'AGRONOMA', 'AGRONOMO'].some(k => t === k || t.includes(k))) return 'IAGR';
+    if (['IGFO', 'IGF', 'FORESTAL'].some(k => t === k || t.includes(k))) return 'IGFO';
+    if (['IAGRO', 'IAGR', 'AGRONOMIA', 'AGRONOMA', 'AGRONOMO'].some(k => t === k || t.includes(k))) return 'IAGRO';
     return null;
   }
 

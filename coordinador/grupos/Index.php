@@ -366,7 +366,7 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCoordinador
                                             data-estado="<?= htmlspecialchars($g['estado'], ENT_QUOTES, 'UTF-8') ?>"
                                             data-dependencias="<?= (int) (($g['total_alumnos'] ?? 0) + ($g['total_docentes'] ?? 0)) ?>">
                                             <td class="cell-id" style="font-weight: 700; text-align: center; color: var(--text-muted);">
-                                                #<?= $numFilaGrupo++ ?>
+                                                <?= $numFilaGrupo++ ?>
                                             </td>
                                             <td class="cell-nivel">
                                                 <span class="badge-nivel">

@@ -103,14 +103,14 @@ function abreviarCarreraAlumno(string $carrera): string
     if (str_contains($limpio, 'GESTION') || str_contains($limpio, 'GESTIÓN') || str_contains($limpio, 'IGEM')) {
         return 'IGEM';
     }
-    if (str_contains($limpio, 'AGRONOMIA') || str_contains($limpio, 'AGRONOMÍA') || str_contains($limpio, 'IAGR')) {
-        return 'IAGR';
+    if (str_contains($limpio, 'AGRONOMIA') || str_contains($limpio, 'AGRONOMÍA') || str_contains($limpio, 'IAGRO') || str_contains($limpio, 'IAGR')) {
+        return 'IAGRO';
     }
     if (str_contains($limpio, 'VETERINARIA') || str_contains($limpio, 'ZOOTECNIA') || str_contains($limpio, 'LMVZ')) {
         return 'LMVZ';
     }
-    if (str_contains($limpio, 'FORESTAL') || str_contains($limpio, 'IGF')) {
-        return 'IGF';
+    if (str_contains($limpio, 'FORESTAL') || str_contains($limpio, 'IGFO') || str_contains($limpio, 'IGF')) {
+        return 'IGFO';
     }
     return $carrera !== '' ? $carrera : 'S/C';
 }
@@ -480,7 +480,7 @@ function abreviarCarreraAlumno(string $carrera): string
                         data-estado="<?= htmlspecialchars($al['estado'], ENT_QUOTES, 'UTF-8') ?>"
                         data-telefono="<?= htmlspecialchars($al['telefono'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
                       <td class="col-num" style="font-weight: 700; color: var(--text-muted);">
-                        #<?= $numAlumno++ ?>
+                        <?= $numAlumno++ ?>
                       </td>
                       <td class="col-mat">
                         <strong class="matricula-col"><?= htmlspecialchars($al['matricula'], ENT_QUOTES, 'UTF-8') ?></strong>

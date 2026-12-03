@@ -41,7 +41,8 @@ if (!empty($grupo['hora_inicio']) && !empty($grupo['hora_fin'])) {
     $horarioTexto = substr((string) $grupo['hora_inicio'], 0, 5) . ' a ' . substr((string) $grupo['hora_fin'], 0, 5) . ' hrs';
 }
 $diasTexto = !empty($grupo['dias_semana']) ? (string) $grupo['dias_semana'] : 'Días no especificados';
-$esGrupoConcluido = (($grupo['estado_periodo'] ?? '') !== 'Activo');
+$esGrupoConcluido = (($grupo['estado_periodo'] ?? '') === 'Cerrado');
+$esGrupoPausado = (($grupo['estado_periodo'] ?? '') === 'Pausado');
 ?>
 <section class="teacher-detail-hero">
   <div class="teacher-detail-topbar" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem;">
@@ -53,6 +54,8 @@ $esGrupoConcluido = (($grupo['estado_periodo'] ?? '') !== 'Activo');
     </a>
     <?php if ($esGrupoConcluido): ?>
       <span class="section-title-tag" style="margin: 0;">Periodo Concluido · Solo Consulta</span>
+    <?php elseif ($esGrupoPausado): ?>
+      <span class="section-title-tag" style="margin: 0;">Periodo en Pausa · Actividades Habilitadas</span>
     <?php endif; ?>
   </div>
 
@@ -130,7 +133,7 @@ $esGrupoConcluido = (($grupo['estado_periodo'] ?? '') !== 'Activo');
         <tbody>
           <?php foreach ($alumnos as $indice => $alumno): ?>
             <tr>
-              <td class="teacher-row-number">#<?= $paginacion['desplazamiento'] + $indice + 1 ?></td>
+              <td class="teacher-row-number"><?= $paginacion['desplazamiento'] + $indice + 1 ?></td>
               <td><span class="teacher-data-tag teacher-data-tag-primary"><?= htmlspecialchars((string) $alumno['matricula'], ENT_QUOTES, 'UTF-8') ?></span></td>
               <td><strong><?= htmlspecialchars((string) $alumno['nombre_completo'], ENT_QUOTES, 'UTF-8') ?></strong></td>
               <td><span class="teacher-data-tag teacher-data-tag-info"><?= htmlspecialchars((string) ($alumno['nombre_carrera'] ?? 'Sin carrera'), ENT_QUOTES, 'UTF-8') ?></span></td>

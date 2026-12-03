@@ -66,7 +66,11 @@ $paginacionAsig = calcularParametrosPaginacion($totalAsignacionesFiltradas, $pag
 $asignaciones  = obtenerAsignaciones($pdo, $busqueda, $periodo, $nivel, $grupo, $docente, $estado, $paginacionAsig['por_pagina'], $paginacionAsig['desplazamiento']);
 $stats         = obtenerEstadisticasAsignaciones($pdo);
 $periodos      = obtenerPeriodosAsignables($pdo);
-$todosPeriodos = obtenerTodosPeriodos($pdo);
+$periodosOperativos = obtenerPeriodosOperativos($pdo);
+$nivelesPorPeriodo = obtenerNivelesVinculadosPeriodosAsignaciones($pdo, array_map(
+    static fn(array $item): int => (int) $item['id_periodo'],
+    $periodos
+));
 $niveles       = obtenerNivelesAsignables($pdo);
 $grupos        = obtenerGruposAsignables($pdo);
 $docentes      = obtenerDocentesAsignables($pdo);
@@ -304,15 +308,15 @@ $exportPrefix = $queryStringExport !== '' ? '&' . $queryStringExport : '';
               <div class="filters-group">
                 <!-- Filtro Periodo -->
                 <select name="periodo" id="filtroPeriodo" class="filter-select filter-periodo-asignaciones" aria-label="Filtrar por Periodo Escolar">
-                  <option value="">Todos los periodos</option>
-                  <?php foreach ($todosPeriodos as $item): ?>
+                  <option value="">Todos los periodos vigentes</option>
+                  <?php foreach ($periodosOperativos as $item): ?>
                     <?php
                     $anioInicio = substr((string) $item['fecha_inicio'], 0, 4);
                     $anioFin = substr((string) $item['fecha_fin'], 0, 4);
                     $aniosPeriodo = $anioInicio === $anioFin ? $anioInicio : $anioInicio . '–' . $anioFin;
                     ?>
                     <option value="<?= $item['id_periodo'] ?>" <?= $periodo === (string) $item['id_periodo'] ? 'selected' : '' ?>>
-                      <?= htmlspecialchars($item['nombre'] . ' (' . $aniosPeriodo . ')', ENT_QUOTES, 'UTF-8') ?> <?= $item['estado'] === 'Cerrado' ? '(Cerrado)' : '' ?>
+                      <?= htmlspecialchars($item['nombre'] . ' (' . $aniosPeriodo . ')', ENT_QUOTES, 'UTF-8') ?> <?= $item['estado'] === 'Pausado' ? '(Pausado)' : '' ?>
                     </option>
                   <?php endforeach; ?>
                 </select>
@@ -567,19 +571,26 @@ $exportPrefix = $queryStringExport !== '' ? '&' . $queryStringExport : '';
 
         <div class="modal-body">
           <div class="form-group">
-            <label for="periodoDocente">Periodo Escolar Activo</label>
+            <label for="periodoDocente">Periodo Escolar Vigente</label>
             <select name="id_periodo" id="periodoDocente" required data-validar="select" data-etiqueta="el periodo escolar">
+              <option value="" selected>-- Seleccione un periodo --</option>
               <?php foreach ($periodos as $item): ?>
                 <option value="<?= $item['id_periodo'] ?>">
                   <?= htmlspecialchars($item['nombre'], ENT_QUOTES, 'UTF-8') ?> (<?= htmlspecialchars($item['fecha_inicio'] . ' al ' . $item['fecha_fin'], ENT_QUOTES, 'UTF-8') ?>)
                 </option>
               <?php endforeach; ?>
             </select>
+            <div id="periodoNivelesHint" class="periodo-niveles-hint" hidden>
+              <span class="periodo-niveles-hint-label">Niveles habilitados en este periodo:</span>
+              <div class="periodo-niveles-hint-chips"></div>
+              <span class="periodo-niveles-hint-note">Solo se destacan; puede inscribir cualquier nivel activo para recursamiento.</span>
+            </div>
           </div>
 
           <div class="form-group">
-            <label for="grupoDocente">Grupo Académico</label>
-            <select name="id_grupo" id="grupoDocente" required data-validar="select" data-etiqueta="el grupo académico">
+            <label for="grupoDocente">Grupo</label>
+            <select name="id_grupo" id="grupoDocente" required data-validar="select" data-etiqueta="el grupo">
+              <option value="" selected>-- Seleccione un grupo --</option>
               <?php foreach ($grupos as $item): ?>
                 <option value="<?= $item['id_grupo'] ?>">
                   <?= htmlspecialchars($item['nombre_level'] . ' — ' . $item['nombre_grupo'], ENT_QUOTES, 'UTF-8') ?>
@@ -591,6 +602,7 @@ $exportPrefix = $queryStringExport !== '' ? '&' . $queryStringExport : '';
           <div class="form-group">
             <label for="docenteSeleccionado">Maestro / Docente</label>
             <select name="numero_docente" id="docenteSeleccionado" required data-validar="select" data-etiqueta="el docente asignado">
+              <option value="" selected>-- Seleccione un docente --</option>
               <?php foreach ($docentes as $item): ?>
                 <option value="<?= htmlspecialchars($item['numero_docente'], ENT_QUOTES, 'UTF-8') ?>">
                   <?= htmlspecialchars($item['nombre_completo'] . ' — ' . $item['correo_institucional'], ENT_QUOTES, 'UTF-8') ?>
@@ -820,6 +832,7 @@ $exportPrefix = $queryStringExport !== '' ? '&' . $queryStringExport : '';
   <!-- Datos puente a JavaScript -->
   <script>
     window.gruposAsignables = <?= json_encode($grupos, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+    window.nivelesPorPeriodo = <?= json_encode($nivelesPorPeriodo, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
   </script>
   <script src="../../assets/js/compartido/validaciones.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/compartido/validaciones.js') ?>"></script>
   <script src="../../assets/js/coordinador/panel_coordinador.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../../assets/js/coordinador/panel_coordinador.js') ?>"></script>

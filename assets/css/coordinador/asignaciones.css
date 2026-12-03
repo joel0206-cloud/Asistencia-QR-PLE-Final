@@ -1519,3 +1519,68 @@ html[data-theme="oscuro"] .asig-horario-horas {
   }
 }
 
+
+/* Niveles habilitados por periodo (informativo en el modal de asignación docente) */
+.periodo-niveles-hint {
+  margin-top: 0.55rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 10px;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.periodo-niveles-hint[hidden] {
+  display: none !important;
+}
+
+.periodo-niveles-hint-label {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #166534;
+}
+
+.periodo-niveles-hint-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.periodo-nivel-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  background: #dcfce7;
+  border: 1px solid #86efac;
+  color: #15803d;
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.periodo-niveles-hint-note {
+  flex: 1 1 100%;
+  font-size: 0.72rem;
+  color: #15803d;
+  opacity: 0.85;
+}
+
+html[data-theme="oscuro"] .periodo-niveles-hint {
+  background: rgba(16, 185, 129, 0.12);
+  border-color: rgba(52, 211, 153, 0.34);
+}
+
+html[data-theme="oscuro"] .periodo-niveles-hint-label,
+html[data-theme="oscuro"] .periodo-niveles-hint-note {
+  color: #6ee7b7;
+}
+
+html[data-theme="oscuro"] .periodo-nivel-chip {
+  background: rgba(16, 185, 129, 0.2);
+  border-color: rgba(52, 211, 153, 0.4);
+  color: #a7f3d0;
+}

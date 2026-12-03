@@ -37,8 +37,8 @@ if (isset($_GET['exportar'])) {
 
 // Bloqueo preventivo: si el periodo escolar ya concluyó o la sesión ya fue finalizada,
 // redirigir a la vista histórica exclusiva de solo lectura para no abrir "Pasar Asistencia".
-if (($sesion['estado_periodo'] ?? '') !== 'Activo' || ($sesion['estado'] ?? '') === 'Finalizada') {
-    $tabHistoricoDestino = (($sesion['estado_periodo'] ?? '') !== 'Activo') ? 'general' : 'clases';
+if (($sesion['estado_periodo'] ?? '') === 'Cerrado' || ($sesion['estado'] ?? '') === 'Finalizada') {
+    $tabHistoricoDestino = (($sesion['estado_periodo'] ?? '') === 'Cerrado') ? 'general' : 'clases';
     header('Location: ../historial/DetalleSesion.php?id=' . (int) $sesion['id_sesion'] . '&tab=' . $tabHistoricoDestino, true, 302);
     exit;
 }
@@ -58,7 +58,7 @@ $csrf = (string) $_SESSION['csrf_clases_docente'];
 $puedeRegistrar = $sesion['estado'] === 'Iniciada'
     && $sesion['estado_asignacion'] === 'Activa'
     && $sesion['estado_grupo'] === 'Activo'
-    && $sesion['estado_periodo'] === 'Activo';
+    && $sesion['estado_periodo'] !== 'Cerrado';
 
 // Cálculo de estadísticas de asistencia
 $totalAsistencias = 0;

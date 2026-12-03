@@ -66,8 +66,8 @@ if ($dbConectada) {
       )");
     $totalGrupos = (int) $stmtGrupos->fetchColumn();
 
-    // 6. Periodos Escolares Activos (Vigentes)
-    $stmtPeriodos = $pdo->query("SELECT COUNT(*) FROM periodos_escolares WHERE estado = 'Activo'");
+    // 6. Periodos Escolares Activos (Vigentes: Activo + Pausado)
+    $stmtPeriodos = $pdo->query("SELECT COUNT(*) FROM periodos_escolares WHERE estado IN ('Activo', 'Pausado')");
     $totalPeriodos = (int) $stmtPeriodos->fetchColumn();
 
     // 6.1 Periodos Escolares Terminados (Historial)
@@ -75,7 +75,7 @@ if ($dbConectada) {
     $totalPeriodosArchivados = (int) $stmtHistorial->fetchColumn();
 
     // 7. Total de asignaciones vigentes del periodo activo
-    $stmtAsignaciones = $pdo->query("SELECT COUNT(*) FROM asignaciones_docente ad JOIN periodos_escolares p ON p.id_periodo = ad.id_periodo WHERE p.estado = 'Activo'");
+    $stmtAsignaciones = $pdo->query("SELECT COUNT(*) FROM asignaciones_docente ad JOIN periodos_escolares p ON p.id_periodo = ad.id_periodo WHERE p.estado IN ('Activo', 'Pausado')");
     $totalAsignaciones = (int) $stmtAsignaciones->fetchColumn();
 
     // 4. Asistencias de hoy con estado 'Asistencia'

@@ -121,7 +121,7 @@ $sqlInsert = "INSERT INTO asistencias
        AND s.fecha_hora_inicio <  :fin_dia
        AND ad.estado = 'Activa'
        AND g.estado = 'Activo'
-       AND p.estado = 'Activo'
+       AND p.estado IN ('Activo', 'Pausado')
        AND aa.matricula = :matricula
        AND a.estado = 'Activo'
        AND aa.fecha_inicio <= :hoy_inicio

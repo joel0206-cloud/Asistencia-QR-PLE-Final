@@ -208,6 +208,41 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
+  // 0. Niveles habilitados por periodo (informativo, no bloqueante)
+  const hintNiveles = document.getElementById('periodoNivelesHint');
+  const periodoSelectDocente = document.getElementById('periodoDocente');
+
+  const actualizarNivelesPeriodo = () => {
+    if (!hintNiveles || !periodoSelectDocente) return;
+    const chipsWrap = hintNiveles.querySelector('.periodo-niveles-hint-chips');
+    const mapa = window.nivelesPorPeriodo || {};
+    const niveles = Array.isArray(mapa[periodoSelectDocente.value]) ? mapa[periodoSelectDocente.value] : [];
+
+    if (chipsWrap) chipsWrap.innerHTML = '';
+
+    if (niveles.length === 0) {
+      hintNiveles.hidden = true;
+      return;
+    }
+
+    const fragment = document.createDocumentFragment();
+    niveles.forEach((nivel) => {
+      const chip = document.createElement('span');
+      chip.className = 'periodo-nivel-chip';
+      chip.textContent = nivel.semestre_romano
+        ? `${nivel.nombre_level} · Sem. ${nivel.semestre_romano}`
+        : nivel.nombre_level;
+      fragment.appendChild(chip);
+    });
+
+    if (chipsWrap) chipsWrap.appendChild(fragment);
+    hintNiveles.hidden = false;
+  };
+
+  if (periodoSelectDocente) {
+    periodoSelectDocente.addEventListener('change', actualizarNivelesPeriodo);
+  }
+
   // 1. Abrir Modal para Asignar Docente Nuevo a Grupo
   const btnAbrirCrear = document.getElementById('abrirCrearAsignacion');
   if (btnAbrirCrear) {
@@ -223,6 +258,15 @@ document.addEventListener('DOMContentLoaded', () => {
       if (idAsig) idAsig.value = '';
       if (fgPeriodo) fgPeriodo.style.display = '';
       if (fgGrupo) fgGrupo.style.display = '';
+
+      const selPeriodo = document.getElementById('periodoDocente');
+      const selGrupo = document.getElementById('grupoDocente');
+      const selDocente = document.getElementById('docenteSeleccionado');
+      if (selPeriodo) selPeriodo.selectedIndex = 0;
+      if (selGrupo) selGrupo.selectedIndex = 0;
+      if (selDocente) selDocente.selectedIndex = 0;
+
+      actualizarNivelesPeriodo();
 
       establecerDiasDocente('');
 

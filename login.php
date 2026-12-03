@@ -201,7 +201,7 @@ $csrfToken = $_SESSION['csrf_token'];
 
       <div class="form-group">
         <label for="correo" class="form-label">Correo Institucional</label>
-        <div class="input-wrapper">
+        <div class="input-wrapper" style="position: relative;">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
             <polyline points="22,6 12,13 2,6"></polyline>
@@ -212,12 +212,23 @@ $csrfToken = $_SESSION['csrf_token'];
 
       <div class="form-group">
         <label for="contrasena" class="form-label">Contraseña</label>
-        <div class="input-wrapper">
+        <div class="input-wrapper" style="position: relative;">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
             <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
           </svg>
           <input type="password" id="contrasena" name="contrasena" class="form-input" placeholder="••••••••••••" required minlength="6" data-validar="contrasena">
+          <button type="button" id="btnTogglePasswordLogin" aria-label="Mostrar u ocultar contraseña" aria-pressed="false" style="position: absolute; right: 0.75rem; top: 50%; transform: translateY(-50%); z-index: 5; pointer-events: auto; background: transparent; border: none; color: #9499ad; cursor: pointer; padding: 0.35rem; display: inline-flex; align-items: center; justify-content: center;">
+            <svg class="icon-eye" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: static; transform: none; pointer-events: none;">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+            <svg class="icon-eye-off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: none; position: static; transform: none; pointer-events: none;">
+              <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
+              <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
+              <line x1="1" y1="1" x2="23" y2="23"></line>
+            </svg>
+          </button>
         </div>
       </div>
 
@@ -247,6 +258,27 @@ $csrfToken = $_SESSION['csrf_token'];
 
   <script src="assets/js/compartido/validaciones.js"></script>
   <script src="assets/js/compartido/mensajes_efimeros.js?v=<?= obtenerVersionRecurso(__DIR__ . '/assets/js/compartido/mensajes_efimeros.js') ?>"></script>
+  <script>
+    (function () {
+      const inputPass = document.getElementById('contrasena');
+      const btnToggle = document.getElementById('btnTogglePasswordLogin');
+      if (!inputPass || !btnToggle) return;
+      if (/Edg\//.test(navigator.userAgent)) {
+        btnToggle.remove();
+        return;
+      }
+      inputPass.style.paddingRight = '2.75rem';
+      btnToggle.addEventListener('click', () => {
+        const mostrar = inputPass.type === 'password';
+        inputPass.type = mostrar ? 'text' : 'password';
+        btnToggle.setAttribute('aria-pressed', String(mostrar));
+        const eye = btnToggle.querySelector('.icon-eye');
+        const eyeOff = btnToggle.querySelector('.icon-eye-off');
+        if (eye) eye.style.display = mostrar ? 'none' : 'block';
+        if (eyeOff) eyeOff.style.display = mostrar ? 'block' : 'none';
+      });
+    })();
+  </script>
 </body>
 
 </html>

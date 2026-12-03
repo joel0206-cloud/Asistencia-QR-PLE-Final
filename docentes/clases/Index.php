@@ -57,11 +57,12 @@ require __DIR__ . '/../Cabecera.php';
         <?php foreach ($grupos as $g): ?>
           <?php
             $motivoNoDisponible = null;
-            if ($g['estado_periodo'] !== 'Activo') {
+            $periodoPausado = ($g['estado_periodo'] ?? '') === 'Pausado';
+            if (($g['estado_periodo'] ?? '') === 'Cerrado') {
                 $motivoNoDisponible = 'El periodo escolar está cerrado. No se puede iniciar el pase de lista.';
             } elseif ($hoyClases < $g['fecha_inicio']) {
                 $motivoNoDisponible = 'El periodo escolar inicia el ' . $g['fecha_inicio'] . '. Todavía no se puede pasar asistencia.';
-            } elseif ($hoyClases > $g['fecha_fin']) {
+            } elseif (!$periodoPausado && $hoyClases > $g['fecha_fin']) {
                 $motivoNoDisponible = 'El periodo escolar terminó el ' . $g['fecha_fin'] . '. Ya no se puede iniciar el pase de lista.';
             }
           ?>
@@ -178,14 +179,14 @@ require __DIR__ . '/../Cabecera.php';
           <tbody>
           <?php foreach ($clases as $indice => $clase): ?>
             <?php
-              $esClaseEditable = ($clase['estado'] === 'Iniciada') && (($clase['estado_periodo'] ?? 'Activo') === 'Activo');
-              $tabHistClase = (($clase['estado_periodo'] ?? 'Activo') === 'Activo') ? 'clases' : 'general';
+              $esClaseEditable = ($clase['estado'] === 'Iniciada') && (($clase['estado_periodo'] ?? 'Activo') !== 'Cerrado');
+              $tabHistClase = (($clase['estado_periodo'] ?? 'Activo') === 'Cerrado') ? 'general' : 'clases';
               $urlVerClase = $esClaseEditable
                   ? 'Sesion.php?id=' . (int) $clase['id_sesion']
                   : '../historial/DetalleSesion.php?id=' . (int) $clase['id_sesion'] . '&tab=' . $tabHistClase;
             ?>
             <tr>
-              <td class="teacher-row-number">#<?= $paginacion['desplazamiento'] + $indice + 1 ?></td>
+              <td class="teacher-row-number"><?= $paginacion['desplazamiento'] + $indice + 1 ?></td>
               <td><strong><?= htmlspecialchars((string) $clase['nombre_grupo'], ENT_QUOTES, 'UTF-8') ?></strong></td>
               <td><?= htmlspecialchars((string) $clase['nombre_level'], ENT_QUOTES, 'UTF-8') ?></td>
               <td><?= htmlspecialchars((string) $clase['nombre_periodo'], ENT_QUOTES, 'UTF-8') ?></td>

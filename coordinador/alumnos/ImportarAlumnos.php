@@ -1134,7 +1134,7 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCoordinador
                     <tr>
                       <td><code>CARRERA</code></td>
                       <td><span class="ia-badge-req">Obligatorio</span></td>
-                      <td>Nombre o sigla institucional (ISC, IGEM, IAGR, LMVZ, IGF).</td>
+                      <td>Nombre o sigla institucional (ISC, IGEM, IAGRO, LMVZ, IGFO).</td>
                     </tr>
                     <tr>
                       <td><code>SEMESTRE</code></td>

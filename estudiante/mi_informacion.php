@@ -96,6 +96,7 @@ $fechaHoyEsp = "{$diaNom}, {$diaNum} de {$mesNom} de {$anio}";
 $stmtGrupoIngles = $pdo->prepare("SELECT g.nombre_grupo, COALESCE(n.nombre_level, 'Inglés') AS nombre_level,
                                          p.nombre AS nombre_periodo, p.estado AS estado_periodo,
                                          CONCAT(u.nombre, ' ', u.apellido_paterno, IFNULL(CONCAT(' ', u.apellido_materno), '')) AS nombre_docente,
+                                         u.telefono AS telefono_docente,
                                          ad.dias_semana, ad.hora_inicio, ad.hora_fin
                                     FROM asignaciones_alumno aa
                                     JOIN grupos g ON g.id_grupo = aa.id_grupo
@@ -103,7 +104,7 @@ $stmtGrupoIngles = $pdo->prepare("SELECT g.nombre_grupo, COALESCE(n.nombre_level
                                     JOIN periodos_escolares p ON p.id_periodo = aa.id_periodo
                                     LEFT JOIN asignaciones_docente ad ON ad.id_grupo = g.id_grupo AND ad.id_periodo = p.id_periodo AND ad.estado = 'Activa'
                                     LEFT JOIN usuarios u ON u.numero_identificador = ad.numero_docente AND u.id_rol = 2
-                                   WHERE aa.matricula = :mat AND p.estado = 'Activo'
+                                   WHERE aa.matricula = :mat AND p.estado IN ('Activo', 'Pausado') AND aa.fecha_fin IS NULL
                                    ORDER BY aa.fecha_inicio DESC LIMIT 1");
 $stmtGrupoIngles->execute([':mat' => $matricula]);
 $grupoInglesActual = $stmtGrupoIngles->fetch(PDO::FETCH_ASSOC);
@@ -160,20 +161,6 @@ $porcentajeAsistencia = $metricasAlumno['porcentaje'];
           <p>Consulta tus datos escolares, nivel de inglés y registra tu asistencia en tus clases.</p>
         </div>
       </div>
-
-      <!-- Lado Derecho: Avatar, Nombre del Alumno y Fecha -->
-      <div class="student-hero-user">
-        <div class="student-hero-avatar" aria-hidden="true">
-          <span><?= htmlspecialchars($inicialesAlumno, ENT_QUOTES, 'UTF-8') ?></span>
-        </div>
-        <div class="student-hero-user-data">
-          <h3 class="student-hero-fullname"><?= htmlspecialchars($nombreCompleto, ENT_QUOTES, 'UTF-8') ?></h3>
-          <div class="student-hero-meta">
-            <span class="student-matricula-badge"><?= htmlspecialchars((string) $alumnoActual['matricula'], ENT_QUOTES, 'UTF-8') ?></span>
-            <span>· <?= htmlspecialchars($fechaHoyEsp, ENT_QUOTES, 'UTF-8') ?></span>
-          </div>
-        </div>
-      </div>
     </header>
 
     <!-- Alerta en vivo si hay un pase de lista activo en este momento -->
@@ -194,15 +181,6 @@ $porcentajeAsistencia = $metricasAlumno['porcentaje'];
         </a>
       </div>
     <?php endif; ?>
-
-    <!-- Aviso reactivo en segundo plano -->
-    <div id="avisoPaseLista"
-         class="aviso-pase-lista"
-         data-endpoint="asistencia/EstadoPaseLista.php"
-         data-url-base="asistencia/index.php"
-         hidden
-         role="status"
-         aria-live="polite"></div>
 
     <!-- 2. Sección de Accesos Rápidos (Quick Cards) -->
     <section class="student-quick-grid" aria-label="Accesos rápidos del estudiante">
@@ -276,9 +254,6 @@ $porcentajeAsistencia = $metricasAlumno['porcentaje'];
           </svg>
           <span>Resumen de Asistencia en el Periodo</span>
         </div>
-        <span style="font-size: 0.78rem; font-weight: 700; color: var(--student-primary); background: var(--student-accent-light); padding: 0.2rem 0.65rem; border-radius: 99px; border: 1px solid var(--student-border-accent);">
-          Récord Global: <?= (int) $porcentajeAsistencia ?>% Cumplimiento
-        </span>
       </div>
 
       <div class="student-metrics-banner">
@@ -353,7 +328,7 @@ $porcentajeAsistencia = $metricasAlumno['porcentaje'];
 
         <div class="student-info-rows">
           <div class="student-info-row">
-            <span class="student-info-label">Carrera asignada</span>
+            <span class="student-info-label">Carrera</span>
             <span class="student-info-value"><?= htmlspecialchars((string) ($alumnoActual['nombre_carrera'] ?? 'Sin asignar'), ENT_QUOTES, 'UTF-8') ?></span>
           </div>
           <div class="student-info-row">
@@ -361,7 +336,7 @@ $porcentajeAsistencia = $metricasAlumno['porcentaje'];
             <span class="student-info-value"><?= htmlspecialchars((string) $alumnoActual['semestre_actual'], ENT_QUOTES, 'UTF-8') ?>° Semestre</span>
           </div>
           <div class="student-info-row">
-            <span class="student-info-label">Grupo de origen</span>
+            <span class="student-info-label">Grupo académico</span>
             <span class="student-info-value"><?= htmlspecialchars((string) $alumnoActual['grupo_academico'], ENT_QUOTES, 'UTF-8') ?></span>
           </div>
           <div class="student-info-row">
@@ -371,8 +346,8 @@ $porcentajeAsistencia = $metricasAlumno['porcentaje'];
         </div>
       </section>
 
-      <!-- Tarjeta: Grupo de Inglés Actual -->
-      <section class="student-info-card" aria-labelledby="tituloGrupoIngles" style="grid-column: 1 / -1;">
+      <!-- Tarjeta: Clases de Inglés -->
+      <section class="student-info-card" aria-labelledby="tituloGrupoIngles">
         <div class="student-info-card-header">
           <h3 class="student-info-card-title" id="tituloGrupoIngles">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -400,12 +375,16 @@ $porcentajeAsistencia = $metricasAlumno['porcentaje'];
             </div>
             <div class="student-info-row">
               <span class="student-info-label">Docente titular</span>
-              <span class="student-info-value"><?= !empty($grupoInglesActual['nombre_docente']) ? htmlspecialchars((string) $grupoInglesActual['nombre_docente'], ENT_QUOTES, 'UTF-8') : 'Asignado' ?></span>
+              <span class="student-info-value"><?= !empty($grupoInglesActual['nombre_docente']) ? htmlspecialchars((string) $grupoInglesActual['nombre_docente'], ENT_QUOTES, 'UTF-8') : 'Por asignar' ?></span>
+            </div>
+            <div class="student-info-row">
+              <span class="student-info-label">Contacto del docente</span>
+              <span class="student-info-value"><?= !empty($grupoInglesActual['telefono_docente']) ? htmlspecialchars((string) $grupoInglesActual['telefono_docente'], ENT_QUOTES, 'UTF-8') : 'No registrado' ?></span>
             </div>
             <div class="student-info-row">
               <span class="student-info-label">Días y Horario de Clases</span>
               <span class="student-info-value">
-                <?= htmlspecialchars((string) ($grupoInglesActual['dias_semana'] ?? 'Lunes a Viernes'), ENT_QUOTES, 'UTF-8') ?>
+                <?= htmlspecialchars((string) ($grupoInglesActual['dias_semana'] ?? 'Por definir'), ENT_QUOTES, 'UTF-8') ?>
                 <?php if (!empty($grupoInglesActual['hora_inicio']) && !empty($grupoInglesActual['hora_fin'])): ?>
                   · <?= htmlspecialchars(substr((string) $grupoInglesActual['hora_inicio'], 0, 5) . ' a ' . substr((string) $grupoInglesActual['hora_fin'], 0, 5) . ' hrs', ENT_QUOTES, 'UTF-8') ?>
                 <?php endif; ?>

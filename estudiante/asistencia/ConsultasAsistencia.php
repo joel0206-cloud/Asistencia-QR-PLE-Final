@@ -47,7 +47,7 @@ function obtenerPaseListaAlumno(PDO $pdo, string $matricula): ?array
                AND ast.matricula = aa.matricula
              WHERE aa.matricula = :matricula
                AND g.estado = 'Activo'
-               AND p.estado = 'Activo'
+               AND p.estado IN ('Activo', 'Pausado')
                AND aa.fecha_inicio <= :hoy_inicio
                AND (aa.fecha_fin IS NULL OR aa.fecha_fin >= :hoy_fin)
                AND s.fecha_hora_inicio >= :inicio_dia

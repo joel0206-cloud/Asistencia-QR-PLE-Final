@@ -417,6 +417,7 @@ $exportPrefixAsig = $exportPrefixAsig ?? '';
                 <div class="form-group">
                     <label for="periodoDocente">Periodo Escolar Activo</label>
                     <select name="id_periodo" id="periodoDocente" required data-validar="select" data-etiqueta="el periodo escolar">
+                        <option value="" selected>-- Seleccione un periodo --</option>
                         <?php foreach ($periodosAsignables as $item): ?>
                             <option value="<?= $item['id_periodo'] ?>">
                                 <?= htmlspecialchars($item['nombre'], ENT_QUOTES, 'UTF-8') ?> (<?= htmlspecialchars($item['fecha_inicio'] . ' al ' . $item['fecha_fin'], ENT_QUOTES, 'UTF-8') ?>)
@@ -426,8 +427,9 @@ $exportPrefixAsig = $exportPrefixAsig ?? '';
                 </div>
 
                 <div class="form-group">
-                    <label for="grupoDocente">Grupo Académico</label>
-                    <select name="id_grupo" id="grupoDocente" required data-validar="select" data-etiqueta="el grupo académico">
+                    <label for="grupoDocente">Grupo</label>
+                    <select name="id_grupo" id="grupoDocente" required data-validar="select" data-etiqueta="el grupo">
+                        <option value="" selected>-- Seleccione un grupo --</option>
                         <?php foreach ($gruposAsignables as $item): ?>
                             <option value="<?= $item['id_grupo'] ?>">
                                 <?= htmlspecialchars($item['nombre_level'] . ' — ' . $item['nombre_grupo'], ENT_QUOTES, 'UTF-8') ?>
@@ -439,6 +441,7 @@ $exportPrefixAsig = $exportPrefixAsig ?? '';
                 <div class="form-group">
                     <label for="docenteSeleccionado">Maestro / Docente</label>
                     <select name="numero_docente" id="docenteSeleccionado" required data-validar="select" data-etiqueta="el docente asignado">
+                        <option value="" selected>-- Seleccione un docente --</option>
                         <?php foreach ($docentesAsignables as $item): ?>
                             <option value="<?= htmlspecialchars($item['numero_docente'], ENT_QUOTES, 'UTF-8') ?>">
                                 <?= htmlspecialchars($item['nombre_completo'] . ' — ' . $item['correo_institucional'], ENT_QUOTES, 'UTF-8') ?>

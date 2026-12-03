@@ -2,7 +2,7 @@
 /**
  * ASISTENCIA QR - Módulo de Periodos Escolares
  * Archivo: Editar.php
- * Responsabilidad: Vista del modal de edición y controlador de actualización de periodos escolares.
+ * Responsabilidad: Vista del modal de edición y controlador de actualización de periodos escolares y niveles vinculados.
  */
 
 declare(strict_types=1);
@@ -13,7 +13,6 @@ require_once __DIR__ . '/../../includes/notificaciones.php';
 require_once __DIR__ . '/ConsultasPeriodos.php';
 require_once __DIR__ . '/CrudPeriodos.php';
 
-// Si la petición es POST, procesar la actualización y redirigir
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $params = [];
     $busq = trim((string) ($_POST['busqueda_actual'] ?? ''));
@@ -21,7 +20,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     if ($busq !== '') {
         $params['busqueda'] = $busq;
     }
-    if (in_array($est, ['Activo', 'Cerrado'], true)) {
+    if (in_array($est, ['vigentes', 'Activo', 'Pausado', 'Cerrado'], true)) {
         $params['estado'] = $est;
     }
     $urlRetorno = 'Index.php' . (!empty($params) ? '?' . http_build_query($params) : '');
@@ -35,18 +34,17 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     redirigirPRG($urlRetorno);
 }
 
-// Si se accede directamente por GET en el navegador, redirigir al listado principal
 if (basename($_SERVER['SCRIPT_FILENAME'] ?? '') === basename(__FILE__)) {
     redirigirPRG('Index.php');
 }
 
-// Variables necesarias para renderizar la interfaz modal
 $csrfToken = $csrfToken ?? obtenerCsrfTokenPeriodos();
 $busqueda = $busqueda ?? '';
-$filtroEstado = $filtroEstado ?? '';
+$filtroEstado = $filtroEstado ?? 'vigentes';
+$catalogoNiveles = $catalogoNiveles ?? obtenerCatalogoNivelesConSemestre($pdo);
 ?>
 <!-- ==========================================================================
-     MODAL 2: Editar Periodo Escolar
+     MODAL: Editar Periodo Escolar
      ========================================================================== -->
 <div class="modal-overlay" id="modalEditarPeriodo" role="dialog" aria-modal="true" aria-labelledby="tituloModalEditar" aria-hidden="true">
   <div class="modal-card">
@@ -69,15 +67,15 @@ $filtroEstado = $filtroEstado ?? '';
     <form method="POST" action="Editar.php" id="formEditarPeriodo" class="form-validable" data-validar-form novalidate>
       <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
       <input type="hidden" name="accion_editar_periodo" value="1">
+      <input type="hidden" name="actualizar_niveles_periodo" value="1">
       <input type="hidden" id="edit_id_periodo" name="id_periodo" value="">
       <input type="hidden" name="busqueda_actual" value="<?= htmlspecialchars($busqueda, ENT_QUOTES, 'UTF-8') ?>">
       <input type="hidden" name="estado_actual" value="<?= htmlspecialchars($filtroEstado, ENT_QUOTES, 'UTF-8') ?>">
 
       <div class="modal-body">
-        <!-- Aviso informativo cuando el periodo está cerrado -->
         <div id="editPeriodoCerradoAviso" style="display: none; margin-bottom: 1.25rem; padding: 0.85rem 1rem; border-radius: 8px; background: #fffbeb; border: 1px solid #fef3c7; color: #92400e; font-size: 0.88rem; line-height: 1.45;">
           <strong style="display: block; margin-bottom: 0.25rem;">🔒 Periodo Cerrado (Fechas Protegidas):</strong>
-          Las fechas de inicio y fin de este ciclo son inmutables para proteger el historial académico de asistencias. Únicamente puede corregir el nombre oficial.
+          Las fechas de inicio y fin de este ciclo son inmutables para proteger el historial académico de asistencias.
         </div>
 
         <div class="form-group">
@@ -97,6 +95,24 @@ $filtroEstado = $filtroEstado ?? '';
           </div>
         </div>
 
+        <div class="form-group" id="editNivelesGrupo">
+          <span class="form-label">Niveles de Inglés Vinculados</span>
+          <div class="cle-levels-checkbox-grid">
+            <?php foreach ($catalogoNiveles as $nivCat): ?>
+              <label class="cle-level-check-item">
+                <input type="checkbox" class="js-edit-nivel-chk" name="niveles_periodo[]" value="<?= (int) $nivCat['id_nivel'] ?>">
+                <span>
+                  <strong><?= htmlspecialchars($nivCat['nombre_level'], ENT_QUOTES, 'UTF-8') ?></strong>
+                  <?php if (!empty($nivCat['semestre_romano'])): ?>
+                    <small>(Sem. <?= htmlspecialchars($nivCat['semestre_romano'], ENT_QUOTES, 'UTF-8') ?>)</small>
+                  <?php endif; ?>
+                </span>
+              </label>
+            <?php endforeach; ?>
+          </div>
+          <span class="form-hint">Puede agregar niveles adicionales si se aperturan grupos de recursamiento o nivelación.</span>
+        </div>
+
         <div class="form-group" style="display: none;">
           <input type="hidden" id="edit_estado" name="estado" value="Activo">
         </div>
@@ -104,7 +120,7 @@ $filtroEstado = $filtroEstado ?? '';
 
       <div class="modal-footer">
         <button type="button" class="btn-secondary" id="btnCancelarEditarPeriodo">Cancelar</button>
-        <button type="submit" class="btn-primary">Guardar Cambios</button>
+        <button type="submit" class="btn-primary-action">Guardar Cambios</button>
       </div>
     </form>
   </div>

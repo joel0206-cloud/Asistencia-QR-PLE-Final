@@ -349,7 +349,7 @@ $modalAjustesConf = isset($configMenuRol['modal_ajustes']) && is_array($configMe
         <span>Esta preferencia se guarda para tu cuenta de <?= menuGlobalEscapar((string) ($modalAjustesConf['nota_cuenta_rol'] ?? 'Usuario')) ?> (<strong><?= menuGlobalEscapar($nombreUsuarioMostrar) ?></strong>) en este navegador.</span>
       </div>
 
-      <?php if (!empty($modalAjustesConf['enlace_cambiar_contrasena'])): ?>
+      <?php if (!empty($modalAjustesConf['enlace_cambiar_contrasena']) && (int) ($_SESSION['id_rol'] ?? 0) !== 2): ?>
         <?php $urlCambiarPass = menuGlobalConstruirUrl((string) $modalAjustesConf['enlace_cambiar_contrasena'], $urlBaseRaizMenu); ?>
         <a class="ajustes-seguridad-card" href="<?= menuGlobalEscapar($urlCambiarPass) ?>">
           <span class="ajustes-seguridad-icon" aria-hidden="true">

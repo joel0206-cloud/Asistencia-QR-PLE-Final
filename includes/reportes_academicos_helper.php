@@ -18,7 +18,7 @@ if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
 }
 
 /**
- * Retorna la abreviatura institucional de la carrera (ISC, IGEM, IAGR, LMVZ, IGF).
+ * Retorna la abreviatura institucional de la carrera (ISC, IGEM, IAGRO, LMVZ, IGFO).
  */
 function repAcadAbreviarCarrera(string $carrera): string
 {
@@ -29,14 +29,14 @@ function repAcadAbreviarCarrera(string $carrera): string
     if (str_contains($limpio, 'GESTION') || str_contains($limpio, 'GESTIÓN') || str_contains($limpio, 'IGEM')) {
         return 'IGEM';
     }
-    if (str_contains($limpio, 'AGRONOMIA') || str_contains($limpio, 'AGRONOMÍA') || str_contains($limpio, 'IAGR')) {
-        return 'IAGR';
+    if (str_contains($limpio, 'AGRONOMIA') || str_contains($limpio, 'AGRONOMÍA') || str_contains($limpio, 'IAGRO') || str_contains($limpio, 'IAGR')) {
+        return 'IAGRO';
     }
     if (str_contains($limpio, 'VETERINARIA') || str_contains($limpio, 'ZOOTECNIA') || str_contains($limpio, 'LMVZ')) {
         return 'LMVZ';
     }
-    if (str_contains($limpio, 'FORESTAL') || str_contains($limpio, 'IGF')) {
-        return 'IGF';
+    if (str_contains($limpio, 'FORESTAL') || str_contains($limpio, 'IGFO') || str_contains($limpio, 'IGF')) {
+        return 'IGFO';
     }
     return $carrera !== '' ? $carrera : 'S/C';
 }

@@ -43,7 +43,7 @@ if (is_array($asistenciasLote) && $asistenciasLote !== []) {
         $stmt->execute([':sesion' => $idSesion, ':docente' => $docente]);
         $sesion = $stmt->fetch(PDO::FETCH_ASSOC);
         if (!$sesion || $sesion['estado'] !== 'Iniciada' || $sesion['estado_asignacion'] !== 'Activa'
-            || $sesion['estado_grupo'] !== 'Activo' || $sesion['estado_periodo'] !== 'Activo') {
+            || $sesion['estado_grupo'] !== 'Activo' || $sesion['estado_periodo'] === 'Cerrado') {
             throw new DomainException('La clase no está disponible para registrar asistencia.');
         }
 
@@ -136,7 +136,7 @@ try {
     $stmt->execute([':sesion' => $idSesion, ':docente' => $docente]);
     $sesion = $stmt->fetch(PDO::FETCH_ASSOC);
     if (!$sesion || $sesion['estado'] !== 'Iniciada' || $sesion['estado_asignacion'] !== 'Activa'
-        || $sesion['estado_grupo'] !== 'Activo' || $sesion['estado_periodo'] !== 'Activo') {
+        || $sesion['estado_grupo'] !== 'Activo' || $sesion['estado_periodo'] === 'Cerrado') {
         throw new DomainException('La clase no está disponible para registrar asistencia.');
     }
     $inscrito = $pdo->prepare("SELECT a.matricula, CONCAT(a.nombre, ' ', a.apellido_paterno) AS nombre_alumno

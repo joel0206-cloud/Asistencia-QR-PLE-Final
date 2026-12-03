@@ -1135,3 +1135,976 @@ html[data-theme="oscuro"] .badge-nivel {
   color: #f472b6 !important;
   border-color: rgba(236, 72, 153, 0.35) !important;
 }
+
+/* ==========================================================================
+   Catálogo CLE-ITSJC, pausa y cierre de periodos
+   ========================================================================== */
+
+.module-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.65rem;
+  margin-left: auto;
+}
+
+.btn-terminate-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem 1.2rem;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #ffffff;
+  background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(185, 28, 28, 0.26);
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.btn-terminate-action:hover {
+  background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 7px 20px rgba(185, 28, 28, 0.38);
+}
+
+.module-header-actions [hidden] {
+  display: none !important;
+}
+
+.btn-custom-period {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 0.65rem 1.25rem;
+  font-size: 0.92rem;
+  border-radius: 12px;
+  border: 1.5px solid var(--primary-border, #fbcfe8);
+  background: var(--bg-card);
+  color: var(--primary, #e11d48);
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.btn-custom-period:hover {
+  background: var(--primary-light, #fdf2f8);
+  border-color: var(--primary, #e11d48);
+  color: var(--primary-hover, #be185d);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(225, 29, 72, 0.16);
+}
+
+/* Estado Pausado */
+.status-badge.pausado {
+  background: #fffbeb;
+  color: #b45309;
+  border: 1px solid #fde68a;
+}
+
+.status-badge.pausado .status-dot {
+  background: #f59e0b;
+}
+
+.pausado-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.18rem 0.6rem;
+  border-radius: 999px;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  color: #b45309;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.stat-chip-icon.warning {
+  background: #fffbeb;
+  color: #d97706;
+}
+
+/* Acciones de tabla: pausar / reanudar */
+.btn-table-action.toggle-pause {
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  color: #b45309;
+}
+
+.btn-table-action.toggle-pause:hover {
+  background: #fef3c7;
+  border-color: #f59e0b;
+  color: #92400e;
+  transform: translateY(-1px);
+}
+
+.btn-table-action.toggle-resume {
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #047857;
+}
+
+.btn-table-action.toggle-resume:hover {
+  background: #d1fae5;
+  border-color: #10b981;
+  color: #065f46;
+  transform: translateY(-1px);
+}
+
+/* Botón sólido ámbar para confirmar pausa */
+.btn-warning-solid {
+  padding: 0.65rem 1.2rem;
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  border: none;
+  border-radius: 12px;
+  color: #ffffff;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(217, 119, 6, 0.28);
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.btn-warning-solid:hover {
+  background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 7px 18px rgba(217, 119, 6, 0.38);
+}
+
+/* Botón sólido verde para confirmar reanudación */
+.btn-success {
+  padding: 0.65rem 1.2rem;
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  border: none;
+  border-radius: 12px;
+  color: #ffffff;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(5, 150, 105, 0.28);
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.btn-success:hover {
+  background: linear-gradient(135deg, #059669 0%, #047857 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 7px 18px rgba(5, 150, 105, 0.38);
+}
+
+/* Modal ancho con scroll interno */
+.modal-card-wide {
+  max-width: 920px;
+  max-height: calc(100dvh - 2rem);
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-card-wide form {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1 1 auto;
+}
+
+.modal-card-wide .modal-body {
+  overflow-y: auto;
+  min-height: 0;
+}
+
+/* Banner informativo del catálogo CLE */
+.cle-info-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.95rem 1.1rem;
+  margin-bottom: 1.1rem;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #fdf2f8 0%, #fce7f3 100%);
+  border: 1px solid #fbcfe8;
+  color: #9d174d;
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+
+.cle-info-banner-text {
+  flex: 1 1 420px;
+  min-width: 0;
+}
+
+.cle-year-selector-box {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: auto;
+}
+
+.cle-year-select {
+  padding: 0.45rem 0.65rem;
+  border-radius: 9px;
+  border: 1px solid #f9a8d4;
+  background: #ffffff;
+  color: #831843;
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+/* Rejilla de plantillas CLE */
+.cle-templates-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.cle-template-card {
+  border: 1.5px solid var(--border-color, #e5e7eb);
+  border-radius: 14px;
+  background: var(--bg-card);
+  overflow: hidden;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.cle-template-card:hover {
+  border-color: #f9a8d4;
+  box-shadow: 0 4px 14px rgba(225, 29, 72, 0.08);
+}
+
+.cle-template-card.is-selected {
+  border-color: var(--primary, #e11d48);
+  box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.12);
+}
+
+.cle-template-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  padding: 0.9rem 1rem;
+  cursor: pointer;
+  background: var(--bg-surface, #f9fafb);
+}
+
+.cle-template-checkbox,
+.cle-terminate-checkbox {
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  margin-top: 0.15rem;
+  accent-color: var(--primary, #e11d48);
+  cursor: pointer;
+}
+
+.cle-template-title-wrap {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.cle-template-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.cle-template-name {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--text-main);
+  letter-spacing: 0.01em;
+}
+
+.cle-cycle-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.14rem 0.55rem;
+  border-radius: 999px;
+  background: #eef2ff;
+  border: 1px solid #c7d2fe;
+  color: #3730a3;
+  font-size: 0.68rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.cle-existing-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.14rem 0.55rem;
+  border-radius: 999px;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  color: #b45309;
+  font-size: 0.68rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.cle-levels-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.45rem;
+}
+
+.cle-level-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.28rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 8px;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #166534;
+  font-size: 0.72rem;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.cle-level-chip strong {
+  font-weight: 800;
+}
+
+.cle-level-chip small {
+  font-size: 0.66rem;
+  font-weight: 600;
+  color: #15803d;
+  opacity: 0.9;
+}
+
+.cle-template-body {
+  padding: 0.9rem 1rem 1rem;
+  border-top: 1px dashed var(--border-color, #e5e7eb);
+}
+
+.cle-template-card:not(.is-selected) .cle-template-body {
+  display: none;
+}
+
+.cle-extra-levels-details {
+  margin-top: 0.35rem;
+  border-radius: 9px;
+  border: 1px solid var(--border-color, #e5e7eb);
+  padding: 0.55rem 0.7rem;
+  background: var(--bg-surface, #f9fafb);
+}
+
+.cle-extra-levels-details summary {
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.cle-levels-checkbox-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.4rem;
+  margin-top: 0.6rem;
+}
+
+.cle-level-check-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  padding: 0.4rem 0.55rem;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: var(--bg-card);
+  font-size: 0.78rem;
+  color: var(--text-main);
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.cle-level-check-item:hover {
+  background: var(--primary-light, #fdf2f8);
+  border-color: var(--primary-border, #fbcfe8);
+}
+
+.cle-level-check-item.is-official {
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+}
+
+.cle-level-check-item input {
+  margin-top: 0.15rem;
+  accent-color: var(--primary, #e11d48);
+}
+
+.cle-level-check-item span {
+  display: flex;
+  flex-direction: column;
+  gap: 0.05rem;
+  min-width: 0;
+}
+
+.cle-level-check-item strong {
+  font-weight: 700;
+}
+
+.cle-level-check-item small {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+.cle-inline-error {
+  margin: 0.75rem 0;
+  padding: 0.75rem 0.9rem;
+  border-radius: 10px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.cle-danger-banner {
+  margin-bottom: 1.1rem;
+  padding: 0.95rem 1.1rem;
+  border-radius: 12px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+
+.cle-danger-banner ul {
+  margin: 0.5rem 0 0 1.1rem;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.cle-empty-box {
+  padding: 1.5rem 1rem;
+  border-radius: 12px;
+  border: 1px dashed var(--border-color, #e5e7eb);
+  background: var(--bg-surface, #f9fafb);
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  text-align: center;
+}
+
+.cle-terminate-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.cle-terminate-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  padding: 0.85rem 1rem;
+  border-radius: 12px;
+  border: 1.5px solid var(--border-color, #e5e7eb);
+  background: var(--bg-card);
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cle-terminate-item:hover {
+  border-color: #fca5a5;
+  box-shadow: 0 3px 12px rgba(185, 28, 28, 0.08);
+}
+
+.cle-terminate-item.has-open-sessions {
+  border-color: #fecaca;
+  background: #fff7f7;
+  cursor: not-allowed;
+}
+
+.cle-terminate-info {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.cle-terminate-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.cle-terminate-top strong {
+  font-size: 0.92rem;
+  color: var(--text-main);
+}
+
+.cle-terminate-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.3rem;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.cle-open-session-warning {
+  margin-top: 0.5rem;
+  padding: 0.5rem 0.65rem;
+  border-radius: 8px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+  font-size: 0.76rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+/* Niveles dentro de la tabla y título del periodo */
+.periodo-main-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.cle-table-levels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-top: 0.4rem;
+}
+
+.cle-table-levels .cle-level-chip {
+  font-size: 0.68rem;
+  padding: 0.16rem 0.48rem;
+}
+
+@media (max-width: 900px) {
+  .cle-templates-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 767px) {
+  .module-header-actions {
+    width: 100%;
+    margin-left: 0;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .module-header-actions > button,
+  .module-header-actions > a {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .cle-info-banner {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .cle-year-selector-box {
+    width: 100%;
+  }
+
+  .cle-year-select {
+    width: 100%;
+  }
+
+  .cle-levels-checkbox-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .modal-card-wide {
+    max-width: 100%;
+    max-height: calc(100dvh - 1.5rem);
+  }
+
+  .cle-terminate-meta {
+    gap: 0.3rem;
+  }
+}
+
+/* ==========================================================================
+   PANEL INLINE DEL CATÁLOGO CLE SOBRE LA TABLA PRINCIPAL
+   Estructura tipo tabla: Selección · Periodo · Niveles · Semestre · Fechas · Acción
+   ========================================================================== */
+
+.periodos-tabs {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  border-bottom: 2px solid var(--border-color, #334155);
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.periodos-tabs::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.periodos-tabs [role="tab"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 0 0 auto;
+  padding: 0.75rem 1.25rem;
+  margin-bottom: -2px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 8px 8px 0 0;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.periodos-tabs [role="tab"]:hover {
+  color: var(--primary, #db2777);
+  background: rgba(219, 39, 119, 0.06);
+}
+
+.periodos-tabs [role="tab"].active {
+  border-bottom-color: var(--primary, #db2777);
+  background: rgba(219, 39, 119, 0.08);
+  color: var(--primary, #db2777);
+}
+
+.periodos-tabs [role="tab"]:focus-visible {
+  outline: 2px solid var(--primary, #e11d48);
+  outline-offset: 3px;
+}
+
+.periodos-container [role="tabpanel"][hidden],
+#btnConfirmarIniciarPeriodo[hidden] {
+  display: none !important;
+}
+
+.cle-catalog-footer {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.cle-start-panel {
+  --cle-cols: 46px minmax(190px, 1.5fr) minmax(150px, 1.2fr) minmax(104px, 0.85fr) minmax(150px, 1fr);
+  margin-bottom: 1.25rem;
+  background: var(--bg-card, #ffffff);
+  border: 1px solid var(--border-color, #e5e7eb);
+  border-radius: 16px;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+  overflow: hidden;
+}
+
+.cle-start-panel[hidden] {
+  display: none !important;
+}
+
+.cle-start-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.9rem 1.2rem;
+  padding: 1rem 1.15rem;
+  background: linear-gradient(135deg, #fff7fb 0%, #f4fdf8 100%);
+  border-bottom: 1px solid #fbcfe8;
+}
+
+.cle-start-panel-title {
+  flex: 1 1 460px;
+  min-width: 0;
+}
+
+.cle-start-panel-title h3 {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--text-main, #111827);
+}
+
+.cle-start-panel-title p {
+  margin: 0.35rem 0 0;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--text-muted, #6b7280);
+}
+
+.cle-start-panel-controls {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.55rem;
+}
+
+.cle-year-selector-label {
+  display: inline-block;
+  margin-bottom: 0;
+  white-space: nowrap;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted, #6b7280);
+}
+
+.cle-panel-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid var(--border-color, #e5e7eb);
+  background: var(--bg-card, #ffffff);
+  color: var(--text-muted, #6b7280);
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.cle-panel-close:hover {
+  background: #fdf2f8;
+  border-color: #f9a8d4;
+  color: #be123c;
+}
+
+.cle-catalog-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.cle-templates-table {
+  min-width: 760px;
+}
+
+.cle-templates-head,
+.cle-template-header {
+  display: grid;
+  grid-template-columns: var(--cle-cols);
+  align-items: center;
+  gap: 0.55rem 0.75rem;
+  padding: 0.62rem 1.15rem;
+}
+
+.cle-templates-head {
+  background: var(--bg-surface, #f9fafb);
+  border-bottom: 1px solid var(--border-color, #e5e7eb);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-muted, #6b7280);
+}
+
+.cle-templates-grid {
+  display: block;
+}
+
+.cle-template-card {
+  border: 0;
+  border-bottom: 1px solid var(--border-color, #e5e7eb);
+  border-radius: 0;
+  background: transparent;
+  overflow: visible;
+  transition: background 0.2s ease;
+}
+
+.cle-template-card:last-child {
+  border-bottom: 0;
+}
+
+.cle-template-card:hover {
+  background: rgba(236, 72, 153, 0.03);
+  box-shadow: none;
+}
+
+.cle-template-card.is-selected {
+  background: rgba(236, 72, 153, 0.05);
+  border-color: var(--border-color, #e5e7eb);
+  box-shadow: inset 3px 0 0 var(--primary, #e11d48);
+}
+
+.cle-template-header {
+  cursor: default;
+  background: transparent;
+  padding: 0.7rem 1.15rem;
+}
+
+.cle-col-check {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cle-col-periodo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.4rem;
+  min-width: 0;
+}
+
+.cle-col-periodo .cle-template-name {
+  flex: 1 1 100%;
+}
+
+.cle-col-niveles.cle-levels-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-top: 0;
+}
+
+.cle-col-semestre {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.cle-col-fechas {
+  min-width: 0;
+}
+
+.cle-date-range {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-main, #111827);
+  white-space: nowrap;
+}
+
+.cle-col-accion {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.cle-semester-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.16rem 0.55rem;
+  border-radius: 999px;
+  background: #f5f3ff;
+  border: 1px solid #ddd6fe;
+  color: #5b21b6;
+  font-size: 0.68rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.cle-cell-empty {
+  font-size: 0.72rem;
+  color: var(--text-muted, #9ca3af);
+}
+
+.cle-detail-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.36rem 0.7rem;
+  border-radius: 12px;
+  border: 1px solid #f9a8d4;
+  background: #ffffff;
+  color: #be123c;
+  font-size: 0.72rem;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.cle-detail-toggle:hover {
+  background: #fdf2f8;
+  box-shadow: 0 4px 12px rgba(225, 29, 72, 0.16);
+  transform: translateY(-1px);
+}
+
+.cle-template-body {
+  padding: 0.9rem 1.15rem 1.1rem 3.1rem;
+  background: var(--bg-surface, #f9fafb);
+  border-top: 1px dashed var(--border-color, #e5e7eb);
+}
+
+.cle-start-panel-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.9rem 1.15rem;
+  border-top: 1px solid var(--border-color, #e5e7eb);
+  background: var(--bg-surface, #f9fafb);
+}
+
+.cle-start-hint {
+  flex: 1 1 320px;
+  font-size: 0.78rem;
+  color: var(--text-muted, #6b7280);
+}
+
+.cle-start-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+@media (max-width: 1023px) {
+  .cle-start-panel {
+    --cle-cols: 42px minmax(180px, 1.4fr) minmax(130px, 1.1fr) minmax(96px, 0.8fr) minmax(142px, 1fr);
+  }
+
+  .cle-templates-table {
+    min-width: 720px;
+  }
+}
+
+@media (max-width: 767px) {
+  .cle-start-panel-head {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .cle-start-panel-controls {
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+
+  .cle-year-selector-box {
+    flex: 1 1 auto;
+  }
+
+  .cle-start-panel-footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .cle-start-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .cle-start-actions > button {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .cle-template-body {
+    padding: 0.85rem 1rem 1rem;
+  }
+}

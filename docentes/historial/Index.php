@@ -69,10 +69,31 @@ if ($tabActivo === 'reportes') {
     ];
 }
 
-// Obtener el periodo escolar activo institucional
-$periodoActivo = obtenerPeriodoActivoDocente($pdo);
-$idPeriodoActivo = $periodoActivo !== null ? (int) $periodoActivo['id_periodo'] : 0;
-$nombrePeriodoActivo = $periodoActivo !== null ? (string) $periodoActivo['nombre'] : 'Sin ciclo activo';
+// Obtener el periodo escolar vigente institucional (Activo o Pausado)
+$periodosVigentesDoc = obtenerPeriodosVigentesDocente($pdo, $numeroDocente);
+$idsVigentesDoc = array_map(static fn(array $p): int => (int) $p['id_periodo'], $periodosVigentesDoc);
+
+$idPeriodoSeleccionado = normalizarIdDocente($_GET['id_periodo'] ?? null);
+if ($idPeriodoSeleccionado > 0 && !in_array($idPeriodoSeleccionado, $idsVigentesDoc, true)) {
+    $idPeriodoSeleccionado = 0;
+}
+if ($idPeriodoSeleccionado === 0 && !empty($periodosVigentesDoc)) {
+    $idPeriodoSeleccionado = (int) $periodosVigentesDoc[0]['id_periodo'];
+}
+
+$periodoActivo = null;
+foreach ($periodosVigentesDoc as $pVig) {
+    if ((int) $pVig['id_periodo'] === $idPeriodoSeleccionado) {
+        $periodoActivo = $pVig;
+        break;
+    }
+}
+if ($periodoActivo === null && $idPeriodoSeleccionado === 0) {
+    $periodoActivo = obtenerPeriodoActivoDocente($pdo);
+    $idPeriodoSeleccionado = $periodoActivo !== null ? (int) $periodoActivo['id_periodo'] : 0;
+}
+$idPeriodoActivo = $idPeriodoSeleccionado;
+$nombrePeriodoActivo = $periodoActivo !== null ? (string) $periodoActivo['nombre'] : 'Sin ciclo vigente';
 
 // -------------------------------------------------------------------------
 // DATOS PESTAÑA 1: HISTORIAL DE CLASES (CICLO ACTIVO)
@@ -94,7 +115,7 @@ if ($idPeriodoActivo > 0) {
         $filtroEstado,
         '',
         '',
-        'Activo'
+        'Vigente'
     );
     $paginacion = calcularParametrosPaginacion($totalSesiones, $pagina, 5);
     $sesiones = obtenerSesionesHistorialDocente(
@@ -108,10 +129,11 @@ if ($idPeriodoActivo > 0) {
         '',
         (int) $paginacion['por_pagina'],
         (int) $paginacion['desplazamiento'],
-        estadoPeriodo: 'Activo'
+        estadoPeriodo: 'Vigente'
     );
     $filtrosUrl = array_filter([
         'tab' => 'clases',
+        'id_periodo' => $idPeriodoActivo > 0 ? $idPeriodoActivo : null,
         'busqueda' => $busqueda !== '' ? $busqueda : null,
         'grupo' => $filtroGrupo > 0 ? $filtroGrupo : null,
         'estado' => $filtroEstado !== '' ? $filtroEstado : null,
@@ -131,7 +153,16 @@ if ($idPeriodoActivo > 0) {
 // DATOS PESTAÑA 2: REPORTES ACADÉMICOS (SOLO CICLO ACTIVO)
 // -------------------------------------------------------------------------
 $periodosReporte = obtenerPeriodosDocenteParaReportesActivo($pdo, $numeroDocente);
-$repPeriodo = !empty($periodosReporte) ? (int) $periodosReporte[0]['id_periodo'] : 0;
+$repPeriodo = 0;
+foreach ($periodosReporte as $periodoRepItem) {
+    if ((int) $periodoRepItem['id_periodo'] === $idPeriodoActivo) {
+        $repPeriodo = (int) $periodoRepItem['id_periodo'];
+        break;
+    }
+}
+if ($repPeriodo === 0 && !empty($periodosReporte)) {
+    $repPeriodo = (int) $periodosReporte[0]['id_periodo'];
+}
 $gruposReporte = $repPeriodo > 0 ? obtenerGruposDocenteParaReportes($pdo, $numeroDocente, $repPeriodo, true) : [];
 $repGrupo = normalizarIdDocente($_GET['rep_grupo'] ?? null);
 
@@ -140,7 +171,13 @@ if ($repGrupo === 0 && !empty($gruposReporte)) {
 }
 
 $nombreGrupoReporte = 'Sin grupo asignado';
-$nombrePeriodoReporte = !empty($periodosReporte) ? (string) $periodosReporte[0]['nombre'] : 'Sin periodo activo';
+$nombrePeriodoReporte = 'Sin periodo vigente';
+foreach ($periodosReporte as $periodoRepItem) {
+    if ((int) $periodoRepItem['id_periodo'] === $repPeriodo) {
+        $nombrePeriodoReporte = (string) $periodoRepItem['nombre'];
+        break;
+    }
+}
 foreach ($gruposReporte as $gr) {
     if ((int) $gr['id_grupo'] === $repGrupo) {
         $nombreGrupoReporte = repAcadFormatearGrupoNivel($gr['nombre_grupo'], $gr['nombre_level']);
@@ -321,9 +358,9 @@ require __DIR__ . '/../Cabecera.php';
           <line x1="12" y1="8" x2="12" y2="12"></line>
           <line x1="12" y1="16" x2="12.01" y2="16"></line>
         </svg>
-        <strong style="font-size: 1.1rem; color: var(--text-color);">El periodo escolar ha concluido</strong>
+        <strong style="font-size: 1.1rem; color: var(--text-color);">No hay un ciclo escolar vigente</strong>
         <p style="max-width: 540px; margin: 0.5rem auto 1.25rem; color: var(--text-muted);">
-          Actualmente no hay un ciclo escolar activo. Todas las clases y pases de lista emitidos en semestres concluidos han sido archivados de manera segura en la pestaña <strong>Historial General</strong>.
+          Actualmente no tienes un ciclo escolar activo o en pausa con grupos asignados. Todas las clases y pases de lista emitidos en semestres concluidos han sido archivados de manera segura en la pestaña <strong>Historial General</strong>.
         </p>
         <button type="button" class="teacher-primary-button" onclick="activarTabHistorial('general')">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -344,6 +381,21 @@ require __DIR__ . '/../Cabecera.php';
                 <input type="search" name="busqueda" maxlength="80" value="<?= htmlspecialchars($busqueda, ENT_QUOTES, 'UTF-8') ?>" placeholder="Buscar grupo o nivel...">
               </label>
             </div>
+
+            <?php if (count($periodosVigentesDoc) > 1): ?>
+              <div class="filter-field-select">
+                <label for="filtroPeriodoVigente" class="sr-only">Periodo vigente</label>
+                <select id="filtroPeriodoVigente" name="id_periodo" onchange="var g=document.getElementById('filtroGrupo'); if(g){g.selectedIndex=0;} this.form.submit();">
+                  <?php foreach ($periodosVigentesDoc as $pv): ?>
+                    <option value="<?= (int) $pv['id_periodo'] ?>" <?= $idPeriodoActivo === (int) $pv['id_periodo'] ? 'selected' : '' ?>>
+                      <?= htmlspecialchars((string) $pv['nombre'], ENT_QUOTES, 'UTF-8') ?><?= $pv['estado'] === 'Pausado' ? ' (Pausado)' : '' ?>
+                    </option>
+                  <?php endforeach; ?>
+                </select>
+              </div>
+            <?php else: ?>
+              <input type="hidden" name="id_periodo" value="<?= $idPeriodoActivo ?>">
+            <?php endif; ?>
 
             <div class="filter-field-select">
               <label for="filtroGrupo" class="sr-only">Grupo</label>
@@ -451,7 +503,7 @@ require __DIR__ . '/../Cabecera.php';
                   $alumnosEnGrupo = max((int) ($ses['total_alumnos_grupo'] ?? 0), (int) ($ses['total_registros'] ?? 0));
                   ?>
                   <tr>
-                    <td class="teacher-row-number">#<?= $paginacion['desplazamiento'] + $indice + 1 ?></td>
+                    <td class="teacher-row-number"><?= $paginacion['desplazamiento'] + $indice + 1 ?></td>
                     <td>
                       <div class="history-date-cell">
                         <strong class="history-main-date">
@@ -575,7 +627,22 @@ require __DIR__ . '/../Cabecera.php';
       <section class="rep-filter-bar" aria-label="Seleccionar grupo para el reporte académico">
         <form action="Index.php" method="get" class="rep-filter-form">
           <input type="hidden" name="tab" value="reportes">
+          <?php if (count($periodosReporte) <= 1): ?>
+            <input type="hidden" name="id_periodo" value="<?= $repPeriodo ?>">
+          <?php endif; ?>
           <div class="rep-filter-controls">
+            <?php if (count($periodosReporte) > 1): ?>
+              <div class="rep-field-group">
+                <label for="repPeriodoSelect" class="rep-field-label">Periodo Vigente:</label>
+                <select id="repPeriodoSelect" name="id_periodo" class="rep-field-select" onchange="var g=document.getElementById('repGrupoSelect'); if(g){g.selectedIndex=-1;} this.form.submit()">
+                  <?php foreach ($periodosReporte as $pr): ?>
+                    <option value="<?= (int) $pr['id_periodo'] ?>" <?= $repPeriodo === (int) $pr['id_periodo'] ? 'selected' : '' ?>>
+                      <?= htmlspecialchars((string) $pr['nombre'], ENT_QUOTES, 'UTF-8') ?><?= $pr['estado'] === 'Pausado' ? ' (Pausado)' : '' ?>
+                    </option>
+                  <?php endforeach; ?>
+                </select>
+              </div>
+            <?php endif; ?>
             <div class="rep-field-group">
               <label for="repGrupoSelect" class="rep-field-label">Grupo Asignado:</label>
               <select id="repGrupoSelect" name="rep_grupo" class="rep-field-select" onchange="this.form.submit()">
@@ -713,7 +780,7 @@ require __DIR__ . '/../Cabecera.php';
               <tbody>
                 <?php foreach ($alumnosPaginadosDoc as $idx => $alu): ?>
                   <tr>
-                    <td class="teacher-row-number rep-col-num">#<?= $paginacionRepDoc['desplazamiento'] + $idx + 1 ?></td>
+                    <td class="teacher-row-number rep-col-num"><?= $paginacionRepDoc['desplazamiento'] + $idx + 1 ?></td>
                     <td class="rep-col-matricula"><strong><?= htmlspecialchars((string) $alu['matricula'], ENT_QUOTES, 'UTF-8') ?></strong></td>
                     <td class="rep-col-alumno">
                       <div class="student-name-cell">
@@ -922,7 +989,7 @@ require __DIR__ . '/../Cabecera.php';
                 $alumnosEnGrupo = max((int) ($ses['total_alumnos_grupo'] ?? 0), (int) ($ses['total_registros'] ?? 0));
                 ?>
                 <tr>
-                  <td class="teacher-row-number">#<?= $paginacionGen['desplazamiento'] + $indice + 1 ?></td>
+                  <td class="teacher-row-number"><?= $paginacionGen['desplazamiento'] + $indice + 1 ?></td>
                   <td>
                     <div class="history-date-cell">
                       <strong class="history-main-date">

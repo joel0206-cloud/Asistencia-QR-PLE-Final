@@ -60,8 +60,17 @@ document.addEventListener('DOMContentLoaded', function () {
     function cerrarModal(modal) {
         if (!modal) return;
         const formInterno = modal.querySelector('form');
-        if (formInterno && window.ValidacionQR) {
-            window.ValidacionQR.limpiarErroresFormulario(formInterno);
+        if (formInterno) {
+            if (modal === modalCrear) {
+                formInterno.reset();
+                const hiddenGpo = formInterno.querySelector('#crear_id_grupo_academico');
+                if (hiddenGpo) hiddenGpo.value = '';
+                const inputGpo = formInterno.querySelector('#crear_grupo_academico');
+                if (inputGpo) inputGpo.value = '';
+            }
+            if (window.ValidacionQR) {
+                window.ValidacionQR.limpiarErroresFormulario(formInterno);
+            }
         }
         modal.classList.remove('activo');
         modal.setAttribute('aria-hidden', 'true');

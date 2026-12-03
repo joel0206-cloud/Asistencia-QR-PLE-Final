@@ -763,3 +763,57 @@ html[data-theme="oscuro"] .code-matricula-error {
   color: #f87171 !important;
   border-color: rgba(248, 113, 113, 0.35) !important;
 }
+
+/* ==========================================================================
+   Modo Oscuro: Resumen de Procesamiento y Detalles de Error (.ia-alert)
+   ========================================================================== */
+[data-theme="oscuro"] .ia-alert {
+  background: var(--bg-card, #111827);
+  border-color: var(--border-color, #1f2937);
+  color: var(--text-main, #f3f4f6);
+}
+
+[data-theme="oscuro"] .ia-alert-success {
+  background: rgba(16, 185, 129, 0.12);
+  border-color: rgba(16, 185, 129, 0.35);
+  color: #a7f3d0;
+}
+
+[data-theme="oscuro"] .ia-alert-warning {
+  background: rgba(245, 158, 11, 0.12);
+  border-color: rgba(245, 158, 11, 0.35);
+  color: #fde68a;
+}
+
+[data-theme="oscuro"] .ia-alert-error {
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(239, 68, 68, 0.35);
+  color: #fecaca;
+}
+
+[data-theme="oscuro"] .ia-alert-head h3 {
+  color: inherit;
+}
+
+[data-theme="oscuro"] .ia-alert-close-btn {
+  color: inherit;
+  opacity: 0.8;
+}
+
+[data-theme="oscuro"] .ia-alert-close-btn:hover {
+  opacity: 1;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+[data-theme="oscuro"] .ia-error-details {
+  background: rgba(15, 23, 42, 0.72);
+  border-color: rgba(248, 113, 113, 0.3);
+}
+
+[data-theme="oscuro"] .ia-error-details summary {
+  color: #fca5a5;
+}
+
+[data-theme="oscuro"] .ia-error-list {
+  color: #fecaca;
+}
