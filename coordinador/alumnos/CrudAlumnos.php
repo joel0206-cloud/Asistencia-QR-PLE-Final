@@ -743,3 +743,109 @@ function procesarBajaAlumnoCatalogo(PDO $pdo): array
         ];
     }
 }
+
+
+/**
+ * Procesa el cambio o asignación provisional de contraseña de un alumno desde el panel de Coordinación.
+ * Guarda tanto `contrasena_hash` (bcrypt) como `contrasena_visible`, creando la cuenta rol 3 si aún no existía.
+ */
+function procesarCambioContrasenaAlumno(PDO $pdo): array
+{
+    $token = (string) ($_POST['csrf_token'] ?? '');
+    if (!validarCsrfAlumnos($token)) {
+        return [
+            'exito'   => false,
+            'mensaje' => 'Token de seguridad inválido o expirado. Por favor, recargue la página e intente nuevamente.',
+        ];
+    }
+
+    $matricula = strtoupper(trim((string) ($_POST['matricula'] ?? '')));
+    $nuevaPass = (string) ($_POST['contrasena_nueva'] ?? '');
+    $confirmacion = (string) ($_POST['contrasena_confirmacion'] ?? '');
+
+    if ($matricula === '') {
+        return ['exito' => false, 'mensaje' => 'La matrícula del alumno es obligatoria.'];
+    }
+
+    if (mb_strlen($nuevaPass, 'UTF-8') < 6 || strlen($nuevaPass) > 72) {
+        return ['exito' => false, 'mensaje' => 'La contraseña debe tener entre 6 y 72 caracteres.'];
+    }
+
+    if ($nuevaPass !== $confirmacion) {
+        return ['exito' => false, 'mensaje' => 'La confirmación no coincide con la nueva contraseña.'];
+    }
+
+    $alumno = obtenerAlumnoPorMatricula($pdo, $matricula);
+    if (!$alumno) {
+        return ['exito' => false, 'mensaje' => 'El alumno seleccionado no existe en el sistema.'];
+    }
+
+    $nombreCompleto = trim($alumno['nombre'] . ' ' . $alumno['apellido_paterno'] . ' ' . ($alumno['apellido_materno'] ?? ''));
+    $hashNuevo = password_hash($nuevaPass, PASSWORD_DEFAULT);
+
+    try {
+        $pdo->beginTransaction();
+
+        $stmtExiste = $pdo->prepare('SELECT numero_identificador FROM usuarios WHERE numero_identificador = :mat AND id_rol = 3 LIMIT 1 FOR UPDATE');
+        $stmtExiste->execute([':mat' => $matricula]);
+        $existeUsuario = (bool) $stmtExiste->fetchColumn();
+
+        if ($existeUsuario) {
+            $stmtUpd = $pdo->prepare("
+                UPDATE usuarios
+                   SET contrasena_hash = :hash,
+                       contrasena_visible = :visible,
+                       estado = 'Activo'
+                 WHERE numero_identificador = :mat
+                   AND id_rol = 3
+            ");
+            $stmtUpd->execute([
+                ':hash'    => $hashNuevo,
+                ':visible' => $nuevaPass,
+                ':mat'     => $matricula,
+            ]);
+        } else {
+            $stmtIns = $pdo->prepare("
+                INSERT INTO usuarios (
+                    numero_identificador, id_rol, nombre, apellido_paterno, apellido_materno,
+                    telefono, correo_institucional, contrasena_hash, contrasena_visible, estado
+                ) VALUES (
+                    :mat, 3, :nom, :pat, :mat_ap,
+                    :tel, :correo, :hash, :visible, 'Activo'
+                )
+            ");
+            $stmtIns->execute([
+                ':mat'     => $matricula,
+                ':nom'     => (string) $alumno['nombre'],
+                ':pat'     => (string) $alumno['apellido_paterno'],
+                ':mat_ap'  => $alumno['apellido_materno'] !== null ? (string) $alumno['apellido_materno'] : null,
+                ':tel'     => (string) ($alumno['telefono'] ?? ''),
+                ':correo'  => (string) $alumno['correo_institucional'],
+                ':hash'    => $hashNuevo,
+                ':visible' => $nuevaPass,
+            ]);
+        }
+
+        $stmtAlu = $pdo->prepare("UPDATE alumnos SET contrasena = '1' WHERE matricula = :mat");
+        $stmtAlu->execute([':mat' => $matricula]);
+
+        $pdo->commit();
+
+        return [
+            'exito'        => true,
+            'matricula'    => $matricula,
+            'nombre'       => $nombreCompleto,
+            'contrasena'   => $nuevaPass,
+            'mensaje'      => "Se ha actualizado correctamente la contraseña de {$nombreCompleto} ({$matricula}).",
+        ];
+    } catch (PDOException $e) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        error_log('[BD Error] procesarCambioContrasenaAlumno: ' . $e->getMessage());
+        return [
+            'exito'   => false,
+            'mensaje' => 'Ocurrió un error en el servidor al guardar la contraseña del alumno.',
+        ];
+    }
+}

@@ -113,8 +113,59 @@ function sincronizarNivelesPeriodo(PDO $pdo, int $idPeriodo, array $idsNiveles):
                 $stmtActNivel->execute([':id_nivel' => $idNiv]);
             }
         }
+        // Sincronizar catálogo global de niveles según los periodos vigentes (Activo / Pausado)
+        sincronizarEstadoGlobalNivelesPorPeriodosVigentes($pdo);
     } catch (PDOException $e) {
         error_log('[BD Aviso] No se pudo sincronizar periodo_escolar_niveles: ' . $e->getMessage());
+    }
+}
+
+/**
+ * Sincroniza el estado Activo/Inactivo del catálogo `niveles` acorde a los periodos vigentes.
+ * - Si existen periodos Activos/Pausados con niveles vinculados, solo esos niveles permanecen Activos.
+ * - Si no hay ningún periodo vigente, todos los niveles regresan a estado Activo.
+ */
+function sincronizarEstadoGlobalNivelesPorPeriodosVigentes(PDO $pdo): void
+{
+    try {
+        $totalPeriodosVigentes = (int) $pdo->query("SELECT COUNT(*) FROM periodos_escolares WHERE estado IN ('Activo', 'Pausado')")->fetchColumn();
+        if ($totalPeriodosVigentes === 0) {
+            $pdo->exec("UPDATE niveles SET estado = 'Activo'");
+            return;
+        }
+
+        $totalVinculados = (int) $pdo->query("
+            SELECT COUNT(DISTINCT pen.id_nivel)
+              FROM periodo_escolar_niveles pen
+              INNER JOIN periodos_escolares p ON p.id_periodo = pen.id_periodo
+             WHERE p.estado IN ('Activo', 'Pausado')
+        ")->fetchColumn();
+
+        if ($totalVinculados === 0) {
+            return;
+        }
+
+        $pdo->exec("
+            UPDATE niveles n
+               SET n.estado = CASE
+                   WHEN n.id_nivel IN (
+                       SELECT pen.id_nivel
+                         FROM periodo_escolar_niveles pen
+                         INNER JOIN periodos_escolares p ON p.id_periodo = pen.id_periodo
+                        WHERE p.estado IN ('Activo', 'Pausado')
+                       UNION
+                       SELECT g.id_nivel
+                         FROM asignaciones_docente ad
+                         INNER JOIN grupos g ON g.id_grupo = ad.id_grupo
+                         INNER JOIN periodos_escolares p2 ON p2.id_periodo = ad.id_periodo
+                        WHERE ad.estado = 'Activa'
+                          AND p2.estado IN ('Activo', 'Pausado')
+                   ) THEN 'Activo'
+                   ELSE 'Inactivo'
+               END
+        ");
+    } catch (PDOException $e) {
+        error_log('[BD Aviso] No se pudo sincronizar estado global de niveles: ' . $e->getMessage());
     }
 }
 
@@ -868,6 +919,8 @@ function procesarTerminarPeriodos(PDO $pdo): array
 
             $nombresTerminados[] = (string) $per['nombre'];
         }
+
+        sincronizarEstadoGlobalNivelesPorPeriodosVigentes($pdo);
 
         if ($transaccionIniciadaAqui && $pdo->inTransaction()) {
             $pdo->commit();

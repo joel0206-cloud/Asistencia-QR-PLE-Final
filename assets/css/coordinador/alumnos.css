@@ -1149,7 +1149,8 @@ html[data-theme="oscuro"] .grupo-ingles-sin-inscribir {
 }
 
 .modal-alumnos.activo,
-.modal-overlay.active {
+.modal-overlay.active,
+.modal-overlay.activo {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
@@ -1173,7 +1174,8 @@ html[data-theme="oscuro"] .grupo-ingles-sin-inscribir {
 }
 
 .modal-alumnos.activo .modal-contenido,
-.modal-overlay.active .modal-card {
+.modal-overlay.active .modal-card,
+.modal-overlay.activo .modal-card {
   transform: scale(1);
 }
 
@@ -1700,4 +1702,145 @@ html[data-theme="oscuro"] .grupo-ingles-sin-inscribir {
   .modal-body {
     padding: 1rem;
   }
+}
+
+/* ==========================================================================
+   Gestión de Contraseña del Alumno (Botón Llave, Modal y Banner Efímero)
+   ========================================================================== */
+.btn-table-action.key {
+  background: rgba(245, 158, 11, 0.12);
+  color: #d97706;
+  border-color: rgba(245, 158, 11, 0.35);
+}
+
+.btn-table-action.key:hover {
+  background: rgba(245, 158, 11, 0.22);
+  color: #b45309;
+  border-color: #d97706;
+}
+
+.alumno-pass-info-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  border-radius: 12px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-body);
+  margin-bottom: 1rem;
+}
+
+.pass-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.pass-input-wrap .form-input {
+  padding-right: 2.75rem;
+}
+
+.btn-toggle-pass-modal {
+  position: absolute;
+  right: 0.65rem;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 0.25rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-toggle-pass-modal:hover {
+  color: var(--text-main);
+}
+
+.btn-pass-provisional {
+  background: transparent;
+  border: 1px solid rgba(225, 29, 72, 0.35);
+  color: var(--primary, #e11d48);
+  border-radius: 8px;
+  padding: 0.2rem 0.6rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-pass-provisional:hover {
+  background: rgba(225, 29, 72, 0.1);
+}
+
+.alumno-pass-banner {
+  margin-bottom: 1rem;
+  padding: 0.9rem 1.15rem;
+  border-radius: 14px;
+  border: 1px solid rgba(16, 185, 129, 0.4);
+  background: rgba(16, 185, 129, 0.1);
+}
+
+.alumno-pass-banner-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.45rem;
+  color: #047857;
+}
+
+.alumno-pass-banner-close {
+  background: transparent;
+  border: none;
+  font-size: 1.25rem;
+  line-height: 1;
+  color: inherit;
+  cursor: pointer;
+}
+
+.alumno-pass-banner-body {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  font-size: 0.88rem;
+}
+
+.alumno-pass-banner-body code {
+  padding: 0.2rem 0.65rem;
+  border-radius: 8px;
+  background: var(--bg-card);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  font-weight: 700;
+  color: #059669;
+}
+
+.btn-copiar-pass-alumno {
+  padding: 0.25rem 0.7rem;
+  border-radius: 8px;
+  border: none;
+  background: #10b981;
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.alumno-pass-banner-note {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+[data-theme="oscuro"] .btn-table-action.key {
+  color: #fbbf24;
+  border-color: rgba(251, 191, 36, 0.35);
+}
+
+[data-theme="oscuro"] .alumno-pass-banner-head,
+[data-theme="oscuro"] .alumno-pass-banner-body code {
+  color: #6ee7b7;
 }

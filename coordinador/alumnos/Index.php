@@ -548,6 +548,20 @@ function abreviarCarreraAlumno(string $carrera): string
                             </svg>
                           </button>
 
+                          <!-- Botón Gestionar Contraseña -->
+                          <button type="button" class="btn-table-action key btn-contrasena-alumno"
+                            title="Gestionar contraseña"
+                            aria-label="Gestionar contraseña de <?= htmlspecialchars($nombreCompleto, ENT_QUOTES, 'UTF-8') ?>"
+                            data-matricula="<?= htmlspecialchars($al['matricula'], ENT_QUOTES, 'UTF-8') ?>"
+                            data-nombre="<?= htmlspecialchars($nombreCompleto, ENT_QUOTES, 'UTF-8') ?>"
+                            data-correo="<?= htmlspecialchars($correoAlumno, ENT_QUOTES, 'UTF-8') ?>"
+                            data-pass-visible="<?= htmlspecialchars((string) ($al['contrasena_visible'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"
+                            data-tiene-cuenta="<?= !empty($al['tiene_cuenta_usuario']) ? '1' : '0' ?>">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                              <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path>
+                            </svg>
+                          </button>
+
                           <!-- Botón Activar / Desactivar según estado -->
                           <?php if ($al['estado'] === 'Activo'): ?>
                             <button type="button" class="btn-table-action toggle-deactivate btn-toggle-estado"
@@ -619,6 +633,7 @@ function abreviarCarreraAlumno(string $carrera): string
     include __DIR__ . '/Crear.php';
     include __DIR__ . '/Editar.php';
     include __DIR__ . '/Estado.php';
+    include __DIR__ . '/Contrasena.php';
   ?>
 
   <!-- Scripts Globales del Coordinador y Específicos de Alumnos -->

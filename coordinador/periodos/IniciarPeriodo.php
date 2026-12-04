@@ -146,9 +146,6 @@ $aniosDisponibles = [$anioActual - 1, $anioActual, $anioActual + 1, $anioActual 
                 <div class="cle-col-periodo" role="cell">
                   <span class="cle-template-name"><?= htmlspecialchars($bloque, ENT_QUOTES, 'UTF-8') ?></span>
                   <span class="cle-cycle-pill"><?= htmlspecialchars($ciclo, ENT_QUOTES, 'UTF-8') ?></span>
-                  <span class="cle-existing-pill" data-role="existing-badge" style="<?= $estadoExistente ? '' : 'display:none;' ?>">
-                    <?= $estadoExistente ? ('Registrado: ' . htmlspecialchars($estadoExistente, ENT_QUOTES, 'UTF-8')) : '' ?>
-                  </span>
                 </div>
 
                 <div class="cle-col-niveles cle-levels-preview" role="cell">

@@ -46,6 +46,15 @@ if (!isset($seccionActivaAlumno) || $seccionActivaAlumno === '') {
 $navAlumnoNombre = $nombreCompleto ?? trim((string) ($_SESSION['nombre'] ?? '') . ' ' . (string) ($_SESSION['apellido_paterno'] ?? '') . ' ' . (string) ($_SESSION['apellido_materno'] ?? ''));
 $navAlumnoMatricula = (string) ($alumnoActual['matricula'] ?? ($_SESSION['matricula'] ?? ($_SESSION['numero_identificador'] ?? '')));
 $navAlumnoIniciales = $inicialesAlumno ?? strtoupper(mb_substr((string) ($_SESSION['nombre'] ?? 'A'), 0, 1) . mb_substr((string) ($_SESSION['apellido_paterno'] ?? 'L'), 0, 1));
+$navFotoRel = trim((string) ($alumnoActual['imagen_alumno'] ?? ($_SESSION['imagen_alumno'] ?? '')));
+$navAlumnoFotoUrl = '';
+if ($navFotoRel !== '') {
+    $navFotoNombre = basename($navFotoRel);
+    $navFotoFisica = __DIR__ . '/../assets/img/alumnos/' . $navFotoNombre;
+    if (is_file($navFotoFisica)) {
+        $navAlumnoFotoUrl = $urlBaseRaizAlumno . 'assets/img/alumnos/' . rawurlencode($navFotoNombre) . '?v=' . filemtime($navFotoFisica);
+    }
+}
 $navDias = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
 $navMeses = ['', 'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 $navFechaHoy = $fechaHoyEsp ?? ($navDias[(int) date('w')] . ', ' . date('j') . ' de ' . $navMeses[(int) date('n')] . ' de ' . date('Y'));
@@ -54,16 +63,19 @@ $navFechaHoy = $fechaHoyEsp ?? ($navDias[(int) date('w')] . ', ' . date('j') . '
   <div class="student-nav-left" style="display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;">
     <?php if ($navAlumnoNombre !== ''): ?>
       <div class="student-hero-user" style="padding: 0.25rem 0.75rem 0.25rem 0.35rem; gap: 0.65rem;">
-        <div class="student-hero-avatar" style="width: 34px; height: 34px; font-size: 0.85rem; border-radius: 10px;" aria-hidden="true">
-          <span><?= htmlspecialchars($navAlumnoIniciales, ENT_QUOTES, 'UTF-8') ?></span>
+        <div class="student-hero-avatar <?= $navAlumnoFotoUrl !== '' ? 'is-clickable' : '' ?>"
+             style="width: 48px; height: 48px; font-size: 1rem; border-radius: 12px; overflow: hidden;"
+             <?= $navAlumnoFotoUrl !== '' ? 'role="button" tabindex="0" data-preview-photo="' . htmlspecialchars($navAlumnoFotoUrl, ENT_QUOTES, 'UTF-8') . '" aria-label="Ver fotografía de perfil"' : 'aria-hidden="true"' ?>>
+          <?php if ($navAlumnoFotoUrl !== ''): ?>
+            <img src="<?= htmlspecialchars($navAlumnoFotoUrl, ENT_QUOTES, 'UTF-8') ?>" alt="Foto de <?= htmlspecialchars($navAlumnoNombre, ENT_QUOTES, 'UTF-8') ?>" class="student-hero-avatar-img">
+          <?php else: ?>
+            <span><?= htmlspecialchars($navAlumnoIniciales, ENT_QUOTES, 'UTF-8') ?></span>
+          <?php endif; ?>
         </div>
         <div class="student-hero-user-data">
           <div class="student-hero-fullname" style="font-size: 0.84rem; line-height: 1.15;"><?= htmlspecialchars($navAlumnoNombre, ENT_QUOTES, 'UTF-8') ?></div>
           <div class="student-hero-meta" style="font-size: 0.74rem;">
-            <?php if ($navAlumnoMatricula !== ''): ?>
-              <span class="student-matricula-badge" style="padding: 0.08rem 0.45rem; font-size: 0.72rem;"><?= htmlspecialchars($navAlumnoMatricula, ENT_QUOTES, 'UTF-8') ?></span>
-            <?php endif; ?>
-            <span>· <?= htmlspecialchars($navFechaHoy, ENT_QUOTES, 'UTF-8') ?></span>
+            <span><?= htmlspecialchars($navFechaHoy, ENT_QUOTES, 'UTF-8') ?></span>
           </div>
         </div>
       </div>
@@ -114,6 +126,53 @@ $navFechaHoy = $fechaHoyEsp ?? ($navDias[(int) date('w')] . ', ' . date('j') . '
     </li>
   </ul>
 </nav>
+
+<div class="student-photo-lightbox" id="studentPhotoLightbox" hidden role="dialog" aria-modal="true" aria-label="Vista previa de fotografía de perfil">
+  <div class="student-photo-lightbox-dialog">
+    <button type="button" class="student-photo-lightbox-close" id="btnClosePhotoLightbox" aria-label="Cerrar vista previa">&times;</button>
+    <img src="" alt="Fotografía de perfil del alumno" id="studentPhotoLightboxImg">
+  </div>
+</div>
+
+<script>
+  (function () {
+    const lightbox = document.getElementById('studentPhotoLightbox');
+    const lightboxImg = document.getElementById('studentPhotoLightboxImg');
+    const btnClose = document.getElementById('btnClosePhotoLightbox');
+    if (!lightbox || !lightboxImg) return;
+
+    function abrirLightbox(src) {
+      if (!src) return;
+      lightboxImg.src = src;
+      lightbox.hidden = false;
+    }
+
+    function cerrarLightbox() {
+      lightbox.hidden = true;
+      lightboxImg.src = '';
+    }
+
+    document.querySelectorAll('[data-preview-photo]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        abrirLightbox(el.getAttribute('data-preview-photo'));
+      });
+      el.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          abrirLightbox(el.getAttribute('data-preview-photo'));
+        }
+      });
+    });
+
+    if (btnClose) btnClose.addEventListener('click', cerrarLightbox);
+    lightbox.addEventListener('click', function (e) {
+      if (e.target === lightbox) cerrarLightbox();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !lightbox.hidden) cerrarLightbox();
+    });
+  })();
+</script>
 
 <script>
   (function () {

@@ -1309,3 +1309,39 @@ html[data-theme="oscuro"] .tabla-alumnos-disponibles tbody tr.selected .td-mat {
   }
 }
 
+
+/* ==========================================================================
+   Cabecera del Modal: Grupo y Contador de Inscritos junto al Título
+   ========================================================================== */
+.alumnos-header-title-wrap {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  min-width: 0;
+}
+
+.alumnos-header-meta {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.alumnos-header-group-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3rem 0.85rem;
+  border-radius: 999px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--primary, #e11d48);
+  background: var(--primary-light, rgba(225, 29, 72, 0.1));
+  border: 1px solid var(--primary-border, rgba(225, 29, 72, 0.3));
+}
+
+[data-theme="oscuro"] .alumnos-header-group-pill {
+  color: #f472b6;
+  background: rgba(236, 72, 153, 0.14);
+  border-color: rgba(244, 114, 182, 0.35);
+}

@@ -23,15 +23,21 @@ $origenVista = $origenVista ?? (str_contains($_SERVER['SCRIPT_NAME'] ?? '', '/do
 <div class="modal-overlay" id="modalAlumnos" role="dialog" aria-modal="true" aria-labelledby="tituloModalAlumnos" aria-hidden="true">
     <div class="modal-card modal-wide modal-alumnos-card">
         <div class="modal-header">
-            <h3 id="tituloModalAlumnos">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                    <circle cx="9" cy="7" r="4"></circle>
-                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-                </svg>
-                Gestión de Alumnos del Grupo
-            </h3>
+            <div class="alumnos-header-title-wrap">
+                <h3 id="tituloModalAlumnos">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="9" cy="7" r="4"></circle>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                    </svg>
+                    Gestión de Alumnos del Grupo
+                </h3>
+                <div class="alumnos-header-meta" aria-live="polite">
+                    <span id="headerGrupoNombreModal" class="alumnos-header-group-pill" hidden></span>
+                    <span id="headerTotalInscritosModal" class="alumnos-count-badge" hidden></span>
+                </div>
+            </div>
             <button type="button" class="modal-close-btn" data-cerrar aria-label="Cerrar modal">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <line x1="18" y1="6" x2="6" y2="18"></line>
@@ -99,8 +105,21 @@ $origenVista = $origenVista ?? (str_contains($_SERVER['SCRIPT_NAME'] ?? '', '/do
                             <option value="ISC" title="Ingeniería en Sistemas Computacionales">ISC</option>
                             <option value="IGE" title="Ingeniería en Gestión Empresarial">IGE</option>
                             <option value="LMVZ" title="Licenciatura en Medicina Veterinaria y Zootecnia">LMVZ</option>
-                            <option value="IGF" title="Ingeniería Forestal">IGF</option>
-                            <option value="IAGR" title="Ingeniería en Agronomía">IAGR</option>
+                            <option value="IGFO" title="Ingeniería Forestal">IGFO</option>
+                            <option value="IAGRO" title="Ingeniería en Agronomía">IAGRO</option>
+                        </select>
+                    </div>
+                    <div class="carrera-filter-wrap">
+                        <select id="filtroSemestreManual" class="carrera-filter-select" aria-label="Filtrar alumnos por semestre" title="Filtrar catálogo por semestre">
+                            <option value="">Todos los semestres</option>
+                            <?php for ($semOpt = 1; $semOpt <= 9; $semOpt++): ?>
+                                <option value="<?= $semOpt ?>"><?= $semOpt ?>° Semestre</option>
+                            <?php endfor; ?>
+                        </select>
+                    </div>
+                    <div class="carrera-filter-wrap">
+                        <select id="filtroGrupoAcademicoManual" class="carrera-filter-select" aria-label="Filtrar alumnos por grupo académico" title="Filtrar catálogo por grupo académico">
+                            <option value="">Todos los grupos</option>
                         </select>
                     </div>
                     <div class="manual-action-bar">

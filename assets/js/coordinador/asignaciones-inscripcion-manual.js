@@ -11,6 +11,8 @@
   // Referencias del DOM
   const inputBusq = document.getElementById('busqAlumnoManual');
   const selectCarrera = document.getElementById('filtroCarreraManual');
+  const selectSemestre = document.getElementById('filtroSemestreManual');
+  const selectGrupo = document.getElementById('filtroGrupoAcademicoManual');
   const tbody = document.getElementById('tbodyAlumnosDisponibles');
   const chkTodos = document.getElementById('chkTodosDisponibles');
   const badgeContador = document.getElementById('contadorSeleccionadosManual');
@@ -132,12 +134,42 @@
     return html;
   }
 
+  function actualizarOpcionesGrupoAcademico() {
+    if (!selectGrupo) return;
+    const carreraFiltro = selectCarrera ? selectCarrera.value.trim() : '';
+    const semestreFiltro = selectSemestre ? selectSemestre.value.trim() : '';
+    const valorPrevio = selectGrupo.value.trim();
+
+    const gruposSet = new Set();
+    catalogoDisponibles.forEach((alu) => {
+      const sigAlu = String(alu.sigla_carrera || obtenerSiglaCarrera(alu.nombre_carrera) || '');
+      if (carreraFiltro !== '' && sigAlu !== carreraFiltro) return;
+      if (semestreFiltro !== '' && String(alu.semestre_actual || '') !== semestreFiltro) return;
+      const grp = String(alu.grupo_academico || '').trim();
+      if (grp !== '') gruposSet.add(grp);
+    });
+
+    const gruposOrdenados = Array.from(gruposSet).sort((a, b) => a.localeCompare(b, 'es', { numeric: true }));
+    selectGrupo.innerHTML = '<option value="">Todos los grupos</option>';
+    gruposOrdenados.forEach((grp) => {
+      const opt = document.createElement('option');
+      opt.value = grp;
+      opt.textContent = grp;
+      selectGrupo.appendChild(opt);
+    });
+    selectGrupo.value = gruposSet.has(valorPrevio) ? valorPrevio : '';
+  }
+
   // Sincronizar catálogo al cargarse los datos de una asignación
   document.addEventListener('asignacion:cargada', (e) => {
     asignacionActiva = e.detail.asignacion;
     catalogoDisponibles = e.detail.disponibles || [];
     seleccionados.clear();
     paginaActual = 1;
+    if (selectCarrera) selectCarrera.value = '';
+    if (selectSemestre) selectSemestre.value = '';
+    if (selectGrupo) selectGrupo.value = '';
+    actualizarOpcionesGrupoAcademico();
     if (inputBusq) inputBusq.value = '';
     if (selectCarrera) {
       selectCarrera.value = '';
@@ -205,6 +237,8 @@
   function filtrarYRenderizar() {
     const termino = inputBusq ? inputBusq.value.trim().toLowerCase() : '';
     const carreraFiltro = selectCarrera ? selectCarrera.value.trim() : '';
+    const semestreFiltro = selectSemestre ? selectSemestre.value.trim() : '';
+    const grupoFiltro = selectGrupo ? selectGrupo.value.trim() : '';
 
     alumnosVisibles = catalogoDisponibles.filter((alu) => {
       const sigAlu = String(alu.sigla_carrera || obtenerSiglaCarrera(alu.nombre_carrera) || '');
@@ -212,6 +246,16 @@
 
       // 1. Filtro por carrera (sigla)
       if (carreraFiltro !== '' && sigAlu !== carreraFiltro) {
+        return false;
+      }
+
+      // 1b. Filtro por semestre
+      if (semestreFiltro !== '' && String(alu.semestre_actual || '') !== semestreFiltro) {
+        return false;
+      }
+
+      // 1c. Filtro por grupo académico
+      if (grupoFiltro !== '' && String(alu.grupo_academico || '').trim() !== grupoFiltro) {
         return false;
       }
 
@@ -384,6 +428,15 @@
         selectCarrera.selectedIndex = 0;
         selectCarrera.value = '';
       }
+      if (selectSemestre) {
+        selectSemestre.selectedIndex = 0;
+        selectSemestre.value = '';
+      }
+      if (selectGrupo) {
+        selectGrupo.selectedIndex = 0;
+        selectGrupo.value = '';
+      }
+      actualizarOpcionesGrupoAcademico();
       paginaActual = 1;
       filtrarYRenderizar();
     }
@@ -399,6 +452,24 @@
           inputBusq.value = '';
         }
       }
+      actualizarOpcionesGrupoAcademico();
+      paginaActual = 1;
+      filtrarYRenderizar();
+    });
+  }
+
+  // Evento de filtrado por semestre
+  if (selectSemestre) {
+    selectSemestre.addEventListener('change', () => {
+      actualizarOpcionesGrupoAcademico();
+      paginaActual = 1;
+      filtrarYRenderizar();
+    });
+  }
+
+  // Evento de filtrado por grupo académico
+  if (selectGrupo) {
+    selectGrupo.addEventListener('change', () => {
       paginaActual = 1;
       filtrarYRenderizar();
     });

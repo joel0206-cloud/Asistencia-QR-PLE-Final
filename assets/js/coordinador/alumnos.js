@@ -427,4 +427,146 @@ document.addEventListener('DOMContentLoaded', function () {
             paramPagina: 'pagina'
         });
     }
+
+    // -------------------------------------------------------------
+    // 6. Modal de Gestión de Contraseña de Alumno y Banner Efímero
+    // -------------------------------------------------------------
+    const modalContrasena = document.getElementById('modalContrasenaAlumno');
+    const btnCerrarContrasena = document.getElementById('btnCerrarContrasenaAlumno');
+    const btnCancelarContrasena = document.getElementById('btnCancelarContrasenaAlumno');
+    const formContrasena = document.getElementById('formContrasenaAlumno');
+    const btnGenerarProv = document.getElementById('btnGenerarPassProvisionalAlumno');
+    const errorPassModal = document.getElementById('passErrorModalAlumno');
+
+    const cerrarModalPass = () => {
+        if (!modalContrasena) return;
+        if (formContrasena) formContrasena.reset();
+        if (errorPassModal) {
+            errorPassModal.textContent = '';
+            errorPassModal.style.display = 'none';
+        }
+        ['pass_actual_alumno', 'pass_nueva_alumno', 'pass_confirm_alumno'].forEach((idInp) => {
+            const inp = document.getElementById(idInp);
+            if (inp) inp.type = 'password';
+        });
+        cerrarModal(modalContrasena);
+    };
+
+    if (btnCerrarContrasena) btnCerrarContrasena.addEventListener('click', cerrarModalPass);
+    if (btnCancelarContrasena) btnCancelarContrasena.addEventListener('click', cerrarModalPass);
+
+    if (btnGenerarProv) {
+        btnGenerarProv.addEventListener('click', () => {
+            const inp1 = document.getElementById('pass_nueva_alumno');
+            const inp2 = document.getElementById('pass_confirm_alumno');
+            if (inp1) {
+                inp1.value = '123456789';
+                inp1.type = 'text';
+            }
+            if (inp2) {
+                inp2.value = '123456789';
+                inp2.type = 'text';
+            }
+            if (errorPassModal) {
+                errorPassModal.textContent = '';
+                errorPassModal.style.display = 'none';
+            }
+        });
+    }
+
+    if (formContrasena) {
+        formContrasena.addEventListener('submit', (e) => {
+            const p1 = (document.getElementById('pass_nueva_alumno')?.value || '');
+            const p2 = (document.getElementById('pass_confirm_alumno')?.value || '');
+            let err = '';
+            if (p1.length < 6) {
+                err = 'La nueva contraseña debe tener al menos 6 caracteres.';
+            } else if (p1 !== p2) {
+                err = 'La confirmación no coincide con la nueva contraseña.';
+            }
+            if (err !== '') {
+                e.preventDefault();
+                if (errorPassModal) {
+                    errorPassModal.textContent = err;
+                    errorPassModal.style.display = 'block';
+                }
+            }
+        });
+    }
+
+    document.addEventListener('click', (e) => {
+        const btnTogglePass = e.target.closest('.js-toggle-pass-input');
+        if (btnTogglePass) {
+            const targetId = btnTogglePass.getAttribute('data-target');
+            const inp = targetId ? document.getElementById(targetId) : null;
+            if (inp) inp.type = inp.type === 'password' ? 'text' : 'password';
+            return;
+        }
+
+        const btnKey = e.target.closest('.btn-contrasena-alumno');
+        if (btnKey && modalContrasena) {
+            const mat = btnKey.getAttribute('data-matricula') || '';
+            const nom = btnKey.getAttribute('data-nombre') || '';
+            const cor = btnKey.getAttribute('data-correo') || '';
+            const passVis = btnKey.getAttribute('data-pass-visible') || '';
+            const tieneCuenta = btnKey.getAttribute('data-tiene-cuenta') === '1';
+
+            const inpMat = document.getElementById('pass_matricula_alumno');
+            const lblNom = document.getElementById('passNombreAlumnoModal');
+            const lblCor = document.getElementById('passCorreoAlumnoModal');
+            const badgeEst = document.getElementById('passEstadoCuentaBadge');
+            const inpActual = document.getElementById('pass_actual_alumno');
+            const hintActual = document.getElementById('passActualHintModal');
+            const inp1 = document.getElementById('pass_nueva_alumno');
+            const inp2 = document.getElementById('pass_confirm_alumno');
+
+            if (inpMat) inpMat.value = mat;
+            if (lblNom) lblNom.textContent = `${nom} (${mat})`;
+            if (lblCor) lblCor.textContent = cor;
+            if (inp1) { inp1.value = ''; inp1.type = 'password'; }
+            if (inp2) { inp2.value = ''; inp2.type = 'password'; }
+            if (errorPassModal) { errorPassModal.textContent = ''; errorPassModal.style.display = 'none'; }
+
+            if (badgeEst) {
+                badgeEst.textContent = tieneCuenta ? 'Cuenta activada' : 'Pendiente de activar';
+                badgeEst.className = 'status-badge ' + (tieneCuenta ? 'activo' : 'inactivo');
+            }
+
+            if (inpActual) {
+                inpActual.type = 'password';
+                if (passVis !== '') {
+                    inpActual.value = passVis;
+                    if (hintActual) hintActual.textContent = 'Puedes visualizar la contraseña actual o asignarle una nueva abajo.';
+                } else if (tieneCuenta) {
+                    inpActual.value = '';
+                    inpActual.placeholder = 'Cifrada (asigna una nueva para visualizarla)';
+                    if (hintActual) hintActual.textContent = 'Cuenta activada previamente sin registro visible. Puedes asignarle una nueva contraseña.';
+                } else {
+                    inpActual.value = '';
+                    inpActual.placeholder = 'El alumno aún no activa su cuenta';
+                    if (hintActual) hintActual.textContent = 'Si le asignas una contraseña aquí, su acceso quedará activado de inmediato.';
+                }
+            }
+
+            abrirModal(modalContrasena);
+        }
+    });
+
+    const btnCopiarBanner = document.getElementById('btnCopiarPassAlumnoBanner');
+    if (btnCopiarBanner) {
+        btnCopiarBanner.addEventListener('click', () => {
+            const txt = document.getElementById('codigoPassAlumnoActualizada')?.textContent || '';
+            if (txt && navigator.clipboard) {
+                navigator.clipboard.writeText(txt);
+                btnCopiarBanner.textContent = '¡Copiado!';
+                setTimeout(() => { btnCopiarBanner.textContent = 'Copiar'; }, 1500);
+            }
+        });
+    }
+
+    window.addEventListener('pageshow', (e) => {
+        if (e.persisted) {
+            document.getElementById('alertaPassAlumnoActualizada')?.remove();
+        }
+    });
 });

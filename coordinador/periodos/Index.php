@@ -365,7 +365,9 @@ $queryExportBase = '&' . http_build_query($paramsExport);
               <thead>
                 <tr>
                   <th class="col-num">#</th>
-                  <th class="col-periodo">Periodo Escolar y Niveles CLE</th>
+                  <th class="col-periodo">Periodo Escolar</th>
+                  <th class="col-niveles">Niveles</th>
+                  <th class="col-semestre">Semestre</th>
                   <th class="col-fechas">Fechas del Ciclo</th>
                   <th class="col-estado">Estado</th>
                   <th class="col-asignaciones">Asignaciones</th>
@@ -375,7 +377,7 @@ $queryExportBase = '&' . http_build_query($paramsExport);
               <tbody>
                 <?php if (empty($periodos)): ?>
                   <tr id="sinResultadosFiltro">
-                    <td colspan="6" style="text-align: center; padding: 2.5rem 1rem; color: var(--text-muted);">
+                    <td colspan="8" style="text-align: center; padding: 2.5rem 1rem; color: var(--text-muted);">
                       No se encontraron periodos escolares vigentes con los criterios seleccionados. Use <strong>Iniciar Periodo</strong> para activar los bloques del ciclo.
                     </td>
                   </tr>
@@ -389,6 +391,15 @@ $queryExportBase = '&' . http_build_query($paramsExport);
                       $idsNivelesAttr = implode(',', $p['ids_niveles'] ?? []);
                       $docConteo = (int) ($p['total_docentes_activos'] ?? $p['total_docentes'] ?? 0);
                       $aluConteo = (int) ($p['total_alumnos_activos'] ?? 0);
+                      $semestresPeriodo = [];
+                      foreach (($p['niveles_vinculados'] ?? []) as $nvItem) {
+                          $sRom = (string) ($nvItem['semestre_romano'] ?? '');
+                          $sNum = (int) ($nvItem['semestre_sugerido'] ?? 0);
+                          if ($sRom !== '' && !isset($semestresPeriodo[$sNum])) {
+                              $semestresPeriodo[$sNum] = $sRom;
+                          }
+                      }
+                      ksort($semestresPeriodo);
                   ?>
                     <tr class="fila-periodo"
                       data-id="<?= (int) $p['id_periodo'] ?>"
@@ -404,17 +415,29 @@ $queryExportBase = '&' . http_build_query($paramsExport);
                             <span class="pausado-pill">Cierre pospuesto</span>
                           <?php endif; ?>
                         </div>
+                      </td>
+                      <td class="cell-niveles">
                         <?php if (!empty($p['niveles_vinculados'])): ?>
-                          <div class="cle-table-levels">
+                          <div class="cle-levels-preview">
                             <?php foreach ($p['niveles_vinculados'] as $nv): ?>
-                              <span class="cle-level-chip" title="Nivel <?= htmlspecialchars($nv['nombre_level'], ENT_QUOTES, 'UTF-8') ?><?= !empty($nv['semestre_romano']) ? ' · Semestre sugerido ' . htmlspecialchars($nv['semestre_romano'], ENT_QUOTES, 'UTF-8') . ' (admite recursamiento)' : '' ?>">
+                              <span class="cle-level-chip">
                                 <strong><?= htmlspecialchars($nv['nombre_level'], ENT_QUOTES, 'UTF-8') ?></strong>
-                                <?php if (!empty($nv['semestre_romano'])): ?>
-                                  <small>Sem. <?= htmlspecialchars($nv['semestre_romano'], ENT_QUOTES, 'UTF-8') ?></small>
-                                <?php endif; ?>
                               </span>
                             <?php endforeach; ?>
                           </div>
+                        <?php else: ?>
+                          <span class="cle-cell-empty">—</span>
+                        <?php endif; ?>
+                      </td>
+                      <td class="cell-semestre">
+                        <?php if (!empty($semestresPeriodo)): ?>
+                          <div class="cle-levels-preview">
+                            <?php foreach ($semestresPeriodo as $sRom): ?>
+                              <span class="cle-semester-pill">Sem. <?= htmlspecialchars($sRom, ENT_QUOTES, 'UTF-8') ?></span>
+                            <?php endforeach; ?>
+                          </div>
+                        <?php else: ?>
+                          <span class="cle-cell-empty">—</span>
                         <?php endif; ?>
                       </td>
                       <td class="cell-fechas">
