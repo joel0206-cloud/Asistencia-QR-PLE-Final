@@ -604,6 +604,26 @@ html:not([data-theme="oscuro"]) .student-hero-banner {
   justify-content: center;
 }
 
+.student-photo-lightbox-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  padding: 0.85rem 1rem;
+  background: var(--student-bg-card);
+  border-top: 1px solid var(--student-border);
+}
+
+.student-profile-avatar-lg.is-clickable {
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.student-profile-avatar-lg.is-clickable:hover {
+  transform: scale(1.04);
+  box-shadow: 0 0 0 2px var(--student-primary);
+}
+
 .student-profile-photo-box {
   display: flex;
   align-items: center;

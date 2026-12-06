@@ -63,9 +63,11 @@ $navFechaHoy = $fechaHoyEsp ?? ($navDias[(int) date('w')] . ', ' . date('j') . '
   <div class="student-nav-left" style="display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;">
     <?php if ($navAlumnoNombre !== ''): ?>
       <div class="student-hero-user" style="padding: 0.25rem 0.75rem 0.25rem 0.35rem; gap: 0.65rem;">
-        <div class="student-hero-avatar <?= $navAlumnoFotoUrl !== '' ? 'is-clickable' : '' ?>"
+        <div class="student-hero-avatar is-clickable"
              style="width: 48px; height: 48px; font-size: 1rem; border-radius: 12px; overflow: hidden;"
-             <?= $navAlumnoFotoUrl !== '' ? 'role="button" tabindex="0" data-preview-photo="' . htmlspecialchars($navAlumnoFotoUrl, ENT_QUOTES, 'UTF-8') . '" aria-label="Ver fotografía de perfil"' : 'aria-hidden="true"' ?>>
+             role="button" tabindex="0" data-open-photo-modal="1"
+             <?= $navAlumnoFotoUrl !== '' ? 'data-preview-photo="' . htmlspecialchars($navAlumnoFotoUrl, ENT_QUOTES, 'UTF-8') . '"' : '' ?>
+             aria-label="Ver o administrar fotografía de perfil">
           <?php if ($navAlumnoFotoUrl !== ''): ?>
             <img src="<?= htmlspecialchars($navAlumnoFotoUrl, ENT_QUOTES, 'UTF-8') ?>" alt="Foto de <?= htmlspecialchars($navAlumnoNombre, ENT_QUOTES, 'UTF-8') ?>" class="student-hero-avatar-img">
           <?php else: ?>
@@ -130,7 +132,38 @@ $navFechaHoy = $fechaHoyEsp ?? ($navDias[(int) date('w')] . ', ' . date('j') . '
 <div class="student-photo-lightbox" id="studentPhotoLightbox" hidden role="dialog" aria-modal="true" aria-label="Vista previa de fotografía de perfil">
   <div class="student-photo-lightbox-dialog">
     <button type="button" class="student-photo-lightbox-close" id="btnClosePhotoLightbox" aria-label="Cerrar vista previa">&times;</button>
-    <img src="" alt="Fotografía de perfil del alumno" id="studentPhotoLightboxImg">
+    <?php if ($navAlumnoFotoUrl !== ''): ?>
+      <img src="<?= htmlspecialchars($navAlumnoFotoUrl, ENT_QUOTES, 'UTF-8') ?>" alt="Fotografía de perfil del alumno" id="studentPhotoLightboxImg">
+    <?php else: ?>
+      <div style="width: 240px; height: 220px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.75rem; padding: 1.5rem; color: var(--student-text-muted);">
+        <div class="student-hero-avatar" style="width: 84px; height: 84px; font-size: 1.75rem; border-radius: 20px;">
+          <span><?= htmlspecialchars($navAlumnoIniciales, ENT_QUOTES, 'UTF-8') ?></span>
+        </div>
+        <span style="font-size: 0.85rem;">Sin fotografía de perfil</span>
+      </div>
+    <?php endif; ?>
+    <div class="student-photo-lightbox-actions">
+      <?php if ($paginaActualAlumno === 'mi_informacion.php'): ?>
+        <button type="button" class="student-photo-btn" id="btnLightboxCambiarFoto">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+            <circle cx="12" cy="13" r="4"></circle>
+          </svg>
+          <span><?= $navAlumnoFotoUrl !== '' ? 'Cambiar foto' : 'Subir foto' ?></span>
+        </button>
+      <?php else: ?>
+        <a href="<?= htmlspecialchars($rutaMiInformacion, ENT_QUOTES, 'UTF-8') ?>" class="student-photo-btn" style="text-decoration: none;">
+          <span><?= $navAlumnoFotoUrl !== '' ? 'Cambiar foto' : 'Subir foto' ?></span>
+        </a>
+      <?php endif; ?>
+      <?php if ($navAlumnoFotoUrl !== '' && !empty($_SESSION['csrf_token'])): ?>
+        <form action="<?= htmlspecialchars($urlBaseEstudiante . 'subir_foto.php', ENT_QUOTES, 'UTF-8') ?>" method="POST" class="student-photo-delete-form">
+          <input type="hidden" name="csrf_token" value="<?= htmlspecialchars((string) $_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
+          <input type="hidden" name="accion" value="eliminar">
+          <button type="submit" class="student-photo-btn student-photo-btn--danger" title="Quitar fotografía actual">Quitar</button>
+        </form>
+      <?php endif; ?>
+    </div>
   </div>
 </div>
 
@@ -139,20 +172,18 @@ $navFechaHoy = $fechaHoyEsp ?? ($navDias[(int) date('w')] . ', ' . date('j') . '
     const lightbox = document.getElementById('studentPhotoLightbox');
     const lightboxImg = document.getElementById('studentPhotoLightboxImg');
     const btnClose = document.getElementById('btnClosePhotoLightbox');
-    if (!lightbox || !lightboxImg) return;
+    if (!lightbox) return;
 
     function abrirLightbox(src) {
-      if (!src) return;
-      lightboxImg.src = src;
+      if (lightboxImg && src) lightboxImg.src = src;
       lightbox.hidden = false;
     }
 
     function cerrarLightbox() {
       lightbox.hidden = true;
-      lightboxImg.src = '';
     }
 
-    document.querySelectorAll('[data-preview-photo]').forEach(function (el) {
+    document.querySelectorAll('[data-open-photo-modal], [data-preview-photo]').forEach(function (el) {
       el.addEventListener('click', function () {
         abrirLightbox(el.getAttribute('data-preview-photo'));
       });
@@ -165,6 +196,15 @@ $navFechaHoy = $fechaHoyEsp ?? ($navDias[(int) date('w')] . ', ' . date('j') . '
     });
 
     if (btnClose) btnClose.addEventListener('click', cerrarLightbox);
+    const btnLightboxCambiar = document.getElementById('btnLightboxCambiarFoto');
+    if (btnLightboxCambiar) {
+      btnLightboxCambiar.addEventListener('click', function () {
+        cerrarLightbox();
+        window.__autoSubmitFotoAlumno = true;
+        const inputFoto = document.getElementById('inputFotoPerfilAlumno');
+        if (inputFoto) inputFoto.click();
+      });
+    }
     lightbox.addEventListener('click', function (e) {
       if (e.target === lightbox) cerrarLightbox();
     });

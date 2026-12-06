@@ -291,45 +291,11 @@ $porcentajeAsistencia = $metricasAlumno['porcentaje'];
           </span>
         </div>
 
-        <div class="student-profile-photo-box">
-          <div class="student-profile-avatar-lg" id="studentProfileAvatarPreview" data-initials="<?= htmlspecialchars($inicialesAlumno, ENT_QUOTES, 'UTF-8') ?>" data-current-src="<?= htmlspecialchars($fotoAlumnoUrl, ENT_QUOTES, 'UTF-8') ?>">
-            <?php if ($fotoAlumnoUrl !== ''): ?>
-              <img src="<?= htmlspecialchars($fotoAlumnoUrl, ENT_QUOTES, 'UTF-8') ?>" alt="Fotografía de perfil de <?= htmlspecialchars($nombreCompleto, ENT_QUOTES, 'UTF-8') ?>">
-            <?php else: ?>
-              <span><?= htmlspecialchars($inicialesAlumno, ENT_QUOTES, 'UTF-8') ?></span>
-            <?php endif; ?>
-          </div>
-          <div class="student-profile-photo-controls">
-            <span class="student-profile-photo-title">Fotografía de perfil</span>
-            <span class="student-profile-photo-hint">JPG o PNG</span>
-            <div class="student-profile-photo-actions">
-              <form action="subir_foto.php" method="POST" enctype="multipart/form-data" id="formSubirFotoAlumno" class="student-photo-upload-form">
-                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars((string) $_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
-                <input type="hidden" name="accion" value="subir">
-                <input type="file" name="foto_perfil" id="inputFotoPerfilAlumno" accept="image/jpeg,image/png,image/webp" class="visually-hidden-file">
-                <label for="inputFotoPerfilAlumno" class="student-photo-btn">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
-                    <circle cx="12" cy="13" r="4"></circle>
-                  </svg>
-                  <span><?= $fotoAlumnoUrl !== '' ? 'Cambiar foto' : 'Subir foto' ?></span>
-                </label>
-                <div class="student-photo-preview-actions" id="studentPhotoPreviewActions" hidden>
-                  <button type="submit" class="student-photo-btn student-photo-btn--save">Guardar</button>
-                  <button type="button" class="student-photo-btn student-photo-btn--cancel" id="btnCancelarFotoAlumno">Cancelar</button>
-                </div>
-              </form>
-              <?php if ($fotoAlumnoUrl !== ''): ?>
-                <form action="subir_foto.php" method="POST" onsubmit="return confirm('¿Deseas quitar tu fotografía de perfil?');" class="student-photo-delete-form">
-                  <input type="hidden" name="csrf_token" value="<?= htmlspecialchars((string) $_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
-                  <input type="hidden" name="accion" value="eliminar">
-                  <button type="submit" class="student-photo-btn student-photo-btn--danger" title="Quitar fotografía actual">Quitar</button>
-                </form>
-              <?php endif; ?>
-            </div>
-            <p class="student-photo-error" id="studentPhotoError" role="alert" hidden></p>
-          </div>
-        </div>
+        <form action="subir_foto.php" method="POST" enctype="multipart/form-data" id="formSubirFotoAlumno" hidden>
+          <input type="hidden" name="csrf_token" value="<?= htmlspecialchars((string) $_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
+          <input type="hidden" name="accion" value="subir">
+          <input type="file" name="foto_perfil" id="inputFotoPerfilAlumno" accept="image/jpeg,image/png,image/webp">
+        </form>
 
         <div class="student-info-rows">
           <div class="student-info-row">
@@ -452,74 +418,20 @@ $porcentajeAsistencia = $metricasAlumno['porcentaje'];
   <script>
     (function () {
       const input = document.getElementById('inputFotoPerfilAlumno');
-      const previewBox = document.getElementById('studentProfileAvatarPreview');
-      const previewActions = document.getElementById('studentPhotoPreviewActions');
-      const btnCancelar = document.getElementById('btnCancelarFotoAlumno');
-      const errorBox = document.getElementById('studentPhotoError');
-      if (!input || !previewBox || !previewActions) return;
+      const formFoto = document.getElementById('formSubirFotoAlumno');
+      if (!input || !formFoto) return;
 
       const tiposPermitidos = ['image/jpeg', 'image/png', 'image/webp'];
-      let objectUrlActivo = null;
-
-      function restaurarVistaPrevia() {
-        if (objectUrlActivo) {
-          URL.revokeObjectURL(objectUrlActivo);
-          objectUrlActivo = null;
-        }
-        const srcActual = previewBox.dataset.currentSrc || '';
-        const iniciales = previewBox.dataset.initials || '';
-        previewBox.innerHTML = '';
-        if (srcActual !== '') {
-          const img = document.createElement('img');
-          img.src = srcActual;
-          img.alt = 'Fotografía de perfil';
-          previewBox.appendChild(img);
-        } else {
-          const span = document.createElement('span');
-          span.textContent = iniciales;
-          previewBox.appendChild(span);
-        }
-        previewActions.hidden = true;
-      }
-
-      function mostrarError(msg) {
-        if (!errorBox) return;
-        errorBox.textContent = msg;
-        errorBox.hidden = !msg;
-      }
-
       input.addEventListener('change', function () {
-        mostrarError('');
         const file = input.files && input.files[0];
-        if (!file) {
-          restaurarVistaPrevia();
-          return;
-        }
+        if (!file) return;
         if (!tiposPermitidos.includes(file.type)) {
           input.value = '';
-          restaurarVistaPrevia();
-          mostrarError('Formato no válido. Selecciona una imagen JPG, PNG o WEBP.');
+          alert('Formato no válido. Selecciona una imagen JPG, PNG o WEBP.');
           return;
         }
-        if (objectUrlActivo) {
-          URL.revokeObjectURL(objectUrlActivo);
-        }
-        objectUrlActivo = URL.createObjectURL(file);
-        previewBox.innerHTML = '';
-        const img = document.createElement('img');
-        img.src = objectUrlActivo;
-        img.alt = 'Vista previa de fotografía de perfil';
-        previewBox.appendChild(img);
-        previewActions.hidden = false;
+        formFoto.submit();
       });
-
-      if (btnCancelar) {
-        btnCancelar.addEventListener('click', function () {
-          input.value = '';
-          mostrarError('');
-          restaurarVistaPrevia();
-        });
-      }
     })();
   </script>
 </body>
