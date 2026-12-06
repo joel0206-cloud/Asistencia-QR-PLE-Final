@@ -1,35 +1,20 @@
 <?php
-/**
- * ASISTENCIA QR - Módulo de Alumnos
- * Archivo: CrudAlumnos.php
- * Responsabilidad: Capa lógica de validación, seguridad CSRF y operaciones de escritura (Crear, Editar, Toggle Estado).
- */
 
 declare(strict_types=1);
-
 require_once __DIR__ . '/ConsultasAlumnos.php';
-
 const CSRF_CLAVE_ALUMNOS = 'csrf_token_alumnos';
 
-/**
- * Genera u obtiene el token CSRF para el módulo de alumnos.
- */
 function obtenerCsrfTokenAlumnos(): string
 {
     if (session_status() === PHP_SESSION_NONE && !headers_sent()) {
         session_start();
     }
-
     if (empty($_SESSION[CSRF_CLAVE_ALUMNOS]) || !is_string($_SESSION[CSRF_CLAVE_ALUMNOS])) {
         $_SESSION[CSRF_CLAVE_ALUMNOS] = bin2hex(random_bytes(32));
     }
-
     return (string) $_SESSION[CSRF_CLAVE_ALUMNOS];
 }
 
-/**
- * Valida el token CSRF recibido en una petición POST.
- */
 function validarCsrfAlumnos(string $tokenRecibido): bool
 {
     if (session_status() === PHP_SESSION_NONE && !headers_sent()) {

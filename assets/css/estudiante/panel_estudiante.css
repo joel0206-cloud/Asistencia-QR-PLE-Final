@@ -191,6 +191,10 @@ body.portal-estudiante {
   min-height: 92px;
 }
 
+html:not([data-theme="oscuro"]) .student-hero-banner {
+  border: 1.5px solid #2563eb;
+}
+
 .student-hero-bg-image {
   position: absolute;
   right: 0;
@@ -330,11 +334,6 @@ body.portal-estudiante {
   transform: translateY(-2px);
   border-color: var(--student-accent);
   box-shadow: 0 6px 20px rgba(16, 185, 129, 0.15);
-}
-
-.student-quick-card.is-featured {
-  background: linear-gradient(135deg, rgba(8, 122, 61, 0.08) 0%, rgba(16, 185, 129, 0.14) 100%);
-  border-color: rgba(16, 185, 129, 0.45);
 }
 
 .student-quick-icon {
@@ -699,9 +698,10 @@ body.portal-estudiante {
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
-  border: 1.5px solid var(--student-primary);
-  background: var(--student-bg-card);
-  color: var(--student-primary);
+  border: 1.5px solid #2563eb;
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
   transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
 }
 
@@ -940,4 +940,20 @@ body.portal-estudiante {
   .student-nav-list {
     justify-content: center;
   }
+}
+
+/* Corrección de autocompletado en Firefox y navegadores Chromium (Tema Oscuro) */
+html[data-theme="oscuro"] input:autofill,
+html[data-theme="oscuro"] input:-webkit-autofill,
+html[data-theme="oscuro"] input:-webkit-autofill:hover,
+html[data-theme="oscuro"] input:-webkit-autofill:focus {
+  filter: none !important;
+  background-image: none !important;
+  background-color: #111827 !important;
+  -webkit-box-shadow: 0 0 0 1000px #111827 inset !important;
+  box-shadow: 0 0 0 1000px #111827 inset !important;
+  -webkit-text-fill-color: #f1f5f9 !important;
+  color: #f1f5f9 !important;
+  caret-color: #f1f5f9 !important;
+  transition: background-color 999999s ease-in-out 0s;
 }

@@ -465,6 +465,10 @@ body {
   min-height: 120px;
 }
 
+html:not([data-theme="oscuro"]) .welcome-card {
+  border: 1.5px solid #ec4899;
+}
+
 /* Capa de fondo enfocada en el letrero institucional "INSTITUTO TECNOLÓGICO SUPERIOR DE JESÚS CARRANZA" */
 .welcome-bg-image {
   position: absolute;

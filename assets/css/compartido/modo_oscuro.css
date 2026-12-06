@@ -1949,3 +1949,29 @@ html[data-theme="oscuro"] .periodos-tabs [role="tab"] { color: #94a3b8; }
 html[data-theme="oscuro"] .periodos-tabs [role="tab"]:hover,
 html[data-theme="oscuro"] .periodos-tabs [role="tab"].active { color: #f472b6; background: rgba(219, 39, 119, 0.1); }
 html[data-theme="oscuro"] .periodos-tabs [role="tab"].active { border-bottom-color: #ec4899; }
+
+/* ==========================================================================
+   Corrección de Autocompletado (:autofill / :-webkit-autofill) en Firefox,
+   Chrome, Edge, Brave y Safari para Tema Oscuro
+   ========================================================================== */
+html[data-theme="oscuro"] input:autofill,
+html[data-theme="oscuro"] input:autofill:hover,
+html[data-theme="oscuro"] input:autofill:focus,
+html[data-theme="oscuro"] textarea:autofill,
+html[data-theme="oscuro"] select:autofill,
+html[data-theme="oscuro"] input:-webkit-autofill,
+html[data-theme="oscuro"] input:-webkit-autofill:hover,
+html[data-theme="oscuro"] input:-webkit-autofill:focus,
+html[data-theme="oscuro"] input:-webkit-autofill:active,
+html[data-theme="oscuro"] textarea:-webkit-autofill,
+html[data-theme="oscuro"] select:-webkit-autofill {
+  filter: none !important;
+  background-image: none !important;
+  background-color: #161c2e !important;
+  -webkit-box-shadow: 0 0 0 1000px #161c2e inset !important;
+  box-shadow: 0 0 0 1000px #161c2e inset !important;
+  -webkit-text-fill-color: #f1f5f9 !important;
+  color: #f1f5f9 !important;
+  caret-color: #f1f5f9 !important;
+  transition: background-color 999999s ease-in-out 0s;
+}

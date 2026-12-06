@@ -1,14 +1,5 @@
 <?php
-/**
- * Pase de Asistencia con Código QR - Portal Estudiantil
- * Archivo: estudiante/asistencia/index.php
- *
- * Permite al alumno activo escanear su código QR institucional
- * desde la cámara de su teléfono o computadora cuando su profesor
- * tiene abierta una sesión de pase de lista en línea.
- */
 declare(strict_types=1);
-
 require_once __DIR__ . '/../../includes/auth.php';
 require_once __DIR__ . '/../../includes/notificaciones.php';
 require_once __DIR__ . '/../../config/conexion.php';
@@ -16,7 +7,6 @@ require_once __DIR__ . '/ContextoAlumno.php';
 require_once __DIR__ . '/ConsultasAsistencia.php';
 
 $contexto = contextoAlumno($pdo);
-
 if ($contexto['estado'] === 'no_autenticado') {
     redirigirLogin();
 }
@@ -137,6 +127,8 @@ $idSesionDestacada = ($claseActiva !== null
     ? (int) $idSesionSolicitada
     : ($claseActiva !== null ? (int) $claseActiva['id_sesion'] : 0);
 ?>
+
+
 <!DOCTYPE html>
 <html lang="es">
 
@@ -341,7 +333,7 @@ $idSesionDestacada = ($claseActiva !== null
                   Estado: <?= htmlspecialchars((string) $claseActiva['estado_asistencia'], ENT_QUOTES, 'UTF-8') ?>
                 </span>
                 <span class="registered-badge-time">
-                  Hora: <?= !empty($claseActiva['fecha_hora_escaneo']) ? htmlspecialchars(substr((string) $claseActiva['fecha_hora_escaneo'], 11, 5) . ' hrs', ENT_QUOTES, 'UTF-8') : 'Registrada' ?>
+                  Hora: <?= !empty($claseActiva['fecha_hora_escaneo']) ? htmlspecialchars(date('d/m/Y H:i', strtotime((string) $claseActiva['fecha_hora_escaneo'])) . ' hrs', ENT_QUOTES, 'UTF-8') : 'Registrada' ?>
                 </span>
               </div>
             </div>
@@ -552,7 +544,7 @@ $idSesionDestacada = ($claseActiva !== null
                       : '—';
 
                   $horaVisible = !empty($fila['fecha_hora_escaneo'])
-                      ? substr((string) $fila['fecha_hora_escaneo'], 11, 5) . ' hrs'
+                      ? date('d/m/Y H:i', strtotime((string) $fila['fecha_hora_escaneo'])) . ' hrs'
                       : '—';
                 ?>
                 <tr>

@@ -1,10 +1,5 @@
 <?php
-/**
- * Pantalla de Inicio de Sesión Unificada - ASISTENCIA QR
- * Archivo: login.php
- */
 declare(strict_types=1);
-
 require_once __DIR__ . '/includes/auth.php';
 require_once __DIR__ . '/includes/notificaciones.php';
 
@@ -140,6 +135,8 @@ if (empty($_SESSION['csrf_token'])) {
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 }
 $csrfToken = $_SESSION['csrf_token'];
+
+
 ?>
 <!DOCTYPE html>
 <html lang="es">

@@ -59,10 +59,11 @@ if (is_array($asistenciasLote) && $asistenciasLote !== []) {
         ]);
         $alumnosValidos = array_fill_keys($inscritosStmt->fetchAll(PDO::FETCH_COLUMN), true);
 
-        // Sentencias preparadas reutilizables con soporte de observaciones
+        // Sentencias preparadas reutilizables con soporte de observaciones y fecha/hora de registro
+        $escaneoLote = $ahora->format('Y-m-d H:i:s');
         $stmtCheck = $pdo->prepare('SELECT id_asistencia FROM asistencias WHERE id_sesion = :sesion AND matricula = :matricula FOR UPDATE');
-        $stmtUpdate = $pdo->prepare("UPDATE asistencias SET estado_asistencia = :estado, observacion = :obs, metodo_registro = 'Manual', numero_docente_registro = :docente WHERE id_asistencia = :id");
-        $stmtInsert = $pdo->prepare("INSERT INTO asistencias (id_sesion, matricula, estado_asistencia, observacion, metodo_registro, numero_docente_registro) VALUES (:sesion, :matricula, :estado, :obs, 'Manual', :docente)");
+        $stmtUpdate = $pdo->prepare("UPDATE asistencias SET estado_asistencia = :estado, observacion = :obs, metodo_registro = 'Manual', fecha_hora_escaneo = :escaneo, numero_docente_registro = :docente WHERE id_asistencia = :id");
+        $stmtInsert = $pdo->prepare("INSERT INTO asistencias (id_sesion, matricula, estado_asistencia, observacion, metodo_registro, fecha_hora_escaneo, numero_docente_registro) VALUES (:sesion, :matricula, :estado, :obs, 'Manual', :escaneo, :docente)");
 
         $estadosPermitidos = ['Asistencia', 'Retardo', 'Falta', 'Permiso'];
         $actualizados = 0;
@@ -84,9 +85,9 @@ if (is_array($asistenciasLote) && $asistenciasLote !== []) {
             $idExistente = $stmtCheck->fetchColumn();
 
             if ($idExistente) {
-                $stmtUpdate->execute([':estado' => $estStr, ':obs' => $obsVal, ':docente' => $docente, ':id' => $idExistente]);
+                $stmtUpdate->execute([':estado' => $estStr, ':obs' => $obsVal, ':escaneo' => $escaneoLote, ':docente' => $docente, ':id' => $idExistente]);
             } else {
-                $stmtInsert->execute([':sesion' => $idSesion, ':matricula' => $matStr, ':estado' => $estStr, ':obs' => $obsVal, ':docente' => $docente]);
+                $stmtInsert->execute([':sesion' => $idSesion, ':matricula' => $matStr, ':estado' => $estStr, ':obs' => $obsVal, ':escaneo' => $escaneoLote, ':docente' => $docente]);
             }
             $actualizados++;
         }
@@ -157,7 +158,7 @@ try {
     if ($idAsistencia && $metodo === 'QR') {
         throw new DomainException('La asistencia de ' . $nombreAlumno . ' (' . $matricula . ') ya fue registrada con anterioridad.');
     }
-    $escaneo = $metodo === 'QR' ? $ahora->format('Y-m-d H:i:s') : null;
+    $escaneo = $ahora->format('Y-m-d H:i:s');
     if ($idAsistencia) {
         $guardar = $pdo->prepare('UPDATE asistencias SET estado_asistencia = :estado, observacion = :obs, metodo_registro = :metodo, fecha_hora_escaneo = :escaneo, numero_docente_registro = :docente WHERE id_asistencia = :id');
         $guardar->execute([':estado' => $estado, ':obs' => $observacionIndiv, ':metodo' => $metodo, ':escaneo' => $escaneo, ':docente' => $docente, ':id' => $idAsistencia]);

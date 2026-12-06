@@ -349,7 +349,7 @@ require __DIR__ . '/../Cabecera.php';
                     </td>
                     <td style="text-align: center;">
                       <span style="font-size: 0.82rem; color: var(--text-muted);">
-                        <?= !empty($alumno['fecha_hora_escaneo']) ? htmlspecialchars(substr((string) $alumno['fecha_hora_escaneo'], 11, 5) . ' hrs', ENT_QUOTES, 'UTF-8') : '—' ?>
+                        <?= !empty($alumno['fecha_hora_escaneo']) ? htmlspecialchars(date('d/m/Y H:i', strtotime((string) $alumno['fecha_hora_escaneo'])) . ' hrs', ENT_QUOTES, 'UTF-8') : '—' ?>
                       </span>
                     </td>
                   </tr>
@@ -485,7 +485,7 @@ require __DIR__ . '/../Cabecera.php';
                   <?php endif; ?>
                 </td>
                 <td style="text-align: center;" class="celda-metodo-monitor"><?= htmlspecialchars($etiquetaMetodoMonitor, ENT_QUOTES, 'UTF-8') ?></td>
-                <td style="text-align: center;" class="celda-hora-monitor"><?= !empty($alumno['fecha_hora_escaneo']) ? htmlspecialchars(substr((string) $alumno['fecha_hora_escaneo'], 11, 5) . ' hrs', ENT_QUOTES, 'UTF-8') : '—' ?></td>
+                <td style="text-align: center;" class="celda-hora-monitor"><?= !empty($alumno['fecha_hora_escaneo']) ? htmlspecialchars(date('d/m/Y H:i', strtotime((string) $alumno['fecha_hora_escaneo'])) . ' hrs', ENT_QUOTES, 'UTF-8') : '—' ?></td>
               </tr>
             <?php endforeach; ?>
           </tbody>

@@ -1,9 +1,4 @@
 <?php
-/**
- * Panel del Coordinador - Control de Asistencia QR
- * Conexión activa a la base de datos MySQL (control_asistencia_ingles)
- */
-
 // Seguridad modular: valida sesión activa y exige rol 1 (Coordinador)
 require_once __DIR__ . '/../includes/auth_coordinador.php';
 require_once __DIR__ . '/../includes/notificaciones.php';

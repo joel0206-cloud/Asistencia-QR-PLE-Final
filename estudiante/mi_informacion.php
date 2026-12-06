@@ -1,36 +1,13 @@
 <?php
-/**
- * Destino Provisional del Alumno - ASISTENCIA QR
- * Archivo: estudiante/mi_informacion.php
- *
- * NOTA TÉCNICA PARA COMPAÑERO DE EQUIPO:
- * - Esta vista es provisional como destino protegido tras el inicio de sesión del estudiante.
- * - CONTRATO DE SESIÓN VIGENTE:
- *     $_SESSION['usuario_id']           => Matrícula institucional (string, clave primaria en usuarios)
- *     $_SESSION['numero_identificador'] => Matrícula institucional (string)
- *     $_SESSION['matricula']            => Matrícula institucional (string)
- *     $_SESSION['id_rol']               => ID numérico del rol Alumno (int)
- *     $_SESSION['rol_nombre']           => 'Alumno'
- *     $_SESSION['nombre']               => Nombre de pila del alumno (string)
- *     $_SESSION['apellido_paterno']     => Primer apellido (string)
- *     $_SESSION['apellido_materno']     => Segundo apellido (string)
- *     $_SESSION['correo']               => Correo institucional @itsjc.edu.mx (string)
- * - SEGURIDAD POR PETICIÓN:
- *     Esta vista comprueba en CADA carga que el registro del alumno siga en estado 'Activo'
- *     en la tabla `alumnos`. Si coordinación lo desactiva, la sesión se expulsa inmediatamente.
- */
 declare(strict_types=1);
-
 require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/notificaciones.php';
 require_once __DIR__ . '/../config/conexion.php';
 
 iniciarSesionSegura();
-
 if (!estaAutenticado()) {
     redirigirLogin();
 }
-
 $usuarioSesion = obtenerUsuarioSesion();
 if ($usuarioSesion === null) {
     redirigirLogin();
@@ -42,7 +19,6 @@ $stmtRol->execute();
 $idRolAlumno = (int) $stmtRol->fetchColumn();
 
 if ($usuarioSesion['id_rol'] !== $idRolAlumno) {
-    // Si no es alumno, redirigir al login o a su panel correspondiente
     if ($usuarioSesion['id_rol'] === 1) {
         header('Location: ../coordinador/PanelCoordinador.php');
         exit;
@@ -135,6 +111,7 @@ $metricasAlumno = obtenerMetricasAlumno($pdo, $matricula);
 $claseActiva = obtenerPaseListaAlumno($pdo, $matricula);
 $porcentajeAsistencia = $metricasAlumno['porcentaje'];
 ?>
+
 <!DOCTYPE html>
 <html lang="es">
 
@@ -365,7 +342,7 @@ $porcentajeAsistencia = $metricasAlumno['porcentaje'];
           </div>
           <div class="student-info-row">
             <span class="student-info-label">Correo institucional</span>
-            <span class="student-info-value" style="color: var(--student-primary);"><?= htmlspecialchars((string) $alumnoActual['correo_institucional'], ENT_QUOTES, 'UTF-8') ?></span>
+            <span class="student-info-value"><?= htmlspecialchars((string) $alumnoActual['correo_institucional'], ENT_QUOTES, 'UTF-8') ?></span>
           </div>
           <div class="student-info-row">
             <span class="student-info-label">Teléfono de contacto</span>
