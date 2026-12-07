@@ -471,4 +471,41 @@ function calcularMetricasReporteAcademico(array $alumnosReporte, int $totalSesio
     ];
 }
 
+/**
+ * Obtiene el listado completo de asistencias registradas en una sesión histórica o finalizada
+ * directamente desde la tabla `asistencias` (sin exigir `aa.fecha_fin IS NULL` ni `a.estado = 'Activo'`).
+ * Devuelve exactamente las mismas claves que `obtenerListaAsistencia()` para la vista y exportadores.
+ *
+ * @param PDO $pdo Conexión activa
+ * @param int $idSesion Identificador de la sesión de pase de lista
+ * @return array<int, array<string, mixed>>
+ */
+function obtenerAsistenciasHistoricasSesion(PDO $pdo, int $idSesion): array
+{
+    if ($idSesion <= 0) {
+        return [];
+    }
+
+    $stmt = $pdo->prepare("
+        SELECT DISTINCT
+               a.matricula,
+               a.apellido_paterno,
+               a.apellido_materno,
+               a.nombre,
+               CONCAT(a.nombre, ' ', a.apellido_paterno, IFNULL(CONCAT(' ', a.apellido_materno), '')) AS nombre_completo,
+               a.grupo_academico,
+               a.semestre_actual,
+               asis.estado_asistencia,
+               asis.metodo_registro,
+               COALESCE(asis.fecha_hora_escaneo, asis.fecha_registro) AS fecha_hora_escaneo,
+               asis.observacion
+          FROM asistencias asis
+         INNER JOIN alumnos a ON a.matricula = asis.matricula
+         WHERE asis.id_sesion = :id_sesion
+         ORDER BY a.apellido_paterno, a.apellido_materno, a.nombre, a.matricula
+    ");
+    $stmt->execute([':id_sesion' => $idSesion]);
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
 

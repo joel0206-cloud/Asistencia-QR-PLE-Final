@@ -622,10 +622,10 @@ function obtenerSesionesHistorialCoordinador(
                   FROM asignaciones_alumno aa
                  WHERE aa.id_grupo = ad.id_grupo
                    AND aa.id_periodo = ad.id_periodo) AS total_alumnos,
-               SUM(CASE WHEN a.estado_asistencia = 'Presente' THEN 1 ELSE 0 END) AS total_presentes,
-               SUM(CASE WHEN a.estado_asistencia = 'Inasistencia' THEN 1 ELSE 0 END) AS total_inasistencias,
+               SUM(CASE WHEN a.estado_asistencia = 'Asistencia' THEN 1 ELSE 0 END) AS total_presentes,
+               SUM(CASE WHEN a.estado_asistencia = 'Falta' THEN 1 ELSE 0 END) AS total_inasistencias,
                SUM(CASE WHEN a.estado_asistencia = 'Retardo' THEN 1 ELSE 0 END) AS total_retardos,
-               SUM(CASE WHEN a.estado_asistencia = 'Justificado' THEN 1 ELSE 0 END) AS total_justificados
+               SUM(CASE WHEN a.estado_asistencia = 'Permiso' THEN 1 ELSE 0 END) AS total_justificados
           FROM sesiones_asistencia sa
           JOIN asignaciones_docente ad ON ad.id_asignacion_docente = sa.id_asignacion_docente
           JOIN periodos_escolares p ON p.id_periodo = ad.id_periodo
@@ -711,7 +711,7 @@ function obtenerAsistenciasSesionCoordinador(PDO $pdo, int $idSesion, int $idGru
                COALESCE(c.nombre, 'Sin carrera') AS nombre_carrera,
                COALESCE(a.estado_asistencia, 'Sin registro') AS estado_asistencia,
                COALESCE(a.metodo_registro, '-') AS metodo,
-               a.fecha_hora_escaneo AS fecha_hora
+               COALESCE(a.fecha_hora_escaneo, a.fecha_registro) AS fecha_hora
           FROM asignaciones_alumno aa
           JOIN alumnos al ON al.matricula = aa.matricula
           LEFT JOIN carreras c ON c.id_carrera = al.id_carrera

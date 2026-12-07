@@ -17,10 +17,15 @@ $idSesion = (int) ($_GET['id'] ?? 0);
 $origenTab = in_array($_GET['tab'] ?? '', ['activo', 'general'], true) ? (string) $_GET['tab'] : 'activo';
 $idPeriodoOrigen = (int) ($_GET['periodo'] ?? 0);
 $filtroEstadoAsist = trim((string) ($_GET['filtro'] ?? ''));
-if ($filtroEstadoAsist === 'Inasistencia') {
-    $filtroEstadoAsist = 'Falta';
+$aliasFiltroAsist = [
+    'Inasistencia' => 'Falta',
+    'Presente' => 'Asistencia',
+    'Justificado' => 'Permiso',
+];
+if (isset($aliasFiltroAsist[$filtroEstadoAsist])) {
+    $filtroEstadoAsist = $aliasFiltroAsist[$filtroEstadoAsist];
 }
-if (!in_array($filtroEstadoAsist, ['', 'Presente', 'Retardo', 'Falta', 'Justificado', 'Sin registro'], true)) {
+if (!in_array($filtroEstadoAsist, ['', 'Asistencia', 'Retardo', 'Falta', 'Permiso', 'Sin registro'], true)) {
     $filtroEstadoAsist = '';
 }
 
@@ -39,16 +44,16 @@ $asistencias = obtenerAsistenciasSesionCoordinador(
 );
 
 $conteos = [
-    'Presente' => 0,
+    'Asistencia' => 0,
     'Retardo' => 0,
     'Falta' => 0,
-    'Justificado' => 0,
+    'Permiso' => 0,
     'Sin registro' => 0,
 ];
 foreach ($asistencias as $row) {
     $est = (string) ($row['estado_asistencia'] ?? 'Sin registro');
-    if ($est === 'Inasistencia') {
-        $est = 'Falta';
+    if (isset($aliasFiltroAsist[$est])) {
+        $est = $aliasFiltroAsist[$est];
     }
     if (isset($conteos[$est])) {
         $conteos[$est]++;
@@ -60,10 +65,10 @@ foreach ($asistencias as $row) {
 $totalAlumnosSesion = count($asistencias);
 $asistenciasFiltradas = $filtroEstadoAsist === ''
     ? $asistencias
-    : array_values(array_filter($asistencias, static function ($row) use ($filtroEstadoAsist): bool {
+    : array_values(array_filter($asistencias, static function ($row) use ($filtroEstadoAsist, $aliasFiltroAsist): bool {
         $est = (string) ($row['estado_asistencia'] ?? 'Sin registro');
-        if ($est === 'Inasistencia') {
-            $est = 'Falta';
+        if (isset($aliasFiltroAsist[$est])) {
+            $est = $aliasFiltroAsist[$est];
         }
         return $est === $filtroEstadoAsist;
     }));
@@ -215,10 +220,10 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCoordinador
           $baseUrlSesion = 'DetalleSesion.php?id=' . (int) $sesion['id_sesion'] . '&tab=' . urlencode($origenTab) . ($idPeriodoOrigen > 0 ? '&periodo=' . $idPeriodoOrigen : '');
           $filtrosTabs = [
               '' => ['Todos', $totalAlumnosSesion],
-              'Falta' => ['Faltas / Inasistencias', $conteos['Falta']],
-              'Presente' => ['Presentes', $conteos['Presente']],
+              'Falta' => ['Faltas', $conteos['Falta']],
+              'Asistencia' => ['Asistencias', $conteos['Asistencia']],
               'Retardo' => ['Retardos', $conteos['Retardo']],
-              'Justificado' => ['Justificados', $conteos['Justificado']],
+              'Permiso' => ['Permisos', $conteos['Permiso']],
           ];
           foreach ($filtrosTabs as $claveFiltro => [$etiquetaFiltro, $cantFiltro]):
               $activo = ($filtroEstadoAsist === $claveFiltro);
@@ -260,10 +265,10 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCoordinador
                     <?php
                       $est = (string) $al['estado_asistencia'];
                       $clasePill = match ($est) {
-                          'Presente' => 'presente',
+                          'Asistencia', 'Presente' => 'presente',
                           'Retardo' => 'retardo',
                           'Falta', 'Inasistencia' => 'falta',
-                          'Justificado' => 'justificado',
+                          'Permiso', 'Justificado' => 'justificado',
                           default => 'sin-registro',
                       };
                     ?>

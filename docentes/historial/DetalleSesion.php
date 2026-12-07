@@ -13,6 +13,7 @@ require_once __DIR__ . '/../../includes/auth_docente.php';
 require_once __DIR__ . '/../../includes/notificaciones.php';
 require_once __DIR__ . '/../../includes/paginacion.php';
 require_once __DIR__ . '/../../config/conexion.php';
+require_once __DIR__ . '/ConsultasHistorial.php';
 require_once __DIR__ . '/../clases/ConsultasClases.php';
 require_once __DIR__ . '/../clases/ExportadorSesion.php';
 
@@ -36,7 +37,10 @@ if ($sesion === null) {
     exit;
 }
 
-$alumnos = obtenerListaAsistencia($pdo, $sesion);
+$esSesionHistorica = (($sesion['estado'] ?? '') === 'Finalizada' || (($sesion['estado_periodo'] ?? '') !== 'Activo'));
+$alumnos = $esSesionHistorica
+    ? obtenerAsistenciasHistoricasSesion($pdo, (int) $sesion['id_sesion'])
+    : obtenerListaAsistencia($pdo, $sesion);
 
 // Procesar exportaciones de solo lectura (Excel, PDF, CSV)
 if (isset($_GET['exportar'])) {
