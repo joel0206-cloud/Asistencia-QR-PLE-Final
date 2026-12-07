@@ -40,9 +40,6 @@ function contarAsignaciones(
     if (ctype_digit($periodo) && (int) $periodo > 0) {
         $sql .= ' AND ad.id_periodo = :periodo';
         $params[':periodo'] = (int) $periodo;
-    } else {
-        // En el panel operativo solo se muestran asignaciones del periodo escolar activo
-        $sql .= " AND p.estado = 'Activo'";
     }
 
     if (ctype_digit($nivel) && (int) $nivel > 0) {
@@ -108,9 +105,6 @@ function obtenerAsignaciones(
     if (ctype_digit($periodo) && (int) $periodo > 0) {
         $sql .= ' AND ad.id_periodo = :periodo';
         $params[':periodo'] = (int) $periodo;
-    } else {
-        // En el panel operativo solo se muestran asignaciones del periodo escolar activo
-        $sql .= " AND p.estado = 'Activo'";
     }
 
     if (ctype_digit($nivel) && (int) $nivel > 0) {

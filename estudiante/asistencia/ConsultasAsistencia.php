@@ -70,7 +70,7 @@ function obtenerPaseListaAlumno(PDO $pdo, string $matricula): ?array
                AND p.fecha_inicio <= :hoy_periodo_ini
                AND p.fecha_fin    >= :hoy_periodo_fin
                AND aa.fecha_inicio <= :hoy_inicio
-               AND (aa.fecha_fin IS NULL OR aa.fecha_fin >= :hoy_fin)
+               AND aa.fecha_fin IS NULL
                AND s.fecha_hora_inicio >= :inicio_dia
                AND s.fecha_hora_inicio <  :fin_dia
              ORDER BY s.fecha_hora_inicio DESC
@@ -82,7 +82,6 @@ function obtenerPaseListaAlumno(PDO $pdo, string $matricula): ?array
         ':hoy_periodo_ini' => $hoy,
         ':hoy_periodo_fin' => $hoy,
         ':hoy_inicio'      => $hoy,
-        ':hoy_fin'         => $hoy,
         ':inicio_dia'      => $inicioDia,
         ':fin_dia'         => $finDia,
     ]);

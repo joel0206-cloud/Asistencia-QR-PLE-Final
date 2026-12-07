@@ -277,14 +277,6 @@ function obtenerGruposInglesAlumnos(PDO $pdo): array
         FROM grupos g
         INNER JOIN niveles n ON n.id_nivel = g.id_nivel
         WHERE g.estado = 'Activo' AND n.estado = 'Activo'
-          AND EXISTS (
-              SELECT 1 FROM asignaciones_alumno aa
-              INNER JOIN asignaciones_docente ad ON ad.id_grupo = aa.id_grupo
-                  AND ad.id_periodo = aa.id_periodo AND ad.estado = 'Activa'
-              INNER JOIN usuarios u ON u.numero_identificador = ad.numero_docente
-                  AND u.id_rol = 2 AND u.estado = 'Activo'
-              WHERE aa.id_grupo = g.id_grupo AND aa.fecha_fin IS NULL
-          )
         ORDER BY n.nombre_level, g.nombre_grupo, g.id_grupo");
     return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
 }
