@@ -255,11 +255,11 @@ $idSesionDestacada = ($claseActiva !== null
 
     <!-- 1. Banner Institucional con Identidad Institucional (Blanco y Verde ITSJC) -->
     <header class="student-hero-banner" aria-label="Pase de asistencia QR estudiantil">
-      <div class="student-hero-bg-image" style="background-image: url('../../assets/imagenes/fachada-itsjc.jpg');"></div>
+      <div class="student-hero-bg-image" style="background-image: url('../../assets/img/logo/edificio.webp');"></div>
       
       <div class="student-hero-brand">
         <div class="student-hero-crest">
-          <img src="../../assets/imagenes/itsjc.png" alt="Escudo ITSJC" width="50" height="50">
+          <img src="../../assets/img/logo/logo_tec.webp" alt="Escudo ITSJC" width="50" height="50">
         </div>
         <div class="student-hero-headings">
           <h2>Pase de Asistencia QR</h2>

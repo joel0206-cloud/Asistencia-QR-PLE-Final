@@ -219,6 +219,130 @@ function esEncabezadoImportacionAlumnos(array $fila): bool
     return in_array($recibidos[0], ['matricula', 'matrícula'], true) && in_array($recibidos[1], ['nombre', 'nombres', 'nombre(s)'], true);
 }
 
+const IMPORTACION_ALUMNOS_TTL_SEGUNDOS = 7200; // 2 horas
+
+function obtenerDirectorioTemporalImportacionAlumnos(): string
+{
+    $dir = rtrim(sys_get_temp_dir(), '/\\') . DIRECTORY_SEPARATOR . 'asistencia_qr_imports_alumnos';
+    if (!is_dir($dir)) {
+        @mkdir($dir, 0700, true);
+    }
+    return $dir;
+}
+
+function obtenerUsuarioIdImportacionAlumnos(): string
+{
+    if (function_exists('obtenerUsuarioSesion')) {
+        $u = obtenerUsuarioSesion();
+        if (is_array($u) && !empty($u['usuario_id'])) {
+            return (string) $u['usuario_id'];
+        }
+    }
+    return (string) ($_SESSION['usuario_id'] ?? $_SESSION['numero_identificador'] ?? $_SESSION['numero_docente'] ?? '');
+}
+
+function limpiarImportacionesExpiradasAlumnos(): void
+{
+    $dir = obtenerDirectorioTemporalImportacionAlumnos();
+    if (!is_dir($dir)) {
+        return;
+    }
+    $archivos = @glob($dir . DIRECTORY_SEPARATOR . 'imp_*.json');
+    if (!is_array($archivos)) {
+        return;
+    }
+    $ahora = time();
+    foreach ($archivos as $ruta) {
+        $contenido = @file_get_contents($ruta);
+        $data = is_string($contenido) ? json_decode($contenido, true) : null;
+        $expiraEn = is_array($data) ? (int) ($data['expira_en'] ?? 0) : 0;
+        if ($expiraEn <= 0 || $expiraEn < $ahora) {
+            @unlink($ruta);
+        }
+    }
+}
+
+function guardarImportacionTemporalAlumnos(string $usuarioId, array $datosPrevia): ?string
+{
+    if ($usuarioId === '') {
+        return null;
+    }
+    $dir = obtenerDirectorioTemporalImportacionAlumnos();
+    if (!is_dir($dir) || !is_writable($dir)) {
+        return null;
+    }
+    $importacionId = bin2hex(random_bytes(16));
+    $ahora = time();
+    $payload = [
+        'importacion_id' => $importacionId,
+        'usuario_id'     => $usuarioId,
+        'creado_en'      => $ahora,
+        'expira_en'      => $ahora + IMPORTACION_ALUMNOS_TTL_SEGUNDOS,
+        'datos'          => $datosPrevia,
+    ];
+    $json = json_encode($payload, JSON_UNESCAPED_UNICODE);
+    if (!is_string($json)) {
+        return null;
+    }
+    $ruta = $dir . DIRECTORY_SEPARATOR . 'imp_' . $importacionId . '.json';
+    if (@file_put_contents($ruta, $json, LOCK_EX) === false) {
+        return null;
+    }
+    return $importacionId;
+}
+
+function obtenerImportacionTemporalAlumnos(string $importacionId, string $usuarioId): ?array
+{
+    if ($usuarioId === '' || strlen($importacionId) !== 32 || !ctype_xdigit($importacionId)) {
+        return null;
+    }
+    $ruta = obtenerDirectorioTemporalImportacionAlumnos() . DIRECTORY_SEPARATOR . 'imp_' . $importacionId . '.json';
+    if (!is_file($ruta)) {
+        return null;
+    }
+    $contenido = @file_get_contents($ruta);
+    $payload = is_string($contenido) ? json_decode($contenido, true) : null;
+    if (!is_array($payload) || ($payload['usuario_id'] ?? '') !== $usuarioId) {
+        return null;
+    }
+    if ((int) ($payload['expira_en'] ?? 0) < time()) {
+        @unlink($ruta);
+        return null;
+    }
+    return is_array($payload['datos'] ?? null) ? $payload['datos'] : null;
+}
+
+function eliminarImportacionTemporalAlumnos(?string $importacionId, string $usuarioId): void
+{
+    if ($importacionId === null || $usuarioId === '' || strlen($importacionId) !== 32 || !ctype_xdigit($importacionId)) {
+        return;
+    }
+    $ruta = obtenerDirectorioTemporalImportacionAlumnos() . DIRECTORY_SEPARATOR . 'imp_' . $importacionId . '.json';
+    if (!is_file($ruta)) {
+        return;
+    }
+    $contenido = @file_get_contents($ruta);
+    $payload = is_string($contenido) ? json_decode($contenido, true) : null;
+    if (is_array($payload) && ($payload['usuario_id'] ?? '') === $usuarioId) {
+        @unlink($ruta);
+    }
+}
+
+function limpiarEstadoImportacionAlumnos(string $usuarioId): void
+{
+    $idActivo = isset($_SESSION['alumnos_importacion_activa_id']) ? (string) $_SESSION['alumnos_importacion_activa_id'] : null;
+    eliminarImportacionTemporalAlumnos($idActivo, $usuarioId);
+    unset(
+        $_SESSION['alumnos_importacion_activa_id'],
+        $_SESSION['alumnos_importacion_previa'],
+        $_SESSION['alumnos_importacion_confirmacion'],
+        $_SESSION['alumnos_importacion_previa_pendiente']
+    );
+}
+
+$usuarioIdImportacion = obtenerUsuarioIdImportacionAlumnos();
+limpiarImportacionesExpiradasAlumnos();
+
 // -----------------------------------------------------------------------------
 // Cancelación de vista previa
 // -----------------------------------------------------------------------------
@@ -227,9 +351,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['accion_cancel
         notificarError('El token de seguridad ha expirado. Por favor recargue e intente nuevamente.');
         redirigirPRG('ImportarAlumnos.php');
     }
-    unset($_SESSION['alumnos_importacion_previa']);
-    unset($_SESSION['alumnos_importacion_confirmacion']);
-    unset($_SESSION['alumnos_importacion_previa_pendiente']);
+    limpiarEstadoImportacionAlumnos($usuarioIdImportacion);
     redirigirPRG('ImportarAlumnos.php');
 }
 
@@ -243,23 +365,23 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['accion_confir
         redirigirPRG('ImportarAlumnos.php');
     }
 
-    $previa = $_SESSION['alumnos_importacion_confirmacion'] ?? null;
+    $idActivo = isset($_SESSION['alumnos_importacion_activa_id']) ? (string) $_SESSION['alumnos_importacion_activa_id'] : '';
+    $previa = $idActivo !== '' ? obtenerImportacionTemporalAlumnos($idActivo, $usuarioIdImportacion) : null;
+    if ($previa === null) {
+        $previa = $_SESSION['alumnos_importacion_confirmacion'] ?? null;
+    }
     $tokenConfirmacionEnviado = (string) ($_POST['token_confirmacion'] ?? '');
 
     if (!$previa || !is_array($previa) || !hash_equals((string) ($previa['token_confirmacion'] ?? ''), $tokenConfirmacionEnviado)) {
         notificarError('La sesión de vista previa expiró o no es válida. Por favor suba el archivo nuevamente.');
-        unset($_SESSION['alumnos_importacion_previa']);
-        unset($_SESSION['alumnos_importacion_confirmacion']);
-        unset($_SESSION['alumnos_importacion_previa_pendiente']);
+        limpiarEstadoImportacionAlumnos($usuarioIdImportacion);
         redirigirPRG('ImportarAlumnos.php');
     }
 
     $filasValidas = (array) ($previa['filas_validas'] ?? []);
     if (empty($filasValidas)) {
         notificarError('No hay registros válidos para importar.');
-        unset($_SESSION['alumnos_importacion_previa']);
-        unset($_SESSION['alumnos_importacion_confirmacion']);
-        unset($_SESSION['alumnos_importacion_previa_pendiente']);
+        limpiarEstadoImportacionAlumnos($usuarioIdImportacion);
         redirigirPRG('ImportarAlumnos.php');
     }
 
@@ -313,9 +435,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['accion_confir
         }
         error_log('[ImportarAlumnos] Error crítico en confirmación: ' . $e->getMessage());
         notificarError('Ocurrió un error inesperado al registrar los alumnos en la base de datos.');
-        unset($_SESSION['alumnos_importacion_previa']);
-        unset($_SESSION['alumnos_importacion_confirmacion']);
-        unset($_SESSION['alumnos_importacion_previa_pendiente']);
+        limpiarEstadoImportacionAlumnos($usuarioIdImportacion);
         redirigirPRG('ImportarAlumnos.php');
     }
 
@@ -330,14 +450,12 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['accion_confir
     } catch (Throwable $e) {
         error_log('[ImportarAlumnos] No se pudo verificar la importación: ' . $e->getMessage());
         notificarError('No fue posible verificar los alumnos guardados. Revise el directorio antes de volver a importar el archivo.');
-        unset($_SESSION['alumnos_importacion_previa'], $_SESSION['alumnos_importacion_confirmacion'], $_SESSION['alumnos_importacion_previa_pendiente']);
+        limpiarEstadoImportacionAlumnos($usuarioIdImportacion);
         redirigirPRG('ImportarAlumnos.php');
     }
 
     $nombreArchivo = (string) ($previa['archivo'] ?? 'archivo');
-    unset($_SESSION['alumnos_importacion_previa']);
-    unset($_SESSION['alumnos_importacion_confirmacion']);
-    unset($_SESSION['alumnos_importacion_previa_pendiente']);
+    limpiarEstadoImportacionAlumnos($usuarioIdImportacion);
 
     if ($exitosos > 0) {
         notificarCreacionExitosa('los registros de', "{$exitosos} alumnos importados");
@@ -688,7 +806,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['accion_import
         ];
     }
 
-    $_SESSION['alumnos_importacion_previa'] = [
+    $datosPrevia = [
         'token_confirmacion' => bin2hex(random_bytes(16)),
         'archivo'            => $nombreOriginal,
         'filas_validas'      => $filasValidas,
@@ -697,25 +815,35 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['accion_import
         'errores_count'      => count($erroresFilas),
         'errores'            => $erroresFilas,
     ];
-    $_SESSION['alumnos_importacion_confirmacion'] = $_SESSION['alumnos_importacion_previa'];
-    $_SESSION['alumnos_importacion_previa_pendiente'] = true;
+
+    limpiarEstadoImportacionAlumnos($usuarioIdImportacion);
+    $nuevoImportacionId = guardarImportacionTemporalAlumnos($usuarioIdImportacion, $datosPrevia);
+    if ($nuevoImportacionId !== null) {
+        $_SESSION['alumnos_importacion_activa_id'] = $nuevoImportacionId;
+    } else {
+        $_SESSION['alumnos_importacion_previa'] = $datosPrevia;
+        $_SESSION['alumnos_importacion_confirmacion'] = $datosPrevia;
+        $_SESSION['alumnos_importacion_previa_pendiente'] = true;
+    }
 
     redirigirPRG('ImportarAlumnos.php');
-}
-
-// Mostrar únicamente la vista previa generada por la carga más reciente.
-$vistaPrevia = !empty($_SESSION['alumnos_importacion_previa_pendiente'])
-    ? ($_SESSION['alumnos_importacion_previa'] ?? null)
-    : null;
-unset($_SESSION['alumnos_importacion_previa']);
-unset($_SESSION['alumnos_importacion_previa_pendiente']);
-if ($vistaPrevia === null) {
-    unset($_SESSION['alumnos_importacion_confirmacion']);
 }
 
 // Recuperar resultado posterior si existe en sesión
 $resultadoImportacion = $_SESSION['alumnos_resultado_importacion'] ?? null;
 unset($_SESSION['alumnos_resultado_importacion']);
+
+// Recuperar vista previa persistente desde almacenamiento temporal seguro (o fallback de sesión)
+$vistaPrevia = null;
+if (!empty($_SESSION['alumnos_importacion_activa_id'])) {
+    $vistaPrevia = obtenerImportacionTemporalAlumnos((string) $_SESSION['alumnos_importacion_activa_id'], $usuarioIdImportacion);
+    if ($vistaPrevia === null) {
+        unset($_SESSION['alumnos_importacion_activa_id']);
+    }
+}
+if ($vistaPrevia === null && !empty($_SESSION['alumnos_importacion_previa_pendiente'])) {
+    $vistaPrevia = $_SESSION['alumnos_importacion_previa'] ?? null;
+}
 
 $carreras = obtenerCarreras($pdo);
 $tokenCsrf = obtenerCsrfTokenAlumnos();
@@ -844,7 +972,7 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCoordinador
             <header class="ia-card-header" style="border-bottom: 1px solid #fbcfe8; padding-bottom: 1rem;">
               <div class="ia-preview-header-top">
                 <span class="ia-card-badge" style="background: #fdf2f8; color: #be185d;">Etapa de Vista Previa</span>
-                <button type="button" class="ia-alert-close-btn" data-dismiss-alert aria-label="Cerrar mensaje" title="Cerrar mensaje">&times;</button>
+                <button type="submit" form="formCancelarPreviaAlumnos" name="accion_cancelar_previa" class="ia-alert-close-btn" aria-label="Cerrar vista previa" title="Cerrar vista previa">&times;</button>
               </div>
               <h3>Vista Previa de Importación: <?= htmlspecialchars($nombreArch, ENT_QUOTES, 'UTF-8') ?></h3>
               <p>Revise el balance de registros antes de guardar en la base de datos. Ningún dato ha sido insertado aún.</p>
@@ -866,7 +994,7 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCoordinador
             </div>
 
             <div class="ia-actions" style="margin-top: 1.5rem; justify-content: flex-end; gap: 1rem;">
-              <form action="ImportarAlumnos.php" method="POST" style="display: inline-flex; gap: 1rem;">
+              <form action="ImportarAlumnos.php" method="POST" id="formCancelarPreviaAlumnos" style="display: inline-flex; gap: 1rem;">
                 <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($tokenCsrf, ENT_QUOTES, 'UTF-8') ?>">
                 <button type="submit" name="accion_cancelar_previa" class="ia-btn-secundario">
                   Descartar y subir otro archivo

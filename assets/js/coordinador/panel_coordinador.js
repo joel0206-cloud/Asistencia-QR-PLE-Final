@@ -238,7 +238,10 @@ document.addEventListener('DOMContentLoaded', () => {
     if (target.classList.contains('alumnos') || target.classList.contains('btn-alumnos-grupo')) {
       return 'Inscribir alumno';
     }
-    return target.getAttribute('data-tooltip') || target.getAttribute('title') || '';
+    if (target.classList.contains('key') || target.classList.contains('btn-contrasena-alumno') || target.classList.contains('btn-cambiar-password-docente')) {
+      return 'Cambiar contraseña';
+    }
+    return target.getAttribute('data-tooltip') || target.getAttribute('data-tooltip-original') || target.getAttribute('title') || '';
   };
 
   const mostrarTooltip = (target) => {

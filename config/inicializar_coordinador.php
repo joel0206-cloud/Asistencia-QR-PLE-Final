@@ -1,13 +1,4 @@
 <?php
-/**
- * Procedimiento Temporal de Inicialización - ASISTENCIA QR
- * Cuenta Provisional de Desarrollo para Coordinador
- *
- * NOTA DE SEGURIDAD:
- * - Solo ejecutable desde entorno local (127.0.0.1 / ::1).
- * - Protegido contra CSRF y validación estricta de formulario.
- * - Se deshabilita permanentemente una vez creado el Coordinador.
- */
 
 // 1. Restricción estricta al entorno local
 $remoteAddr = $_SERVER['REMOTE_ADDR'] ?? '';

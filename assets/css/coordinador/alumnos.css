@@ -1708,15 +1708,16 @@ html[data-theme="oscuro"] .grupo-ingles-sin-inscribir {
    Gestión de Contraseña del Alumno (Botón Llave, Modal y Banner Efímero)
    ========================================================================== */
 .btn-table-action.key {
-  background: rgba(245, 158, 11, 0.12);
-  color: #d97706;
-  border-color: rgba(245, 158, 11, 0.35);
+  background: rgba(245, 158, 11, 0.14);
+  color: #b45309;
+  border: 1.5px solid #d97706 !important;
 }
 
 .btn-table-action.key:hover {
-  background: rgba(245, 158, 11, 0.22);
-  color: #b45309;
-  border-color: #d97706;
+  background: rgba(245, 158, 11, 0.24);
+  color: #92400e;
+  border-color: #b45309 !important;
+  transform: translateY(-1px);
 }
 
 .alumno-pass-info-box {
@@ -1837,7 +1838,7 @@ html[data-theme="oscuro"] .grupo-ingles-sin-inscribir {
 
 [data-theme="oscuro"] .btn-table-action.key {
   color: #fbbf24;
-  border-color: rgba(251, 191, 36, 0.35);
+  border: 1.5px solid #f59e0b !important;
 }
 
 [data-theme="oscuro"] .alumno-pass-banner-head,

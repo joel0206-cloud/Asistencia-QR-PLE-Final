@@ -86,8 +86,8 @@ $filtroEstado = $filtroEstado ?? '';
         <div class="form-group">
           <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.35rem;">
             <label for="pass_nueva_alumno" class="form-label" style="margin-bottom: 0;">Nueva Contraseña *</label>
-            <button type="button" id="btnGenerarPassProvisionalAlumno" class="btn-pass-provisional" title="Asignar contraseña provisional 123456789">
-              Usar provisional (123456789)
+            <button type="button" id="btnGenerarPassProvisionalAlumno" class="btn-pass-provisional" title="Asignar contraseña provisional">
+              Contraseña provisional
             </button>
           </div>
           <div class="pass-input-wrap">

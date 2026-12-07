@@ -696,9 +696,15 @@ html[data-theme="oscuro"] .ia-alert-close-btn:hover {
 .ia-actions {
   display: flex;
   justify-content: flex-end;
+  flex-wrap: wrap;
   gap: 1rem;
   align-items: center;
   margin-top: 1.5rem;
+}
+
+.ia-actions form {
+  flex-wrap: wrap;
+  justify-content: flex-end;
 }
 
 .ia-btn-submit {

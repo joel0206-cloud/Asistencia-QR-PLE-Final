@@ -550,8 +550,9 @@ function abreviarCarreraAlumno(string $carrera): string
 
                           <!-- Botón Gestionar Contraseña -->
                           <button type="button" class="btn-table-action key btn-contrasena-alumno"
-                            title="Gestionar contraseña"
-                            aria-label="Gestionar contraseña de <?= htmlspecialchars($nombreCompleto, ENT_QUOTES, 'UTF-8') ?>"
+                            data-tooltip="Cambiar contraseña"
+                            title="Cambiar contraseña"
+                            aria-label="Cambiar contraseña de <?= htmlspecialchars($nombreCompleto, ENT_QUOTES, 'UTF-8') ?>"
                             data-matricula="<?= htmlspecialchars($al['matricula'], ENT_QUOTES, 'UTF-8') ?>"
                             data-nombre="<?= htmlspecialchars($nombreCompleto, ENT_QUOTES, 'UTF-8') ?>"
                             data-correo="<?= htmlspecialchars($correoAlumno, ENT_QUOTES, 'UTF-8') ?>"

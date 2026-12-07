@@ -185,27 +185,27 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   const limpiarResultadosTransitorios = () => {
-    document.getElementById('vistaPreviaImportacionAlumnos')?.remove();
     document.getElementById('alertaImportacionAlumnos')?.remove();
   };
 
-  // Descarte manual de resultados de importación
+  // Descarte manual de alertas de resultado post-importación
   document.addEventListener('click', (e) => {
     const btnDismiss = e.target.closest('[data-dismiss-alert]');
     if (!btnDismiss) return;
-    const alertBox = btnDismiss.closest('.ia-alert, #vistaPreviaImportacionAlumnos');
+    const alertBox = btnDismiss.closest('.ia-alert');
     if (alertBox) {
       alertBox.remove();
     }
   });
 
-  // Descartar el resultado al salir de la página o cambiar de pestaña.
+  // Limpiar únicamente alertas sensibles post-importación al salir de la pestaña;
+  // la vista previa (#vistaPreviaImportacionAlumnos) persiste hasta confirmar o descartar.
   window.addEventListener('pagehide', limpiarResultadosTransitorios);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) limpiarResultadosTransitorios();
   });
 
-  // Evitar que el historial del navegador restaure resultados ya vistos.
+  // Evitar que el historial del navegador restaure alertas ya vistas.
   window.addEventListener('pageshow', (event) => {
     if (event.persisted) limpiarResultadosTransitorios();
   });
