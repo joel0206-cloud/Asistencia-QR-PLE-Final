@@ -512,6 +512,7 @@ $idSesionDestacada = ($claseActiva !== null
           <table class="asistencia-historial-tabla">
             <thead>
               <tr>
+                <th scope="col" class="asistencia-historial-col-num">#</th>
                 <th scope="col">Fecha</th>
                 <th scope="col">Grupo</th>
                 <th scope="col">Estado</th>
@@ -520,6 +521,7 @@ $idSesionDestacada = ($claseActiva !== null
               </tr>
             </thead>
             <tbody>
+              <?php $numeroRegistro = count($historial); ?>
               <?php foreach ($historial as $fila): ?>
                 <?php
                   $estadoFila = (string) $fila['estado_asistencia'];
@@ -541,6 +543,7 @@ $idSesionDestacada = ($claseActiva !== null
                       : '—';
                 ?>
                 <tr>
+                  <td class="asistencia-historial-col-num"><?= $numeroRegistro-- ?></td>
                   <td><strong><?= htmlspecialchars($fechaVisible, ENT_QUOTES, 'UTF-8') ?></strong></td>
                   <td><?= htmlspecialchars((string) $fila['nombre_grupo'], ENT_QUOTES, 'UTF-8') ?></td>
                   <td>

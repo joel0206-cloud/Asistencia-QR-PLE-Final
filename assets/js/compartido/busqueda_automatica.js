@@ -237,32 +237,33 @@
             tbodyActual.innerHTML = tbodyNuevo.innerHTML;
           }
 
-          // 2. Actualizar paginación (.paginacion-tabla)
+          // 2. Actualizar paginación (.paginacion-tabla) y pie de tabla (.table-footer)
           var pagActual = document.querySelector(selectorPaginacion);
           var pagNueva = doc.querySelector(selectorPaginacion);
-          if (pagActual && pagNueva) {
-            pagActual.outerHTML = pagNueva.outerHTML;
-          } else if (pagActual && !pagNueva) {
-            pagActual.innerHTML = '';
-            pagActual.style.display = 'none';
-          } else if (!pagActual && pagNueva) {
-            var footerEl = document.querySelector(selectorFooter);
-            if (footerEl) {
-              footerEl.insertAdjacentElement('beforebegin', pagNueva);
-            }
-          }
+          var footerActual = document.querySelector(selectorFooter);
+          var footerNuevo = doc.querySelector(selectorFooter);
+          var pagDentroDeFooter = Boolean(footerActual && footerNuevo && pagNueva && footerNuevo.contains(pagNueva));
 
-          // Si pagActual estaba oculta y ahora hay resultados con paginación
-          if (pagNueva) {
-            var pagRestaurada = document.querySelector(selectorPaginacion);
-            if (pagRestaurada) {
-              pagRestaurada.style.display = '';
+          if (!pagDentroDeFooter) {
+            if (pagActual && pagNueva) {
+              pagActual.outerHTML = pagNueva.outerHTML;
+            } else if (pagActual && !pagNueva) {
+              pagActual.innerHTML = '';
+              pagActual.style.display = 'none';
+            } else if (!pagActual && pagNueva && footerActual) {
+              footerActual.insertAdjacentElement('beforebegin', pagNueva);
+            }
+
+            // Si pagActual estaba oculta y ahora hay resultados con paginación
+            if (pagNueva) {
+              var pagRestaurada = document.querySelector(selectorPaginacion);
+              if (pagRestaurada) {
+                pagRestaurada.style.display = '';
+              }
             }
           }
 
           // 3. Actualizar pie de tabla / contadores
-          var footerActual = document.querySelector(selectorFooter);
-          var footerNuevo = doc.querySelector(selectorFooter);
           if (footerActual && footerNuevo) {
             footerActual.innerHTML = footerNuevo.innerHTML;
           }
@@ -389,9 +390,26 @@
       }
 
       if (formulario) {
+        var hiddenInputs = formulario.querySelectorAll('input[type="hidden"][name]');
+        var hiddenNames = new Set();
+        hiddenInputs.forEach(function (inp) {
+          if (inp.name) {
+            hiddenNames.add(inp.name);
+          }
+        });
+
         var formActualData = new FormData(formulario);
         formActualData.forEach(function (val, key) {
-          cleanUrl.searchParams.delete(key);
+          if (!hiddenNames.has(key)) {
+            cleanUrl.searchParams.delete(key);
+          }
+        });
+
+        hiddenInputs.forEach(function (inp) {
+          var val = String(inp.value || '').trim();
+          if (inp.name && val !== '') {
+            cleanUrl.searchParams.set(inp.name, val);
+          }
         });
       }
 

@@ -487,6 +487,21 @@ html[data-theme="oscuro"] .asistencia-metrica--principal .asistencia-metrica__va
   box-shadow: inset 0 -1px 0 var(--student-border, #e2e8f0);
 }
 
+.asistencia-historial-tabla .asistencia-historial-col-num {
+  width: 48px;
+  min-width: 48px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  font-size: 0.82rem;
+  color: var(--student-text-muted, #64748b);
+}
+
+.asistencia-historial-tabla th.asistencia-historial-col-num {
+  font-size: 0.74rem;
+  font-weight: 800;
+}
+
 .asistencia-historial-tabla tbody tr:last-child td {
   border-bottom: none;
 }
