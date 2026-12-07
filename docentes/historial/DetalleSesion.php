@@ -333,7 +333,7 @@ require __DIR__ . '/../Cabecera.php';
                 };
               ?>
               <tr>
-                <td class="teacher-row-number">#<?= $paginacion['desplazamiento'] + $indice + 1 ?></td>
+                <td class="teacher-row-number"><?= $paginacion['desplazamiento'] + $indice + 1 ?></td>
                 <td style="text-align: center;">
                   <strong class="matricula-col"><?= htmlspecialchars((string) $alumno['matricula'], ENT_QUOTES, 'UTF-8') ?></strong>
                 </td>

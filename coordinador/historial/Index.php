@@ -957,7 +957,7 @@ $tituloPagina = $tabActivo === 'reportes_terminados'
                     <?php else: ?>
                       <?php foreach ($alumnosPaginadosCoord as $idxRep => $aluRep): ?>
                         <tr>
-                          <td class="rep-col-num cell-numero"><strong>#<?= $paginacionRepCoord['desplazamiento'] + $idxRep + 1 ?></strong></td>
+                          <td class="rep-col-num cell-numero"><strong><?= $paginacionRepCoord['desplazamiento'] + $idxRep + 1 ?></strong></td>
                           <td class="rep-col-matricula">
                             <span class="rep-matricula-text"><?= htmlspecialchars((string) $aluRep['matricula'], ENT_QUOTES, 'UTF-8') ?></span>
                           </td>
@@ -1257,7 +1257,7 @@ $tituloPagina = $tabActivo === 'reportes_terminados'
                       <?php else: ?>
                         <?php foreach ($alumnosPaginadosTerm as $idxRep => $aluRep): ?>
                           <tr>
-                            <td class="rep-col-num cell-numero"><strong>#<?= $paginacionRepTerm['desplazamiento'] + $idxRep + 1 ?></strong></td>
+                            <td class="rep-col-num cell-numero"><strong><?= $paginacionRepTerm['desplazamiento'] + $idxRep + 1 ?></strong></td>
                             <td class="rep-col-matricula">
                               <span class="rep-matricula-text"><?= htmlspecialchars((string) $aluRep['matricula'], ENT_QUOTES, 'UTF-8') ?></span>
                             </td>

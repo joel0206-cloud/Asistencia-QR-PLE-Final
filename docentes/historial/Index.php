@@ -451,7 +451,7 @@ require __DIR__ . '/../Cabecera.php';
                   $alumnosEnGrupo = max((int) ($ses['total_alumnos_grupo'] ?? 0), (int) ($ses['total_registros'] ?? 0));
                   ?>
                   <tr>
-                    <td class="teacher-row-number">#<?= $paginacion['desplazamiento'] + $indice + 1 ?></td>
+                    <td class="teacher-row-number"><?= $paginacion['desplazamiento'] + $indice + 1 ?></td>
                     <td>
                       <div class="history-date-cell">
                         <strong class="history-main-date">
@@ -713,7 +713,7 @@ require __DIR__ . '/../Cabecera.php';
               <tbody>
                 <?php foreach ($alumnosPaginadosDoc as $idx => $alu): ?>
                   <tr>
-                    <td class="teacher-row-number rep-col-num">#<?= $paginacionRepDoc['desplazamiento'] + $idx + 1 ?></td>
+                    <td class="teacher-row-number rep-col-num"><?= $paginacionRepDoc['desplazamiento'] + $idx + 1 ?></td>
                     <td class="rep-col-matricula"><strong><?= htmlspecialchars((string) $alu['matricula'], ENT_QUOTES, 'UTF-8') ?></strong></td>
                     <td class="rep-col-alumno">
                       <div class="student-name-cell">
@@ -922,7 +922,7 @@ require __DIR__ . '/../Cabecera.php';
                 $alumnosEnGrupo = max((int) ($ses['total_alumnos_grupo'] ?? 0), (int) ($ses['total_registros'] ?? 0));
                 ?>
                 <tr>
-                  <td class="teacher-row-number">#<?= $paginacionGen['desplazamiento'] + $indice + 1 ?></td>
+                  <td class="teacher-row-number"><?= $paginacionGen['desplazamiento'] + $indice + 1 ?></td>
                   <td>
                     <div class="history-date-cell">
                       <strong class="history-main-date">

@@ -512,9 +512,8 @@
 
 /* Etiquetas de Observaciones e Incidencias */
 .rep-obs-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
+  display: inline-block;
+  vertical-align: middle;
   padding: 0.3rem 0.6rem;
   border-radius: 8px;
   background: rgba(14, 165, 233, 0.1);
@@ -524,6 +523,9 @@
   font-weight: 500;
   line-height: 1.35;
   max-width: 320px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 [data-theme="oscuro"] .rep-obs-tag {
