@@ -249,11 +249,11 @@ function analizarArchivoActualizacionMasiva(PDO $pdo, array $filasRaw): array
         $numFila = $item['num_fila'];
         $fila = $item['datos'];
 
-        $matricula = strtoupper(trim((string) ($fila[$mapaCols['matricula']] ?? '')));
-        $nombre = trim((string) ($fila[$mapaCols['nombre']] ?? ''));
-        $apellidoPaterno = trim((string) ($fila[$mapaCols['apellido_paterno']] ?? ''));
-        $apellidoMaterno = trim((string) ($fila[$mapaCols['apellido_materno']] ?? ''));
-        $correo = strtolower(trim((string) ($fila[$mapaCols['correo_institucional']] ?? '')));
+        $matricula = mb_strtoupper(trim((string) ($fila[$mapaCols['matricula']] ?? '')), 'UTF-8');
+        $nombre = mb_strtoupper(trim((string) ($fila[$mapaCols['nombre']] ?? '')), 'UTF-8');
+        $apellidoPaterno = mb_strtoupper(trim((string) ($fila[$mapaCols['apellido_paterno']] ?? '')), 'UTF-8');
+        $apellidoMaterno = mb_strtoupper(trim((string) ($fila[$mapaCols['apellido_materno']] ?? '')), 'UTF-8');
+        $correo = mb_strtolower(trim((string) ($fila[$mapaCols['correo_institucional']] ?? '')), 'UTF-8');
         $telefono = preg_replace('/\D+/', '', (string) ($fila[$mapaCols['telefono']] ?? ''));
         $carreraRaw = trim((string) ($fila[$mapaCols['carrera']] ?? ''));
         $semestreRaw = trim((string) ($fila[$mapaCols['semestre']] ?? ''));

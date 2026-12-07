@@ -81,9 +81,9 @@ function procesarEdicionDocente(PDO $pdo): ?array
     }
 
     $numDoc = mb_strtoupper(trim(campoPost('numero_docente')), 'UTF-8');
-    $nom = limpiarTexto(campoPost('nombre'));
-    $apPat = limpiarTexto(campoPost('apellido_paterno'));
-    $apMat = limpiarTexto(campoPost('apellido_materno'));
+    $nom = mb_strtoupper(limpiarTexto(campoPost('nombre')), 'UTF-8');
+    $apPat = mb_strtoupper(limpiarTexto(campoPost('apellido_paterno')), 'UTF-8');
+    $apMat = mb_strtoupper(limpiarTexto(campoPost('apellido_materno')), 'UTF-8');
     $correo = mb_strtolower(trim(campoPost('correo_institucional')), 'UTF-8');
     $tel = limpiarTexto(campoPost('telefono'));
 
@@ -212,9 +212,9 @@ function procesarAltaIndividual(PDO $pdo, bool $rolDisponible, array &$valores):
 
     $valores = [
         'numero_docente' => mb_strtoupper(trim(campoPost('numero_docente')), 'UTF-8'),
-        'nombre' => limpiarTexto(campoPost('nombre')),
-        'apellido_paterno' => limpiarTexto(campoPost('apellido_paterno')),
-        'apellido_materno' => limpiarTexto(campoPost('apellido_materno')),
+        'nombre' => mb_strtoupper(limpiarTexto(campoPost('nombre')), 'UTF-8'),
+        'apellido_paterno' => mb_strtoupper(limpiarTexto(campoPost('apellido_paterno')), 'UTF-8'),
+        'apellido_materno' => mb_strtoupper(limpiarTexto(campoPost('apellido_materno')), 'UTF-8'),
         'correo_institucional' => mb_strtolower(trim(campoPost('correo_institucional')), 'UTF-8'),
         'telefono' => limpiarTexto(campoPost('telefono')),
         'contrasena' => trim(campoPost('contrasena')),

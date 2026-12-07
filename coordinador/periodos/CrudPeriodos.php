@@ -99,18 +99,15 @@ function procesarCreacionPeriodo(PDO $pdo): array
         $errores[] = 'La fecha de fin no tiene un formato válido (AAAA-MM-DD).';
     }
 
-    // [MODO PRUEBAS TEMPORAL] Desactivada restricción de fechas pasadas para permitir pruebas de periodos de meses anteriores
-    /*
     $hoyCreacion = new DateTimeImmutable('now', new DateTimeZone('America/Mexico_City'));
-    $fechaMinima = $hoyCreacion->format('Y') . '-01-01';
+    $fechaMinima = $hoyCreacion->format('Y-m-d');
     $fechaMaxima = ((int) $hoyCreacion->format('Y') + 1) . '-12-31';
     if (validarFormatoFecha($fechaInicio) && ($fechaInicio < $fechaMinima || $fechaInicio > $fechaMaxima)) {
-        $errores[] = 'La fecha de inicio debe estar dentro del ciclo escolar actual o siguiente.';
+        $errores[] = 'La fecha de inicio debe ser desde hoy y estar dentro del ciclo escolar actual o siguiente.';
     }
     if (validarFormatoFecha($fechaFin) && ($fechaFin < $fechaMinima || $fechaFin > $fechaMaxima)) {
-        $errores[] = 'La fecha de fin debe estar dentro del ciclo escolar actual o siguiente.';
+        $errores[] = 'La fecha de fin debe ser desde hoy y estar dentro del ciclo escolar actual o siguiente.';
     }
-    */
 
     if (empty($errores) && $fechaInicio > $fechaFin) {
         $errores[] = 'La fecha de inicio no puede ser posterior a la fecha de fin.';

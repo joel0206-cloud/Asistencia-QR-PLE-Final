@@ -134,9 +134,9 @@ function procesarSubidaArchivoDocentes(PDO $pdo, bool $rolDisponible): ?array
         $numLineaReal = $numFila + 1;
 
         $numDoc = mb_strtoupper(trim((string) ($fila[0] ?? '')), 'UTF-8');
-        $nom = limpiarTexto((string) ($fila[1] ?? ''));
-        $apPat = limpiarTexto((string) ($fila[2] ?? ''));
-        $apMat = limpiarTexto((string) ($fila[3] ?? ''));
+        $nom = mb_strtoupper(limpiarTexto((string) ($fila[1] ?? '')), 'UTF-8');
+        $apPat = mb_strtoupper(limpiarTexto((string) ($fila[2] ?? '')), 'UTF-8');
+        $apMat = mb_strtoupper(limpiarTexto((string) ($fila[3] ?? '')), 'UTF-8');
         $correo = mb_strtolower(trim((string) ($fila[4] ?? '')), 'UTF-8');
         $tel = limpiarTexto((string) ($fila[5] ?? ''));
         $passManual = trim((string) ($fila[6] ?? ''));

@@ -62,11 +62,11 @@ function procesarCreacionAlumno(PDO $pdo): array
         ];
     }
 
-    $matricula = strtoupper(trim((string) ($_POST['matricula'] ?? '')));
-    $nombre = trim((string) ($_POST['nombre'] ?? ''));
-    $apellidoPaterno = trim((string) ($_POST['apellido_paterno'] ?? ''));
-    $apellidoMaterno = trim((string) ($_POST['apellido_materno'] ?? ''));
-    $correoInstitucional = strtolower(trim((string) ($_POST['correo_institucional'] ?? '')));
+    $matricula = mb_strtoupper(trim((string) ($_POST['matricula'] ?? '')), 'UTF-8');
+    $nombre = mb_strtoupper(trim((string) ($_POST['nombre'] ?? '')), 'UTF-8');
+    $apellidoPaterno = mb_strtoupper(trim((string) ($_POST['apellido_paterno'] ?? '')), 'UTF-8');
+    $apellidoMaterno = mb_strtoupper(trim((string) ($_POST['apellido_materno'] ?? '')), 'UTF-8');
+    $correoInstitucional = mb_strtolower(trim((string) ($_POST['correo_institucional'] ?? '')), 'UTF-8');
     $telefono = trim((string) ($_POST['telefono'] ?? ''));
     $semestreActual = (int) ($_POST['semestre_actual'] ?? 0);
     $grupoAcademico = strtoupper(trim((string) ($_POST['grupo_academico'] ?? '')));
@@ -324,10 +324,10 @@ function procesarEdicionAlumno(PDO $pdo): array
         ];
     }
 
-    $nombre = trim((string) ($_POST['nombre'] ?? ''));
-    $apellidoPaterno = trim((string) ($_POST['apellido_paterno'] ?? ''));
-    $apellidoMaterno = trim((string) ($_POST['apellido_materno'] ?? ''));
-    $correoInstitucional = strtolower(trim((string) ($_POST['correo_institucional'] ?? '')));
+    $nombre = mb_strtoupper(trim((string) ($_POST['nombre'] ?? '')), 'UTF-8');
+    $apellidoPaterno = mb_strtoupper(trim((string) ($_POST['apellido_paterno'] ?? '')), 'UTF-8');
+    $apellidoMaterno = mb_strtoupper(trim((string) ($_POST['apellido_materno'] ?? '')), 'UTF-8');
+    $correoInstitucional = mb_strtolower(trim((string) ($_POST['correo_institucional'] ?? '')), 'UTF-8');
     $telefono = trim((string) ($_POST['telefono'] ?? ''));
     $semestreActual = (int) ($_POST['semestre_actual'] ?? 0);
     $grupoAcademico = strtoupper(trim((string) ($_POST['grupo_academico'] ?? '')));

@@ -200,6 +200,23 @@ document.addEventListener('DOMContentLoaded', () => {
       selectorPaginacion: '.paginacion-tabla',
       selectorFooter: '.table-footer'
     });
+
+    // Búsqueda y filtros automáticos en la pestaña Asignaciones Académicas
+    if (document.getElementById('formFiltrosAsignacionesDocentes')) {
+      iniciarBusquedaAutomatica({
+        input: '#buscarAsignacionDocentes',
+        form: '#formFiltrosAsignacionesDocentes',
+        btnLimpiar: '#btnLimpiarAsignacionesDocentes',
+        filtros: ['#filtroPeriodoAsig', '#filtroNivelAsig', '#filtroEstadoAsig'],
+        debounceMs: 300,
+        paramBusqueda: 'busqueda_asig',
+        paramPagina: 'pagina_asig',
+        parametrosPersistentes: ['tab'],
+        selectorTbody: '#seccionAsignacionesDocentes .custom-table tbody',
+        selectorPaginacion: '#seccionAsignacionesDocentes .paginacion-tabla',
+        selectorFooter: '#seccionAsignacionesDocentes .table-footer'
+      });
+    }
   }
 
   /* ==========================================================================

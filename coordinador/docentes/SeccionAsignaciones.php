@@ -139,7 +139,7 @@ $exportPrefixAsig = $exportPrefixAsig ?? '';
 
         <!-- Barra de Búsqueda, Filtrado y Exportación -->
         <section class="toolbar-card filter-toolbar">
-            <form class="toolbar-form" method="get" action="AltaDocentes.php">
+            <form class="toolbar-form" id="formFiltrosAsignacionesDocentes" method="get" action="AltaDocentes.php">
                 <input type="hidden" name="tab" value="asignaciones">
                 <!-- Búsqueda en Vivo -->
                 <div class="search-wrapper">
@@ -147,13 +147,13 @@ $exportPrefixAsig = $exportPrefixAsig ?? '';
                         <circle cx="11" cy="11" r="8"></circle>
                         <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                     </svg>
-                    <input type="text" class="search-input" name="busqueda_asig" value="<?= htmlspecialchars($filtroBusquedaAsig, ENT_QUOTES, 'UTF-8') ?>" placeholder="Buscar por nivel, grupo o docente...">
+                    <input type="text" class="search-input" id="buscarAsignacionDocentes" name="busqueda_asig" value="<?= htmlspecialchars($filtroBusquedaAsig, ENT_QUOTES, 'UTF-8') ?>" placeholder="Buscar por nivel, grupo o docente..." autocomplete="off">
                 </div>
 
                 <!-- Filtros Desplegables -->
                 <div class="filters-group">
                     <!-- Filtro Periodo -->
-                    <select name="periodo_asig" class="filter-select filter-periodo-asignaciones" aria-label="Filtrar por Periodo Escolar">
+                    <select name="periodo_asig" id="filtroPeriodoAsig" class="filter-select filter-periodo-asignaciones" aria-label="Filtrar por Periodo Escolar">
                         <option value="">Todos los periodos</option>
                         <?php foreach ($todosPeriodos as $item): ?>
                             <?php
@@ -168,7 +168,7 @@ $exportPrefixAsig = $exportPrefixAsig ?? '';
                     </select>
 
                     <!-- Filtro Nivel -->
-                    <select name="nivel_asig" class="filter-select" aria-label="Filtrar por Nivel">
+                    <select name="nivel_asig" id="filtroNivelAsig" class="filter-select" aria-label="Filtrar por Nivel">
                         <option value="">Todos los niveles</option>
                         <?php foreach ($nivelesAsignables as $item): ?>
                             <option value="<?= $item['id_nivel'] ?>" <?= $filtroNivelAsig === (string) $item['id_nivel'] ? 'selected' : '' ?>>
@@ -178,13 +178,13 @@ $exportPrefixAsig = $exportPrefixAsig ?? '';
                     </select>
 
                     <!-- Filtro Estado -->
-                    <select name="estado_asig" class="filter-select" aria-label="Filtrar por Estado de Asignación">
+                    <select name="estado_asig" id="filtroEstadoAsig" class="filter-select" aria-label="Filtrar por Estado de Asignación">
                         <option value="">Todos los estados</option>
                         <option value="Activa" <?= $filtroEstadoAsig === 'Activa' ? 'selected' : '' ?>>Activas</option>
                         <option value="Inactiva" <?= $filtroEstadoAsig === 'Inactiva' ? 'selected' : '' ?>>Inactivas</option>
                     </select>
 
-                    <a class="btn-reset" href="AltaDocentes.php?tab=asignaciones#asignaciones" title="Limpiar todos los filtros">
+                    <a class="btn-reset" id="btnLimpiarAsignacionesDocentes" href="AltaDocentes.php?tab=asignaciones#asignaciones" title="Limpiar todos los filtros">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
                         Limpiar
                     </a>

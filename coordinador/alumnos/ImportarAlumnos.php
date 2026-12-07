@@ -482,14 +482,14 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['accion_import
         }
 
         $numLineaReal = $numFila + 1;
-        $mat = strtoupper(trim((string) ($fila[0] ?? '')));
-        $nom = trim((string) ($fila[1] ?? ''));
-        $apPat = trim((string) ($fila[2] ?? ''));
-        $apMat = trim((string) ($fila[3] ?? ''));
+        $mat = mb_strtoupper(trim((string) ($fila[0] ?? '')), 'UTF-8');
+        $nom = mb_strtoupper(trim((string) ($fila[1] ?? '')), 'UTF-8');
+        $apPat = mb_strtoupper(trim((string) ($fila[2] ?? '')), 'UTF-8');
+        $apMat = mb_strtoupper(trim((string) ($fila[3] ?? '')), 'UTF-8');
 
         $tieneColumnaCorreo = count($fila) >= 10 || (isset($fila[4]) && strpos((string) $fila[4], '@') !== false);
         if ($tieneColumnaCorreo) {
-            $correo = trim((string) ($fila[4] ?? ''));
+            $correo = mb_strtolower(trim((string) ($fila[4] ?? '')), 'UTF-8');
             $tel = trim((string) ($fila[5] ?? ''));
             $carreraRaw = trim((string) ($fila[6] ?? ''));
             $semRaw = trim((string) ($fila[7] ?? '1'));
