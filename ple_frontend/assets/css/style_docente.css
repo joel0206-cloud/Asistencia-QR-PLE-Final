@@ -4511,13 +4511,15 @@ html[data-theme="oscuro"] body.portal-docente .ple-fab-item-icon {
   .sidebar,
   .sidebar-overlay,
   .top-header,
+  .portal-docente .top-header,
   .teacher-breadcrumb,
   .action-toast,
   .toast-container,
   .ple-topbar,
   .ple-sidebar,
   .ple-sidebar-overlay,
-  .ple-no-print {
+  .ple-no-print,
+  .portal-docente .ple-no-print {
     display: none !important;
   }
 

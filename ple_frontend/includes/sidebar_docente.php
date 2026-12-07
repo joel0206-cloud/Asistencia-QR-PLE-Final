@@ -84,6 +84,13 @@ if (isset($cursosActivos) && is_array($cursosActivos)) {
                                 <?php
                                 $idCursoItem   = (int) $cursoSidebar['id_curso'];
                                 $nomGrupoItem  = trim((string) ($cursoSidebar['nombre_grupo'] ?? ''));
+                                $nivelPrefSide = trim((string) preg_replace('/^nivel\s+/iu', '', trim((string) $cursoSidebar->nombreNivel)));
+                                if ($nivelPrefSide !== '' && mb_stripos($nomGrupoItem, $nivelPrefSide, 0, 'UTF-8') === 0) {
+                                    $recortadoSide = ltrim(mb_substr($nomGrupoItem, mb_strlen($nivelPrefSide, 'UTF-8'), null, 'UTF-8'), " \t\n\r\0\x0B-–—");
+                                    if ($recortadoSide !== '') {
+                                        $nomGrupoItem = $recortadoSide;
+                                    }
+                                }
                                 $txtGrupoItem  = (stripos($nomGrupoItem, 'grupo') !== false)
                                     ? $nomGrupoItem
                                     : ('Grupo ' . $nomGrupoItem);

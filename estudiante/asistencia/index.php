@@ -104,24 +104,35 @@ if ($idGrupoFiltro !== null && !in_array($idGrupoFiltro, $idsGruposValidos, true
     $idGrupoFiltro = null;
 }
 
-// Periodo por defecto: el activo y vigente por fecha; si no hay, el más reciente
+// Periodo por defecto: solo si existe un periodo activo vigente; si no hay y no se eligió filtro manual, métricas en 0
 $hoyMexicoAsistencia = (new DateTimeImmutable('now', new DateTimeZone('America/Mexico_City')))->format('Y-m-d');
+$hayPeriodoActivoVigente = false;
 if ($idPeriodoFiltro === null && $idGrupoFiltro === null) {
     foreach ($periodosAlumno as $periodo) {
         $fechaFinPer = trim((string) ($periodo['fecha_fin'] ?? ''));
         if (strcasecmp((string) $periodo['estado'], 'Activo') === 0
             && ($fechaFinPer === '' || $fechaFinPer >= $hoyMexicoAsistencia)) {
             $idPeriodoFiltro = (int) $periodo['id_periodo'];
+            $hayPeriodoActivoVigente = true;
             break;
         }
     }
-
-    if ($idPeriodoFiltro === null && !empty($periodosAlumno)) {
-        $idPeriodoFiltro = (int) $periodosAlumno[0]['id_periodo'];
-    }
 }
 
-$metricas  = obtenerMetricasAlumno($pdo, $matricula, $idPeriodoFiltro, $idGrupoFiltro);
+$seleccionoFiltroManual = isset($_GET['periodo']) || isset($_GET['grupo']);
+if ($idPeriodoFiltro === null && $idGrupoFiltro === null && !$hayPeriodoActivoVigente && !$seleccionoFiltroManual) {
+    $metricas = [
+        'total_sesiones' => 0,
+        'asistencias'    => 0,
+        'retardos'       => 0,
+        'faltas'         => 0,
+        'permisos'       => 0,
+        'presentes'      => 0,
+        'porcentaje'     => 0,
+    ];
+} else {
+    $metricas = obtenerMetricasAlumno($pdo, $matricula, $idPeriodoFiltro, $idGrupoFiltro);
+}
 $historial = obtenerHistorialAlumno($pdo, $matricula, $idPeriodoFiltro, $idGrupoFiltro, 20);
 
 $seccionActivaAlumno = 'asistencia';
@@ -482,10 +493,20 @@ $idSesionDestacada = ($claseActiva !== null
             <select name="grupo" id="filtroGrupo">
               <option value="">Todos los grupos</option>
               <?php foreach ($gruposAlumno as $grupo): ?>
+                <?php
+                  $nombreGrupoFiltro = trim((string) $grupo['nombre_grupo']);
+                  $nivelFiltroGpo    = trim((string) $grupo['nombre_level']);
+                  if ($nivelFiltroGpo !== '' && mb_stripos($nombreGrupoFiltro, $nivelFiltroGpo, 0, 'UTF-8') === 0) {
+                      $recortadoFiltro = trim(mb_substr($nombreGrupoFiltro, mb_strlen($nivelFiltroGpo, 'UTF-8'), null, 'UTF-8'));
+                      if ($recortadoFiltro !== '') {
+                          $nombreGrupoFiltro = $recortadoFiltro;
+                      }
+                  }
+                ?>
                 <option value="<?= (int) $grupo['id_grupo'] ?>"
                   <?= $idGrupoFiltro === (int) $grupo['id_grupo'] ? 'selected' : '' ?>>
                   <?= htmlspecialchars(
-                      (string) $grupo['nombre_grupo'] . ' · ' . (string) $grupo['nombre_level'],
+                      'Grupo ' . $nombreGrupoFiltro . ' · ' . $nivelFiltroGpo,
                       ENT_QUOTES,
                       'UTF-8'
                   ) ?>

@@ -171,7 +171,15 @@ $auditoriaPaginada = array_slice($auditoriaRegistros, $paginacionAud['desplazami
 $paramsPaginacionAud = ['id' => (int) $idAsignacion, 'tab' => 'auditoria'];
 
 $urlVolver = 'Index.php?periodo=' . (int) $asignacion['id_periodo'];
-$nombreGrupoFmt = verActaFormatearGrupo((string) $asignacion['nombre_grupo']);
+$nombreGrupoLimpio = trim((string) $asignacion['nombre_grupo']);
+$nivelPrefijoActa  = trim((string) ($asignacion['nombre_level'] ?? ''));
+if ($nivelPrefijoActa !== '' && mb_stripos($nombreGrupoLimpio, $nivelPrefijoActa, 0, 'UTF-8') === 0) {
+    $recortadoActa = trim(mb_substr($nombreGrupoLimpio, mb_strlen($nivelPrefijoActa, 'UTF-8'), null, 'UTF-8'));
+    if ($recortadoActa !== '') {
+        $nombreGrupoLimpio = $recortadoActa;
+    }
+}
+$nombreGrupoFmt = verActaFormatearGrupo($nombreGrupoLimpio);
 $horarioFmt = verActaFormatearHorario(
     $asignacion['dias_semana'] ?? null,
     $asignacion['hora_inicio'] ?? null,

@@ -57,6 +57,13 @@ require __DIR__ . '/partials/layout_docente_inicio.php';
                     <?php foreach ($cursosActivos as $curso): ?>
                         <?php
                         $nombreGrupoRaw = trim((string) ($curso['nombre_grupo'] ?? 'N/A'));
+                        $nivelPrefijo   = trim((string) preg_replace('/^nivel\s+/iu', '', trim((string) ($curso['nivel_idioma'] ?? ''))));
+                        if ($nivelPrefijo !== '' && mb_stripos($nombreGrupoRaw, $nivelPrefijo, 0, 'UTF-8') === 0) {
+                            $recortado = ltrim(mb_substr($nombreGrupoRaw, mb_strlen($nivelPrefijo, 'UTF-8'), null, 'UTF-8'), " \t\n\r\0\x0B-–—");
+                            if ($recortado !== '') {
+                                $nombreGrupoRaw = $recortado;
+                            }
+                        }
                         $etiquetaGrupo  = (stripos($nombreGrupoRaw, 'grupo') === 0)
                             ? $nombreGrupoRaw
                             : ('Grupo ' . $nombreGrupoRaw);

@@ -16,6 +16,19 @@ function sanitizarFormulaSesion(string $valor): string
     return $valor;
 }
 
+function limpiarNombreGrupoSesion(string $nombreGrupo, ?string $nombreNivel): string
+{
+    $grupoLimpio = trim($nombreGrupo);
+    $nivelLimpio = trim((string) preg_replace('/^nivel\s+/iu', '', trim((string) $nombreNivel)));
+    if ($nivelLimpio !== '' && mb_stripos($grupoLimpio, $nivelLimpio, 0, 'UTF-8') === 0) {
+        $recortado = ltrim(mb_substr($grupoLimpio, mb_strlen($nivelLimpio, 'UTF-8'), null, 'UTF-8'), " \t\n\r\0\x0B-–—");
+        if ($recortado !== '') {
+            return $recortado;
+        }
+    }
+    return $grupoLimpio;
+}
+
 /**
  * 1. Exportación a formato CSV (.csv)
  */
@@ -41,7 +54,7 @@ function exportarPaseListaCsv(array $sesion, array $alumnos): void
                 ? ' (' . substr((string) $sesion['hora_inicio'], 0, 5) . ' - ' . substr((string) $sesion['hora_fin'], 0, 5) . ' hrs)'
                 : '');
 
-        fputcsv($salida, ['Grupo:', $sesion['nombre_grupo'], 'Nivel:', $sesion['nombre_level'] ?? '—', 'Periodo:', $sesion['nombre_periodo']]);
+        fputcsv($salida, ['Grupo:', limpiarNombreGrupoSesion((string) $sesion['nombre_grupo'], $sesion['nombre_level'] ?? null), 'Nivel:', $sesion['nombre_level'] ?? '—', 'Periodo:', $sesion['nombre_periodo']]);
         fputcsv($salida, ['Fecha Sesión:', $sesion['fecha_hora_inicio'], 'Horario:', $horarioTexto !== '' ? $horarioTexto : 'No especificado', 'Total Alumnos:', count($alumnos) . ' inscritos']);
         fputcsv($salida, []);
         fputcsv($salida, ['Matrícula', 'Nombre del Alumno', 'Grupo Académico', 'Estado Asistencia', 'Observación / Incidencia', 'Método Registro', 'Hora Escaneo']);
@@ -93,7 +106,7 @@ function exportarPaseListaXlsx(array $sesion, array $alumnos): void
     // Fila 4: Metadatos de la sesión - Bloque 1
     $r4 = '<row r="4" ht="20" customHeight="1">'
         . '<c r="A4" s="3" t="inlineStr"><is><t>Grupo:</t></is></c>'
-        . '<c r="B4" s="4" t="inlineStr"><is><t>' . htmlspecialchars((string) $sesion['nombre_grupo'], ENT_XML1, 'UTF-8') . '</t></is></c>'
+        . '<c r="B4" s="4" t="inlineStr"><is><t>' . htmlspecialchars(limpiarNombreGrupoSesion((string) $sesion['nombre_grupo'], $sesion['nombre_level'] ?? null), ENT_XML1, 'UTF-8') . '</t></is></c>'
         . '<c r="C4" s="3" t="inlineStr"><is><t>Nivel:</t></is></c>'
         . '<c r="D4" s="4" t="inlineStr"><is><t>' . htmlspecialchars((string) ($sesion['nombre_level'] ?? '—'), ENT_XML1, 'UTF-8') . '</t></is></c>'
         . '<c r="E4" s="3" t="inlineStr"><is><t>Periodo:</t></is></c>'
@@ -335,7 +348,7 @@ function exportarPaseListaPdf(array $sesion, array $alumnos): void
 
         // Meta Información
         $stream .= "0.95 0.96 0.98 rg\n0 500 842 38 re\nf\n";
-        $stream .= "BT\n/F2 8.5 Tf\n0.12 0.16 0.22 rg\n20 522 Td\n(Grupo: " . addcslashes((string)$sesion['nombre_grupo'], "()\\") . "  |  Periodo: " . addcslashes((string)$sesion['nombre_periodo'], "()\\") . "  |  Nivel: " . addcslashes((string)($sesion['nombre_level'] ?? '—'), "()\\") . "  |  Fecha: " . addcslashes((string)$sesion['fecha_hora_inicio'], "()\\") . ") Tj\nET\n";
+        $stream .= "BT\n/F2 8.5 Tf\n0.12 0.16 0.22 rg\n20 522 Td\n(Grupo: " . addcslashes(limpiarNombreGrupoSesion((string)$sesion['nombre_grupo'], $sesion['nombre_level'] ?? null), "()\\") . "  |  Periodo: " . addcslashes((string)$sesion['nombre_periodo'], "()\\") . "  |  Nivel: " . addcslashes((string)($sesion['nombre_level'] ?? '—'), "()\\") . "  |  Fecha: " . addcslashes((string)$sesion['fecha_hora_inicio'], "()\\") . ") Tj\nET\n";
         $stream .= "BT\n/F1 7.5 Tf\n0.35 0.4 0.45 rg\n20 508 Td\n(Resumen: Asistencias: " . $totAsist . " | Faltas: " . $totFalt . " | Retardos: " . $totRet . " | Permisos: " . $totPerm . " | Total: " . $totalAlumnos . " alumnos  |  Pagina " . $p . " de " . $totalPaginas . ") Tj\nET\n";
 
         // Cabecera de Tabla

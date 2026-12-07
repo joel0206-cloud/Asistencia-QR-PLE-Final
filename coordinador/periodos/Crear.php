@@ -96,7 +96,7 @@ $hoyCreacion = new DateTimeImmutable('now', new DateTimeZone('America/Mexico_Cit
             <input type="date" id="crear_fecha_fin" name="fecha_fin" class="form-input" required data-validar="fecha_fin">
           </div>
         </div>
-        <p class="form-hint">Solo se pueden registrar fechas desde hoy hasta el 31 de diciembre de <?= $hoyCreacion->format('Y') ?>.</p>
+        <p class="form-hint">Solo se pueden registrar periodos con fecha de inicio a partir de hoy.</p>
 
         <div class="form-group" style="display: none;">
           <input type="hidden" id="crear_estado" name="estado" value="Activo">

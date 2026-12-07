@@ -437,7 +437,15 @@ $hayFiltrosSecundarios = ($filtroNivel > 0 || $busqueda !== '');
                   <div class="actas-grupos-grid">
                     <?php foreach ($bloqueNivel['grupos'] as $grupo): ?>
                       <?php
-                      $nombreGrupoFmt = actasFormatearNombreGrupo((string) $grupo['nombre_grupo']);
+                      $nombreGrupoLimpio = trim((string) $grupo['nombre_grupo']);
+                      $nivelPrefijoActas = trim((string) ($bloqueNivel['nombre_level'] ?? ''));
+                      if ($nivelPrefijoActas !== '' && mb_stripos($nombreGrupoLimpio, $nivelPrefijoActas, 0, 'UTF-8') === 0) {
+                          $recortadoActas = trim(mb_substr($nombreGrupoLimpio, mb_strlen($nivelPrefijoActas, 'UTF-8'), null, 'UTF-8'));
+                          if ($recortadoActas !== '') {
+                              $nombreGrupoLimpio = $recortadoActas;
+                          }
+                      }
+                      $nombreGrupoFmt = actasFormatearNombreGrupo($nombreGrupoLimpio);
                       $horarioFmt = actasFormatearHorario(
                           $grupo['dias_semana'] ?? null,
                           $grupo['hora_inicio'] ?? null,

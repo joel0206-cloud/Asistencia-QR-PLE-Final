@@ -186,6 +186,7 @@ $sqlGrupoInglesActivo = "SELECT g.nombre_grupo, COALESCE(n.nombre_level, 'Inglé
                                 p.nombre AS nombre_periodo, p.estado AS estado_periodo,
                                 p.fecha_inicio AS periodo_inicio, p.fecha_fin AS periodo_fin,
                                 CONCAT(u.nombre, ' ', u.apellido_paterno, IFNULL(CONCAT(' ', u.apellido_materno), '')) AS nombre_docente,
+                                u.telefono AS telefono_docente,
                                 ad.dias_semana, ad.hora_inicio, ad.hora_fin
                            FROM asignaciones_alumno aa
                            JOIN grupos g ON g.id_grupo = aa.id_grupo
@@ -215,6 +216,7 @@ if ($grupoInglesActual === null) {
                                      p.nombre AS nombre_periodo, p.estado AS estado_periodo,
                                      p.fecha_inicio AS periodo_inicio, p.fecha_fin AS periodo_fin,
                                      CONCAT(u.nombre, ' ', u.apellido_paterno, IFNULL(CONCAT(' ', u.apellido_materno), '')) AS nombre_docente,
+                                     u.telefono AS telefono_docente,
                                      ad.dias_semana, ad.hora_inicio, ad.hora_fin
                                 FROM asignaciones_alumno aa
                                 JOIN grupos g ON g.id_grupo = aa.id_grupo
@@ -245,6 +247,7 @@ if ($grupoInglesActual === null) {
                                        p.nombre AS nombre_periodo, p.estado AS estado_periodo,
                                        p.fecha_inicio AS periodo_inicio, p.fecha_fin AS periodo_fin,
                                        CONCAT(u.nombre, ' ', u.apellido_paterno, IFNULL(CONCAT(' ', u.apellido_materno), '')) AS nombre_docente,
+                                       u.telefono AS telefono_docente,
                                        ad.id_asignacion_docente, ad.dias_semana, ad.hora_inicio, ad.hora_fin
                                   FROM asignaciones_alumno aa
                                   JOIN grupos g ON g.id_grupo = aa.id_grupo
@@ -411,11 +414,31 @@ $resumenPromedioFinalizado = ($estadoCicloIngles === 'finalizado' && $grupoIngle
     ? obtenerPromedioCicloFinalizadoAlumno($pdo, (int) ($grupoInglesActual['id_asignacion_docente'] ?? 0), $matricula)
     : null;
 
+$nombreGrupoInglesRaw = $grupoInglesActual !== null ? trim((string) ($grupoInglesActual['nombre_grupo'] ?? '')) : '';
+$nivelInglesPrefijo  = $grupoInglesActual !== null ? trim((string) ($grupoInglesActual['nombre_level'] ?? '')) : '';
+if ($nivelInglesPrefijo !== '' && mb_stripos($nombreGrupoInglesRaw, $nivelInglesPrefijo, 0, 'UTF-8') === 0) {
+    $recortadoIngles = trim(mb_substr($nombreGrupoInglesRaw, mb_strlen($nivelInglesPrefijo, 'UTF-8'), null, 'UTF-8'));
+    if ($recortadoIngles !== '') {
+        $nombreGrupoInglesRaw = $recortadoIngles;
+    }
+}
 $etiquetaGrupoIngles = $grupoInglesActual !== null
-    ? (formatearNombreGrupo((string) ($grupoInglesActual['nombre_grupo'] ?? '')) ?: 'Grupo')
+    ? (formatearNombreGrupo($nombreGrupoInglesRaw) ?: 'Grupo')
     : '';
 
-$metricasAlumno = obtenerMetricasAlumno($pdo, $matricula);
+if ($estadoCicloIngles === 'activo') {
+    $metricasAlumno = obtenerMetricasAlumno($pdo, $matricula);
+} else {
+    $metricasAlumno = [
+        'total_sesiones' => 0,
+        'asistencias'    => 0,
+        'retardos'       => 0,
+        'faltas'         => 0,
+        'permisos'       => 0,
+        'presentes'      => 0,
+        'porcentaje'     => 0,
+    ];
+}
 $claseActiva = obtenerPaseListaAlumno($pdo, $matricula);
 $porcentajeAsistencia = $metricasAlumno['porcentaje'];
 ?>
@@ -667,6 +690,11 @@ $porcentajeAsistencia = $metricasAlumno['porcentaje'];
             <div class="student-english-item">
               <span class="student-english-label">Docente titular</span>
               <span class="student-english-value"><?= !empty($grupoInglesActual['nombre_docente']) ? htmlspecialchars((string) $grupoInglesActual['nombre_docente'], ENT_QUOTES, 'UTF-8') : 'Asignado' ?></span>
+              <?php if (!empty($grupoInglesActual['telefono_docente'])): ?>
+                <span style="display: block; margin-top: 0.2rem; font-size: 0.85rem; color: var(--student-text-muted, #64748b); font-weight: 500;">
+                  Tel: <?= htmlspecialchars((string) $grupoInglesActual['telefono_docente'], ENT_QUOTES, 'UTF-8') ?>
+                </span>
+              <?php endif; ?>
             </div>
             <?php if ($estadoCicloIngles === 'finalizado'): ?>
               <div class="student-english-item">

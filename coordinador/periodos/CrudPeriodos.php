@@ -101,16 +101,15 @@ function procesarCreacionPeriodo(PDO $pdo): array
 
     $hoyCreacion = new DateTimeImmutable('now', new DateTimeZone('America/Mexico_City'));
     $fechaMinima = $hoyCreacion->format('Y-m-d');
-    $fechaMaxima = ((int) $hoyCreacion->format('Y') + 1) . '-12-31';
-    if (validarFormatoFecha($fechaInicio) && ($fechaInicio < $fechaMinima || $fechaInicio > $fechaMaxima)) {
-        $errores[] = 'La fecha de inicio debe ser desde hoy y estar dentro del ciclo escolar actual o siguiente.';
+    if (validarFormatoFecha($fechaInicio) && $fechaInicio < $fechaMinima) {
+        $errores[] = 'La fecha de inicio no puede ser anterior a hoy.';
     }
-    if (validarFormatoFecha($fechaFin) && ($fechaFin < $fechaMinima || $fechaFin > $fechaMaxima)) {
-        $errores[] = 'La fecha de fin debe ser desde hoy y estar dentro del ciclo escolar actual o siguiente.';
+    if (validarFormatoFecha($fechaFin) && $fechaFin < $fechaMinima) {
+        $errores[] = 'La fecha de fin no puede ser anterior a hoy.';
     }
 
-    if (empty($errores) && $fechaInicio > $fechaFin) {
-        $errores[] = 'La fecha de inicio no puede ser posterior a la fecha de fin.';
+    if (empty($errores) && $fechaFin <= $fechaInicio) {
+        $errores[] = 'La fecha de fin debe ser posterior a la fecha de inicio.';
     }
 
     if (!in_array($estado, ['Activo', 'Cerrado'], true)) {

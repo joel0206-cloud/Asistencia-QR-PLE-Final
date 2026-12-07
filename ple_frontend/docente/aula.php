@@ -44,6 +44,13 @@ $_SESSION['ple_curso_activo_id'] = $idCurso;
 // 4. Obtener el detalle del curso, sus temas y los temarios clonables de otros grupos del mismo nivel (RF4-8)
 $curso             = \Ple\Fachadas\Curso::obtenerPorId($pdo, $idCurso);
 $nombreGrupoRaw    = trim((string) ($curso['nombre_grupo'] ?? 'A'));
+$nivelPrefijo      = trim((string) preg_replace('/^nivel\s+/iu', '', trim((string) ($curso['nivel_idioma'] ?? ''))));
+if ($nivelPrefijo !== '' && mb_stripos($nombreGrupoRaw, $nivelPrefijo, 0, 'UTF-8') === 0) {
+    $recortado = ltrim(mb_substr($nombreGrupoRaw, mb_strlen($nivelPrefijo, 'UTF-8'), null, 'UTF-8'), " \t\n\r\0\x0B-–—");
+    if ($recortado !== '') {
+        $nombreGrupoRaw = $recortado;
+    }
+}
 $etiquetaGrupo     = (stripos($nombreGrupoRaw, 'grupo') === 0)
     ? $nombreGrupoRaw
     : ('Grupo ' . $nombreGrupoRaw);
