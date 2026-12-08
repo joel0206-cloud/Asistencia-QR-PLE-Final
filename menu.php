@@ -199,6 +199,9 @@ $modalAjustesConf = isset($configMenuRol['modal_ajustes']) && is_array($configMe
           $tooltipItem   = (string) ($itemNav['tooltip'] ?? $etiquetaItem);
           $ariaLabelItem = (string) ($itemNav['aria_label'] ?? '');
           $tipoItem      = (string) ($itemNav['tipo'] ?? 'link');
+          if ((int) ($_SESSION['id_rol'] ?? 0) === 2 && ($tipoItem === 'button_modal_ajustes' || $tipoItem === 'link_modal_ajustes' || $seccionItem === 'configuracion')) {
+              continue;
+          }
           $badgeItem     = (string) ($itemNav['badge'] ?? '');
           $iconoSvgItem  = (string) ($itemNav['icono_svg'] ?? '');
           $esActivo      = ($seccionActiva !== '' && $seccionActiva === $seccionItem);
@@ -257,7 +260,7 @@ $modalAjustesConf = isset($configMenuRol['modal_ajustes']) && is_array($configMe
   </div>
 </aside>
 
-<?php if (!empty($modalAjustesConf['habilitado'])): ?>
+<?php if (!empty($modalAjustesConf['habilitado']) && (int) ($_SESSION['id_rol'] ?? 0) !== 2): ?>
 <!-- Modal Accesible de Ajustes Generales (Preferencia de Tema Claro y Oscuro) -->
 <div class="ajustes-modal-backdrop" id="modalAjustesGenerales" role="dialog" aria-modal="true"
   aria-labelledby="tituloModalAjustesGenerales" aria-hidden="true"

@@ -26,51 +26,75 @@ require __DIR__ . '/../Cabecera.php';
     <p>Contacta a Coordinación para revisar tu registro.</p>
   </section>
 <?php else: ?>
-  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem; align-items: start;">
-  <section class="teacher-profile-card">
-    <div class="teacher-profile-summary">
-      <span class="teacher-profile-large-avatar" aria-hidden="true"><?= htmlspecialchars((string) $usuarioSesion['iniciales'], ENT_QUOTES, 'UTF-8') ?></span>
-      <div>
-        <h3><?= htmlspecialchars(trim((string) $perfil['nombre'] . ' ' . (string) $perfil['apellido_paterno'] . ' ' . (string) ($perfil['apellido_materno'] ?? '')), ENT_QUOTES, 'UTF-8') ?></h3>
-        <span class="teacher-status-active"><?= htmlspecialchars((string) $perfil['estado'], ENT_QUOTES, 'UTF-8') ?></span>
-      </div>
-    </div>
-    <dl class="teacher-profile-data">
-      <div>
-        <dt>Número de docente</dt>
-        <dd><?= htmlspecialchars((string) $perfil['numero_identificador'], ENT_QUOTES, 'UTF-8') ?></dd>
-      </div>
-      <div>
-        <dt>Correo institucional</dt>
-        <dd><?= htmlspecialchars((string) $perfil['correo_institucional'], ENT_QUOTES, 'UTF-8') ?></dd>
-      </div>
-      <div>
-        <dt>Teléfono</dt>
-        <dd><?= htmlspecialchars((string) ($perfil['telefono'] ?: 'No registrado'), ENT_QUOTES, 'UTF-8') ?></dd>
-      </div>
-      <div>
-        <dt>Cuenta creada</dt>
-        <dd><?= htmlspecialchars(date('d/m/Y', strtotime((string) $perfil['fecha_registro'])), ENT_QUOTES, 'UTF-8') ?></dd>
-      </div>
-    </dl>
-  </section>
-
-  <section class="teacher-profile-card" aria-label="Seguridad de la cuenta" style="display: flex; flex-direction: column; justify-content: space-between; gap: 1.25rem;">
-    <div>
-      <h3 style="margin: 0 0 0.35rem 0; font-size: 1.05rem; font-weight: 700; color: var(--text-main);">Seguridad de la cuenta</h3>
-      <p style="margin: 0; font-size: 0.88rem; color: var(--text-muted);">Actualiza tu contraseña de acceso al portal docente.</p>
-    </div>
-    <div>
-      <a href="../CambiarContrasena.php" class="teacher-primary-button" style="text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem;">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+  <?php
+  $nombreCompletoPerfil = trim(
+      (string) ($perfil['nombre'] ?? '')
+      . ' ' . (string) ($perfil['apellido_paterno'] ?? '')
+      . ' ' . (string) ($perfil['apellido_materno'] ?? '')
+  );
+  $estadoPerfil = trim((string) ($perfil['estado'] ?? 'Activo'));
+  if ($estadoPerfil === '') {
+      $estadoPerfil = 'Activo';
+  }
+  $esActivoPerfil = (strcasecmp($estadoPerfil, 'Activo') === 0);
+  $fechaRegistroRaw = trim((string) ($perfil['fecha_registro'] ?? ''));
+  $fechaRegistroFmt = ($fechaRegistroRaw !== '' && strtotime($fechaRegistroRaw) !== false)
+      ? date('d/m/Y', (int) strtotime($fechaRegistroRaw))
+      : 'No registrada';
+  ?>
+  <section class="teacher-profile-card teacher-profile-card--unified" aria-labelledby="tituloDatosPersonalesDocente">
+    <div class="teacher-info-card-header">
+      <h3 class="teacher-info-card-title" id="tituloDatosPersonalesDocente">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+          <circle cx="12" cy="7" r="4"></circle>
         </svg>
-        <span>Cambiar contraseña</span>
-      </a>
+        <span>Datos Personales</span>
+      </h3>
+      <span class="teacher-profile-status-pill <?= $esActivoPerfil ? 'is-active' : 'is-inactive' ?>">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span><?= htmlspecialchars($estadoPerfil, ENT_QUOTES, 'UTF-8') ?></span>
+      </span>
+    </div>
+
+    <div class="teacher-info-rows">
+      <div class="teacher-info-row">
+        <span class="teacher-info-label">Número de docente</span>
+        <span class="teacher-info-value is-mono"><?= htmlspecialchars((string) ($perfil['numero_identificador'] ?? ''), ENT_QUOTES, 'UTF-8') ?></span>
+      </div>
+
+      <div class="teacher-info-row">
+        <span class="teacher-info-label">Nombre completo</span>
+        <span class="teacher-info-value"><?= htmlspecialchars($nombreCompletoPerfil, ENT_QUOTES, 'UTF-8') ?></span>
+      </div>
+
+      <div class="teacher-info-row">
+        <span class="teacher-info-label">Correo institucional</span>
+        <span class="teacher-info-value"><?= htmlspecialchars((string) ($perfil['correo_institucional'] ?? ''), ENT_QUOTES, 'UTF-8') ?></span>
+      </div>
+
+      <div class="teacher-info-row">
+        <span class="teacher-info-label">Teléfono de contacto</span>
+        <span class="teacher-info-value"><?= !empty($perfil['telefono']) ? htmlspecialchars((string) $perfil['telefono'], ENT_QUOTES, 'UTF-8') : 'No registrado' ?></span>
+      </div>
+
+      <div class="teacher-info-row">
+        <span class="teacher-info-label">Cuenta creada</span>
+        <span class="teacher-info-value"><?= htmlspecialchars($fechaRegistroFmt, ENT_QUOTES, 'UTF-8') ?></span>
+      </div>
+
+      <div class="teacher-info-row teacher-info-row--security">
+        <span class="teacher-info-label">Seguridad</span>
+        <a href="../CambiarContrasena.php" class="teacher-profile-security-btn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          <span>Cambiar contraseña</span>
+        </a>
+      </div>
     </div>
   </section>
-  </div>
 <?php endif; ?>
 <?php require __DIR__ . '/../Pie.php'; ?>
 

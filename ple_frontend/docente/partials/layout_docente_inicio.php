@@ -110,6 +110,10 @@ $urlLogoTecDocPle  = $urlBaseAssets . 'assets/img/logo/logo_tec.webp?v=' . htmls
           </div>
         </div>
         <div class="header-right">
+          <button type="button" class="teacher-theme-btn" id="btnToggleThemeDocente" data-toggle-theme-docente="true" title="Alternar Modo Claro / Oscuro" aria-label="Alternar modo claro u oscuro" aria-pressed="false">
+            <span class="theme-icon" id="teacherThemeIcon" aria-hidden="true">☀️</span>
+            <span class="theme-text" id="teacherThemeText">Claro</span>
+          </button>
           <div class="header-user-badge" title="Docente en sesión: <?= htmlspecialchars($nombreVistaDocente, ENT_QUOTES, 'UTF-8') ?>">
             <div class="header-user-avatar" aria-hidden="true"><span><?= htmlspecialchars($inicialesVistaDocente, ENT_QUOTES, 'UTF-8') ?></span></div>
             <div class="header-user-details"><span class="header-user-role">Docente</span><span class="header-user-name"><?= htmlspecialchars($nombreVistaDocente, ENT_QUOTES, 'UTF-8') ?></span></div>

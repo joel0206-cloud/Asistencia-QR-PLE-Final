@@ -1989,3 +1989,291 @@ html[data-theme="oscuro"] .paginacion-tabla .pag-btn.activo {
   box-shadow: 0 3px 12px rgba(16, 185, 129, 0.4) !important;
 }
 
+/* ===========================================================================
+   Botón Directo de Tema Claro/Oscuro en Header (.teacher-theme-btn)
+   =========================================================================== */
+.teacher-theme-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.44rem 0.9rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--primary-border, #bce8cb);
+  background: var(--primary-light, #e9f7ee);
+  color: var(--primary, #087a3d);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.1;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.teacher-theme-btn:hover {
+  transform: translateY(-1px);
+  background: #ffffff;
+  border-color: var(--primary, #087a3d);
+  box-shadow: 0 4px 12px rgba(8, 122, 61, 0.16);
+}
+
+.teacher-theme-btn .theme-icon {
+  font-size: 0.95rem;
+  line-height: 1;
+}
+
+html[data-theme="oscuro"] body.portal-docente .teacher-theme-btn {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(52, 211, 153, 0.42);
+  color: #6ee7b7;
+}
+
+html[data-theme="oscuro"] body.portal-docente .teacher-theme-btn:hover {
+  background: rgba(16, 185, 129, 0.24);
+  border-color: #34d399;
+  color: #ecfdf5;
+  box-shadow: 0 0 14px rgba(52, 211, 153, 0.24);
+}
+
+@media (max-width: 767px) {
+  .teacher-theme-btn {
+    padding: 0.38rem 0.72rem;
+    font-size: 0.78rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .teacher-theme-btn {
+    padding: 0.4rem 0.55rem;
+  }
+
+  .teacher-theme-btn .theme-text {
+    display: none;
+  }
+}
+
+/* ===========================================================================
+   Perfil Unificado del Docente (Tarjeta Única de Datos Personales)
+   =========================================================================== */
+.teacher-profile-card.teacher-profile-card--unified {
+  max-width: 680px;
+  width: 100%;
+  margin: 1.25rem 0 0;
+  padding: 1.45rem 1.75rem;
+  border-radius: 18px;
+  background: var(--bg-card, #ffffff);
+  border: 1px solid var(--border-color, #dde7e0);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  transition: border-color 0.2s ease;
+}
+
+.teacher-profile-card.teacher-profile-card--unified:hover {
+  border-color: var(--primary-border, #bce8cb);
+}
+
+.teacher-info-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid var(--border-color, #dde7e0);
+}
+
+.teacher-info-card-title {
+  margin: 0;
+  font-size: 1.04rem;
+  font-weight: 800;
+  color: var(--text-main, #17251d);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.teacher-info-card-title svg {
+  color: var(--primary, #087a3d);
+  flex-shrink: 0;
+}
+
+.teacher-profile-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.22rem 0.68rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.teacher-profile-status-pill .status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.teacher-profile-status-pill.is-active {
+  color: #087a3d;
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+}
+
+.teacher-profile-status-pill.is-active .status-dot {
+  background: #10b981;
+}
+
+.teacher-profile-status-pill.is-inactive {
+  color: #b91c1c;
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.teacher-profile-status-pill.is-inactive .status-dot {
+  background: #ef4444;
+}
+
+.teacher-info-rows {
+  display: flex;
+  flex-direction: column;
+}
+
+.teacher-info-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  padding: 0.78rem 0;
+  border-bottom: 1px dashed var(--border-color, #dde7e0);
+  font-size: 0.9rem;
+}
+
+.teacher-info-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0.15rem;
+}
+
+.teacher-info-row--security {
+  padding-top: 0.9rem;
+}
+
+.teacher-info-label {
+  color: var(--text-muted, #66756b);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.teacher-info-value {
+  color: var(--text-main, #17251d);
+  font-weight: 700;
+  text-align: right;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+.teacher-info-value.is-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  letter-spacing: 0.02em;
+}
+
+.teacher-profile-security-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 38px;
+  padding: 0.48rem 1rem;
+  border-radius: 12px;
+  border: 1.5px solid var(--primary, #087a3d);
+  background: var(--primary-light, #e9f7ee);
+  color: var(--primary, #087a3d);
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.teacher-profile-security-btn:hover {
+  transform: translateY(-1px);
+  background: var(--primary, #087a3d);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(8, 122, 61, 0.22);
+}
+
+html[data-theme="oscuro"] body.portal-docente .teacher-profile-card.teacher-profile-card--unified {
+  background: var(--bg-card, #14211c);
+  border-color: var(--border-color, #243b31);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+}
+
+html[data-theme="oscuro"] body.portal-docente .teacher-profile-card.teacher-profile-card--unified:hover {
+  border-color: rgba(52, 211, 153, 0.4);
+}
+
+html[data-theme="oscuro"] body.portal-docente .teacher-info-card-header,
+html[data-theme="oscuro"] body.portal-docente .teacher-info-row {
+  border-color: var(--border-subtle, #314f42);
+}
+
+html[data-theme="oscuro"] body.portal-docente .teacher-info-card-title,
+html[data-theme="oscuro"] body.portal-docente .teacher-info-value {
+  color: var(--text-main, #f8fafc);
+}
+
+html[data-theme="oscuro"] body.portal-docente .teacher-info-card-title svg {
+  color: #34d399;
+}
+
+html[data-theme="oscuro"] body.portal-docente .teacher-info-label {
+  color: var(--text-muted, #a7c0b4);
+}
+
+html[data-theme="oscuro"] body.portal-docente .teacher-profile-status-pill.is-active {
+  color: #6ee7b7;
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(52, 211, 153, 0.38);
+}
+
+html[data-theme="oscuro"] body.portal-docente .teacher-profile-security-btn {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(52, 211, 153, 0.45);
+  color: #6ee7b7;
+}
+
+html[data-theme="oscuro"] body.portal-docente .teacher-profile-security-btn:hover {
+  background: linear-gradient(135deg, #065f46 0%, #059669 55%, #10b981 100%);
+  border-color: #34d399;
+  color: #ffffff;
+  box-shadow: 0 0 14px rgba(52, 211, 153, 0.28);
+}
+
+@media (max-width: 600px) {
+  .teacher-profile-card.teacher-profile-card--unified {
+    padding: 1.15rem 1.15rem;
+    border-radius: 15px;
+  }
+
+  .teacher-info-row {
+    align-items: flex-start;
+  }
+
+  .teacher-info-value {
+    text-align: left;
+  }
+
+  .teacher-info-row--security {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .teacher-profile-security-btn {
+    width: 100%;
+  }
+}
+

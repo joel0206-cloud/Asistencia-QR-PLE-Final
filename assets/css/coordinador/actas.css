@@ -230,6 +230,31 @@
   margin-right: 0.15rem;
 }
 
+.toolbar-actas--ver-acta .filtros-formulario {
+  justify-content: space-between;
+  gap: 0.85rem 1.25rem;
+}
+
+.toolbar-actas--ver-acta .actas-toolbar-search-group {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex: 1 1 52%;
+  max-width: 660px;
+  min-width: 300px;
+}
+
+.toolbar-actas--ver-acta .actas-toolbar-search-group .campo-busqueda {
+  flex: 1 1 240px;
+  min-width: 180px;
+}
+
+.toolbar-actas--ver-acta .export-actions {
+  margin-left: auto;
+  flex-shrink: 0;
+  justify-content: flex-end;
+}
+
 /* --------------------------------------------------------------------------
    5. Resumen Compacto del Periodo y Bloques por Nivel -> Grupo
    -------------------------------------------------------------------------- */
@@ -1344,7 +1369,28 @@ html[data-theme="oscuro"] .actas-grade-diff.is-down {
     justify-content: center;
   }
 
-  .toolbar-actas .export-actions {
+  .toolbar-actas--ver-acta .actas-toolbar-search-group {
+    flex: 1 1 100%;
+    max-width: none;
+    min-width: 0;
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .toolbar-actas--ver-acta .actas-toolbar-search-group .campo-busqueda {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+
+  .toolbar-actas--ver-acta .actas-toolbar-search-group .actas-btn-buscar,
+  .toolbar-actas--ver-acta .actas-toolbar-search-group .btn-limpiar {
+    flex: 1 1 0;
+    width: auto;
+    justify-content: center;
+  }
+
+  .toolbar-actas .export-actions,
+  .toolbar-actas--ver-acta .export-actions {
     width: 100%;
     margin-left: 0;
     justify-content: flex-start;

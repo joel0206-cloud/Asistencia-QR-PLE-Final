@@ -597,37 +597,37 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr(trim((string) $nom
           <?php endif; ?>
 
           <!-- Buscador compacto arriba de la tabla (estilo Directorio de Alumnos) -->
-          <section class="toolbar-actas filter-toolbar" aria-label="Buscar alumno en el acta">
+          <section class="toolbar-actas toolbar-actas--ver-acta filter-toolbar" aria-label="Buscar alumno en el acta">
             <form method="get" action="VerActa.php" class="filtros-formulario" id="formBuscarAlumnoActa">
               <input type="hidden" name="id" value="<?= (int) $idAsignacion ?>">
-              <div class="campo-busqueda">
-                <input
-                  type="text"
-                  id="inputBusquedaAlumnoActa"
-                  name="busqueda"
-                  value="<?= htmlspecialchars($busquedaAlumno, ENT_QUOTES, 'UTF-8') ?>"
-                  placeholder="Buscar por matrícula o nombre del alumno..."
-                  maxlength="100"
-                  autocomplete="off">
-              </div>
+              <div class="actas-toolbar-search-group">
+                <div class="campo-busqueda">
+                  <input
+                    type="text"
+                    id="inputBusquedaAlumnoActa"
+                    name="busqueda"
+                    value="<?= htmlspecialchars($busquedaAlumno, ENT_QUOTES, 'UTF-8') ?>"
+                    placeholder="Buscar por matrícula o nombre del alumno..."
+                    maxlength="100"
+                    autocomplete="off">
+                </div>
 
-              <button type="submit" class="btn-primary-action actas-btn-buscar">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                  <circle cx="11" cy="11" r="8"></circle>
-                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                </svg>
-                <span>Buscar</span>
-              </button>
+                <button type="submit" class="btn-primary-action actas-btn-buscar">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                  </svg>
+                  <span>Buscar</span>
+                </button>
 
-              <?php if ($busquedaAlumno !== ''): ?>
-                <a href="VerActa.php?id=<?= (int) $idAsignacion ?>" class="btn-limpiar" title="Limpiar búsqueda">
+                <a href="VerActa.php?id=<?= (int) $idAsignacion ?>" class="btn-limpiar" title="Limpiar búsqueda y mostrar todo el grupo">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                     <polyline points="1 4 1 10 7 10"></polyline>
                     <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
                   </svg>
                   Limpiar
                 </a>
-              <?php endif; ?>
+              </div>
 
               <?php
               $exportQueryActa = 'VerActa.php?id=' . (int) $idAsignacion . ($busquedaAlumno !== '' ? '&busqueda=' . rawurlencode($busquedaAlumno) : '');

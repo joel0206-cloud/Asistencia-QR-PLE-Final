@@ -51,12 +51,30 @@
       } catch (e) {}
     }
 
-    // Sincronizar estado ARIA de los botones de opción
+    // Sincronizar estado ARIA de los botones de opción (modal Coordinador)
     const opciones = document.querySelectorAll('[data-set-theme]');
     opciones.forEach((btn) => {
       const valorBtn = btn.getAttribute('data-set-theme');
       const activo = valorBtn === temaNormalizado;
       btn.setAttribute('aria-checked', activo ? 'true' : 'false');
+    });
+
+    // Sincronizar botón directo de tema en el Portal Docente
+    const botonesDocente = document.querySelectorAll('[data-toggle-theme-docente="true"]');
+    botonesDocente.forEach((btn) => {
+      const iconEl = btn.querySelector('.theme-icon');
+      const textEl = btn.querySelector('.theme-text');
+      if (temaNormalizado === 'oscuro') {
+        if (iconEl) iconEl.textContent = '🌙';
+        if (textEl) textEl.textContent = 'Oscuro';
+        btn.setAttribute('title', 'Cambiar a Modo Claro');
+        btn.setAttribute('aria-pressed', 'true');
+      } else {
+        if (iconEl) iconEl.textContent = '☀️';
+        if (textEl) textEl.textContent = 'Claro';
+        btn.setAttribute('title', 'Cambiar a Modo Oscuro');
+        btn.setAttribute('aria-pressed', 'false');
+      }
     });
   };
 
@@ -64,9 +82,19 @@
     const modal = document.getElementById('modalAjustesGenerales');
     const storageKey = obtenerClaveAlmacenamiento(modal);
 
-    // Asegurar sincronización inicial con los botones del modal
+    // Asegurar sincronización inicial con los controles visibles
     const temaActual = leerTemaGuardado(storageKey);
     aplicarTema(temaActual, storageKey, false);
+
+    // Toggle directo de tema para el Portal Docente (docentes/ y ple_frontend/docente/)
+    const botonesToggleDocente = document.querySelectorAll('[data-toggle-theme-docente="true"]');
+    botonesToggleDocente.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const actual = document.documentElement.getAttribute('data-theme') === 'oscuro' ? 'oscuro' : 'claro';
+        const nuevoTema = actual === 'oscuro' ? 'claro' : 'oscuro';
+        aplicarTema(nuevoTema, storageKey, true);
+      });
+    });
 
     if (!modal) return;
 
