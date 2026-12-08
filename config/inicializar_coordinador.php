@@ -125,9 +125,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $ejecutado = $stmtInsert->execute([
           ':numero_identificador' => 'DEV-COORD-001',
           ':id_rol'               => 1, // Rol Coordinador verificado
-          ':nombre'               => 'MARIA',
-          ':apellido_paterno'     => 'LOPEZ',
-          ':apellido_materno'     => 'PININFARINA',
+          ':nombre'               => 'NUSHET YAMILE',
+          ':apellido_paterno'     => 'GONZALES',
+          ':apellido_materno'     => 'AGUILAR',
           ':telefono'             => null,
           ':correo_institucional' => 'coordinador.dev@itsjc.edu.mx',
           ':contrasena_hash'      => $hash,
@@ -213,7 +213,7 @@ $csrfToken = $_SESSION['csrf_token'];
         </div>
         <div class="info-row">
           <span class="info-label">Nombre asignado:</span>
-          <span class="info-val">MARIA LOPEZ PININFARINA</span>
+          <span class="info-val">NUSHET YAMILE GONZALES AGUILAR</span>
         </div>
         <div class="info-row">
           <span class="info-label">Rol:</span>
