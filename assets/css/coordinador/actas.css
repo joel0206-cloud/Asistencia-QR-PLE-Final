@@ -213,6 +213,23 @@
   background: var(--primary-light, #fdf2f8);
 }
 
+.toolbar-actas .export-actions {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-left: auto;
+}
+
+.toolbar-actas .export-label {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-muted, #64748b);
+  margin-right: 0.15rem;
+}
+
 /* --------------------------------------------------------------------------
    5. Resumen Compacto del Periodo y Bloques por Nivel -> Grupo
    -------------------------------------------------------------------------- */
@@ -1325,5 +1342,11 @@ html[data-theme="oscuro"] .actas-grade-diff.is-down {
   .toolbar-actas .btn-limpiar {
     width: 100%;
     justify-content: center;
+  }
+
+  .toolbar-actas .export-actions {
+    width: 100%;
+    margin-left: 0;
+    justify-content: flex-start;
   }
 }

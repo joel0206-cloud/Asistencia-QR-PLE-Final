@@ -65,21 +65,6 @@ require __DIR__ . '/partials/layout_alumno_inicio.php';
               <p>Consulta tus unidades, materiales de apoyo y entrega tus actividades.</p>
             </div>
           </div>
-
-          <div class="student-hero-user">
-            <div class="student-hero-avatar" aria-hidden="true">
-              <span><?= htmlspecialchars($inicialesAlumnoBanner, ENT_QUOTES, 'UTF-8') ?></span>
-            </div>
-            <div class="student-hero-user-data">
-              <div class="student-hero-name-row">
-                <h3 class="student-hero-fullname" title="<?= htmlspecialchars($nombreCompletoBanner, ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($nombreCompletoBanner, ENT_QUOTES, 'UTF-8') ?></h3>
-                <span class="student-matricula-badge"><?= htmlspecialchars($matriculaAlumno, ENT_QUOTES, 'UTF-8') ?></span>
-              </div>
-              <div class="student-hero-meta">
-                <span><?= htmlspecialchars($fechaHoyEspPle, ENT_QUOTES, 'UTF-8') ?></span>
-              </div>
-            </div>
-          </div>
         </header>
 
         <div class="ple-empty-state" style="margin-top: 2rem; font-style: normal;">
@@ -114,22 +99,6 @@ require __DIR__ . '/partials/layout_alumno_inicio.php';
               <h2>Actividades &mdash; <?= htmlspecialchars($cursoActivo['nivel_idioma'] ?? 'Curso', ENT_QUOTES, 'UTF-8') ?><?= $etiquetaGrupoLimpia !== '' ? ' ' . htmlspecialchars($etiquetaGrupoLimpia, ENT_QUOTES, 'UTF-8') : '' ?></h2>
               <p>Consulta tus unidades, materiales y entrega tus actividades.</p>
               <span class="ple-alumno-hero-docente">Docente: <strong><?= htmlspecialchars($cursoActivo['nombre_docente'] ?? 'Titular', ENT_QUOTES, 'UTF-8') ?></strong></span>
-            </div>
-          </div>
-
-          <!-- Lado Derecho: Avatar, Nombre + Matrícula arriba y Fecha debajo -->
-          <div class="student-hero-user">
-            <div class="student-hero-avatar" aria-hidden="true">
-              <span><?= htmlspecialchars($inicialesAlumnoBanner, ENT_QUOTES, 'UTF-8') ?></span>
-            </div>
-            <div class="student-hero-user-data">
-              <div class="student-hero-name-row">
-                <h3 class="student-hero-fullname" title="<?= htmlspecialchars($nombreCompletoBanner, ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($nombreCompletoBanner, ENT_QUOTES, 'UTF-8') ?></h3>
-                <span class="student-matricula-badge"><?= htmlspecialchars($matriculaAlumno, ENT_QUOTES, 'UTF-8') ?></span>
-              </div>
-              <div class="student-hero-meta">
-                <span><?= htmlspecialchars($fechaHoyEspPle, ENT_QUOTES, 'UTF-8') ?></span>
-              </div>
             </div>
           </div>
         </header>

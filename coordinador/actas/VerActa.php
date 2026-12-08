@@ -14,6 +14,7 @@ require_once __DIR__ . '/../../includes/notificaciones.php';
 require_once __DIR__ . '/../../includes/paginacion.php';
 require_once __DIR__ . '/../../ple_backend/modelos/Acta.php';
 require_once __DIR__ . '/../../ple_backend/modelos/Registro.php';
+require_once __DIR__ . '/ExportadorActa.php';
 
 /**
  * Formatea el nombre del grupo evitando duplicar el prefijo "Grupo ".
@@ -180,6 +181,22 @@ if ($nivelPrefijoActa !== '' && mb_stripos($nombreGrupoLimpio, $nivelPrefijoActa
     }
 }
 $nombreGrupoFmt = verActaFormatearGrupo($nombreGrupoLimpio);
+
+// Atender exportaciones oficiales (Excel / PDF) antes de emitir HTML
+if (isset($_GET['exportar'])) {
+    $formatoExportar = strtolower(trim((string) $_GET['exportar']));
+    if (in_array($formatoExportar, ['excel', 'xlsx', 'pdf'], true)) {
+        if (!$hayUnidadesCompletas || empty($filasFiltradas)) {
+            notificarError('No hay calificaciones disponibles para exportar con los criterios actuales.');
+            redirigirPRG('VerActa.php?id=' . (int) $idAsignacion . ($busquedaAlumno !== '' ? '&busqueda=' . rawurlencode($busquedaAlumno) : ''));
+        }
+        if ($formatoExportar === 'pdf') {
+            exportarActaCoordinadorPdf($asignacion, $nombreGrupoFmt, $unidadesCompletas, $filasFiltradas, $busquedaAlumno);
+        }
+        exportarActaCoordinadorXlsx($asignacion, $nombreGrupoFmt, $unidadesCompletas, $filasFiltradas, $busquedaAlumno);
+    }
+}
+
 $horarioFmt = verActaFormatearHorario(
     $asignacion['dias_semana'] ?? null,
     $asignacion['hora_inicio'] ?? null,
@@ -611,6 +628,31 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr(trim((string) $nom
                   Limpiar
                 </a>
               <?php endif; ?>
+
+              <?php
+              $exportQueryActa = 'VerActa.php?id=' . (int) $idAsignacion . ($busquedaAlumno !== '' ? '&busqueda=' . rawurlencode($busquedaAlumno) : '');
+              ?>
+              <div class="export-actions">
+                <span class="export-label">Exportar:</span>
+                <a href="<?= htmlspecialchars($exportQueryActa . '&exportar=excel', ENT_QUOTES, 'UTF-8') ?>" class="btn-export excel" title="Exportar concentrado de calificaciones a Microsoft Excel (.xlsx)">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <line x1="8" y1="13" x2="16" y2="17"></line>
+                    <line x1="16" y1="13" x2="8" y2="17"></line>
+                  </svg>
+                  Excel
+                </a>
+                <a href="<?= htmlspecialchars($exportQueryActa . '&exportar=pdf', ENT_QUOTES, 'UTF-8') ?>" class="btn-export pdf" title="Exportar concentrado de calificaciones a PDF">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <path d="M9 15h6"></path>
+                    <path d="M9 11h6"></path>
+                  </svg>
+                  PDF
+                </a>
+              </div>
             </form>
           </section>
 

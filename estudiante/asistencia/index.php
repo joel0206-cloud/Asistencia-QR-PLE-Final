@@ -280,21 +280,6 @@ $idSesionDestacada = ($claseActiva !== null
           <p>Registra tu asistencia institucional mediante el escáner de cámara o imagen QR.</p>
         </div>
       </div>
-
-      <div class="student-hero-user">
-        <div class="student-hero-avatar" aria-hidden="true">
-          <span><?= htmlspecialchars($inicialesAlumno, ENT_QUOTES, 'UTF-8') ?></span>
-        </div>
-        <div class="student-hero-user-data">
-          <div class="student-hero-name-row">
-            <h3 class="student-hero-fullname" title="<?= htmlspecialchars($nombreCompleto, ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($nombreCompleto, ENT_QUOTES, 'UTF-8') ?></h3>
-            <span class="student-matricula-badge"><?= htmlspecialchars($matricula, ENT_QUOTES, 'UTF-8') ?></span>
-          </div>
-          <div class="student-hero-meta">
-            <span><?= htmlspecialchars($fechaHoyEsp, ENT_QUOTES, 'UTF-8') ?></span>
-          </div>
-        </div>
-      </div>
     </header>
 
     <!-- 2. Grid Principal: Escáner / Estado y Métricas -->
