@@ -238,7 +238,7 @@
       }
       const patronGrupo = /^[1-9]\d{2}\s*-\s*[A-Z]$/i;
       if (!patronGrupo.test(str)) {
-        return 'El grupo académico no tiene un formato institucional válido (ej. 602 - A).';
+        return 'El grupo académico no tiene un formato institucional válido (ej. 105-E).';
       }
       if (opciones.requerirId && !opciones.idGrupo) {
         return 'El grupo académico no está verificado en el catálogo institucional.';
@@ -643,10 +643,14 @@
         const form = input.form;
         const hiddenId = form ? form.querySelector('[name="id_grupo_academico"]') : null;
         const idVal = hiddenId ? (parseInt(hiddenId.value, 10) || 0) : 0;
+        const selectCarrera = form ? form.querySelector('[name="id_carrera"]') : null;
+        const idCarrera = selectCarrera ? (parseInt(selectCarrera.value, 10) || 0) : 0;
+        const catalogo = Array.isArray(window.gruposAcademicosCatalogo) ? window.gruposAcademicosCatalogo : [];
+        const carreraTieneCatalogo = idCarrera > 0 && catalogo.some(g => parseInt(g.id_carrera, 10) === idCarrera);
         const esEdicion = form && form.id === 'formEditarAlumno';
         const esHeredado = valorTrim.includes('(Dato heredado)');
         mensajeError = Reglas.validarGrupoAcademico(valorTrim, {
-          requerirId: !esEdicion || !esHeredado,
+          requerirId: carreraTieneCatalogo && (!esEdicion || !esHeredado),
           idGrupo: idVal
         });
         break;

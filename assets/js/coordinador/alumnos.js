@@ -116,6 +116,43 @@ document.addEventListener('DOMContentLoaded', function () {
         'Sayula': 'C'
     };
 
+    function normalizarCodigoGrupo(codigo) {
+        return String(codigo || '').replace(/\s*-\s*/g, '-').trim().toUpperCase();
+    }
+
+    function buscarGrupoEnCatalogo(idCarrera, semestre, letraSede) {
+        if (!idCarrera || !semestre || !letraSede) return null;
+        const sedeUpper = String(letraSede).toUpperCase();
+        return gruposCatalogo.find(g =>
+            parseInt(g.id_carrera, 10) === idCarrera &&
+            parseInt(g.semestre, 10) === semestre &&
+            String(g.sede || '').toUpperCase() === sedeUpper
+        ) || null;
+    }
+
+    function sincronizarIdGrupoDesdeInput(tipo) {
+        const form = tipo === 'crear' ? formCrear : formEditar;
+        if (!form) return;
+
+        const selectCarrera = form.querySelector(`#${tipo}_id_carrera`);
+        const inputGrupo = form.querySelector(`#${tipo}_grupo_academico`);
+        const hiddenIdGrupo = form.querySelector(`#${tipo}_id_grupo_academico`);
+        if (!selectCarrera || !inputGrupo || !hiddenIdGrupo) return;
+
+        const idCarrera = parseInt(selectCarrera.value, 10) || 0;
+        const codigoNormalizado = normalizarCodigoGrupo(inputGrupo.value);
+        if (!idCarrera || !codigoNormalizado) {
+            hiddenIdGrupo.value = '';
+            return;
+        }
+
+        const coincidencia = gruposCatalogo.find(g =>
+            parseInt(g.id_carrera, 10) === idCarrera &&
+            normalizarCodigoGrupo(g.codigo) === codigoNormalizado
+        );
+        hiddenIdGrupo.value = coincidencia ? String(coincidencia.id_grupo_academico) : '';
+    }
+
     function calcularGrupoAcademico(tipo, idGrupoInicial = 0, grupoTextoInicial = '', esEventoCambio = false) {
         const form = tipo === 'crear' ? formCrear : formEditar;
         if (!form) return;
@@ -129,17 +166,18 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!selectCarrera || !selectSemestre || !selectModalidad || !inputGrupo || !hiddenIdGrupo) return;
 
         const idCarrera = parseInt(selectCarrera.value, 10) || 0;
-        const optCarrera = selectCarrera.options[selectCarrera.selectedIndex];
-        const terminacion = optCarrera ? (optCarrera.getAttribute('data-terminacion') || '').trim() : '';
         const semestre = parseInt(selectSemestre.value, 10) || 0;
         const modalidad = (selectModalidad.value || '').trim();
         const letraSede = mapSedeLetra[modalidad] || '';
 
-        // Si es edición inicial y ya trae un grupo asignado, mantenerlo editable sin contaminar con "(Dato heredado)"
+        // Si es edición inicial y ya trae un grupo asignado, conservarlo y sincronizar ID si existe
         if (tipo === 'edit' && !esEventoCambio) {
             const grupoLimpio = (grupoTextoInicial || inputGrupo.value || '').replace(/\s*\(Dato heredado\)/gi, '').trim();
             if (grupoLimpio !== '') {
                 inputGrupo.value = grupoLimpio;
+                if (!idGrupoInicial) {
+                    sincronizarIdGrupoDesdeInput('edit');
+                }
                 if (window.ValidacionQR) {
                     window.ValidacionQR.mostrarErrorCampo(inputGrupo, '');
                 }
@@ -149,38 +187,24 @@ document.addEventListener('DOMContentLoaded', function () {
 
         // Si faltan parámetros clave
         if (!idCarrera || !semestre || !letraSede) {
-            if (tipo === 'crear' && !inputGrupo.value) {
+            if (esEventoCambio || (tipo === 'crear' && !inputGrupo.value)) {
                 inputGrupo.value = '';
             }
             hiddenIdGrupo.value = '';
             return;
         }
 
-        // Si la carrera tiene terminación y se cambiaron selectores, sugerir formato oficial
-        if (terminacion) {
-            const codigoVisual = `${semestre}${terminacion} - ${letraSede}`;
-            const codigoCompacto = `${semestre}${terminacion}-${letraSede}`;
-
-            // Buscar si coincide en catálogo institucional activo para asociar ID
-            const grupoEncontrado = gruposCatalogo.find(g =>
-                parseInt(g.id_carrera, 10) === idCarrera &&
-                parseInt(g.semestre, 10) === semestre &&
-                g.sede.toUpperCase() === letraSede.toUpperCase() &&
-                (g.codigo === codigoCompacto || g.codigo === codigoVisual)
-            );
-
-            // Solo sugerir automáticamente si el campo está vacío o si proviene de un cambio de selectores
+        const grupoEncontrado = buscarGrupoEnCatalogo(idCarrera, semestre, letraSede);
+        if (grupoEncontrado) {
+            hiddenIdGrupo.value = String(grupoEncontrado.id_grupo_academico);
             if (esEventoCambio || !inputGrupo.value || inputGrupo.value === '---') {
-                inputGrupo.value = codigoVisual;
-            }
-
-            if (grupoEncontrado) {
-                hiddenIdGrupo.value = grupoEncontrado.id_grupo_academico;
-            } else {
-                hiddenIdGrupo.value = '';
+                inputGrupo.value = String(grupoEncontrado.codigo);
             }
         } else {
             hiddenIdGrupo.value = '';
+            if (esEventoCambio) {
+                inputGrupo.value = '';
+            }
         }
 
         if (window.ValidacionQR && inputGrupo.value.trim() !== '') {
@@ -236,7 +260,13 @@ document.addEventListener('DOMContentLoaded', function () {
             if (el) el.addEventListener('change', () => calcularGrupoAcademico('crear', 0, '', true));
         });
 
+        const inputGrupoCrear = formCrear.querySelector('#crear_grupo_academico');
+        if (inputGrupoCrear) {
+            inputGrupoCrear.addEventListener('input', () => sincronizarIdGrupoDesdeInput('crear'));
+        }
+
         formCrear.addEventListener('submit', function (e) {
+            sincronizarIdGrupoDesdeInput('crear');
             if (!validarGrupoAcademicoSubmit(formCrear, 'crear')) {
                 e.preventDefault();
                 e.stopImmediatePropagation();
@@ -250,7 +280,13 @@ document.addEventListener('DOMContentLoaded', function () {
             if (el) el.addEventListener('change', () => calcularGrupoAcademico('edit', 0, '', true));
         });
 
+        const inputGrupoEdit = formEditar.querySelector('#edit_grupo_academico');
+        if (inputGrupoEdit) {
+            inputGrupoEdit.addEventListener('input', () => sincronizarIdGrupoDesdeInput('edit'));
+        }
+
         formEditar.addEventListener('submit', function (e) {
+            sincronizarIdGrupoDesdeInput('edit');
             if (!validarGrupoAcademicoSubmit(formEditar, 'edit')) {
                 e.preventDefault();
                 e.stopImmediatePropagation();

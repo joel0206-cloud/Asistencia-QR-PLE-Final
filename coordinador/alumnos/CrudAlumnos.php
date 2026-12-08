@@ -15,6 +15,83 @@ function obtenerCsrfTokenAlumnos(): string
     return (string) $_SESSION[CSRF_CLAVE_ALUMNOS];
 }
 
+function normalizarCodigoGrupoAcademico(string $codigo): string
+{
+    $limpio = preg_replace('/\s*-\s*/', '-', trim($codigo));
+    return strtoupper((string) ($limpio ?? ''));
+}
+
+/**
+ * Resuelve el ID y código canónico del grupo académico desde `grupos_academicos`
+ * según carrera, semestre, sede o código ingresado manualmente.
+ *
+ * @return array{id_grupo_academico: ?int, codigo: string}
+ */
+function resolverGrupoAcademicoCatalogo(
+    PDO $pdo,
+    int $idCarrera,
+    int $semestre,
+    string $letraSede,
+    string $grupoInput
+): array {
+    $codigoLimpio = trim($grupoInput);
+    if ($idCarrera <= 0) {
+        return ['id_grupo_academico' => null, 'codigo' => $codigoLimpio];
+    }
+
+    if ($semestre >= 1 && $semestre <= 9 && $letraSede !== '') {
+        $stmtGA = $pdo->prepare(
+            "SELECT id_grupo_academico, codigo
+               FROM grupos_academicos
+              WHERE id_carrera = :carrera AND semestre = :semestre AND sede = :sede AND estado = 'Activo'
+              LIMIT 1"
+        );
+        $stmtGA->execute([
+            ':carrera'  => $idCarrera,
+            ':semestre' => $semestre,
+            ':sede'     => strtoupper($letraSede),
+        ]);
+        $ga = $stmtGA->fetch(PDO::FETCH_ASSOC);
+
+        if ($ga) {
+            $codigoCatalogo = (string) $ga['codigo'];
+            if (
+                $codigoLimpio === ''
+                || normalizarCodigoGrupoAcademico($codigoLimpio) === normalizarCodigoGrupoAcademico($codigoCatalogo)
+            ) {
+                return [
+                    'id_grupo_academico' => (int) $ga['id_grupo_academico'],
+                    'codigo'             => $codigoCatalogo,
+                ];
+            }
+        }
+    }
+
+    if ($codigoLimpio !== '') {
+        $stmtCod = $pdo->prepare(
+            "SELECT id_grupo_academico, codigo
+               FROM grupos_academicos
+              WHERE id_carrera = :carrera
+                AND REPLACE(UPPER(codigo), ' ', '') = :codigo_norm
+                AND estado = 'Activo'
+              LIMIT 1"
+        );
+        $stmtCod->execute([
+            ':carrera'     => $idCarrera,
+            ':codigo_norm' => normalizarCodigoGrupoAcademico($codigoLimpio),
+        ]);
+        $gaCod = $stmtCod->fetch(PDO::FETCH_ASSOC);
+        if ($gaCod) {
+            return [
+                'id_grupo_academico' => (int) $gaCod['id_grupo_academico'],
+                'codigo'             => (string) $gaCod['codigo'],
+            ];
+        }
+    }
+
+    return ['id_grupo_academico' => null, 'codigo' => $codigoLimpio];
+}
+
 function validarCsrfAlumnos(string $tokenRecibido): bool
 {
     if (session_status() === PHP_SESSION_NONE && !headers_sent()) {
@@ -143,31 +220,14 @@ function procesarCreacionAlumno(PDO $pdo): array
     $mapSede = ['Escolarizado' => 'A', 'Sayula' => 'C', 'Matías' => 'E', 'Matias' => 'E'];
     $letraSede = $mapSede[$sedeModalidad] ?? '';
 
-    // Determinación y Resolución del Grupo Académico
+    // Determinación y Resolución del Grupo Académico directamente contra grupos_academicos
     $idGrupoValido = null;
     $grupoAcademicoInput = trim((string) ($_POST['grupo_academico'] ?? ''));
 
-    if (empty($errores) && !empty($carrera) && !empty($carrera['codigo_terminacion']) && $letraSede !== '') {
-        $term = (string) $carrera['codigo_terminacion'];
-        $codigoVisual = sprintf('%d%s - %s', $semestreActual, $term, $letraSede);
-
-        $stmtGA = $pdo->prepare('SELECT id_grupo_academico, codigo, estado FROM grupos_academicos 
-                                  WHERE id_carrera = :carrera AND semestre = :semestre AND sede = :sede LIMIT 1');
-        $stmtGA->execute([
-            ':carrera'  => $idCarrera,
-            ':semestre' => $semestreActual,
-            ':sede'     => $letraSede,
-        ]);
-        $ga = $stmtGA->fetch(PDO::FETCH_ASSOC);
-
-        if ($ga) {
-            $idGrupoValido = (int) $ga['id_grupo_academico'];
-            if ($grupoAcademicoInput === '') {
-                $grupoAcademicoInput = $codigoVisual;
-            }
-        } elseif ($grupoAcademicoInput === '') {
-            $grupoAcademicoInput = $codigoVisual;
-        }
+    if (empty($errores) && !empty($carrera) && $letraSede !== '') {
+        $resueltoGA = resolverGrupoAcademicoCatalogo($pdo, $idCarrera, $semestreActual, $letraSede, $grupoAcademicoInput);
+        $idGrupoValido = $resueltoGA['id_grupo_academico'];
+        $grupoAcademicoInput = $resueltoGA['codigo'];
     }
 
     if ($grupoAcademicoInput === '') {
@@ -406,21 +466,13 @@ function procesarEdicionAlumno(PDO $pdo): array
         $grupoAcademico = $grupoAcademicoInput;
     }
 
-    // Vinculación opcional con catálogo institucional si coincide
+    // Vinculación con catálogo institucional grupos_academicos sin depender de codigo_terminacion
     $idGrupoValido = null;
     if (empty($errores) && !empty($carrera)) {
-        if (!empty($carrera['codigo_terminacion']) && $letraSede !== '') {
-            $stmtGA = $pdo->prepare('SELECT id_grupo_academico, codigo, estado FROM grupos_academicos 
-                                      WHERE id_carrera = :carrera AND semestre = :semestre AND sede = :sede LIMIT 1');
-            $stmtGA->execute([
-                ':carrera'  => $idCarrera,
-                ':semestre' => $semestreActual,
-                ':sede'     => $letraSede,
-            ]);
-            $ga = $stmtGA->fetch(PDO::FETCH_ASSOC);
-            if ($ga) {
-                $idGrupoValido = (int) $ga['id_grupo_academico'];
-            }
+        $resueltoGA = resolverGrupoAcademicoCatalogo($pdo, $idCarrera, $semestreActual, $letraSede, $grupoAcademico);
+        $idGrupoValido = $resueltoGA['id_grupo_academico'];
+        if ($resueltoGA['codigo'] !== '') {
+            $grupoAcademico = $resueltoGA['codigo'];
         }
     }
 

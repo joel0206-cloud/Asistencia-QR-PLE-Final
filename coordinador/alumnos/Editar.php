@@ -137,7 +137,7 @@ $carrerasEdicion = isset($pdo) ? obtenerCarreras($pdo, false) : ($carreras ?? []
           <div class="form-grupo col-4" id="contenedor_edit_grupo">
             <label for="edit_grupo_academico">Grupo Académico <span class="campo-obligatorio">*</span></label>
             <input type="text" id="edit_grupo_academico" name="grupo_academico" maxlength="30"
-              placeholder="Ej. 202 A"
+              placeholder="Ej. 202-A"
               data-validar="grupo_academico" data-etiqueta="el grupo académico"
               autocomplete="off" required>
             <input type="hidden" id="edit_id_grupo_academico" name="id_grupo_academico" value="">
