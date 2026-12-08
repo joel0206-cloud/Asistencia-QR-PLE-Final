@@ -1,24 +1,10 @@
 <?php
-/**
- * PLATAFORMA DE LENGUAS EXTRANJERAS (PLE)
- * Archivo: ple_frontend/docente/partials/modals_aula.php
- *
- * Responsabilidad: Contener todos los Modales del Aula Virtual (`aula.php`).
- *
- * @var array  $temariosClonables
- * @var array  $titulosActuales
- * @var string $nivelCursoActual
- * @var array  $temasDesactivados
- * @var array  $tareasInactivasPorTema
- */
-
 $temariosClonables      = $temariosClonables ?? [];
 $titulosActuales        = $titulosActuales ?? [];
 $nivelCursoActual       = isset($nivelCursoActual) ? (string) $nivelCursoActual : '';
 $temasDesactivados      = $temasDesactivados ?? [];
 $tareasInactivasPorTema = $tareasInactivasPorTema ?? [];
 ?>
-<!-- Modal 1: Crear Nuevo Tema (Orden autoincrementado dinámicamente en backend) -->
 <div class="ple-modal-overlay" id="modalTema">
     <div class="ple-modal">
         <h3 class="ple-modal-title">Crear nuevo tema</h3>
@@ -45,7 +31,6 @@ $tareasInactivasPorTema = $tareasInactivasPorTema ?? [];
     </div>
 </div>
 
-<!-- Modal 2: Crear Nueva Tarea (Validación Inline global con novalidate) -->
 <div class="ple-modal-overlay" id="modalTarea">
     <div class="ple-modal">
         <h3 class="ple-modal-title">Crear nueva tarea</h3>
@@ -103,7 +88,6 @@ $tareasInactivasPorTema = $tareasInactivasPorTema ?? [];
     </div>
 </div>
 
-<!-- Modal 3: Subir Material Didáctico (Subida Masiva / Bulk Upload) -->
 <div class="ple-modal-overlay" id="modalMaterial">
     <div class="ple-modal">
         <h3 class="ple-modal-title">Subir Material Didáctico</h3>
@@ -136,7 +120,6 @@ $tareasInactivasPorTema = $tareasInactivasPorTema ?? [];
     </div>
 </div>
 
-<!-- Modal 4: Edición de Tema -->
 <div class="ple-modal-overlay" id="modalEditarTema">
     <div class="ple-modal">
         <h3 class="ple-modal-title">Editar tema</h3>
@@ -170,7 +153,6 @@ $tareasInactivasPorTema = $tareasInactivasPorTema ?? [];
     </div>
 </div>
 
-<!-- Modal 5: Edición de Tarea (Validación Inline global con novalidate) -->
 <div class="ple-modal-overlay" id="modalEditarTarea">
     <div class="ple-modal">
         <h3 class="ple-modal-title">Editar tarea</h3>
@@ -228,7 +210,6 @@ $tareasInactivasPorTema = $tareasInactivasPorTema ?? [];
     </div>
 </div>
 
-<!-- Modal 6: Confirmación de Eliminación Lógica (RF4-4) -->
 <div class="ple-modal-overlay" id="modalConfirmarEliminar">
     <div class="ple-modal">
         <div class="ple-modal-warning-box">
@@ -257,13 +238,11 @@ $tareasInactivasPorTema = $tareasInactivasPorTema ?? [];
     </div>
 </div>
 
-<!-- Modal: Editar Material Didáctico (RF5: Vista Dividida / Split View) -->
 <div class="ple-modal-overlay" id="modalEditarMaterial">
     <div class="ple-modal ple-modal-calificar">
         <h3 class="ple-modal-title">Editar material didáctico</h3>
 
         <div class="ple-calificar-layout ple-modal-split">
-            <!-- Columna Izquierda (.ple-modal-left): Previsualizador iframe o Tarjeta de Descarga -->
             <div class="ple-calificar-visor ple-modal-left">
                 <iframe id="iframePreviewMaterial" class="ple-preview-iframe"
                     title="Previsualización del material didáctico" src="about:blank"
@@ -286,7 +265,6 @@ $tareasInactivasPorTema = $tareasInactivasPorTema ?? [];
                 </div>
             </div>
 
-            <!-- Columna Derecha (.ple-modal-right): Formulario de Metadatos -->
             <div class="ple-modal-right">
                 <form id="formEditarMaterial" action="../../ple_backend/controladores/MaterialControlador.php"
                     method="POST" novalidate data-validar-ple>
@@ -317,7 +295,6 @@ $tareasInactivasPorTema = $tareasInactivasPorTema ?? [];
     </div>
 </div>
 
-<!-- Modal 7: Clonar Temario conectado a BD y TemaControlador (RF4-8) -->
 <div class="ple-modal-overlay" id="modalClonarTemario">
     <div class="ple-modal">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
@@ -325,7 +302,6 @@ $tareasInactivasPorTema = $tareasInactivasPorTema ?? [];
         </div>
 
         <?php if (!empty($temariosClonables)): ?>
-        <!-- ESTADO A: Con Datos Reales de BD (Lista de temas previos con checkboxes) -->
         <div id="clonarEstadoDatos">
             <p style="margin: 0 0 0.75rem 0; color: #475569; font-size: 0.9rem;">
                 Selecciona las unidades de otros grupos del nivel
@@ -382,7 +358,6 @@ $tareasInactivasPorTema = $tareasInactivasPorTema ?? [];
             </form>
         </div>
         <?php else: ?>
-        <!-- ESTADO B: Vacío (Sin temarios previos en este nivel) -->
         <div id="clonarEstadoVacio">
             <div class="ple-modal-warning-box">
                 <div class="ple-modal-warning-icon amber" aria-hidden="true">
@@ -406,7 +381,6 @@ $tareasInactivasPorTema = $tareasInactivasPorTema ?? [];
     </div>
 </div>
 
-<!-- Modal 7.1: Recuperación de Temas Desactivados (Papelera / Archivo) -->
 <div class="ple-modal-overlay" id="modalTemasDesactivados">
     <div class="ple-modal">
         <h3 class="ple-modal-title">Temas desactivados</h3>
@@ -459,7 +433,6 @@ $tareasInactivasPorTema = $tareasInactivasPorTema ?? [];
     </div>
 </div>
 
-<!-- Modal 7.2: Recuperación de Tareas Desactivadas por Unidad -->
 <div class="ple-modal-overlay" id="modalTareasDesactivadas">
     <div class="ple-modal">
         <h3 class="ple-modal-title">Tareas desactivadas de la unidad</h3>
@@ -505,7 +478,6 @@ $tareasInactivasPorTema = $tareasInactivasPorTema ?? [];
     </div>
 </div>
 
-<!-- Modal 8: Revisión y Calificación de Entrega (Cero inputs ocultos) -->
 <div class="ple-modal-overlay" id="modalCalificar">
     <div class="ple-modal ple-modal-calificar">
         <h3 class="ple-modal-title" id="calificarTituloActividad">Revisar Entrega</h3>
@@ -515,7 +487,6 @@ $tareasInactivasPorTema = $tareasInactivasPorTema ?? [];
         </div>
 
         <div class="ple-calificar-layout">
-            <!-- Columna Izquierda: Previsualizador iframe o Botón de descarga si es ZIP -->
             <div class="ple-calificar-visor">
                 <iframe id="iframePreviewEntrega" class="ple-preview-iframe"
                     title="Previsualización de archivo entregado" src="about:blank" style="display: none;"></iframe>
@@ -537,7 +508,6 @@ $tareasInactivasPorTema = $tareasInactivasPorTema ?? [];
                 </div>
             </div>
 
-            <!-- Columna Derecha: Mini-formulario de Calificación (Sin inputs ocultos de IDs) -->
             <form id="formCalificarEntrega" action="#" method="POST" novalidate data-validar-ple>
                 <div class="ple-form-group">
                     <label for="nota_calificacion">Calificación (Base 100) <span
@@ -562,7 +532,6 @@ $tareasInactivasPorTema = $tareasInactivasPorTema ?? [];
     </div>
 </div>
 
-<!-- Modal 9: Otorgar Prórroga por Lote / Individual (#modalExtenderTiempo) -->
 <div class="ple-modal-overlay" id="modalExtenderTiempo">
     <div class="ple-modal">
         <h3 class="ple-modal-title">Otorgar prórroga de entrega</h3>

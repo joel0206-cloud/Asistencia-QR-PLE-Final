@@ -1,12 +1,4 @@
 <?php
-/**
- * PLATAFORMA DE LENGUAS EXTRANJERAS (PLE)
- * Archivo: ple_frontend/docente/calificaciones.php
- *
- * Responsabilidad: Vista del Acta de Calificaciones Generales (RF7-5) con Guardián de Ponderación (100%)
- * y filtro interactivo de unidades en Vanilla JS.
- */
-
 declare(strict_types=1);
 
 require_once __DIR__ . '/../../includes/auth_docente.php';
@@ -38,7 +30,6 @@ $tituloCurso    = $curso !== null
     ? sprintf('%s — %s', $curso['nivel_idioma'], $etiquetaGrupo)
     : 'Calificaciones Generales';
 
-// Datos del acta (unidades con total_ponderacion, tareas, alumnos, notas y promedio final)
 $acta = Acta::construir($pdo, $idCurso);
 
 $e   = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES, 'UTF-8');
@@ -54,7 +45,6 @@ $migasDocente    = [
 
 require __DIR__ . '/partials/layout_docente_inicio.php';
 ?>
-            <!-- Encabezado visible solo al imprimir / guardar como PDF -->
             <div class="ple-solo-print">
                 <h2>Acta de Calificaciones — <?= $e($tituloCurso) ?></h2>
                 <p>Periodo: <?= $e((string) ($curso['nombre_periodo'] ?? 'Actual')) ?></p>
@@ -65,7 +55,6 @@ require __DIR__ . '/partials/layout_docente_inicio.php';
                 <a href="aula.php?id=<?= $idCurso ?>" class="ple-btn-aula" style="padding: 0.5rem 1rem; border-radius: 6px; text-decoration: none; font-weight: 500;">Ir al aula &rarr;</a>
             </div>
 
-            <!-- Botones de exportación (se ocultan al imprimir) -->
             <div class="ple-acta-acciones ple-no-print">
                 <p class="ple-acta-leyenda">
                     Promedio final = Σ (Promedio de unidades) / Unidades evaluadas &bull;
@@ -93,7 +82,6 @@ require __DIR__ . '/partials/layout_docente_inicio.php';
                     <p style="margin: 0;">Este curso no tiene alumnos activos asignados.</p>
                 </div>
             <?php else: ?>
-                <!-- TAREA 3: Guardián de Calificaciones y Filtro por Unidad (100% requerido) -->
                 <div class="ple-acta-filtros-box ple-no-print" aria-label="Filtro de unidades para promedio">
                     <span class="ple-acta-filtros-label">Unidades incluidas en el Acta:</span>
                     <div class="ple-acta-filtros-grid">
@@ -118,11 +106,9 @@ require __DIR__ . '/partials/layout_docente_inicio.php';
                     </div>
                 </div>
 
-                <!-- Tabla del Acta con scroll horizontal -->
                 <div class="ple-acta-wrapper">
                     <table class="ple-acta-tabla" id="tablaActaCalificaciones">
                         <thead>
-                            <!-- Fila 1: Alumno | Unidades (colspan = # de tareas) | Promedio Final -->
                             <tr>
                                 <th rowspan="2" class="ple-acta-col-alumno">Alumno</th>
                                 <?php foreach ($acta['unidades'] as $unidad): ?>
@@ -137,7 +123,6 @@ require __DIR__ . '/partials/layout_docente_inicio.php';
                                 <?php endforeach; ?>
                                 <th rowspan="2" class="ple-acta-th-promedio">Promedio Final</th>
                             </tr>
-                            <!-- Fila 2: nombres de tareas bajo su unidad compactados con contador -->
                             <tr>
                                 <?php foreach ($acta['unidades'] as $unidad): ?>
                                     <?php if (empty($unidad['actividades'])) continue; ?>
@@ -199,7 +184,6 @@ require __DIR__ . '/partials/layout_docente_inicio.php';
             <?php endif; ?>
 
             <script>
-                // TAREA 3: Filtrado dinámico de columnas por Unidad y recálculo del Promedio Final
                 const checkboxesUnidades = document.querySelectorAll('.chk-filtro-unidad');
                 const tablaActa = document.getElementById('tablaActaCalificaciones');
                 const NOTA_APROBATORIA = <?= json_encode(Acta::NOTA_APROBATORIA) ?>;

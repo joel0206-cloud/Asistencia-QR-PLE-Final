@@ -1,24 +1,7 @@
 <?php
-/**
- * PLATAFORMA DE LENGUAS EXTRANJERAS (PLE)
- * Archivo: ple_frontend/docente/aula.php
- *
- * Responsabilidad: Vista orquestadora del detalle del curso (Aula Virtual).
- * Prepara las consultas PDO en el ámbito superior y delega el renderizado
- * modular a la carpeta `partials/`:
- * - `partials/tab_trabajo_clase.php`
- * - `partials/tab_por_calificar.php`
- * - `partials/tab_calificados.php`
- * - `partials/modals_aula.php`
- * - `partials/aula_scripts.php`
- */
-
 declare(strict_types=1);
 
-// 1. Verificar sesión del docente
 require_once __DIR__ . '/../../includes/auth_docente.php';
-
-// 2. Conexión a Base de Datos, Fachada del Curso y Modelos Active Record
 require_once __DIR__ . '/../../config/conexion.php';
 require_once __DIR__ . '/../../ple_backend/fachadas/Curso.php';
 require_once __DIR__ . '/../../ple_backend/fachadas/AlumnoPLE.php';
@@ -30,7 +13,6 @@ require_once __DIR__ . '/../../ple_backend/modelos/Calificacion.php';
 
 Actividad::asegurarEsquemaExtensiones($pdo);
 
-// 3. Capturar y validar el ID del curso desde la URL
 $idCurso = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 
 if (!$idCurso) {
@@ -38,10 +20,9 @@ if (!$idCurso) {
     exit;
 }
 
-// Persistir en sesión del servidor el curso activo para evitar enviarlo por inputs ocultos
+// Persistir en sesión para evitar enviar id_curso en inputs ocultos
 $_SESSION['ple_curso_activo_id'] = $idCurso;
 
-// 4. Obtener el detalle del curso, sus temas y los temarios clonables de otros grupos del mismo nivel (RF4-8)
 $curso             = \Ple\Fachadas\Curso::obtenerPorId($pdo, $idCurso);
 $nombreGrupoRaw    = trim((string) ($curso['nombre_grupo'] ?? 'A'));
 $nivelPrefijo      = trim((string) preg_replace('/^nivel\s+/iu', '', trim((string) ($curso['nivel_idioma'] ?? ''))));
@@ -60,8 +41,7 @@ $tituloCurso       = $curso !== null
 $totalAlumnosGrupo = (int) ($curso['total_alumnos'] ?? 0);
 $temasAula         = Tema::obtenerPorCurso($pdo, $idCurso);
 
-// Precalcular tareas desactivadas (activo = 0) por cada unidad en el ámbito global
-// para que estén disponibles tanto en `tab_trabajo_clase.php` como en `modals_aula.php`
+// Precalcular tareas desactivadas para reutilizar en tab_trabajo_clase.php y modals_aula.php
 $stmtTareasInactivas = $pdo->prepare(
     'SELECT a.actividad_id,
             a.tema_id,
@@ -86,7 +66,6 @@ foreach ($temasAula as $temaPrep) {
     $tareasInactivasPorTema[$idTemaPrep] = $stmtTareasInactivas->fetchAll(PDO::FETCH_ASSOC);
 }
 
-// Consulta PDO de temas desactivados (activo = 0) para el modal de recuperación
 $stmtTemasDesactivados = $pdo->prepare(
     'SELECT t.tema_id,
             t.titulo,
@@ -117,7 +96,7 @@ $numeroDocenteSesion = (string) ($usuarioSesion['numero_docente'] ?? '');
 $nivelCursoActual    = (string) ($curso['nivel_idioma'] ?? '');
 $temariosClonables   = Tema::obtenerTemariosClonables($pdo, $numeroDocenteSesion, $nivelCursoActual, $idCurso);
 
-// Obtener títulos actuales (en minúsculas) del curso activo para evitar clonación duplicada
+// Títulos activos en minúsculas para impedir duplicados al clonar
 $stmtTitulosActuales = $pdo->prepare(
     'SELECT LOWER(TRIM(titulo)) FROM temas WHERE id_asignacion_docente = :curso_actual AND activo = 1'
 );
@@ -127,7 +106,6 @@ $titulosActuales = array_map(
     $stmtTitulosActuales->fetchAll(PDO::FETCH_COLUMN)
 );
 
-// 5. Obtener las entregas pendientes de calificar y agruparlas por actividad
 $entregasPorCalificar    = Entrega::obtenerEntregasPorCalificar($pdo, $idCurso);
 $actividadesPorCalificar = [];
 
@@ -145,7 +123,6 @@ foreach ($entregasPorCalificar as $entregaPendiente) {
     $actividadesPorCalificar[$idAct]['entregas'][] = $entregaPendiente;
 }
 
-// 6. Obtener las entregas ya calificadas, los alumnos sin entregar y las extensiones por Unidad y Tarea (RF7-3)
 $alumnosInscritosCurso = AlumnoPLE::obtenerAlumnosPorCurso($pdo, $idCurso);
 
 $stmtMatriculasConEntrega = $pdo->prepare(
@@ -246,7 +223,6 @@ foreach ($entregasCalificadas as $entregaCal) {
     $unidadesCalificadas[$idTema]['tareas'][$idAct]['entregas'][] = $entregaCal;
 }
 
-// Mensaje flash de confirmación PRG (ej. otorgamiento de prórrogas por lote)
 $mensajeFlashPle = isset($_SESSION['ple_flash_mensaje']) ? trim((string) $_SESSION['ple_flash_mensaje']) : '';
 $tipoFlashPle    = isset($_SESSION['ple_flash_tipo']) ? trim((string) $_SESSION['ple_flash_tipo']) : 'exito';
 unset($_SESSION['ple_flash_mensaje'], $_SESSION['ple_flash_tipo']);
@@ -273,7 +249,6 @@ require __DIR__ . '/partials/layout_docente_inicio.php';
             </div>
             <?php endif; ?>
 
-            <!-- Barra de Herramientas del Aula (Menú de Pestañas y Acciones Globales) -->
             <div class="ple-toolbar">
                 <nav class="ple-tabs-nav" aria-label="Navegación del curso">
                     <button type="button" class="ple-tab-btn active" data-tab-target="seccionTrabajoClase">
@@ -324,10 +299,8 @@ require __DIR__ . '/partials/layout_docente_inicio.php';
                 </div>
             </div>
 
-            <!-- PARTIAL 1: Pestaña "Trabajo de clase" (Unidades, Tareas y Materiales) -->
             <?php include __DIR__ . '/partials/tab_trabajo_clase.php'; ?>
 
-            <!-- Botón Flotante (FAB) exclusivo para Vista Móvil en "Trabajo de clase" -->
             <div class="ple-fab-container ple-no-print" id="fabTrabajoClase">
                 <div class="ple-fab-menu" id="fabMenuTrabajoClase" role="menu" aria-label="Acciones de Trabajo de clase">
                     <button type="button" class="ple-fab-item" role="menuitem" data-fab-trigger="btnCrearTema">
@@ -379,15 +352,11 @@ require __DIR__ . '/partials/layout_docente_inicio.php';
                 </button>
             </div>
 
-            <!-- PARTIAL 2: Pestaña "Por Calificar" (Entregas Pendientes) -->
             <?php include __DIR__ . '/partials/tab_por_calificar.php'; ?>
 
-            <!-- PARTIAL 3: Pestaña "Calificados" (Evaluados, Sin Entregar y Extensiones) -->
             <?php include __DIR__ . '/partials/tab_calificados.php'; ?>
 
-            <!-- PARTIAL 4: Modales del Aula Virtual -->
             <?php include __DIR__ . '/partials/modals_aula.php'; ?>
 
-            <!-- PARTIAL 5: Scripts de Interactividad (Vanilla JS) -->
             <?php include __DIR__ . '/partials/aula_scripts.php'; ?>
 <?php require __DIR__ . '/partials/layout_docente_fin.php'; ?>

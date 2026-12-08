@@ -1,21 +1,4 @@
 <?php
-/**
- * PLATAFORMA DE LENGUAS EXTRANJERAS (PLE)
- * Archivo: ple_frontend/docente/partials/layout_docente_inicio.php
- *
- * Responsabilidad: Apertura del layout compartido para las vistas de escritorio
- * del módulo Docente PLE, integrando el Menú Universal RBAC (/menu.php),
- * la barra superior (.top-header), las migas de pan (.teacher-breadcrumb) y la
- * paleta institucional verde/blanca del sistema principal sin modificar docentes/Cabecera.php.
- *
- * Variables opcionales que la vista puede definir antes de incluir este archivo:
- * @var string                  $seccionActiva   Clave de sección activa en menu_config.php ('ple_cursos' | 'ple_calificaciones')
- * @var string                  $tituloPagina    Título principal en <title> y .top-header
- * @var string                  $subtituloPagina Subtítulo descriptivo en .top-header
- * @var array<int,array<string,string>> $migasDocente Arreglo de breadcrumbs [['texto' => '...', 'url' => '...']]
- * @var array<int,string>       $cssExtrasPle    Rutas relativas de hojas CSS adicionales previas a style_docente.css
- */
-
 declare(strict_types=1);
 
 if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
@@ -74,17 +57,12 @@ $urlLogoTecDocPle  = $urlBaseAssets . 'assets/img/logo/logo_tec.webp?v=' . htmls
       } catch (e) {}
     })();
   </script>
-  <!-- 0. Tipografía institucional Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <!-- 1. Estilos base del Portal Docente -->
   <link rel="stylesheet" href="<?= $urlBaseAssets ?>assets/css/docente/panel_docente.css?v=<?= htmlspecialchars(obtenerVersionRecurso($rutaFisicaPanelDocenteCss), ENT_QUOTES, 'UTF-8') ?>">
-  <!-- 2. Estilos del Menú Universal RBAC -->
   <link rel="stylesheet" href="<?= $urlBaseAssets ?>assets/css/compartido/menu.css?v=<?= htmlspecialchars(obtenerVersionRecurso($rutaFisicaMenuCss), ENT_QUOTES, 'UTF-8') ?>">
-  <!-- 3. Sistema compartido de Modo Oscuro -->
   <link rel="stylesheet" href="<?= $urlBaseAssets ?>assets/css/compartido/modo_oscuro.css?v=<?= htmlspecialchars(obtenerVersionRecurso($rutaFisicaModoOscuroCss), ENT_QUOTES, 'UTF-8') ?>">
-  <!-- 4. CSS extra opcionales por vista (ej. Flatpickr local en aula.php) -->
   <?php if (!empty($cssExtrasPle) && is_array($cssExtrasPle)): ?>
     <?php foreach ($cssExtrasPle as $hrefCssExtra): ?>
       <?php if (is_string($hrefCssExtra) && trim($hrefCssExtra) !== ''): ?>
@@ -92,7 +70,6 @@ $urlLogoTecDocPle  = $urlBaseAssets . 'assets/img/logo/logo_tec.webp?v=' . htmls
       <?php endif; ?>
     <?php endforeach; ?>
   <?php endif; ?>
-  <!-- 5. Hoja de estilos del módulo Docente PLE (al final para prioridad dentro de .ple-workspace) -->
   <link rel="stylesheet" href="../assets/css/style_docente.css?v=<?= htmlspecialchars(obtenerVersionRecurso($rutaFisicaStyleDocentePle), ENT_QUOTES, 'UTF-8') ?>">
 </head>
 <body class="preload portal-docente">

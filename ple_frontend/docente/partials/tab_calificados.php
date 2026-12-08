@@ -1,23 +1,7 @@
 <?php
-/**
- * PLATAFORMA DE LENGUAS EXTRANJERAS (PLE)
- * Archivo: ple_frontend/docente/partials/tab_calificados.php
- *
- * Responsabilidad: Renderizar la Pestaña 3 ("Calificados") de `aula.php`:
- * acordeones por Unidad y Tarea con filtro de Pills ("Ver Evaluados" / "Ver Sin Entregar"),
- * badges de entrega a tiempo/retraso y botón para otorgar extensión individual.
- *
- * Variables heredadas del ámbito de `aula.php`:
- * @var array $unidadesCalificadas
- * @var array $mapaExtensionesTarea
- */
-
 $unidadesCalificadas  = $unidadesCalificadas ?? [];
 $mapaExtensionesTarea = $mapaExtensionesTarea ?? [];
 ?>
-<!-- =========================================================================
-     SECCIÓN 3: Pestaña "Calificados" (RF7-3: Acordeones por Unidad y Tarea)
-     ========================================================================= -->
 <section id="seccionCalificados" class="ple-tab-panel">
     <?php if (empty($unidadesCalificadas)): ?>
     <div class="ple-empty-state" style="margin-top: 4rem; font-style: normal;">
@@ -74,7 +58,6 @@ $mapaExtensionesTarea = $mapaExtensionesTarea ?? [];
                 </span>
             </summary>
 
-            <!-- Pills de Filtro ("Ver Evaluados" vs "Ver Sin Entregar") -->
             <div class="ple-calificados-filtros-bar">
                 <button type="button" class="ple-btn-aula btn-filtro-calificados active"
                     data-filtro="evaluados"
@@ -90,7 +73,6 @@ $mapaExtensionesTarea = $mapaExtensionesTarea ?? [];
                 </button>
             </div>
 
-            <!-- Vista 1 (Por defecto): Alumnos Evaluados -->
             <?php
             $totalEvaluadosTab    = count($tareaCalificada['entregas']);
             $claseScrollEvaluados = $totalEvaluadosTab > 5 ? ' ple-tabla-scroll-activo' : '';
@@ -130,7 +112,6 @@ $mapaExtensionesTarea = $mapaExtensionesTarea ?? [];
                                 }
                             }
 
-                            // Lógica de comparación de fechas (Entrega vs Límite o Extensión Individual)
                             $fechaEntregaStr    = trim($fechaEnvio);
                             $fechaExtensionAl   = trim((string) ($mapaExtensionesTarea[$idActTareaCal][$matriculaItem] ?? ''));
                             $fechaBaseTarea     = trim((string) ($tareaCalificada['fecha_limite'] ?: ($entregaCal['fecha_limite'] ?? '')));
@@ -209,13 +190,11 @@ $mapaExtensionesTarea = $mapaExtensionesTarea ?? [];
                 <?php endif; ?>
             </div>
 
-            <!-- Vista 2 (Oculta por defecto): Alumnos Sin Entregar + Selección Múltiple por Lote -->
             <?php $claseScrollSinEntregar = $totalSinEntregar > 5 ? ' ple-tabla-scroll-activo' : ''; ?>
             <div class="ple-entregas-tabla panel-vista-calificados" data-vista="sin-entregar" data-tarea-id="<?= $idActTareaCal ?>" style="display: none;">
                 <?php if (empty($listaSinEntregar)): ?>
                 <div class="tema-vacio">¡Todos los alumnos del curso han entregado esta actividad!</div>
                 <?php else: ?>
-                <!-- Barra Superior de Acción por Lote -->
                 <div class="ple-lote-prorroga-bar"
                     style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; padding: 0.85rem 1.5rem; background-color: #f8fafc; border-bottom: 1px solid #e2e8f0;">
                     <span style="font-size: 0.84rem; color: #475569; font-weight: 500;">

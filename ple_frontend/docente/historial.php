@@ -1,15 +1,4 @@
 <?php
-/**
- * PLATAFORMA DE LENGUAS EXTRANJERAS (PLE)
- * Archivo: ple_frontend/docente/historial.php
- *
- * Responsabilidad: Módulo "Historial (PLE)" de solo lectura para el Docente.
- * - Sin ?id: Lista los cursos finalizados/concluidos del docente agrupados por
- *   periodo escolar (del más reciente al más antiguo) con tarjetas de 3 niveles.
- * - Con ?id: Muestra el detalle de solo lectura con la sábana plana de promedios
- *   por unidad y promedio final (Aprobado / Reprobado), más opción de Imprimir.
- */
-
 declare(strict_types=1);
 
 require_once __DIR__ . '/../../includes/auth_docente.php';
@@ -25,9 +14,6 @@ $fmt = static fn(float $n): string => rtrim(rtrim(number_format($n, 2, '.', ''),
 
 $seccionActiva = 'ple_historial';
 
-// =============================================================================
-// ESTADO B: Vista de Detalle de Solo Lectura (con ?id=...)
-// =============================================================================
 if ($idCurso && $idCurso > 0) {
     if ($numeroDocente === '' || !Curso::perteneceADocente($pdo, $idCurso, $numeroDocente, false)) {
         header('Location: historial.php');
@@ -88,7 +74,6 @@ if ($idCurso && $idCurso > 0) {
                 </button>
             </div>
 
-            <!-- Encabezado visible únicamente al imprimir -->
             <div class="ple-solo-print">
                 <h2>Historial de Calificaciones — <?= $e($tituloCurso) ?></h2>
                 <p>
@@ -162,9 +147,6 @@ if ($idCurso && $idCurso > 0) {
     exit;
 }
 
-// =============================================================================
-// ESTADO A: Vista de Listado de Cursos Finalizados Agrupados por Periodo -> Nivel
-// =============================================================================
 require_once __DIR__ . '/partials/tarjetas_grupos_nivel.php';
 
 $cursosFinalizados = $numeroDocente !== ''

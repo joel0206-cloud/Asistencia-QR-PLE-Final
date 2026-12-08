@@ -1,17 +1,4 @@
 <?php
-/**
- * PLATAFORMA DE LENGUAS EXTRANJERAS (PLE)
- * Archivo: ple_frontend/alumno/partials/layout_alumno_inicio.php
- *
- * Responsabilidad: Apertura del layout compartido para el Portal del Alumno PLE
- * (index.php y tarea.php), reutilizando directamente la barra superior flotante
- * del Portal Estudiantil (estudiante/menu.php) con su selector de Modo Claro/Oscuro
- * sincronizado por matrícula en localStorage.
- *
- * Variables opcionales que la vista puede definir antes de incluir este archivo:
- * @var string $tituloPaginaAlumno Título de la pestaña en <title>
- */
-
 declare(strict_types=1);
 
 if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
@@ -67,7 +54,6 @@ $seccionActivaAlumno = 'ple';
   <div class="student-portal-wrapper">
     <?= renderizarContenedorNotificaciones() ?>
 
-    <!-- Menú de Navegación del Portal Estudiantil -->
     <?php require __DIR__ . '/../../../estudiante/menu.php'; ?>
 
     <main class="ple-alumno-main" id="mis-cursos">

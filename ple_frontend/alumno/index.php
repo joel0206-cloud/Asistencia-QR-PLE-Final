@@ -1,12 +1,4 @@
 <?php
-/**
- * PLATAFORMA DE LENGUAS EXTRANJERAS (PLE)
- * Archivo: ple_frontend/alumno/index.php
- *
- * Responsabilidad: Dashboard del Portal del Alumno (RF6).
- * Muestra el curso activo del estudiante y sus unidades/actividades asignadas.
- */
-
 declare(strict_types=1);
 
 require_once __DIR__ . '/../../includes/auth_alumno.php';
@@ -90,7 +82,6 @@ require __DIR__ . '/partials/layout_alumno_inicio.php';
         <header class="student-hero-banner ple-alumno-hero-banner" aria-label="Actividades del curso activo">
           <div class="student-hero-bg-image" style="background-image: url('../../assets/img/logo/edificio.webp?v=<?= htmlspecialchars($verEdificioPle, ENT_QUOTES, 'UTF-8') ?>');" aria-hidden="true"></div>
 
-          <!-- Lado Izquierdo: Escudo ITSJC, Curso, Subtítulo y Docente en 3 niveles -->
           <div class="student-hero-brand">
             <div class="student-hero-crest" aria-hidden="true">
               <img src="../../assets/img/logo/logo_tec.webp?v=<?= htmlspecialchars($verLogoTecPle, ENT_QUOTES, 'UTF-8') ?>" alt="Logo del Instituto Tecnológico Superior de Jesús Carranza" width="50" height="50">

@@ -1,20 +1,7 @@
-<?php
-/**
- * PLATAFORMA DE LENGUAS EXTRANJERAS (PLE)
- * Archivo: ple_frontend/docente/partials/aula_scripts.php
- *
- * Responsabilidad: Centralizar la lógica Vanilla JS de `aula.php` (control de Sidebar,
- * Kebab Menus, Modales de Tema/Tarea/Material/Clonación/Calificación/Extensión y
- * navegación de Pestañas y Pills de filtro).
- */
-?>
 <script src="../assets/vendor/flatpickr/flatpickr.min.js"></script>
 <script src="../assets/vendor/flatpickr/es.js"></script>
 <script src="../assets/js/ple_validaciones.js"></script>
 <script>
-// =========================================================================
-// 0. Inicialización Local de Flatpickr en Español para Modales del Docente
-// =========================================================================
 const configFlatpickrDocente = {
     locale: 'es',
     enableTime: true,
@@ -61,7 +48,6 @@ if (overlay && sidebar) {
     });
 }
 
-// Helper genérico para cerrar un modal al hacer clic en su fondo oscuro
 function configurarCierreOverlay(modalElemento) {
     if (!modalElemento) return;
     modalElemento.addEventListener('click', (e) => {
@@ -69,9 +55,6 @@ function configurarCierreOverlay(modalElemento) {
     });
 }
 
-// =========================================================================
-// 1. Menú Contextual (Kebab Menu &#8942;) con Event Delegation
-// =========================================================================
 document.addEventListener('click', (e) => {
     const botonKebab = e.target.closest('.ple-kebab-btn');
 
@@ -103,11 +86,6 @@ document.addEventListener('click', (e) => {
     });
 });
 
-// =========================================================================
-// 2. Modales de Tema, Tarea y Material Didáctico
-// =========================================================================
-
-// Modal 1: Crear Tema
 const btnCrearTema = document.getElementById('btnCrearTema');
 const modalTema = document.getElementById('modalTema');
 const formCrearTema = document.getElementById('formCrearTema');
@@ -128,7 +106,6 @@ if (btnCrearTema && modalTema && btnCerrarModal) {
     configurarCierreOverlay(modalTema);
 }
 
-// Modal 2: Crear Tarea
 const botonesCrearTarea = document.querySelectorAll('.btn-crear-tarea');
 const modalTarea = document.getElementById('modalTarea');
 const formCrearTarea = document.getElementById('formCrearTarea');
@@ -173,7 +150,6 @@ if (modalTarea && formCrearTarea && btnCerrarModalTarea) {
     configurarCierreOverlay(modalTarea);
 }
 
-// Modal 3: Subir Material Didáctico (Bulk Upload)
 const botonesSubirMaterial = document.querySelectorAll('.btn-subir-material');
 const modalMaterial = document.getElementById('modalMaterial');
 const formSubirMaterial = document.getElementById('formSubirMaterial');
@@ -221,7 +197,6 @@ if (modalMaterial && formSubirMaterial && btnCerrarModalMaterial) {
     configurarCierreOverlay(modalMaterial);
 }
 
-// Modal 4: Editar Tema
 const botonesEditarTema = document.querySelectorAll('.btn-editar-tema');
 const modalEditarTema = document.getElementById('modalEditarTema');
 const formEditarTema = document.getElementById('formEditarTema');
@@ -252,7 +227,6 @@ if (modalEditarTema && formEditarTema && btnCerrarModalEditarTema) {
     configurarCierreOverlay(modalEditarTema);
 }
 
-// Modal 5: Editar Tarea
 const botonesEditarTarea = document.querySelectorAll('.btn-editar-tarea');
 const modalEditarTarea = document.getElementById('modalEditarTarea');
 const formEditarTarea = document.getElementById('formEditarTarea');
@@ -314,7 +288,6 @@ if (modalEditarTarea && formEditarTarea && btnCerrarModalEditarTarea) {
     configurarCierreOverlay(modalEditarTarea);
 }
 
-// Modal 6: Confirmación de Eliminación Lógica
 const botonesEliminarElemento = document.querySelectorAll('.btn-eliminar-elemento');
 const modalConfirmarEliminar = document.getElementById('modalConfirmarEliminar');
 const formConfirmarEliminar = document.getElementById('formConfirmarEliminar');
@@ -349,7 +322,6 @@ if (modalConfirmarEliminar && formConfirmarEliminar && btnCancelarEliminar) {
     configurarCierreOverlay(modalConfirmarEliminar);
 }
 
-// Modal: Editar Material Didáctico (Split View)
 const botonesEditarMaterial = document.querySelectorAll('.btn-editar-material');
 const modalEditarMaterial = document.getElementById('modalEditarMaterial');
 const formEditarMaterial = document.getElementById('formEditarMaterial');
@@ -447,7 +419,6 @@ if (modalEditarMaterial && formEditarMaterial && btnCerrarModalEditarMaterial) {
     });
 }
 
-// Modal 7: Clonar Temario
 const btnClonarTemario = document.getElementById('btnClonarTemario');
 const modalClonarTemario = document.getElementById('modalClonarTemario');
 const botonesCerrarClonar = document.querySelectorAll('.btn-cerrar-clonar');
@@ -460,7 +431,6 @@ if (btnClonarTemario && modalClonarTemario) {
     configurarCierreOverlay(modalClonarTemario);
 }
 
-// Modal 7.1: Ver Temas Desactivados
 const btnTemasDesactivados = document.getElementById('btnTemasDesactivados');
 const modalTemasDesactivados = document.getElementById('modalTemasDesactivados');
 const btnCerrarTemasDesactivados = document.getElementById('btnCerrarTemasDesactivados');
@@ -471,7 +441,6 @@ if (btnTemasDesactivados && modalTemasDesactivados && btnCerrarTemasDesactivados
     configurarCierreOverlay(modalTemasDesactivados);
 }
 
-// Modal 7.2: Ver Tareas Desactivadas por Unidad
 const botonesVerTareasInactivas = document.querySelectorAll('[data-action="ver-tareas-inactivas"]');
 const modalTareasDesactivadas = document.getElementById('modalTareasDesactivadas');
 const btnCerrarTareasDesactivadas = document.getElementById('btnCerrarTareasDesactivadas');
@@ -494,9 +463,6 @@ if (modalTareasDesactivadas && btnCerrarTareasDesactivadas) {
     configurarCierreOverlay(modalTareasDesactivadas);
 }
 
-// =========================================================================
-// 3. Navegación de Pestañas ("Trabajo de clase" / "Por Calificar" / "Calificados") y FAB Móvil
-// =========================================================================
 const botonesTab = document.querySelectorAll('.ple-tab-btn');
 const panelesTab = document.querySelectorAll('.ple-tab-panel');
 const accionesTrabajoClase = document.getElementById('accionesTrabajoClase');
@@ -569,9 +535,6 @@ botonesTab.forEach((tabBtn) => {
     });
 });
 
-// =========================================================================
-// 4. Modal de Calificación (#modalCalificar)
-// =========================================================================
 const botonesRevisarEntrega = document.querySelectorAll('.btn-revisar-entrega');
 const modalCalificar = document.getElementById('modalCalificar');
 const formCalificarEntrega = document.getElementById('formCalificarEntrega');
@@ -728,9 +691,6 @@ if (modalCalificar && formCalificarEntrega && btnCerrarModalCalificar) {
     });
 }
 
-// =========================================================================
-// 5. Pills de Filtro ("Ver Evaluados" / "Ver Sin Entregar") y Prórrogas por Lote
-// =========================================================================
 const botonesFiltroCalificados = document.querySelectorAll('.btn-filtro-calificados');
 
 botonesFiltroCalificados.forEach((btnFiltro) => {
@@ -754,7 +714,6 @@ botonesFiltroCalificados.forEach((btnFiltro) => {
     });
 });
 
-// Selección múltiple con checkboxes para Prórrogas por Lote
 function actualizarEstadoSeleccionLote(idTarea) {
     const checkboxesTarea = Array.from(document.querySelectorAll('.chk-alumno-prorroga[data-tarea-id="' + idTarea + '"]'));
     const seleccionados = checkboxesTarea.filter((chk) => chk.checked);
@@ -860,7 +819,6 @@ if (modalExtenderTiempo && formExtenderTiempo && btnCerrarModalExtender) {
         modalExtenderTiempo.classList.add('active');
     }
 
-    // Apertura por lote desde el botón superior "Otorgar prórroga a seleccionados (N)"
     botonesProrrogaLote.forEach((btnLote) => {
         btnLote.addEventListener('click', () => {
             const idTarea = btnLote.getAttribute('data-tarea-id') || '';
@@ -892,7 +850,6 @@ if (modalExtenderTiempo && formExtenderTiempo && btnCerrarModalExtender) {
     configurarCierreOverlay(modalExtenderTiempo);
 }
 
-// Si la URL incluye ?tab=calificados (retorno tras otorgar prórroga por lote), activar pestaña "Calificados"
 (function activarTabDesdeUrl() {
     const params = new URLSearchParams(window.location.search);
     if (params.get('tab') === 'calificados') {

@@ -1,25 +1,11 @@
 <?php
-
-/**
- * PLATAFORMA DE LENGUAS EXTRANJERAS (PLE)
- * Archivo: ple_frontend/docente/index.php
- *
- * Responsabilidad: Dashboard principal del Portal Docente en el módulo aislado PLE.
- * Estructura estilo Google Classroom con Topbar de ancho completo (fila 1) y
- * Sidebar colapsable + Contenido Principal debajo (fila 2).
- */
-
 declare(strict_types=1);
 
-// 1. Verificar sesión del docente (usa el auth de tu compañero)
 require_once __DIR__ . '/../../includes/auth_docente.php';
-
-// 2. Conexión a Base de Datos y Fachadas del PLE
 require_once __DIR__ . '/../../config/conexion.php';
 require_once __DIR__ . '/../../ple_backend/fachadas/Curso.php';
 require_once __DIR__ . '/partials/tarjetas_grupos_nivel.php';
 
-// 3. Obtener los cursos del docente logueado
 $numeroDocente = (string) $usuarioSesion['numero_docente'];
 $cursosActivos = \Ple\Fachadas\Curso::obtenerPorDocente($pdo, $numeroDocente);
 

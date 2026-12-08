@@ -1,13 +1,4 @@
 <?php
-/**
- * PLATAFORMA DE LENGUAS EXTRANJERAS (PLE)
- * Archivo: ple_frontend/docente/lista_calificaciones.php
- *
- * Responsabilidad: Punto de entrada del módulo independiente "Calificaciones".
- * - Sin ?id: lista los cursos asignados al docente (similar a "Mis Cursos").
- * - Con ?id: redirige al Acta de ese curso (calificaciones.php valida la propiedad).
- */
-
 declare(strict_types=1);
 
 require_once __DIR__ . '/../../includes/auth_docente.php';

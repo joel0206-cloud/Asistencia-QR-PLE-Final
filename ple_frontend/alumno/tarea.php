@@ -1,17 +1,4 @@
 <?php
-
-/**
- * PLATAFORMA DE LENGUAS EXTRANJERAS (PLE)
- * Archivo: ple_frontend/alumno/tarea.php
- *
- * Responsabilidad: Vista de Detalle de Tarea para el Alumno (TAREA 2 y TAREA 3 - RF6).
- * Reutiliza el CSS Grid (3fr Izquierda | 2fr Derecha):
- * - Columna Izquierda (3fr - Consumo): Título, ponderación, fecha límite, <hr>,
- *   instrucciones y contenedor "Material de Apoyo" con tarjetas descargables.
- * - Columna Derecha (2fr - Acción): Panel "Tu trabajo" con control condicional PHP
- *   (if/else) entre Estado "No entregado" y Estado "Entregado".
- */
-
 declare(strict_types=1);
 
 require_once __DIR__ . '/../../includes/auth_alumno.php';
@@ -19,7 +6,6 @@ require_once __DIR__ . '/../../config/conexion.php';
 require_once __DIR__ . '/../../ple_backend/fachadas/AlumnoPLE.php';
 require_once __DIR__ . '/../../ple_backend/modelos/Actividad.php';
 
-// 1. Capturar el ID de la actividad desde la URL y la matrícula desde la sesión
 $idActividad     = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 $matriculaAlumno = trim((string) ($usuarioSesion['matricula'] ?? $usuarioSesion['usuario_id'] ?? ''));
 
@@ -28,10 +14,9 @@ if (!$idActividad || $matriculaAlumno === '') {
   exit;
 }
 
-// Persistir en sesión la actividad activa para evitar usar <input type="hidden">
+// Persistir actividad activa en sesión para no depender de inputs ocultos en formularios
 $_SESSION['ple_actividad_activa_id'] = $idActividad;
 
-// 2. Consultar detalle integral de la tarea, materiales del docente, entrega y calificación (TAREA 3)
 $detalleTarea = Actividad::obtenerDetalleParaAlumno($pdo, $idActividad, $matriculaAlumno);
 $actividad    = $detalleTarea['actividad'];
 $materiales   = $detalleTarea['materiales'];
@@ -45,12 +30,10 @@ if ($actividad === null || !AlumnoPLE::estaInscritoEnCurso($pdo, $matriculaAlumn
   exit;
 }
 
-// TAREA 2: Separación de Fecha y Hora de la actividad
 $partesFechaLimite = explode(' ', trim((string) ($actividad['fecha_limite'] ?? '')));
 $fechaLimpia       = $partesFechaLimite[0] ?? '';
 $horaLimpia        = $partesFechaLimite[1] ?? '';
 
-// TAREA 4: Guardián de Bloqueo por Fecha Límite, Entrega Tardía y Extensión Individual
 $id_tarea             = (int) $actividad['actividad_id'];
 $permiteEntregaTardia = (int) ($actividad['permite_entrega_tardia'] ?? 0);
 $tzPle                = new DateTimeZone('America/Mexico_City');
@@ -91,12 +74,8 @@ require __DIR__ . '/partials/layout_alumno_inicio.php';
         </a>
       </div>
 
-      <!-- =====================================================================
-           TAREA 2: Contenedor Principal de Detalle de Tarea (Grid 3fr / 2fr)
-           ===================================================================== -->
       <article class="ple-tema-card">
         <div class="ple-tarea-row">
-          <!-- Columna Izquierda (3fr - Consumo): Título, Ponderación, Fecha Límite, <hr>, Instrucciones y Material de Apoyo -->
           <div class="ple-tarea-info">
             <span style="font-size: 0.8rem; font-weight: 700; color: var(--ple-primary, #087A3D); text-transform: uppercase;">
               <?= htmlspecialchars($actividad['tema_titulo'], ENT_QUOTES, 'UTF-8') ?>
@@ -144,7 +123,6 @@ require __DIR__ . '/partials/layout_alumno_inicio.php';
               <?php endif; ?>
             </div>
 
-            <!-- Contenedor "Material de Apoyo" debajo de las instrucciones -->
             <section class="ple-material-apoyo-box" aria-label="Material de Apoyo">
               <h3 class="ple-material-apoyo-titulo">Material de Apoyo</h3>
 
@@ -197,7 +175,6 @@ require __DIR__ . '/partials/layout_alumno_inicio.php';
             </section>
           </div>
 
-          <!-- Columna Derecha (2fr - Acción): Panel "Tu trabajo" con 3 Estados (No entregado | Entregado | Calificado) -->
           <?php $esNotaReprobadaTarea = ($yaCalificado && $calificacion !== null && ((float) $calificacion['nota']) < 70.0); ?>
           <div class="ple-tarea-materiales">
             <div class="ple-tu-trabajo-header">
@@ -213,10 +190,8 @@ require __DIR__ . '/partials/layout_alumno_inicio.php';
 
             <?php if (!$yaEntregado): ?>
               <?php if ($entregaBloqueadaPorTiempo): ?>
-                <!-- Guardián de Bloqueo: Tiempo expirado sin entrega tardía ni extensión activa -->
                 <div class="ple-alert ple-alert-danger">El tiempo de entrega ha expirado y esta actividad no admite entregas fuera de tiempo.</div>
               <?php else: ?>
-                <!-- ESTADO A: "No entregado" (Input file + Botón primario "Marcar como Completado / Entregar") -->
                 <form id="formEntregarTareaAlumno"
                   action="../../ple_backend/controladores/EntregaControlador.php?accion=entregar&amp;id_actividad=<?= (int) $actividad['actividad_id'] ?>"
                   method="POST" enctype="multipart/form-data" novalidate data-validar-ple
@@ -252,7 +227,6 @@ require __DIR__ . '/partials/layout_alumno_inicio.php';
               $extEntregaAlumno    = strtolower(pathinfo($nombreEntregaAlumno, PATHINFO_EXTENSION));
               $claseIconoEntrega   = ($extEntregaAlumno === 'pdf') ? 'ple-icono-pdf' : 'ple-icono-word';
               ?>
-              <!-- Archivo subido por el alumno (con soporte de previsualización en modal) -->
               <a href="#"
                 class="ple-material-item ple-material-link btn-previsualizar"
                 data-url="<?= htmlspecialchars($rutaEntregaAlumno, ENT_QUOTES, 'UTF-8') ?>"
@@ -279,7 +253,6 @@ require __DIR__ . '/partials/layout_alumno_inicio.php';
               </a>
 
               <?php if ($yaCalificado && $calificacion !== null): ?>
-                <!-- ESTADO C: "Calificado" (Reemplaza el botón de "Anular entrega" por la calificación y retroalimentación del docente) -->
                 <div class="ple-calificacion-alumno-card<?= $esNotaReprobadaTarea ? ' ple-calificacion-reprobada' : '' ?>">
                   <div class="ple-calificacion-alumno-top">
                     <span class="ple-calificacion-alumno-label">Calificación obtenida</span>
@@ -301,7 +274,6 @@ require __DIR__ . '/partials/layout_alumno_inicio.php';
                   </span>
                 </div>
               <?php else: ?>
-                <!-- ESTADO B: "Entregado sin calificar" (Permite "Anular entrega") -->
                 <form
                   action="../../ple_backend/controladores/EntregaControlador.php?accion=anular&amp;id_actividad=<?= (int) $actividad['actividad_id'] ?>"
                   method="POST" style="margin: 0;">
@@ -315,9 +287,6 @@ require __DIR__ . '/partials/layout_alumno_inicio.php';
         </div>
       </article>
 
-  <!-- =====================================================================
-       TAREA 3: Modal Global de Previsualización de Archivos (#modalPreviewAlumno)
-       ===================================================================== -->
   <div class="ple-modal-overlay" id="modalPreviewAlumno" role="dialog" aria-modal="true" aria-labelledby="tituloModalPreview">
     <div class="ple-modal" style="max-width: 960px; width: 95%; height: 85vh; display: flex; flex-direction: column; padding: 1.25rem;">
       <div style="display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding-bottom: 0.85rem; border-bottom: 1px solid #e2e8f0; margin-bottom: 0.85rem;">
@@ -358,7 +327,6 @@ require __DIR__ . '/partials/layout_alumno_inicio.php';
   </div>
 
   <script>
-    // TAREA 3: Lógica Vanilla JS para Previsualización de Archivos (.btn-previsualizar)
     const modalPreviewAlumno = document.getElementById('modalPreviewAlumno');
     const iframePreview = document.getElementById('iframePreview');
     const boxDescargaPreview = document.getElementById('boxDescargaPreview');

@@ -1,17 +1,4 @@
 <?php
-/**
- * PLATAFORMA DE LENGUAS EXTRANJERAS (PLE)
- * Archivo: ple_frontend/docente/partials/tab_trabajo_clase.php
- *
- * Responsabilidad: Renderizar la Pestaña 1 ("Trabajo de clase") de `aula.php`:
- * acordeones de Unidades (`<details>/<summary>`), filas de Tareas y Materiales Didácticos.
- *
- * @var PDO   $pdo
- * @var array $temasAula
- * @var array $tareasInactivasPorTema
- * @var int   $totalAlumnosGrupo
- */
-
 require_once __DIR__ . '/../../../ple_backend/modelos/Actividad.php';
 require_once __DIR__ . '/../../../ple_backend/modelos/Material.php';
 require_once __DIR__ . '/../../../ple_backend/modelos/Entrega.php';
@@ -20,9 +7,7 @@ $temasAula              = $temasAula ?? [];
 $tareasInactivasPorTema = $tareasInactivasPorTema ?? [];
 $totalAlumnosGrupo      = isset($totalAlumnosGrupo) ? (int) $totalAlumnosGrupo : 0;
 ?>
-<!-- SECCIÓN 1: Pestaña "Trabajo de clase" -->
 <section id="seccionTrabajoClase" class="ple-tab-panel active">
-    <!-- Listado de Temas o Empty State -->
     <?php if (empty($temasAula)): ?>
     <div class="ple-empty-state" style="margin-top: 4rem; font-style: normal;">
         <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.5"
@@ -47,7 +32,6 @@ $totalAlumnosGrupo      = isset($totalAlumnosGrupo) ? (int) $totalAlumnosGrupo :
     $tareasInactivasCount = count($listaInactivasTema);
     ?>
     <details class="ple-tema-card ple-details-unidad">
-        <!-- Cabecera del Tema como <summary> (Divulgación Progresiva: inicia colapsado) -->
         <summary class="ple-tema-header ple-summary-unidad">
             <div class="unidad-header-top">
                 <div class="ple-unidad-titulo-wrap">
@@ -86,7 +70,6 @@ $totalAlumnosGrupo      = isset($totalAlumnosGrupo) ? (int) $totalAlumnosGrupo :
                         Crear tarea
                     </button>
 
-                    <!-- Menú Contextual (Kebab Menu) de la Unidad -->
                     <div class="ple-kebab-container">
                         <button type="button" class="ple-kebab-btn"
                             aria-label="Opciones de la unidad">&#8942;</button>
@@ -148,7 +131,6 @@ $totalAlumnosGrupo      = isset($totalAlumnosGrupo) ? (int) $totalAlumnosGrupo :
             <?php endif; ?>
         </summary>
 
-        <!-- Listado Dinámico de Actividades (Tareas) del Tema -->
         <?php if (empty($actividades)): ?>
         <div class="tema-vacio">
             No hay tareas asignadas en este tema aún. Haz clic en + Crear tarea para agregar
@@ -163,16 +145,13 @@ $totalAlumnosGrupo      = isset($totalAlumnosGrupo) ? (int) $totalAlumnosGrupo :
         $totalEntregas     = count($entregasActividad);
         $ponderacionPropia = (float) ($actividad['valor_porcentaje'] ?? $actividad['ponderacion'] ?? 0);
         ?>
-        <!-- Fila de Tarea (Grid 3fr Izquierda | 2fr Derecha) -->
         <div class="ple-tarea-row">
-            <!-- Columna Izquierda (3/5): Información de la Tarea y Kebab Menu &#8942; -->
             <div class="ple-tarea-info">
                 <div class="ple-tarea-header-top">
                     <h3 class="ple-tarea-titulo" title="<?= htmlspecialchars($actividad['titulo'] ?? 'Sin título', ENT_QUOTES, 'UTF-8') ?>">
                         <?= htmlspecialchars($actividad['titulo'] ?? 'Sin título', ENT_QUOTES, 'UTF-8') ?>
                     </h3>
 
-                    <!-- Menú Contextual (Kebab Menu) de la Tarea -->
                     <div class="ple-kebab-container">
                         <button type="button" class="ple-kebab-btn"
                             aria-label="Opciones de la tarea">&#8942;</button>
@@ -228,7 +207,6 @@ $totalAlumnosGrupo      = isset($totalAlumnosGrupo) ? (int) $totalAlumnosGrupo :
                 </div>
             </div>
 
-            <!-- Columna Derecha (2/5): Gestión de Material Didáctico -->
             <div class="ple-tarea-materiales">
                 <?php if (empty($materiales)): ?>
                 <p class="ple-sin-material">
@@ -282,7 +260,6 @@ $totalAlumnosGrupo      = isset($totalAlumnosGrupo) ? (int) $totalAlumnosGrupo :
                         </p>
                     </div>
 
-                    <!-- Menú Contextual (Kebab Menu) del Material -->
                     <?php
                     $rutaDbMat   = trim((string) ($material['ruta'] ?? ''));
                     $rutaMatAttr = '';
@@ -330,7 +307,6 @@ $totalAlumnosGrupo      = isset($totalAlumnosGrupo) ? (int) $totalAlumnosGrupo :
                 <?php endforeach; ?>
                 <?php endif; ?>
 
-                <!-- Botón Subir Material -->
                 <div class="ple-material-acciones">
                     <button type="button" class="ple-btn-subir-sm btn-subir-material"
                         data-id-actividad="<?= $idActividadActual ?>">

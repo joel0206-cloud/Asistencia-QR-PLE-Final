@@ -1,13 +1,4 @@
 <?php
-/**
- * PLATAFORMA DE LENGUAS EXTRANJERAS (PLE)
- * Archivo: ple_frontend/docente/partials/tarjetas_grupos_nivel.php
- *
- * Responsabilidad: Helpers reutilizables para formatear nombres/horarios de grupos,
- * agrupar asignaciones por nivel y renderizar tarjetas homologadas con el Portal Docente
- * (paleta institucional verde, sin fila de Docente titular).
- */
-
 declare(strict_types=1);
 
 if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {

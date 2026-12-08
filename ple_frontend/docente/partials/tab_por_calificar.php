@@ -1,20 +1,6 @@
 <?php
-/**
- * PLATAFORMA DE LENGUAS EXTRANJERAS (PLE)
- * Archivo: ple_frontend/docente/partials/tab_por_calificar.php
- *
- * Responsabilidad: Renderizar la Pestaña 2 ("Por Calificar") de `aula.php`:
- * acordeones de tareas con entregas pendientes de revisión.
- *
- * Variables heredadas del ámbito de `aula.php`:
- * @var array $actividadesPorCalificar
- */
-
 $actividadesPorCalificar = $actividadesPorCalificar ?? [];
 ?>
-<!-- =========================================================================
-     SECCIÓN 2: Pestaña "Por Calificar" (Acordeones <details>/<summary>)
-     ========================================================================= -->
 <section id="seccionPorCalificar" class="ple-tab-panel">
     <?php if (empty($actividadesPorCalificar)): ?>
     <div class="ple-empty-state" style="margin-top: 4rem; font-style: normal;">
