@@ -1,0 +1,1036 @@
+/* =========================================================================
+   PLATAFORMA DE LENGUAS EXTRANJERAS (PLE)
+   Archivo: ple_frontend/assets/css/style_docente.css
+   Responsabilidad: Hoja de estilos principal para el Portal Docente PLE
+   ========================================================================= */
+
+:root {
+  --ple-primary: var(--primary, #087A3D);
+  --ple-primary-hover: var(--primary-hover, #066331);
+  --ple-primary-active: var(--primary-active, #149447);
+  --ple-primary-light: var(--primary-light, #E9F7EE);
+  --ple-primary-border: var(--primary-border, #BCE8CB);
+  --ple-primary-gradient: var(--primary-gradient, linear-gradient(135deg, #073B25 0%, #087A3D 50%, #149447 100%));
+
+  --ple-info: #0369a1;
+  --ple-info-strong: #1D4ED8;
+  --ple-info-bg: #EFF6FF;
+  --ple-info-border: #BFDBFE;
+
+  --ple-bg-body: #FFFFFF;
+  --ple-bg-card: var(--bg-card, #FFFFFF);
+  --ple-border: #E2E8F0;
+  --ple-border-subtle: #CBD5E1;
+  --ple-text-main: var(--text-main, #17251D);
+  --ple-text-muted: var(--text-muted, #66756B);
+  --ple-font-family: var(--font-family, 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body:not(.portal-docente):not(.portal-alumno) {
+  margin: 0;
+  padding: 0;
+  font-family: var(--ple-font-family);
+  background-color: #ffffff;
+  color: var(--ple-text-main);
+  display: grid;
+  grid-template-columns: 250px 1fr;
+  grid-template-rows: 64px 1fr;
+  min-height: 100vh;
+  transition: grid-template-columns 0.3s ease;
+}
+
+body:not(.portal-docente):not(.portal-alumno).sidebar-collapsed {
+  grid-template-columns: 76px 1fr;
+}
+
+body.portal-alumno {
+  --ple-primary: var(--student-primary, #0284c7);
+  --ple-primary-hover: var(--student-primary-hover, #0369a1);
+  --ple-primary-active: var(--student-accent, #0ea5e9);
+  --ple-primary-light: #f0f9ff;
+  --ple-primary-border: var(--student-border-accent, #bae6fd);
+  --ple-primary-gradient: linear-gradient(135deg, #0c4a6e 0%, #0284c7 50%, #0ea5e9 100%);
+  margin: 0;
+  padding: 0;
+  font-family: var(--ple-font-family);
+  background-color: #ffffff;
+  color: var(--ple-text-main, #17251D);
+  min-height: 100vh;
+  display: block;
+}
+
+html:not([data-theme="oscuro"]) body.portal-docente,
+html:not([data-theme="oscuro"]) body.portal-docente .dashboard-wrapper,
+html:not([data-theme="oscuro"]) body.portal-docente .main-content,
+html:not([data-theme="oscuro"]) body.portal-docente .dashboard-body {
+  background-color: var(--bg-body, #F5F8F6);
+}
+
+.ple-workspace {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  font-family: var(--ple-font-family);
+  color: var(--ple-text-main);
+  background-color: transparent;
+}
+
+/* =========================================================================
+   Topbar Superior de Ancho Completo (Fila 1)
+   ========================================================================= */
+.ple-topbar {
+  grid-column: 1 / -1; /* Ocupa todas las columnas de izquierda a derecha */
+  grid-row: 1; /* Se ubica en la primera fila */
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 1.5rem;
+  background-color: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+  position: sticky;
+  top: 0;
+  z-index: 60; /* Por encima de todo */
+}
+
+.ple-topbar-left {
+  display: flex;
+  align-items: center;
+}
+
+.ple-menu-btn {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 0.4rem;
+  border-radius: 8px;
+  color: #334155;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s ease;
+}
+
+.ple-menu-btn:hover {
+  background-color: #f1f5f9;
+}
+
+.ple-topbar-right {
+  display: flex;
+  align-items: center;
+}
+
+.ple-user-widget {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.ple-user-profile {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.ple-user-info {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.ple-user-role {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #64748b;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.ple-user-name {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.ple-user-date {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding-left: 1rem;
+  border-left: 1px solid #cbd5e1;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: #475569;
+  white-space: nowrap;
+}
+
+.ple-user-date svg {
+  color: #0284c7;
+  flex-shrink: 0;
+}
+
+.ple-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background-color: #0284c7;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+@media (max-width: 768px) {
+  .ple-user-date {
+    display: none;
+  }
+}
+
+/* =========================================================================
+   Overlay y Sidebar Izquierdo (Fila 2, Columna 1)
+   ========================================================================= */
+.ple-sidebar-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(15, 23, 42, 0.4);
+  z-index: 40;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.3s ease;
+  backdrop-filter: blur(2px);
+}
+
+.ple-sidebar-overlay.open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.ple-sidebar {
+  grid-column: 1;
+  grid-row: 2; /* Segunda fila */
+  background-color: #ffffff;
+  border-right: 1px solid #e2e8f0;
+  padding: 1.5rem 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  transition: transform 0.3s ease, padding 0.3s ease;
+  z-index: 45; /* Por debajo del topbar */
+  overflow-x: hidden;
+  position: sticky;
+  top: 64px; /* Altura del topbar */
+  height: calc(100vh - 64px);
+}
+
+.ple-nav-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.ple-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: 10px;
+  text-decoration: none;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #334155;
+  overflow: hidden;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, color 0.2s ease, padding 0.2s ease;
+}
+
+.ple-nav-link svg {
+  flex-shrink: 0;
+}
+
+.ple-nav-link:hover,
+.ple-nav-link.active {
+  background-color: #e0f2fe;
+  color: #0284c7;
+  font-weight: 600;
+}
+
+/* Puente de Retorno hacia el sistema principal Asistencia-QR */
+.ple-nav-item-return {
+  margin-bottom: 0.35rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+/* Submenú Desplegable (Accordion nativo) de "Mis Grupos" */
+.ple-nav-details {
+  width: 100%;
+}
+
+.ple-nav-details > summary {
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+}
+
+.ple-nav-details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.ple-nav-chevron {
+  margin-left: auto;
+  transition: transform 0.2s ease;
+}
+
+.ple-nav-details[open] > summary .ple-nav-chevron {
+  transform: rotate(180deg);
+}
+
+.ple-nav-sublist {
+  list-style: none;
+  margin: 0.25rem 0 0.25rem 0;
+  padding: 0 0 0 2.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.ple-nav-sublink {
+  display: block;
+  padding: 0.45rem 0.75rem;
+  border-radius: 8px;
+  text-decoration: none;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #334155;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.ple-nav-sublink:hover {
+  background-color: #f1f5f9;
+  color: #0284c7;
+}
+
+.ple-nav-sublink.active {
+  background-color: #e0f2fe;
+  color: #0284c7;
+  font-weight: 600;
+}
+
+.ple-nav-subitem-empty {
+  padding: 0.4rem 0.75rem;
+  font-size: 0.8rem;
+  color: #94a3b8;
+  font-style: italic;
+}
+
+body.sidebar-collapsed .ple-nav-chevron,
+body.sidebar-collapsed .ple-nav-sublist {
+  display: none;
+}
+
+/* Pie del Sidebar: Botón Cerrar Sesión estilo Asistencia-QR adaptado a PLE */
+.ple-sidebar-footer {
+  margin-top: auto;
+  padding-top: 0.75rem;
+  border-top: 1px solid #e2e8f0;
+}
+
+.ple-logout-link {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: 10px;
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #dc2626;
+  overflow: hidden;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, color 0.2s ease, padding 0.2s ease;
+}
+
+.ple-logout-link svg {
+  flex-shrink: 0;
+}
+
+.ple-logout-link:hover {
+  background-color: #fef2f2;
+  color: #b91c1c;
+}
+
+/* Estado colapsado en escritorio (Mini-Sidebar 76px) */
+body.sidebar-collapsed .ple-sidebar {
+  padding: 1.5rem 0.5rem;
+}
+
+body.sidebar-collapsed .ple-nav-link,
+body.sidebar-collapsed .ple-logout-link {
+  justify-content: center;
+  padding: 0.75rem;
+  gap: 0;
+}
+
+body.sidebar-collapsed .ple-nav-link span,
+body.sidebar-collapsed .ple-logout-link span {
+  display: none;
+}
+
+/* =========================================================================
+   Área de Contenido Derecha (Fila 2, Columna 2)
+   ========================================================================= */
+.ple-content-area {
+  grid-column: 2;
+  grid-row: 2; /* Segunda fila */
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - 64px);
+}
+
+.ple-main-content {
+  padding: 2rem;
+  flex-grow: 1;
+}
+
+.ple-main-content h2 {
+  font-size: 1.4rem;
+  color: #1e293b;
+  margin: 0 0 0.25rem 0;
+}
+
+.ple-subtitle {
+  color: #64748b;
+  font-size: 0.95rem;
+  margin: 0 0 2rem 0;
+}
+
+.ple-main-layout {
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  gap: 2rem;
+  align-items: start;
+}
+
+.ple-cursos-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1.5rem;
+  align-items: stretch;
+  width: 100%;
+}
+
+/* Tarjeta de grupo en 3 niveles: encabezado, información y acción */
+.ple-cursos-grid .ple-curso-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 20px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  min-width: 0;
+  min-height: 0;
+  overflow: visible;
+}
+
+.ple-curso-card-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.ple-curso-nivel {
+  display: block;
+  min-width: 0;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ple-primary, #087A3D);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
+}
+
+.ple-curso-grupo {
+  margin: 0;
+  display: block;
+  min-width: 0;
+  font-size: 1.45rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--ple-text-main, #17251D);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
+}
+
+.ple-curso-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--ple-text-muted, #66756B);
+}
+
+.ple-curso-info svg {
+  flex-shrink: 0;
+  color: var(--ple-primary, #087A3D);
+}
+
+.ple-curso-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 0.8rem 1rem;
+  border-radius: 10px;
+  background-color: #087A3D;
+  color: #ffffff;
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 0.2s ease;
+}
+
+.ple-curso-btn:hover {
+  background-color: #066331;
+  color: #ffffff;
+}
+
+html[data-theme="oscuro"] .ple-cursos-grid .ple-curso-card {
+  background: var(--bg-card, #14211c);
+  border-color: var(--border-color, #243b31);
+}
+
+html[data-theme="oscuro"] .ple-curso-grupo {
+  color: var(--text-main, #f8fafc);
+}
+
+html[data-theme="oscuro"] .ple-curso-info {
+  background: var(--bg-input, #101a16);
+  border-color: var(--border-color, #243b31);
+  color: var(--text-muted, #a7c0b4);
+}
+
+.ple-curso-card {
+  background: var(--ple-bg-card, #FFFFFF);
+  border: 1px solid var(--ple-border, #DDE7E0);
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between; /* Empuja el footer hacia abajo */
+  min-height: 145px; /* Mantiene la altura original de los 3 niveles */
+  transition: box-shadow 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+}
+
+.ple-curso-card:hover {
+  box-shadow: 0 10px 20px -5px rgba(7, 59, 37, 0.1), 0 4px 6px -2px rgba(7, 59, 37, 0.05);
+  border-color: var(--ple-primary-border, #BCE8CB);
+  transform: translateY(-2px);
+}
+
+.ple-curso-header {
+  padding: 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border-bottom: 1px solid var(--ple-border, #DDE7E0);
+  background-color: var(--ple-bg-body, #F5F8F6);
+}
+
+.ple-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.ple-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.28rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  background-color: var(--ple-primary-light, #E9F7EE);
+  color: var(--ple-primary, #087A3D);
+  border: 1px solid var(--ple-primary-border, #BCE8CB);
+}
+
+.ple-badge-disabled {
+  background-color: var(--ple-bg-body, #F5F8F6);
+  color: var(--ple-text-muted, #66756B);
+  border-color: var(--ple-border-subtle, #C9D9CF);
+  font-size: 0.72rem;
+  padding: 0.18rem 0.55rem;
+}
+
+.ple-btn-aula,
+.ple-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.45rem 0.85rem;
+  border-radius: 8px;
+  background-color: var(--ple-primary, #087A3D);
+  color: #ffffff;
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0; /* Evita que el botón se aplaste */
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ple-btn-aula:hover,
+.ple-btn-primary:hover {
+  background-color: var(--ple-primary-hover, #066331);
+}
+
+.ple-curso-footer {
+  padding: 0.9rem 1.25rem;
+  border-top: 1px solid var(--ple-border, #DDE7E0);
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--ple-text-muted, #66756B);
+  background-color: var(--ple-bg-card, #FFFFFF);
+}
+
+/* =========================================================================
+   Panel de Notificaciones Lateral (.ple-panel-notificaciones)
+   ========================================================================= */
+.ple-panel-notificaciones {
+  position: sticky;
+  top: 5.5rem;
+  background-color: var(--ple-bg-card, #FFFFFF);
+  border: 1px solid var(--ple-border, #DDE7E0);
+  border-radius: 12px;
+  padding: 1.5rem;
+}
+
+.ple-panel-notificaciones h4 {
+  margin: 0 0 1rem 0;
+  font-size: 1.05rem;
+  color: var(--ple-text-main, #17251D);
+  border-bottom: 1px solid var(--ple-border, #DDE7E0);
+  padding-bottom: 0.75rem;
+}
+
+.ple-empty-state {
+  text-align: center;
+  color: var(--ple-text-muted, #66756B);
+  font-size: 0.9rem;
+  padding: 2rem 0;
+  font-style: italic;
+}
+
+/* =========================================================================
+   Media Queries Responsivos
+   ========================================================================= */
+@media (max-width: 1100px) {
+  .ple-main-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .ple-panel-notificaciones {
+    position: static;
+  }
+}
+
+@media (max-width: 992px) {
+  body:not(.portal-docente):not(.portal-alumno),
+  body:not(.portal-docente):not(.portal-alumno).sidebar-collapsed {
+    grid-template-columns: 1fr;
+  }
+
+  .ple-content-area {
+    grid-column: 1;
+  }
+
+  .ple-sidebar {
+    position: fixed;
+    top: 64px; /* Se abre justo debajo de la barra superior */
+    bottom: 0;
+    left: 0;
+    height: calc(100vh - 64px);
+    transform: translateX(-100%);
+    width: 260px;
+    z-index: 55;
+  }
+
+  .ple-sidebar.open {
+    transform: translateX(0);
+  }
+
+  .ple-sidebar-overlay {
+    top: 64px;
+    height: calc(100vh - 64px);
+    z-index: 50;
+  }
+
+  .ple-main-content {
+    padding: 1.5rem 1rem;
+  }
+
+  .ple-topbar {
+    padding: 0 1rem;
+  }
+}
+
+/* =========================================================================
+   Modal y Formularios
+   ========================================================================= */
+.ple-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(15, 23, 42, 0.55);
+  z-index: 2500;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.2s ease;
+  backdrop-filter: blur(2px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.ple-modal-overlay.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.ple-modal {
+  background: var(--ple-bg-card, #FFFFFF);
+  width: 100%;
+  max-width: 500px;
+  border-radius: 12px;
+  padding: 2rem;
+  border: 1px solid var(--ple-border, #DDE7E0);
+  box-shadow: 0 20px 25px -5px rgba(7, 59, 37, 0.15);
+  transform: translateY(20px);
+  transition: transform 0.3s ease;
+}
+
+.ple-modal-overlay.active .ple-modal {
+  transform: translateY(0);
+}
+
+.ple-form-group {
+  margin-bottom: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.ple-form-group label {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--ple-text-main, #17251D);
+}
+
+.ple-input {
+  padding: 0.75rem;
+  border: 1px solid var(--ple-border-subtle, #C9D9CF);
+  border-radius: 8px;
+  font-size: 1rem;
+  font-family: inherit;
+  color: var(--ple-text-main, #17251D);
+  background-color: var(--ple-bg-card, #FFFFFF);
+  transition: border-color 0.2s, box-shadow 0.2s;
+  outline: none;
+}
+
+.ple-input:focus {
+  border-color: var(--ple-primary, #087A3D);
+  box-shadow: 0 0 0 3px var(--ple-primary-light, #E9F7EE);
+}
+
+.ple-btn-secondary {
+  background: var(--ple-bg-card, #FFFFFF);
+  border: 1px solid var(--ple-border-subtle, #C9D9CF);
+  color: var(--ple-text-muted, #66756B);
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.ple-btn-secondary:hover {
+  background: var(--ple-bg-body, #F5F8F6);
+  color: var(--ple-text-main, #17251D);
+}
+
+/* =========================================================================
+   Banner Institucional del Portal Docente PLE (.ple-docente-hero-banner)
+   Homologado con .teacher-hero-unified-card de docentes/panel_docente.php
+   ========================================================================= */
+body.portal-docente .ple-docente-hero-banner {
+  margin-bottom: 1.75rem;
+}
+
+body.portal-docente .ple-docente-hero-banner .teacher-hero-unified-card {
+  min-height: 120px;
+  padding: 1.5rem 2rem;
+  box-sizing: border-box;
+}
+
+/* =========================================================================
+   Estética Unificada de Botones para el Portal Docente PLE (body.portal-docente)
+   Estilo suave verde menta claro con borde verde y texto/ícono verde oscuro
+   (homologado con "Ver alumnos" / "Pasar asistencia" de docentes/)
+   ========================================================================= */
+body.portal-docente :is(
+  .ple-curso-btn,
+  .ple-btn-aula,
+  .ple-btn-primary,
+  .ple-btn-subir-sm,
+  .ple-btn-clonar,
+  .ple-btn-secundario,
+  .ple-btn-subtle
+) {
+  background-color: #E9F7EE;
+  color: #087A3D;
+  border: 1px solid #86EFAC;
+  font-weight: 700;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+}
+
+body.portal-docente :is(
+  .ple-curso-btn,
+  .ple-btn-aula,
+  .ple-btn-primary,
+  .ple-btn-subir-sm,
+  .ple-btn-clonar,
+  .ple-btn-secundario,
+  .ple-btn-subtle
+) svg {
+  color: currentColor;
+}
+
+body.portal-docente :is(
+  .ple-curso-btn,
+  .ple-btn-aula,
+  .ple-btn-primary,
+  .ple-btn-subir-sm,
+  .ple-btn-clonar,
+  .ple-btn-secundario,
+  .ple-btn-subtle
+):hover:not(:disabled) {
+  background-color: #D1FAE5;
+  border-color: #087A3D;
+  color: #065F46;
+  box-shadow: 0 3px 10px rgba(8, 122, 61, 0.14);
+}
+
+/* Pills de filtro en "Calificados" ("Ver Evaluados" / "Ver Sin Entregar") */
+body.portal-docente .ple-calificados-filtros-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.85rem 1.5rem;
+  background-color: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+body.portal-docente .btn-filtro-calificados.ple-btn-secundario:not(.active) {
+  background-color: #F8FAFC;
+  color: #475569;
+  border-color: #CBD5E1;
+  font-weight: 600;
+}
+
+body.portal-docente .btn-filtro-calificados.ple-btn-secundario:not(.active):hover {
+  background-color: #E9F7EE;
+  color: #087A3D;
+  border-color: #86EFAC;
+}
+
+body.portal-docente .btn-filtro-calificados.active {
+  background-color: #D1FAE5;
+  color: #065F46;
+  border-color: #087A3D;
+  box-shadow: 0 2px 6px rgba(8, 122, 61, 0.14);
+}
+
+/* Modo Oscuro para Botones de PLE Docente (html[data-theme="oscuro"] body.portal-docente) */
+html[data-theme="oscuro"] body.portal-docente :is(
+  .ple-curso-btn,
+  .ple-btn-aula,
+  .ple-btn-primary,
+  .ple-btn-subir-sm,
+  .ple-btn-clonar,
+  .ple-btn-secundario,
+  .ple-btn-subtle
+) {
+  background-color: rgba(16, 185, 129, 0.16);
+  color: #34D399;
+  border-color: rgba(52, 211, 153, 0.42);
+  box-shadow: none;
+}
+
+html[data-theme="oscuro"] body.portal-docente :is(
+  .ple-curso-btn,
+  .ple-btn-aula,
+  .ple-btn-primary,
+  .ple-btn-subir-sm,
+  .ple-btn-clonar,
+  .ple-btn-secundario,
+  .ple-btn-subtle
+):hover:not(:disabled) {
+  background-color: rgba(16, 185, 129, 0.28);
+  color: #6EE7B7;
+  border-color: #34D399;
+  box-shadow: 0 3px 12px rgba(16, 185, 129, 0.22);
+}
+
+html[data-theme="oscuro"] body.portal-docente .ple-calificados-filtros-bar {
+  background-color: var(--bg-card, #14211c);
+  border-bottom-color: var(--border-color, #243b31);
+}
+
+html[data-theme="oscuro"] body.portal-docente .btn-filtro-calificados.ple-btn-secundario:not(.active) {
+  background-color: rgba(255, 255, 255, 0.04);
+  color: #94A3B8;
+  border-color: rgba(148, 163, 184, 0.3);
+}
+
+html[data-theme="oscuro"] body.portal-docente .btn-filtro-calificados.ple-btn-secundario:not(.active):hover {
+  background-color: rgba(16, 185, 129, 0.16);
+  color: #34D399;
+  border-color: rgba(52, 211, 153, 0.42);
+}
+
+html[data-theme="oscuro"] body.portal-docente .btn-filtro-calificados.active {
+  background-color: rgba(16, 185, 129, 0.28);
+  color: #6EE7B7;
+  border-color: #34D399;
+}
+
+/* =========================================================================
+   Banner Superior del Aula Virtual (Compatibilidad legacy)
+   ========================================================================= */
+.ple-aula-banner {
+  background: var(--ple-primary-gradient, linear-gradient(135deg, #073B25 0%, #087A3D 50%, #149447 100%));
+  color: #ffffff;
+  border-radius: 14px;
+  padding: 2rem;
+  margin-bottom: 2rem;
+  box-shadow: 0 10px 22px -6px rgba(7, 59, 37, 0.28);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 140px;
+}
+
+.ple-aula-banner h2 {
+  margin: 0 0 0.4rem 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.ple-aula-banner p {
+  margin: 0;
+  font-size: 0.95rem;
+  color: #E9F7EE;
+  opacity: 0.95;
+}
+
+/* Banner institucional reutilizable para los encabezados de las páginas principales
+   (Inicio, Calificaciones generales, etc.). Mismo estilo que .ple-aula-banner. */
+.banner-header-azul {
+  background: var(--ple-primary-gradient, linear-gradient(135deg, #073B25 0%, #087A3D 50%, #149447 100%));
+  color: #ffffff;
+  border-radius: 14px;
+  padding: 2rem;
+  margin-bottom: 2rem;
+  box-shadow: 0 10px 22px -6px rgba(7, 59, 37, 0.28);
+}
+
+.ple-workspace .banner-header-azul h1,
+.ple-workspace .banner-header-azul h2,
+.ple-main-content .banner-header-azul h1,
+.ple-main-content .banner-header-azul h2 {
+  margin: 0 0 0.4rem 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.ple-workspace .banner-header-azul p,
+.ple-main-content .banner-header-azul p {
+  margin: 0;
+  font-size: 0.95rem;
+  color: #E9F7EE;
+  opacity: 0.95;
+}
+
+/* =========================================================================
+   Complementos del Modal "Crear Tema" (Textarea, Number y Acciones)
+   ========================================================================= */
+.ple-modal-title {
+  margin: 0 0 1.5rem 0;
+  color: var(--ple-text-main, #17251D);
+  font-size: 1.25rem;
+}
+
+.ple-required {
+  color: #dc2626;
+}
+
+.ple-textarea {
+  resize: vertical;
+  min-height: 90px;
+  line-height: 1.5;
+}
+
+.ple-input-number {
+  max-width: 140px;
+}
+
+.ple-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+
+.ple-btn-submit {
+  border: none;
+  cursor: pointer;
+}

@@ -1,14 +1,4 @@
 <?php
-/**
- * PLATAFORMA DE LENGUAS EXTRANJERAS (PLE)
- * Archivo: ple_backend/controladores/TemaControlador.php
- *
- * Responsabilidad: Recibir y procesar las peticiones POST de los formularios modales
- * de Temas (`crear` con orden autoincremental, `editar`, `eliminar` por baja lógica,
- * `reactivar` y `clonar` selección) desde `ple_frontend/docente/aula.php`,
- * validando curso y docente desde la sesión.
- */
-
 declare(strict_types=1);
 
 require_once __DIR__ . '/../../includes/auth_docente.php';
@@ -22,7 +12,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $idCurso       = (int) ($_SESSION['ple_curso_activo_id'] ?? 0);
     $numeroDocente = (string) ($usuarioSesion['numero_docente'] ?? '');
 
-    // Verificar que el curso activo en sesión pertenezca legítimamente al docente
     $cursoValido = ($idCurso > 0 && Curso::perteneceADocente($pdo, $idCurso, $numeroDocente));
 
     switch ($accion) {
@@ -33,8 +22,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $descripcion    = $descripcionRaw !== '' ? $descripcionRaw : null;
 
             if ($cursoValido && $titulo !== '') {
-                // Verificar si ya existe un tema desactivado (`activo = 0`) con el mismo título en este curso;
-                // de ser así, reactivarlo en cascada para restaurar sus actividades y calificaciones en lugar de crear un duplicado vacío
+                // Si existe un tema inactivo homónimo en este curso, reactivarlo en cascada en lugar de duplicarlo
                 $stmtInactivoPrevio = $pdo->prepare(
                     'SELECT tema_id
                        FROM temas
@@ -65,7 +53,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     );
                     $_SESSION['ple_flash_tipo'] = 'exito';
                 } else {
-                    // TAREA 1: Cálculo dinámico de orden autoincremental para el curso actual
                     $stmtOrden = $pdo->prepare(
                         'SELECT COALESCE(MAX(orden), 0) + 1 FROM temas WHERE id_asignacion_docente = :curso_id AND activo = 1'
                     );
@@ -146,7 +133,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ?: filter_input(INPUT_POST, 'id_tema', FILTER_VALIDATE_INT);
 
             if ($idTema && $idTema > 0) {
-                // Buscar incluso si activo = 0 ($soloActivo = false)
                 $temaObj = Tema::obtenerPorId($pdo, $idTema, false);
 
                 if (
@@ -171,7 +157,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         case 'clonar':
             $temasSeleccionados = $_POST['temas_clonar'] ?? [];
             if ($cursoValido && is_array($temasSeleccionados) && !empty($temasSeleccionados)) {
-                // TAREA 3: Blindaje en backend para ignorar temas cuyo título ya exista en el curso destino
+                // Omitir temas cuyo título ya exista en el curso destino
                 $stmtExistentes = $pdo->prepare(
                     'SELECT LOWER(TRIM(titulo)) FROM temas WHERE id_asignacion_docente = :curso_actual AND activo = 1'
                 );

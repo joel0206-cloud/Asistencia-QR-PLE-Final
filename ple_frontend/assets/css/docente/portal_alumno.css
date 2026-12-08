@@ -1,0 +1,850 @@
+/* =========================================================================
+   Portal del Alumno (RF6): Barra Superior Institucional y Layout Principal
+   ========================================================================= */
+.ple-alumno-header {
+  background-color: var(--ple-bg-card, #FFFFFF);
+  border-bottom: 1px solid var(--ple-border, #DDE7E0);
+  box-shadow: 0 2px 6px rgba(7, 59, 37, 0.04);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  width: 100%;
+}
+
+.ple-alumno-header-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0.75rem 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.ple-alumno-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.ple-alumno-brand-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background-color: var(--ple-primary-light, #E9F7EE);
+  color: var(--ple-primary, #087A3D);
+  border: 1px solid var(--ple-primary-border, #BCE8CB);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ple-alumno-brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.ple-alumno-brand-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--ple-text-main, #17251D);
+}
+
+.ple-alumno-brand-subtitle {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--ple-text-muted, #66756B);
+}
+
+.ple-alumno-nav {
+  display: flex;
+  align-items: center;
+}
+
+.ple-alumno-nav-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.ple-alumno-nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.55rem 0.95rem;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--ple-text-main, #17251D);
+  text-decoration: none;
+  border: 1px solid transparent;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.ple-alumno-nav-link:hover {
+  background-color: var(--ple-primary-light, #E9F7EE);
+  color: var(--ple-primary, #087A3D);
+}
+
+.ple-alumno-nav-link.active {
+  background-color: var(--ple-primary, #087A3D);
+  color: #FFFFFF;
+  border-color: var(--ple-primary, #087A3D);
+}
+
+.ple-alumno-nav-link.active:hover {
+  background-color: var(--ple-primary-hover, #066331);
+  color: #FFFFFF;
+}
+
+.ple-alumno-nav-logout {
+  color: var(--ple-text-muted, #66756B);
+  border-color: var(--ple-border, #DDE7E0);
+}
+
+.ple-alumno-nav-logout:hover {
+  background-color: #FEF2F2;
+  color: #DC2626;
+  border-color: #FECACA;
+}
+
+html:not([data-theme="oscuro"]) body.portal-alumno,
+html:not([data-theme="oscuro"]) body.portal-alumno.portal-estudiante {
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+  color: var(--ple-text-main, #17251D) !important;
+}
+
+.ple-alumno-main {
+  max-width: 100%;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  scroll-margin-top: 90px;
+}
+
+.ple-alumno-hero-banner {
+  margin-bottom: 1.5rem;
+}
+
+.ple-alumno-hero-banner .student-hero-crest {
+  box-sizing: content-box;
+}
+
+.ple-alumno-hero-banner .student-hero-headings h2 {
+  line-height: 1.18;
+}
+
+.ple-alumno-hero-banner .student-hero-headings p {
+  margin: 0.16rem 0 0;
+  line-height: 1.3;
+}
+
+.ple-alumno-hero-banner .ple-alumno-hero-docente {
+  display: block;
+  margin: 0.16rem 0 0;
+  font-size: 0.82rem;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--student-text-muted, #64748b);
+}
+
+.ple-alumno-hero-banner .ple-alumno-hero-docente strong {
+  color: var(--student-primary, #0284c7);
+  font-weight: 700;
+}
+
+/* Acordeón de Unidades en el Portal del Alumno (Contraído por defecto) */
+.ple-alumno-unidad-card {
+  overflow: hidden;
+  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ple-alumno-unidad-toggle {
+  cursor: pointer;
+  user-select: none;
+  background-color: #ffffff;
+  border-radius: 11px;
+  transition: background-color 0.2s ease, border-radius 0.2s ease;
+}
+
+.ple-alumno-unidad-toggle:hover {
+  background-color: #f8fafc;
+}
+
+.ple-alumno-unidad-toggle:focus-visible {
+  outline: 2px solid var(--ple-primary, #0284c7);
+  outline-offset: -2px;
+}
+
+.ple-alumno-unidad-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.ple-alumno-unidad-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-shrink: 0;
+}
+
+.ple-alumno-unidad-count {
+  background-color: var(--ple-primary-light, #f0f9ff);
+  color: var(--ple-primary, #0284c7);
+  border: 1px solid var(--ple-primary-border, #bae6fd);
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.28rem 0.75rem;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.ple-alumno-unidad-chevron {
+  flex-shrink: 0;
+  color: var(--ple-primary, #0284c7);
+  transition: transform 0.22s ease;
+}
+
+.ple-alumno-unidad-body {
+  display: none;
+}
+
+.ple-alumno-unidad-card.is-open {
+  background-color: #f4faff;
+  border-color: var(--ple-primary-border, #bae6fd);
+}
+
+.ple-alumno-unidad-card.is-open > .ple-alumno-unidad-toggle {
+  background-color: #f4faff;
+  border-bottom: 1.5px solid var(--ple-primary-border, #bae6fd);
+  border-radius: 11px 11px 0 0;
+}
+
+.ple-alumno-unidad-card.is-open .ple-alumno-unidad-chevron {
+  transform: rotate(180deg);
+}
+
+.ple-alumno-unidad-card.is-open > .ple-alumno-unidad-body {
+  display: block;
+}
+
+/* Filas de actividad del Alumno (Escritorio: 1fr flexible para título + columnas auto protegidas) */
+.ple-alumno-actividad-fila {
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+}
+
+.ple-alumno-actividad-metas {
+  display: contents;
+}
+
+.ple-alumno-actividad-fechas {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
+}
+
+.ple-alumno-actividad-fechas .ple-badge,
+.ple-alumno-actividad-estado,
+.ple-alumno-actividad-estado .ple-badge-estado-alumno,
+.ple-alumno-actividad-accion,
+.ple-alumno-actividad-accion .ple-btn-aula {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+/* =========================================================================
+   Vista Móvil del Portal del Alumno (<= 768px)
+   ========================================================================= */
+@media (max-width: 768px) {
+  /* Encabezado de unidad (acordeón) en móvil */
+  .ple-alumno-unidad-toggle {
+    padding: 1rem 1.15rem;
+  }
+
+  .ple-alumno-unidad-toggle .unidad-header-top {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+
+  .ple-alumno-unidad-info {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .ple-alumno-unidad-info h3 {
+    display: block;
+    width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .ple-alumno-unidad-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    margin-top: 10px;
+  }
+
+  /* Cada actividad dentro de la unidad en móvil: columna vertical de 3 bloques */
+  .ple-alumno-actividad-fila {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding: 16px;
+  }
+
+  /* Bloque 1: Título en 1 línea truncada con ellipsis y valor debajo */
+  .ple-alumno-actividad-fila .ple-entrega-alumno {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .ple-alumno-actividad-fila .ple-entrega-alumno-nombre {
+    display: block;
+    width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.35;
+  }
+
+  /* Bloque 2: Metadatos (Fecha, Hora y Estado/Calificación) en fila flexible sin partirse */
+  .ple-alumno-actividad-metas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    width: 100%;
+  }
+
+  .ple-alumno-actividad-fechas,
+  .ple-alumno-actividad-estado {
+    display: contents;
+  }
+
+  .ple-alumno-actividad-metas .ple-badge,
+  .ple-alumno-actividad-metas .ple-badge-estado-alumno {
+    flex-shrink: 0;
+    white-space: nowrap;
+    font-size: 0.73rem;
+    padding: 0.22rem 0.55rem;
+  }
+
+  /* Bloque 3: Botón "Ver tarea" a ancho completo */
+  .ple-alumno-actividad-accion {
+    width: 100%;
+  }
+
+  .ple-alumno-actividad-accion .ple-btn-aula {
+    width: 100%;
+    text-align: center;
+    justify-content: center;
+    padding: 10px 14px;
+  }
+}
+
+/* =========================================================================
+   Modo Oscuro para el Portal del Alumno PLE (html[data-theme="oscuro"])
+   ========================================================================= */
+html[data-theme="oscuro"] body.portal-alumno,
+html[data-theme="oscuro"] body.portal-alumno.portal-estudiante {
+  background: var(--student-bg-body, #0b1120) !important;
+  background-color: var(--student-bg-body, #0b1120) !important;
+  color: var(--student-text-main, #f1f5f9) !important;
+}
+
+html[data-theme="oscuro"] body.portal-alumno .ple-workspace {
+  color: var(--student-text-main, #f1f5f9);
+}
+
+html[data-theme="oscuro"] body.portal-alumno .ple-empty-state {
+  background-color: var(--student-bg-card, #131d31) !important;
+  border: 1px solid var(--student-border, rgba(255, 255, 255, 0.08));
+  border-radius: 14px;
+  padding: 2.5rem 1.5rem;
+  color: var(--student-text-muted, #94a3b8) !important;
+}
+
+html[data-theme="oscuro"] body.portal-alumno .ple-empty-state h3 {
+  color: var(--student-text-main, #f1f5f9) !important;
+}
+
+html[data-theme="oscuro"] body.portal-alumno .ple-empty-state p {
+  color: var(--student-text-muted, #94a3b8) !important;
+}
+
+html[data-theme="oscuro"] body.portal-alumno .ple-tema-card,
+html[data-theme="oscuro"] body.portal-alumno .ple-alumno-unidad-card {
+  background-color: var(--student-bg-card, #131d31);
+  border-color: var(--student-border, rgba(255, 255, 255, 0.08));
+  box-shadow: var(--student-shadow-sm, 0 2px 8px rgba(0, 0, 0, 0.3));
+}
+
+html[data-theme="oscuro"] body.portal-alumno .ple-tema-header,
+html[data-theme="oscuro"] body.portal-alumno .ple-alumno-unidad-toggle {
+  background-color: var(--student-bg-card, #131d31);
+  color: var(--student-text-main, #f1f5f9);
+}
+
+html[data-theme="oscuro"] body.portal-alumno .ple-alumno-unidad-toggle:hover {
+  background-color: rgba(56, 189, 248, 0.08);
+}
+
+html[data-theme="oscuro"] body.portal-alumno .ple-alumno-unidad-card.is-open {
+  background-color: rgba(56, 189, 248, 0.06);
+  border-color: rgba(56, 189, 248, 0.38);
+}
+
+html[data-theme="oscuro"] body.portal-alumno .ple-alumno-unidad-card.is-open > .ple-alumno-unidad-toggle {
+  background-color: rgba(56, 189, 248, 0.06);
+  border-bottom-color: var(--student-border-accent, rgba(56, 189, 248, 0.42));
+}
+
+html[data-theme="oscuro"] body.portal-alumno .unidad-header-top h3,
+html[data-theme="oscuro"] body.portal-alumno .ple-alumno-unidad-info h3 {
+  color: var(--student-text-heading, #ffffff);
+}
+
+html[data-theme="oscuro"] body.portal-alumno .ple-tema-descripcion {
+  color: var(--student-text-muted, #94a3b8);
+}
+
+html[data-theme="oscuro"] body.portal-alumno .ple-alumno-unidad-count,
+html[data-theme="oscuro"] body.portal-alumno .ple-badge {
+  background-color: rgba(56, 189, 248, 0.14);
+  color: #38bdf8;
+  border-color: rgba(56, 189, 248, 0.35);
+}
+
+html[data-theme="oscuro"] body.portal-alumno .ple-alumno-unidad-chevron {
+  color: #38bdf8;
+}
+
+html[data-theme="oscuro"] body.portal-alumno .tema-vacio {
+  background-color: var(--student-bg-card, #131d31);
+  color: var(--student-text-muted, #94a3b8);
+}
+
+html[data-theme="oscuro"] body.portal-alumno .ple-entrega-fila {
+  border-bottom-color: var(--student-border, rgba(255, 255, 255, 0.08));
+}
+
+html[data-theme="oscuro"] body.portal-alumno .ple-entrega-fila:hover {
+  background-color: rgba(255, 255, 255, 0.03);
+}
+
+html[data-theme="oscuro"] body.portal-alumno .ple-entrega-alumno-nombre {
+  color: var(--student-text-main, #f1f5f9);
+}
+
+html[data-theme="oscuro"] body.portal-alumno .ple-entrega-alumno-matricula {
+  color: var(--student-text-muted, #94a3b8);
+}
+
+html[data-theme="oscuro"] body.portal-alumno .ple-badge-estado-alumno.pendiente {
+  background-color: rgba(148, 163, 184, 0.14);
+  color: #cbd5e1;
+  border-color: rgba(148, 163, 184, 0.3);
+}
+
+html[data-theme="oscuro"] body.portal-alumno .ple-badge-estado-alumno.entregado,
+html[data-theme="oscuro"] body.portal-alumno .ple-badge-estado-alumno.calificado {
+  background-color: rgba(16, 185, 129, 0.16);
+  color: #34d399;
+  border-color: rgba(16, 185, 129, 0.4);
+}
+
+html[data-theme="oscuro"] body.portal-alumno .ple-badge-estado-alumno.calificado.ple-calificacion-reprobada {
+  background-color: rgba(239, 68, 68, 0.16);
+  color: #f87171;
+  border-color: rgba(239, 68, 68, 0.42);
+}
+
+/* Vista de Detalle de Tarea (tarea.php) en Modo Oscuro */
+html[data-theme="oscuro"] body.portal-alumno .ple-btn-clonar {
+  background-color: var(--student-bg-card, #131d31);
+  color: var(--student-text-main, #f1f5f9);
+  border-color: var(--student-border, rgba(255, 255, 255, 0.14));
+}
+
+html[data-theme="oscuro"] body.portal-alumno .ple-btn-clonar:hover {
+  background-color: rgba(56, 189, 248, 0.14);
+  color: #38bdf8;
+  border-color: rgba(56, 189, 248, 0.45);
+}
+
+html[data-theme="oscuro"] body.portal-alumno .ple-tarea-info h2 {
+  color: var(--student-text-heading, #ffffff) !important;
+}
+
+html[data-theme="oscuro"] body.portal-alumno .ple-tarea-instrucciones {
+  color: var(--student-text-main, #e2e8f0);
+}
+
+html[data-theme="oscuro"] body.portal-alumno .ple-metrica-item {
+  background-color: rgba(15, 23, 42, 0.6);
+  border-color: var(--student-border, rgba(255, 255, 255, 0.1));
+  color: var(--student-text-muted, #94a3b8);
+}
+
+html[data-theme="oscuro"] body.portal-alumno .ple-metrica-item strong {
+  color: #38bdf8;
+}
+
+html[data-theme="oscuro"] body.portal-alumno .ple-alumno-hr {
+  border-top-color: var(--student-border, rgba(255, 255, 255, 0.08));
+}
+
+html[data-theme="oscuro"] body.portal-alumno .ple-material-apoyo-box {
+  border-top-color: var(--student-border, rgba(255, 255, 255, 0.12));
+}
+
+html[data-theme="oscuro"] body.portal-alumno .ple-material-apoyo-titulo,
+html[data-theme="oscuro"] body.portal-alumno .ple-tu-trabajo-titulo {
+  color: var(--student-text-heading, #ffffff);
+}
+
+html[data-theme="oscuro"] body.portal-alumno .ple-tarea-materiales {
+  border-left-color: var(--student-border, rgba(255, 255, 255, 0.08));
+}
+
+html[data-theme="oscuro"] body.portal-alumno .ple-material-item {
+  background-color: rgba(15, 23, 42, 0.55);
+  border-color: var(--student-border, rgba(255, 255, 255, 0.1));
+}
+
+html[data-theme="oscuro"] body.portal-alumno .ple-material-item:hover {
+  border-color: rgba(56, 189, 248, 0.45);
+  background-color: rgba(56, 189, 248, 0.08);
+}
+
+html[data-theme="oscuro"] body.portal-alumno .ple-material-nombre {
+  color: var(--student-text-main, #f1f5f9);
+}
+
+html[data-theme="oscuro"] body.portal-alumno .ple-material-tipo,
+html[data-theme="oscuro"] body.portal-alumno .ple-sin-material {
+  color: var(--student-text-muted, #94a3b8);
+}
+
+html[data-theme="oscuro"] body.portal-alumno .ple-file-dropzone {
+  background-color: rgba(15, 23, 42, 0.55);
+  border-color: rgba(56, 189, 248, 0.35);
+}
+
+html[data-theme="oscuro"] body.portal-alumno .ple-file-dropzone:hover {
+  background-color: rgba(56, 189, 248, 0.1);
+  border-color: #38bdf8;
+}
+
+html[data-theme="oscuro"] body.portal-alumno .ple-file-dropzone span {
+  color: #38bdf8;
+}
+
+html[data-theme="oscuro"] body.portal-alumno .ple-file-dropzone svg {
+  stroke: #38bdf8;
+}
+
+html[data-theme="oscuro"] body.portal-alumno .ple-file-input {
+  color: var(--student-text-muted, #94a3b8);
+}
+
+html[data-theme="oscuro"] body.portal-alumno .ple-calificacion-alumno-card {
+  background-color: rgba(16, 185, 129, 0.1);
+  border-color: rgba(16, 185, 129, 0.35);
+}
+
+html[data-theme="oscuro"] body.portal-alumno .ple-calificacion-alumno-label,
+html[data-theme="oscuro"] body.portal-alumno .ple-calificacion-alumno-nota {
+  color: #34d399;
+}
+
+html[data-theme="oscuro"] body.portal-alumno .ple-calificacion-alumno-nota small,
+html[data-theme="oscuro"] body.portal-alumno .ple-calificacion-alumno-lock {
+  color: var(--student-text-muted, #94a3b8);
+}
+
+html[data-theme="oscuro"] body.portal-alumno .ple-calificacion-alumno-feedback {
+  background-color: rgba(15, 23, 42, 0.65);
+  border-color: rgba(16, 185, 129, 0.25);
+  color: var(--student-text-main, #f1f5f9);
+}
+
+html[data-theme="oscuro"] body.portal-alumno .ple-calificacion-alumno-feedback strong {
+  color: #34d399;
+}
+
+html[data-theme="oscuro"] body.portal-alumno .ple-calificacion-alumno-card.ple-calificacion-reprobada {
+  background-color: rgba(239, 68, 68, 0.12);
+  border-color: rgba(239, 68, 68, 0.38);
+}
+
+html[data-theme="oscuro"] body.portal-alumno .ple-calificacion-alumno-card.ple-calificacion-reprobada .ple-calificacion-alumno-label,
+html[data-theme="oscuro"] body.portal-alumno .ple-calificacion-alumno-card.ple-calificacion-reprobada .ple-calificacion-alumno-nota {
+  color: #f87171;
+}
+
+html[data-theme="oscuro"] body.portal-alumno .ple-calificacion-alumno-card.ple-calificacion-reprobada .ple-calificacion-alumno-feedback {
+  border-color: rgba(239, 68, 68, 0.3);
+}
+
+html[data-theme="oscuro"] body.portal-alumno .ple-calificacion-alumno-card.ple-calificacion-reprobada .ple-calificacion-alumno-feedback strong {
+  color: #f87171;
+}
+
+html[data-theme="oscuro"] body.portal-alumno .ple-btn-outline-danger {
+  background-color: rgba(239, 68, 68, 0.08);
+  color: #f87171;
+  border-color: rgba(239, 68, 68, 0.45);
+}
+
+html[data-theme="oscuro"] body.portal-alumno .ple-btn-outline-danger:hover {
+  background-color: rgba(239, 68, 68, 0.18);
+  color: #fca5a5;
+}
+
+html[data-theme="oscuro"] body.portal-alumno .ple-alert-danger {
+  background-color: rgba(239, 68, 68, 0.12);
+  color: #fca5a5;
+  border-color: rgba(239, 68, 68, 0.35);
+}
+
+html[data-theme="oscuro"] body.portal-alumno .ple-modal {
+  background-color: var(--student-bg-card, #131d31);
+  border-color: var(--student-border, rgba(255, 255, 255, 0.1));
+  color: var(--student-text-main, #f1f5f9);
+}
+
+html[data-theme="oscuro"] body.portal-alumno .ple-modal-title,
+html[data-theme="oscuro"] body.portal-alumno #msgFormatoNoSoportado {
+  color: var(--student-text-main, #f1f5f9) !important;
+}
+
+html[data-theme="oscuro"] body.portal-alumno .ple-btn-secondary {
+  background-color: rgba(15, 23, 42, 0.65);
+  border-color: var(--student-border, rgba(255, 255, 255, 0.14));
+  color: var(--student-text-main, #f1f5f9);
+}
+
+html[data-theme="oscuro"] body.portal-alumno .ple-calificar-visor {
+  background-color: rgba(15, 23, 42, 0.65);
+  border-color: var(--student-border, rgba(255, 255, 255, 0.1));
+}
+
+/* =========================================================================
+   Portal del Alumno (RF6): Detalle de Tarea (Grid 3fr / 2fr) y Panel "Tu trabajo"
+   ========================================================================= */
+.ple-alumno-hr {
+  border: none;
+  border-top: 1px solid var(--ple-border, #DDE7E0);
+  margin: 0.75rem 0;
+}
+
+.ple-material-apoyo-box {
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px dashed var(--ple-border-subtle, #C9D9CF);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.ple-material-apoyo-titulo {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--ple-text-main, #17251D);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.ple-material-link {
+  text-decoration: none;
+  color: inherit;
+}
+
+.ple-tu-trabajo-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.25rem;
+}
+
+.ple-tu-trabajo-titulo {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--ple-text-main, #17251D);
+}
+
+.ple-badge-estado-alumno {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.ple-badge-estado-alumno.pendiente {
+  background-color: var(--ple-bg-body, #F5F8F6);
+  color: var(--ple-text-muted, #66756B);
+  border: 1px solid var(--ple-border-subtle, #C9D9CF);
+}
+
+.ple-badge-estado-alumno.entregado {
+  background-color: #E9F7EE;
+  color: #087A3D;
+  border: 1px solid #BCE8CB;
+}
+
+.ple-badge-estado-alumno.calificado {
+  background-color: #E9F7EE;
+  color: #087A3D;
+  border: 1px solid #BCE8CB;
+}
+
+.ple-badge-estado-alumno.calificado.ple-calificacion-reprobada {
+  background-color: #FEF2F2;
+  color: #DC2626;
+  border: 1px solid #FECACA;
+}
+
+/* Tarjeta de Calificación y Retroalimentación en la Vista del Alumno */
+.ple-calificacion-alumno-card {
+  background-color: #E9F7EE;
+  border: 1px solid #BCE8CB;
+  border-radius: 10px;
+  padding: 1rem 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.ple-calificacion-alumno-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.ple-calificacion-alumno-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #087A3D;
+}
+
+.ple-calificacion-alumno-nota {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #087A3D;
+}
+
+.ple-calificacion-alumno-nota small {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ple-text-muted, #66756B);
+}
+
+.ple-calificacion-alumno-feedback {
+  background-color: var(--ple-bg-card, #FFFFFF);
+  border: 1px solid #BCE8CB;
+  border-radius: 8px;
+  padding: 0.65rem 0.85rem;
+  font-size: 0.85rem;
+  color: var(--ple-text-main, #17251D);
+}
+
+.ple-calificacion-alumno-feedback strong {
+  display: block;
+  font-size: 0.78rem;
+  color: #087A3D;
+  margin-bottom: 0.25rem;
+}
+
+/* Estado semántico reprobatorio (< 70) en Tarjeta de Calificación del Alumno */
+.ple-calificacion-alumno-card.ple-calificacion-reprobada {
+  background-color: #FEF2F2;
+  border-color: #FECACA;
+}
+
+.ple-calificacion-alumno-card.ple-calificacion-reprobada .ple-calificacion-alumno-label {
+  color: #B91C1C;
+}
+
+.ple-calificacion-alumno-card.ple-calificacion-reprobada .ple-calificacion-alumno-nota {
+  color: #DC2626;
+}
+
+.ple-calificacion-alumno-card.ple-calificacion-reprobada .ple-calificacion-alumno-feedback {
+  border-color: #FECACA;
+}
+
+.ple-calificacion-alumno-card.ple-calificacion-reprobada .ple-calificacion-alumno-feedback strong {
+  color: #B91C1C;
+}
+
+.ple-calificacion-alumno-feedback p {
+  margin: 0;
+  line-height: 1.45;
+  white-space: pre-line;
+}
+
+.ple-calificacion-alumno-lock {
+  font-size: 0.75rem;
+  color: #64748b;
+  font-style: italic;
+}
+
+.ple-btn-outline-danger {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.6rem 1rem;
+  border-radius: 8px;
+  background-color: #ffffff;
+  color: #dc2626;
+  border: 1.5px solid #ef4444;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.ple-btn-outline-danger:hover {
+  background-color: #fef2f2;
+  color: #b91c1c;
+}
+
+.ple-alert {
+  padding: 0.9rem 1rem;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.ple-alert-danger {
+  background-color: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+}

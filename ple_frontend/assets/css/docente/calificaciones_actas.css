@@ -1,0 +1,443 @@
+/* =========================================================================
+   Acta de Calificaciones Generales (RF7-5) - Tabla corporativa / educativa
+   ========================================================================= */
+.ple-solo-print {
+  display: none;
+}
+
+.ple-acta-acciones {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.ple-acta-acciones-botones {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+/* Guardián de Ponderación (Filtro de Unidades en Acta de Calificaciones) */
+.ple-acta-filtros-box {
+  background-color: var(--ple-bg-card, #FFFFFF);
+  border: 1px solid var(--ple-border, #DDE7E0);
+  border-radius: 10px;
+  padding: 0.9rem 1.25rem;
+  margin-bottom: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.ple-acta-filtros-label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--ple-text-main, #17251D);
+}
+
+.ple-acta-filtros-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.ple-filtro-unidad-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.4rem 0.75rem;
+  border-radius: 8px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  border: 1px solid var(--ple-border-subtle, #C9D9CF);
+  background-color: var(--ple-bg-body, #F5F8F6);
+  color: var(--ple-text-main, #17251D);
+  cursor: pointer;
+  user-select: none;
+}
+
+.ple-filtro-unidad-chip.completa {
+  border-color: var(--ple-primary-border, #BCE8CB);
+  background-color: var(--ple-primary-light, #E9F7EE);
+}
+
+.ple-filtro-unidad-chip.incompleta {
+  border-color: #FDE68A;
+  background-color: #FFF5DD;
+  color: #B45309;
+  cursor: not-allowed;
+  opacity: 0.85;
+}
+
+.ple-filtro-tag-ok {
+  color: var(--ple-primary, #087A3D);
+  font-weight: 700;
+}
+
+.ple-filtro-tag-warn {
+  color: #D97706;
+  font-weight: 700;
+}
+
+.ple-acta-leyenda {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--ple-text-muted, #66756B);
+}
+
+/* Contenedor con scroll horizontal */
+.ple-acta-wrapper {
+  overflow-x: auto;
+  background-color: var(--ple-bg-card, #FFFFFF);
+  border: 1px solid var(--ple-border, #DDE7E0);
+  border-radius: 12px;
+}
+
+/* Tabla: ancho completo y bordes colapsados */
+.ple-acta-tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  color: var(--ple-text-main, #17251D);
+}
+
+/* Celdas: padding de 12px, borde inferior sutil y texto a la izquierda */
+.ple-acta-tabla th,
+.ple-acta-tabla td {
+  padding: 12px;
+  border-bottom: 1px solid var(--ple-border, #DDE7E0);
+  text-align: left;
+  white-space: nowrap;
+}
+
+/* Cabeceras: fondo tenue y peso 600 */
+.ple-acta-tabla thead th {
+  background-color: var(--ple-bg-body, #F5F8F6);
+  font-weight: 600;
+  color: var(--ple-text-main, #17251D);
+}
+
+/* Fila 1: unidades (agrupan tareas con colspan) */
+.ple-acta-tabla thead th.ple-acta-th-unidad {
+  text-align: center;
+  background-color: var(--ple-primary-light, #E9F7EE);
+  color: var(--ple-primary, #087A3D);
+  border-left: 1px solid var(--ple-border, #DDE7E0);
+}
+
+/* Fila 2: nombres de tareas compactados (Tarea N) */
+.ple-acta-tabla thead th.ple-acta-th-tarea {
+  text-align: center;
+  min-width: 80px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ple-text-muted, #66756B);
+  cursor: help;
+  padding: 10px 8px;
+}
+
+.ple-acta-tabla thead th.ple-acta-th-tarea .ple-acta-tarea-pond,
+.ple-acta-tabla thead th.ple-acta-th-tarea small {
+  display: block;
+  font-weight: 600;
+  color: var(--ple-primary, #087A3D);
+  font-size: 0.75rem;
+  margin-top: 2px;
+}
+
+/* Celdas de calificaciones centradas y uniformes (libro de calificaciones) */
+.ple-acta-tabla td.ple-acta-celda-nota {
+  text-align: center;
+  min-width: 80px;
+  font-variant-numeric: tabular-nums;
+  padding: 10px 8px;
+}
+
+/* Cabecera y celda de Promedio Final */
+.ple-acta-tabla thead th.ple-acta-th-promedio,
+.ple-acta-tabla td.ple-acta-col-promedio {
+  text-align: center;
+  min-width: 90px;
+}
+
+/* Primera columna congelada (nombre del alumno) */
+.ple-acta-tabla .ple-acta-col-alumno {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background-color: var(--ple-bg-card, #FFFFFF);
+  min-width: 220px;
+  border-right: 1px solid var(--ple-border, #DDE7E0);
+  /* Con border-collapse el borde se pierde al hacer scroll; la sombra lo mantiene visible */
+  box-shadow: inset -1px 0 0 var(--ple-border, #DDE7E0);
+}
+
+.ple-acta-tabla thead .ple-acta-col-alumno {
+  z-index: 2;
+  background-color: var(--ple-bg-body, #F5F8F6);
+}
+
+.ple-acta-alumno-matricula {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--ple-text-muted, #66756B);
+}
+
+.ple-acta-sin-nota {
+  color: var(--ple-border-subtle, #C9D9CF);
+}
+
+/* Hover de fila (sin pisar los colores de aprobado / reprobado) */
+.ple-acta-tabla tbody tr:hover td:not(.aprobado):not(.reprobado) {
+  background-color: var(--ple-bg-body, #F5F8F6);
+}
+
+/* Promedio final resaltado */
+.ple-acta-tabla td.aprobado,
+.aprobado {
+  background-color: #E9F7EE;
+  color: #087A3D;
+  font-weight: 700;
+}
+
+.ple-acta-tabla td.reprobado,
+.reprobado {
+  background-color: #FDECEC;
+  color: #DC2626;
+  font-weight: 700;
+}
+
+/* =========================================================================
+   Pestaña "Calificados" (RF7-3: Acordeones por Unidad y Tarea, Edición de Nota)
+   ========================================================================= */
+.ple-unidad-calificados-bloque {
+  margin-bottom: 2rem;
+}
+
+.ple-unidad-calificados-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  margin-bottom: 0.85rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid var(--ple-border, #DDE7E0);
+}
+
+.ple-unidad-calificados-header h3 {
+  margin: 0;
+  min-width: 0;
+  flex: 1;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--ple-text-main, #17251D);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
+}
+
+.ple-badge-unidad {
+  background-color: var(--ple-primary-light, #E9F7EE);
+  color: var(--ple-primary, #087A3D);
+  border: 1px solid var(--ple-primary-border, #BCE8CB);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.25rem 0.6rem;
+  border-radius: 6px;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.ple-badge-calificados {
+  background-color: var(--ple-primary-light, #E9F7EE);
+  color: var(--ple-primary, #087A3D);
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.3rem 0.75rem;
+  border-radius: 20px;
+  border: 1px solid var(--ple-primary-border, #BCE8CB);
+  flex-shrink: 0;
+}
+
+.ple-btn-secundario {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.85rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  border-radius: 6px;
+  border: 1px solid var(--ple-border-subtle, #C9D9CF);
+  background-color: var(--ple-bg-card, #FFFFFF);
+  color: var(--ple-text-main, #17251D);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.ple-btn-secundario:hover {
+  background-color: var(--ple-primary-light, #E9F7EE);
+  border-color: var(--ple-primary-border, #BCE8CB);
+  color: var(--ple-primary, #087A3D);
+}
+
+.ple-entrega-nota-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.ple-nota-badge {
+  display: inline-block;
+  width: fit-content;
+  padding: 0.2rem 0.55rem;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.ple-nota-badge.aprobado {
+  background-color: #E9F7EE;
+  color: #087A3D;
+}
+
+.ple-nota-badge.reprobado {
+  background-color: #FDECEC;
+  color: #DC2626;
+}
+
+.ple-comentario-snippet {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--ple-text-muted, #66756B);
+  max-width: 220px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ple-tag-retraso {
+  font-size: 0.75rem;
+  color: #DC2626;
+  font-weight: 600;
+  margin-left: 4px;
+}
+
+/* =========================================================================
+   Módulo Historial (PLE) - Agrupación por Periodo, Badge Finalizado y Tabla
+   ========================================================================= */
+.ple-historial-periodo-bloque {
+  margin-bottom: 2.25rem;
+}
+
+.ple-historial-periodo-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding-bottom: 0.75rem;
+  margin-bottom: 1.15rem;
+  border-bottom: 2px solid var(--ple-border, #DDE7E0);
+}
+
+.ple-historial-periodo-titulo {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+}
+
+.ple-historial-periodo-titulo h3 {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--ple-text-main, #17251D);
+}
+
+.ple-historial-periodo-fechas {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--ple-text-muted, #66756B);
+}
+
+.ple-curso-card-head-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.ple-badge-finalizado {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.73rem;
+  font-weight: 600;
+  background-color: var(--ple-bg-body, #F5F8F6);
+  color: var(--ple-text-muted, #66756B);
+  border: 1px solid var(--ple-border-subtle, #C9D9CF);
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.ple-historial-banner-top {
+  margin-bottom: 0.45rem;
+}
+
+.ple-historial-readonly-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.22rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.73rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  background-color: #E9F7EE;
+  color: #087A3D;
+  border: 1px solid #86EFAC;
+}
+
+html[data-theme="oscuro"] body.portal-docente .ple-historial-readonly-pill {
+  background-color: rgba(16, 185, 129, 0.18);
+  color: #34D399;
+  border-color: rgba(52, 211, 153, 0.42);
+}
+
+.ple-acta-tabla thead th.ple-historial-th-unidad {
+  text-align: center;
+  min-width: 110px;
+  background-color: var(--ple-primary-light, #E9F7EE);
+  color: var(--ple-primary, #087A3D);
+  border-left: 1px solid var(--ple-border, #DDE7E0);
+}
+
+.ple-historial-promedio-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.ple-historial-promedio-num {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--ple-text-main, #17251D);
+  font-variant-numeric: tabular-nums;
+}

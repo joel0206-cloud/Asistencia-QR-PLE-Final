@@ -1,25 +1,8 @@
 <?php
-/**
- * PLATAFORMA DE LENGUAS EXTRANJERAS (PLE)
- * Archivo: ple_backend/modelos/Entrega.php
- *
- * Patrón de Diseño: Active Record
- * Responsabilidad: Representar una fila de la tabla `entregas` en memoria y
- * encapsular sus operaciones de persistencia (INSERT, UPDATE, anulación por
- * reemplazo, validación de tiempos límite y Soft-Delete) mediante PDO.
- *
- * Regla de Negocio: Prohibido usar DELETE FROM. La baja lógica se aplica
- * exclusivamente actualizando la columna `activo = 0`.
- */
-
 declare(strict_types=1);
 
 class Entrega
 {
-    // =========================================================================
-    // 1. Propiedades del Modelo (Mutables para Active Record)
-    // =========================================================================
-
     public ?int $entrega_id = null;
     public int $actividad_id = 0;
     public string $matricula = '';
@@ -29,11 +12,6 @@ class Entrega
     public bool $tardio = false;
     public bool $activo = true;
 
-    /**
-     * Constructor con hidratación opcional.
-     *
-     * @param array<string, mixed> $datos Arreglo asociativo opcional
-     */
     public function __construct(array $datos = [])
     {
         if (empty($datos)) {
@@ -61,18 +39,6 @@ class Entrega
             : true;
     }
 
-    // =========================================================================
-    // 2. Métodos Operativos Active Record (Persistencia y Baja Lógica)
-    // =========================================================================
-
-    /**
-     * Persiste el estado actual del objeto en la tabla `entregas`.
-     * - Si `$this->entrega_id` es null, ejecuta un INSERT y asigna el ID autogenerado.
-     * - Si `$this->entrega_id` ya existe, ejecuta un UPDATE sobre esa fila.
-     *
-     * @param PDO $pdo Conexión activa a la base de datos
-     * @return bool True si la operación tuvo éxito
-     */
     public function guardar(PDO $pdo): bool
     {
         if ($this->entrega_id === null) {
@@ -144,13 +110,7 @@ class Entrega
         ]);
     }
 
-    /**
-     * Aplica la baja lógica (Soft-Delete) sobre la entrega actual.
-     * Actualiza `activo = 0` sin destruir el registro físico en la base de datos.
-     *
-     * @param PDO $pdo Conexión activa a la base de datos
-     * @return bool True si se desactivó correctamente
-     */
+    /** Baja lógica (activo = 0). */
     public function eliminar(PDO $pdo): bool
     {
         if ($this->entrega_id === null || $this->entrega_id <= 0) {
@@ -173,25 +133,12 @@ class Entrega
         return $exito;
     }
 
-    // =========================================================================
-    // 3. Métodos del Diagrama de Clases y Secuencia UML (Dominio Operativo)
-    // =========================================================================
-
-    /**
-     * Registra la entrega adjuntada por el estudiante (`+ adjuntarArchivo() : boolean`).
-     * Delega la inserción al método Active Record `guardar()`.
-     */
     public function adjuntarArchivo(PDO $pdo): bool
     {
         return $this->guardar($pdo);
     }
 
-    /**
-     * Anula la entrega previa cuando el alumno sube una nueva versión antes de
-     * ser calificada (`+ remplazarEntrega() : void`).
-     * Invoca `eliminar()` (Soft-Delete `activo = 0`) y estampa la fecha y hora
-     * exacta de anulación en `fecha_anulacion`.
-     */
+    /** Desactiva la entrega previa (activo = 0) y registra `fecha_anulacion`. */
     public function remplazarEntrega(PDO $pdo): void
     {
         if ($this->entrega_id === null || $this->entrega_id <= 0) {
@@ -214,15 +161,6 @@ class Entrega
         }
     }
 
-    /**
-     * Evalúa si el envío se realiza fuera del tiempo límite de la actividad
-     * (`+ evaluarRetraso() : boolean`).
-     * Compara `$this->fecha_entrega` (o la hora actual si aún no se ha fijado)
-     * contra `$fechaLimiteActividad` y asigna `$this->tardio = true` si la supera.
-     *
-     * @param string $fechaLimiteActividad Fecha límite de la actividad ('Y-m-d H:i:s')
-     * @return bool True si la entrega es tardía, false si está en tiempo
-     */
     public function evaluarRetraso(string $fechaLimiteActividad): bool
     {
         $zonaHoraria = new DateTimeZone('America/Mexico_City');
@@ -238,19 +176,6 @@ class Entrega
         return $this->tardio;
     }
 
-    // =========================================================================
-    // 4. Métodos Estáticos de Consulta (Lectura Hidratada)
-    // =========================================================================
-
-    /**
-     * Obtiene la única entrega activa (`activo = 1`) que haya subido un estudiante
-     * para una actividad específica.
-     *
-     * @param PDO $pdo Conexión activa
-     * @param int $actividadId Identificador de la actividad (`actividad_id`)
-     * @param string $matricula Matrícula del alumno (`matricula`)
-     * @return self|null Objeto Entrega hidratado o null si el alumno no tiene entrega activa
-     */
     public static function obtenerActivaPorAlumno(
         PDO $pdo,
         int $actividadId,
@@ -288,14 +213,6 @@ class Entrega
         return new self($fila);
     }
 
-    /**
-     * Obtiene todas las entregas activas (`activo = 1`) de una actividad para que
-     * el docente pueda revisarlas y evaluarlas.
-     *
-     * @param PDO $pdo Conexión activa
-     * @param int $actividadId Identificador de la actividad
-     * @return array<int, self> Arreglo de objetos Entrega
-     */
     public static function obtenerPorActividad(PDO $pdo, int $actividadId): array
     {
         $sql = "
@@ -324,14 +241,6 @@ class Entrega
         );
     }
 
-    /**
-     * Busca una entrega específica por su llave primaria (`entrega_id`).
-     *
-     * @param PDO $pdo Conexión activa
-     * @param int $entregaId Identificador de la entrega
-     * @param bool $soloActiva Si es true, solo devuelve la entrega si `activo = 1`
-     * @return self|null Objeto Entrega hidratado o null si no existe
-     */
     public static function obtenerPorId(PDO $pdo, int $entregaId, bool $soloActiva = true): ?self
     {
         $sql = "
@@ -366,17 +275,9 @@ class Entrega
     }
 
     /**
-     * Obtiene todas las entregas activas (`entregas.activo = 1`) de un curso que
-     * AÚN NO cuentan con una calificación activa en la tabla `calificaciones` (TAREA 4).
+     * Entregas activas pendientes de calificación en un curso (incluye anticipadas).
      *
-     * Reglas de Negocio:
-     * - Une `temas`, `actividades`, `entregas` y `alumnos` (tabla de usuarios alumnos),
-     *   y aplica LEFT JOIN con `calificaciones` filtrando `c.calificacion_id IS NULL`.
-     * - No filtra por `fecha_limite` para permitir al docente calificar entregas anticipadas.
-     *
-     * @param PDO $pdo Conexión activa a la base de datos
-     * @param int $cursoId Identificador del curso (`id_asignacion_docente`)
-     * @return array<int, array<string, mixed>> Lista de entregas pendientes de calificar
+     * @return array<int, array<string, mixed>>
      */
     public static function obtenerEntregasPorCalificar(PDO $pdo, int $cursoId): array
     {
@@ -425,10 +326,6 @@ class Entrega
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    /**
-     * Helper de conveniencia para consultar entregas evaluadas de un curso (RF7-3).
-     * Delega la consulta a Calificacion::obtenerEntregasCalificadas().
-     */
     public static function obtenerEntregasCalificadas(PDO $pdo, int $cursoId): array
     {
         if (!class_exists('Calificacion')) {

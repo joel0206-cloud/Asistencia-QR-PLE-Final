@@ -1,25 +1,8 @@
 <?php
-/**
- * PLATAFORMA DE LENGUAS EXTRANJERAS (PLE)
- * Archivo: ple_backend/modelos/Actividad.php
- *
- * Patrón de Diseño: Active Record
- * Responsabilidad: Representar una fila de la tabla `actividades` en memoria y
- * encapsular sus operaciones de persistencia (INSERT, UPDATE, prórrogas, Soft-Delete)
- * y consulta mediante PDO.
- *
- * Regla de Negocio: Prohibido usar DELETE FROM. La baja lógica se aplica
- * exclusivamente actualizando la columna `activo = 0`.
- */
-
 declare(strict_types=1);
 
 class Actividad implements ArrayAccess
 {
-    // =========================================================================
-    // 1. Propiedades del Modelo (Mutables para Active Record)
-    // =========================================================================
-
     public ?int $actividad_id = null;
     public int $tema_id = 0;
     public string $titulo = '';
@@ -33,10 +16,7 @@ class Actividad implements ArrayAccess
 
     private static bool $esquemaVerificado = false;
 
-    /**
-     * Garantiza de forma idempotente que la columna `permite_entrega_tardia` y la tabla
-     * `extensiones_tarea` existan en la base de datos activa.
-     */
+    /** Garantiza de forma idempotente `permite_entrega_tardia` y la tabla `extensiones_tarea`. */
     public static function asegurarEsquemaExtensiones(PDO $pdo): void
     {
         if (self::$esquemaVerificado) {
@@ -68,13 +48,6 @@ class Actividad implements ArrayAccess
         }
     }
 
-    /**
-     * Constructor con hidratación opcional.
-     * Permite instanciar una actividad vacía (`new Actividad()`) o hidratarla
-     * desde un arreglo asociativo proveniente de PDO (`new Actividad($fila)`).
-     *
-     * @param array<string, mixed> $datos Arreglo asociativo opcional
-     */
     public function __construct(array $datos = [])
     {
         if (empty($datos)) {
@@ -100,18 +73,6 @@ class Actividad implements ArrayAccess
             : true;
     }
 
-    // =========================================================================
-    // 2. Métodos Operativos Active Record (Persistencia y Baja Lógica)
-    // =========================================================================
-
-    /**
-     * Persiste el estado actual del objeto en la tabla `actividades`.
-     * - Si `$this->actividad_id` es null, ejecuta un INSERT y asigna el ID autogenerado.
-     * - Si `$this->actividad_id` ya existe, ejecuta un UPDATE sobre esa fila.
-     *
-     * @param PDO $pdo Conexión activa a la base de datos
-     * @return bool True si la operación tuvo éxito
-     */
     public function guardar(PDO $pdo): bool
     {
         self::asegurarEsquemaExtensiones($pdo);
@@ -193,14 +154,6 @@ class Actividad implements ArrayAccess
         ]);
     }
 
-    /**
-     * Aplica la baja lógica (Soft-Delete) sobre la actividad actual.
-     * Actualiza `activo = 0` en la actividad y sus materiales sin eliminar
-     * el registro físico ni alterar entregas, prórrogas o calificaciones.
-     *
-     * @param PDO $pdo Conexión activa a la base de datos
-     * @return bool True si se desactivó correctamente
-     */
     public function eliminar(PDO $pdo): bool
     {
         if ($this->actividad_id === null || $this->actividad_id <= 0) {
@@ -210,37 +163,17 @@ class Actividad implements ArrayAccess
         return $this->desactivarActividad($pdo, $this->actividad_id);
     }
 
-    // =========================================================================
-    // 3. Métodos del Diagrama de Clases UML (Dominio Operativo)
-    // =========================================================================
-
-    /**
-     * Publica una actividad en el tema (`+ publicarActividad() : void`).
-     * Delega la inserción al método Active Record `guardar()`.
-     */
     public function publicarActividad(PDO $pdo): void
     {
         $this->guardar($pdo);
     }
 
-    /**
-     * Edita los datos de una actividad existente (`+ editarActividad() : boolean`).
-     * Delega la actualización al método Active Record `guardar()`.
-     */
     public function editarActividad(PDO $pdo): bool
     {
         return $this->guardar($pdo);
     }
 
-    /**
-     * Desactiva lógicamente la actividad (`+ desactivarActividad() : boolean`) (RF4-3 / RF4-8).
-     * Dentro de una transacción PDO desactiva la actividad y sus materiales adjuntos,
-     * conservando intactos todos los registros de entregas, prórrogas y calificaciones.
-     *
-     * @param PDO $pdo Conexión activa a la base de datos
-     * @param int|null $actividadId ID opcional de la actividad a desactivar
-     * @return bool True si se desactivó correctamente
-     */
+    /** Baja lógica en cascada de la actividad y sus materiales (conserva entregas y notas). */
     public function desactivarActividad(PDO $pdo, ?int $actividadId = null): bool
     {
         $idObjetivo = $actividadId ?? $this->actividad_id ?? 0;
@@ -278,19 +211,12 @@ class Actividad implements ArrayAccess
         }
     }
 
-    /**
-     * Método estático de conveniencia para desactivar lógicamente una actividad por su ID.
-     */
     public static function desactivarPorId(PDO $pdo, int $actividadId): bool
     {
         return (new self())->desactivarActividad($pdo, $actividadId);
     }
 
-    /**
-     * Reactiva en cascada una actividad previamente desactivada (`activo = 1`) dentro de
-     * una transacción PDO, restaurando sus materiales didácticos y garantizando que sus
-     * entregas vigentes (no anuladas) y calificaciones permanezcan activas.
-     */
+    /** Reactiva actividad, materiales y entregas/calificaciones no anuladas. */
     public static function reactivarPorId(PDO $pdo, int $actividadId): bool
     {
         if ($actividadId <= 0) {
@@ -340,14 +266,6 @@ class Actividad implements ArrayAccess
         }
     }
 
-    /**
-     * Actualiza exclusivamente la `fecha_limite` de una actividad existente en la
-     * base de datos y sincroniza la propiedad en memoria (`+ habilitarProrroga() : boolean`).
-     *
-     * @param PDO $pdo Conexión activa a la base de datos
-     * @param string $nuevaFechaLimite Nueva fecha y hora límite en formato 'Y-m-d H:i:s'
-     * @return bool True si se actualizó la prórroga correctamente
-     */
     public function habilitarProrroga(PDO $pdo, string $nuevaFechaLimite): bool
     {
         $fechaLimpia = trim($nuevaFechaLimite);
@@ -374,16 +292,7 @@ class Actividad implements ArrayAccess
         return $exito;
     }
 
-    /**
-     * Otorga o actualiza una prórroga de fecha límite por lote a uno o varios alumnos
-     * dentro de una transacción PDO (`extensiones_tarea`).
-     *
-     * @param PDO             $pdo              Conexión activa a la base de datos
-     * @param int             $actividadId      Identificador de la actividad (`id_tarea` / `actividad_id`)
-     * @param array<int,mixed> $matriculas      Lista de matrículas de alumnos seleccionados
-     * @param string          $nuevaFechaLimite Nueva fecha y hora límite ('Y-m-d H:i' o 'Y-m-d H:i:s')
-     * @return int Cantidad de alumnos a los que se les aplicó la prórroga
-     */
+    /** Otorga o actualiza prórroga por lote en `extensiones_tarea`; devuelve el total procesado. */
     public static function otorgarProrrogaPorLote(
         PDO $pdo,
         int $actividadId,
@@ -399,7 +308,6 @@ class Actividad implements ArrayAccess
 
         $fechaFormateada = strlen($fechaRaw) === 16 ? ($fechaRaw . ':00') : $fechaRaw;
 
-        // Validar que la fecha sea interpretable por DateTime
         $dtValida = DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $fechaFormateada);
         if ($dtValida === false) {
             try {
@@ -457,18 +365,6 @@ class Actividad implements ArrayAccess
         }
     }
 
-    // =========================================================================
-    // 4. Métodos Estáticos de Consulta (Lectura Hidratada)
-    // =========================================================================
-
-    /**
-     * Obtiene todas las actividades activas asociadas a un tema específico,
-     * ordenadas por `fecha_publicacion` de forma ascendente.
-     *
-     * @param PDO $pdo Conexión activa
-     * @param int $temaId Identificador del tema (`tema_id`)
-     * @return array<int, self> Arreglo de objetos Actividad
-     */
     public static function obtenerPorTema(PDO $pdo, int $temaId): array
     {
         self::asegurarEsquemaExtensiones($pdo);
@@ -501,14 +397,6 @@ class Actividad implements ArrayAccess
         );
     }
 
-    /**
-     * Busca una actividad específica por su llave primaria (`actividad_id`).
-     *
-     * @param PDO $pdo Conexión activa
-     * @param int $actividadId Identificador de la actividad
-     * @param bool $soloActiva Si es true, solo devuelve la actividad si `activo = 1`
-     * @return self|null Objeto Actividad hidratado o null si no existe
-     */
     public static function obtenerPorId(PDO $pdo, int $actividadId, bool $soloActiva = true): ?self
     {
         self::asegurarEsquemaExtensiones($pdo);
@@ -547,21 +435,9 @@ class Actividad implements ArrayAccess
     }
 
     /**
-     * Obtiene el detalle integral de una actividad para la vista del alumno (TAREA 3 - RF6-3):
-     * 1. Consulta mediante PDO preparado los datos de la actividad, su unidad (`temas`)
-     *    y aplica LEFT JOIN con la tabla `material` para recuperar los archivos de apoyo del docente.
-     * 2. Consulta la tabla `entregas` filtrando por `actividad_id`, `matricula = :alumnoId`
-     *    y `activo = 1` para determinar si el alumno ya entregó y alimentar el panel "Tu trabajo".
+     * Detalle integral de actividad, materiales, entrega activa y calificación para el alumno.
      *
-     * @param PDO $pdo Conexión activa a la base de datos
-     * @param int $actividadId Identificador de la actividad (`actividad_id`)
-     * @param string|int $alumnoId Identificador / matrícula del alumno en sesión
-     * @return array{
-     *   actividad: array<string, mixed>|null,
-     *   materiales: array<int, array<string, mixed>>,
-     *   entrega: array<string, mixed>|null,
-     *   entregado: bool
-     * }
+     * @return array<string, mixed>
      */
     public static function obtenerDetalleParaAlumno(
         PDO $pdo,
@@ -584,7 +460,6 @@ class Actividad implements ArrayAccess
             return $resultado;
         }
 
-        // 1. Consulta con LEFT JOIN a `material` para traer la actividad y sus adjuntos docentes
         $sqlActividadMateriales = "
             SELECT 
                 a.actividad_id,
@@ -650,7 +525,6 @@ class Actividad implements ArrayAccess
             }
         }
 
-        // 2. Consulta a `entregas` con LEFT JOIN a `calificaciones` (RF6-3 y bloqueo post-calificación)
         $sqlEntrega = "
             SELECT 
                 e.entrega_id,
@@ -707,10 +581,6 @@ class Actividad implements ArrayAccess
 
         return $resultado;
     }
-
-    // =========================================================================
-    // 5. Soporte ArrayAccess para Vistas Frontend
-    // =========================================================================
 
     public function offsetExists(mixed $offset): bool
     {

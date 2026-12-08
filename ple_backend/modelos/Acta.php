@@ -1,39 +1,19 @@
 <?php
-/**
- * PLATAFORMA DE LENGUAS EXTRANJERAS (PLE)
- * Archivo: ple_backend/modelos/Acta.php
- *
- * Responsabilidad: Construir el Acta de Calificaciones Generales de un curso (RF7-5).
- * - Extrae con PDO puro unidades (con su total_ponderacion), actividades, alumnos inscritos y notas.
- * - Aplica la ponderación: (nota_base_100 / 100) * ponderacion_actividad.
- * - Solo promedia inicialmente las unidades cuya ponderación total sea exactamente 100%.
- */
-
 declare(strict_types=1);
 
 require_once __DIR__ . '/../fachadas/AlumnoPLE.php';
 
 final class Acta
 {
-    /** Calificación mínima aprobatoria del promedio final. */
     public const NOTA_APROBATORIA = 70.0;
 
-    /**
-     * Arma el acta completa del curso.
-     *
-     * @return array{
-     *   unidades: array<int, array{tema_id:int, titulo:string, total_ponderacion:float, completa:bool, actividades: array<int, array{actividad_id:int, titulo:string, ponderacion:float}>}>,
-     *   filas: array<int, array{matricula:string, nombre:string, notas: array<int, float|null>, promedios_unidad: array<int, float>, promedio: float, aprobado: bool}>,
-     *   ponderacion_total: float
-     * }
-     */
+    /** Solo promedia unidades cuya ponderación total sume exactamente 100%. */
     public static function construir(PDO $pdo, int $cursoId, bool $esHistorico = false): array
     {
         $unidades = self::obtenerUnidadesConActividades($pdo, $cursoId);
         $notas    = self::obtenerNotasPorAlumno($pdo, $cursoId);
         $alumnos  = AlumnoPLE::obtenerAlumnosPorCurso($pdo, $cursoId, true, $esHistorico);
 
-        // Filtrar únicamente las unidades válidas/completas (total_ponderacion == 100%)
         $unidadesValidas = array_values(array_filter(
             $unidades,
             static fn(array $u): bool => !empty($u['completa'])
@@ -86,13 +66,6 @@ final class Acta
         ];
     }
 
-    /**
-     * Algoritmo de ponderación: Σ (nota_base_100 / 100) * ponderacion_actividad.
-     * Una actividad sin calificación aporta 0 puntos.
-     *
-     * @param array<int, float|null> $notasAlumno   actividad_id => nota (0-100)
-     * @param array<int, float>      $ponderaciones actividad_id => ponderación
-     */
     public static function calcularPromedio(array $notasAlumno, array $ponderaciones): float
     {
         $total = 0.0;
@@ -108,11 +81,6 @@ final class Acta
         return round($total, 2);
     }
 
-    /**
-     * Unidades activas del curso con su suma total de ponderación y sus actividades activas.
-     *
-     * @return array<int, array{tema_id:int, titulo:string, total_ponderacion:float, completa:bool, actividades: array<int, array{actividad_id:int, titulo:string, ponderacion:float}>}>
-     */
     private static function obtenerUnidadesConActividades(PDO $pdo, int $cursoId): array
     {
         $sql = "
@@ -166,11 +134,6 @@ final class Acta
         return array_values($unidades);
     }
 
-    /**
-     * Notas vigentes (entrega activa + calificación activa) agrupadas por matrícula.
-     *
-     * @return array<string, array<int, float>> matricula => [actividad_id => nota]
-     */
     private static function obtenerNotasPorAlumno(PDO $pdo, int $cursoId): array
     {
         $sql = "

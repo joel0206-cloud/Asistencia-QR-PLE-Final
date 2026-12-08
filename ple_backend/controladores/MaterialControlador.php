@@ -1,13 +1,4 @@
 <?php
-/**
- * PLATAFORMA DE LENGUAS EXTRANJERAS (PLE)
- * Archivo: ple_backend/controladores/MaterialControlador.php
- *
- * Responsabilidad: Recibir y procesar los formularios POST de gestión de Material Didáctico
- * (subida masiva / bulk upload con nombres automáticos, edición de metadatos y baja lógica)
- * desde `ple_frontend/docente/aula.php`, validando la sesión del docente y pertenencia del curso.
- */
-
 declare(strict_types=1);
 
 require_once __DIR__ . '/../../includes/auth_docente.php';
@@ -19,9 +10,7 @@ require_once __DIR__ . '/../modelos/Actividad.php';
 require_once __DIR__ . '/../modelos/Material.php';
 
 /**
- * Formatea el nombre base del archivo (sin extensión) para utilizarlo como título legible:
- * reemplaza guiones y guiones bajos por espacios, colapsa espacios múltiples y capitaliza
- * la primera letra en UTF-8.
+ * Genera el título legible del material a partir del nombre del archivo sin extensión.
  */
 function formatearTituloDesdeArchivo(string $nombreOriginalArchivo): string
 {
@@ -46,9 +35,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $idActividad   = filter_input(INPUT_GET, 'id_actividad', FILTER_VALIDATE_INT)
         ?: filter_input(INPUT_POST, 'id_actividad', FILTER_VALIDATE_INT);
 
-    // =========================================================================
-    // ACCIÓN 1: Editar metadatos de material (nombre_archivo, comentario)
-    // =========================================================================
     if ($accion === 'editar') {
         $idMaterial = filter_input(INPUT_GET, 'id_material', FILTER_VALIDATE_INT)
             ?: filter_input(INPUT_POST, 'id_material', FILTER_VALIDATE_INT);
@@ -77,9 +63,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
-    // =========================================================================
-    // ACCIÓN 2: Baja lógica de material específico (Soft-Delete por ID)
-    // =========================================================================
     if ($accion === 'eliminar') {
         $idMaterial = filter_input(INPUT_GET, 'id_material', FILTER_VALIDATE_INT)
             ?: filter_input(INPUT_POST, 'id_material', FILTER_VALIDATE_INT);
@@ -101,9 +84,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
-    // =========================================================================
-    // ACCIÓN 3: Subida masiva (Bulk Upload) de material vinculado a la actividad
-    // =========================================================================
     if ($idActividad && $idActividad > 0 && isset($_FILES['archivos_material']) && is_array($_FILES['archivos_material']['name'])) {
         try {
             $actividad = Actividad::obtenerPorId($pdo, $idActividad);
@@ -134,7 +114,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 continue;
                             }
 
-                            // REGLA DE NEGOCIO: Extraer nombre sin extensión, formatear y usar como título
                             $tituloFormateado = formatearTituloDesdeArchivo($nombreOriginalArchivo);
                             $extension        = strtolower((string) pathinfo($nombreOriginalArchivo, PATHINFO_EXTENSION));
 

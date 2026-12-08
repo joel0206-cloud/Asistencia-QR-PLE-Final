@@ -1,20 +1,8 @@
 <?php
-/**
- * PLATAFORMA DE LENGUAS EXTRANJERAS (PLE)
- * Archivo: ple_backend/controladores/EntregaControlador.php
- *
- * Responsabilidad: Procesar el envío de archivos de tareas y la anulación
- * lógica de entregas por parte del alumno en sesión (RF6), sin depender de
- * inputs ocultos de usuario o actividad en el formulario.
- */
-
 declare(strict_types=1);
 
 $accionSolicitada = trim((string) ($_GET['accion'] ?? $_POST['accion'] ?? 'entregar'));
 
-// ============================================================================
-// FLUJO DOCENTE: Otorgamiento de Prórrogas por Lote (matriculas[]) o Individual
-// ============================================================================
 if (in_array($accionSolicitada, ['otorgar_prorroga_lote', 'prorroga_lote', 'extender_tiempo'], true)) {
     require_once __DIR__ . '/../../includes/auth_docente.php';
     require_once __DIR__ . '/../../config/conexion.php';
@@ -41,7 +29,6 @@ if (in_array($accionSolicitada, ['otorgar_prorroga_lote', 'prorroga_lote', 'exte
         $matriculasRaw = [$matriculasRaw];
     }
 
-    // Retrocompatibilidad: si se envió una matrícula individual por GET o POST
     $matriculaIndividual = trim((string) ($_GET['matricula_alumno'] ?? $_POST['matricula_alumno'] ?? $_GET['matricula'] ?? $_POST['matricula'] ?? ''));
     if ($matriculaIndividual !== '') {
         $matriculasRaw[] = $matriculaIndividual;
@@ -101,9 +88,6 @@ if (in_array($accionSolicitada, ['otorgar_prorroga_lote', 'prorroga_lote', 'exte
     exit;
 }
 
-// ============================================================================
-// FLUJO ALUMNO: Envío y Anulación de Entregas (RF6)
-// ============================================================================
 require_once __DIR__ . '/../../includes/auth_alumno.php';
 require_once __DIR__ . '/../../config/conexion.php';
 require_once __DIR__ . '/../../config/rutas_uploads.php';
@@ -147,8 +131,7 @@ if (
 
 $accion = trim((string) ($_GET['accion'] ?? 'entregar'));
 
-// Guardia de Regla de Negocio: Si la entrega activa ya fue calificada por el docente,
-// queda bloqueada contra anulación o reemplazo de archivo.
+// Bloquear anulación o reemplazo si la entrega activa ya fue calificada
 $entregaActivaActual = Entrega::obtenerActivaPorAlumno($pdo, $idActividad, $matriculaSesion);
 if (
     $entregaActivaActual !== null
@@ -159,9 +142,6 @@ if (
     exit;
 }
 
-// ============================================================================
-// ACCIÓN 1: Anular entrega activa del alumno (Baja lógica con fecha_anulacion)
-// ============================================================================
 if ($accion === 'anular') {
     if ($entregaActivaActual === null) {
         header('Location: ' . $urlRetorno . '&error=sin_entrega');
@@ -178,9 +158,6 @@ if ($accion === 'anular') {
     }
 }
 
-// ============================================================================
-// ACCIÓN 2: Subir y registrar entrega del alumno (RF6)
-// ============================================================================
 Actividad::asegurarEsquemaExtensiones($pdo);
 
 $tzPle       = new DateTimeZone('America/Mexico_City');
@@ -248,7 +225,6 @@ if (!move_uploaded_file($archivoTmp, $rutaFisica)) {
 }
 
 try {
-    // Si existía una entrega activa previa no calificada, la reemplazamos lógicamente
     if ($entregaActivaActual !== null) {
         $entregaActivaActual->remplazarEntrega($pdo);
     }

@@ -1,25 +1,8 @@
 <?php
-/**
- * PLATAFORMA DE LENGUAS EXTRANJERAS (PLE)
- * Archivo: ple_backend/modelos/Tema.php
- *
- * Patrón de Diseño: Active Record
- * Responsabilidad: Representar una fila de la tabla `temas` en memoria y
- * encapsular sus operaciones de persistencia (INSERT, UPDATE, Soft-Delete)
- * y consulta mediante PDO.
- *
- * Regla de Negocio: Prohibido usar DELETE FROM. La baja lógica se aplica
- * exclusivamente actualizando la columna `activo = 0`.
- */
-
 declare(strict_types=1);
 
 class Tema implements ArrayAccess
 {
-    // =========================================================================
-    // 1. Propiedades del Modelo (Mutables para Active Record)
-    // =========================================================================
-
     public ?int $tema_id = null;
     public int $id_asignacion_docente = 0;
     public string $titulo = '';
@@ -28,13 +11,6 @@ class Tema implements ArrayAccess
     public string $fecha_creacion = '';
     public bool $activo = true;
 
-    /**
-     * Constructor con hidratación opcional.
-     * Permite tanto instanciar un tema vacío (`new Tema()`) para poblarlo
-     * manualmente, como hidratarlo desde una fila de PDO (`new Tema($fila)`).
-     *
-     * @param array<string, mixed> $datos Arreglo asociativo opcional
-     */
     public function __construct(array $datos = [])
     {
         if (empty($datos)) {
@@ -57,18 +33,6 @@ class Tema implements ArrayAccess
             : true;
     }
 
-    // =========================================================================
-    // 2. Métodos Operativos Active Record (Persistencia y Baja Lógica)
-    // =========================================================================
-
-    /**
-     * Persiste el estado actual del objeto en la tabla `temas`.
-     * - Si `$this->tema_id` es null, ejecuta un INSERT y asigna el ID autogenerado.
-     * - Si `$this->tema_id` ya existe, ejecuta un UPDATE sobre esa fila.
-     *
-     * @param PDO $pdo Conexión activa a la base de datos
-     * @return bool True si la operación tuvo éxito
-     */
     public function guardar(PDO $pdo): bool
     {
         if ($this->tema_id === null) {
@@ -125,14 +89,6 @@ class Tema implements ArrayAccess
         ]);
     }
 
-    /**
-     * Aplica la baja lógica (Soft-Delete) sobre el tema actual.
-     * Actualiza `activo = 0` en cascada sobre el tema, sus actividades y materiales
-     * sin destruir ningún registro físico ni alterar entregas o calificaciones.
-     *
-     * @param PDO $pdo Conexión activa a la base de datos
-     * @return bool True si se desactivó correctamente
-     */
     public function eliminar(PDO $pdo): bool
     {
         if ($this->tema_id === null || $this->tema_id <= 0) {
@@ -147,16 +103,7 @@ class Tema implements ArrayAccess
         return $exito;
     }
 
-    /**
-     * Ejecuta la baja lógica (Soft-Delete) en cascada de un tema por su ID (RF4-3 / RF4-8).
-     * Dentro de una transacción PDO desactiva el tema (`temas.activo = 0`), sus
-     * actividades (`actividades.activo = 0`) y materiales (`material.activo = 0`),
-     * conservando intactos todos los registros de entregas, prórrogas, calificaciones y bitácora.
-     *
-     * @param PDO $pdo Conexión activa a la base de datos
-     * @param int $temaId Identificador del tema (`tema_id`)
-     * @return bool True si se desactivó correctamente
-     */
+    /** Baja lógica en cascada de tema, actividades y materiales (conserva entregas y notas). */
     public static function desactivarTema(PDO $pdo, int $temaId): bool
     {
         if ($temaId <= 0) {
@@ -192,15 +139,7 @@ class Tema implements ArrayAccess
         }
     }
 
-    /**
-     * Reactiva en cascada un tema previamente desactivado (`activo = 1`) dentro de una
-     * transacción PDO, restaurando íntegramente sus actividades, materiales didácticos
-     * y la visibilidad de todo el historial de entregas, prórrogas y calificaciones.
-     *
-     * @param PDO $pdo Conexión activa a la base de datos
-     * @param int $temaId Identificador del tema (`tema_id`)
-     * @return bool True si se reactivó correctamente
-     */
+    /** Reactiva tema, actividades (hasta 100%), materiales y entregas/calificaciones vigentes. */
     public static function reactivarTema(PDO $pdo, int $temaId): bool
     {
         if ($temaId <= 0) {
@@ -223,14 +162,11 @@ class Tema implements ArrayAccess
 
             $idTemaRestaurar = $temaId;
 
-            // Verificar si este tema_id tiene actividades registradas
             $stmtCountPropias = $pdo->prepare('SELECT COUNT(*) FROM actividades WHERE tema_id = :id');
             $stmtCountPropias->execute([':id' => $temaId]);
             $totalActPropias = (int) $stmtCountPropias->fetchColumn();
 
-            // Si se intenta reactivar un registro de tema vacío pero existe otro registro del mismo
-            // tema en el curso con el mismo título que sí contiene las actividades/calificaciones,
-            // restaurar el registro que conserva el historial académico y desactivar el duplicado vacío.
+            // Si este registro está vacío pero hay un hermano homónimo con actividades, restaurar el que conserva historial
             if ($totalActPropias === 0) {
                 $stmtHermanoConDatos = $pdo->prepare(
                     'SELECT t.tema_id
@@ -255,7 +191,6 @@ class Tema implements ArrayAccess
                     $idTemaRestaurar = $idHermano;
                 }
             } else {
-                // Si existía algún duplicado vacío con el mismo título en el curso, desactivarlo
                 $stmtDesactivarDuplicadosVacios = $pdo->prepare(
                     'UPDATE temas t
                         SET t.activo = 0
@@ -271,11 +206,9 @@ class Tema implements ArrayAccess
                 ]);
             }
 
-            // 1. Reactivar el tema (`temas.activo = 1`)
             $stmtTema = $pdo->prepare('UPDATE temas SET activo = 1 WHERE tema_id = :id');
             $stmtTema->execute([':id' => $idTemaRestaurar]);
 
-            // 2. Reactivar en cascada las actividades asociadas al tema respetando el tope del 100%
             $stmtActividades = $pdo->prepare(
                 'SELECT a.actividad_id,
                         a.ponderacion,
@@ -312,7 +245,6 @@ class Tema implements ArrayAccess
                 }
             }
 
-            // 3. Reactivar los materiales didácticos vinculados al tema y a sus actividades activas
             $stmtMat = $pdo->prepare(
                 'UPDATE material m
                  LEFT JOIN actividades a ON a.actividad_id = m.actividad_id
@@ -322,8 +254,6 @@ class Tema implements ArrayAccess
             );
             $stmtMat->execute([':id' => $idTemaRestaurar]);
 
-            // 4. Garantizar que todas las entregas vigentes (no anuladas por reemplazo)
-            //    y sus calificaciones asociadas a las actividades del tema estén activas (`activo = 1`)
             $stmtEntregas = $pdo->prepare(
                 'UPDATE entregas e
                  INNER JOIN actividades a ON a.actividad_id = e.actividad_id
@@ -359,29 +289,11 @@ class Tema implements ArrayAccess
         }
     }
 
-    // =========================================================================
-    // 3. Métodos del Diagrama de Clases UML (Dominio Operativo)
-    // =========================================================================
-
-    /**
-     * Método definido en el Diagrama de Clases UML (`+ crearTema() : void`).
-     * Delega la inserción al método Active Record `guardar()`.
-     */
     public function crearTema(PDO $pdo): void
     {
         $this->guardar($pdo);
     }
 
-    /**
-     * Método estático de conveniencia para crear e insertar un tema directamente.
-     *
-     * @param PDO $pdo Conexión activa a la base de datos
-     * @param int $idCurso ID del curso (`id_asignacion_docente`)
-     * @param string $titulo Título del tema
-     * @param string|null $descripcion Descripción opcional del tema
-     * @param int $orden Orden numérico de aparición
-     * @return bool True si se insertó correctamente
-     */
     public static function crear(
         PDO $pdo,
         int $idCurso,
@@ -398,10 +310,6 @@ class Tema implements ArrayAccess
 
         return $nuevoTema->guardar($pdo);
     }
-
-    // =========================================================================
-    // 3.1 Soporte ArrayAccess para Vistas Frontend ($tema['titulo'])
-    // =========================================================================
 
     public function offsetExists(mixed $offset): bool
     {
@@ -433,16 +341,6 @@ class Tema implements ArrayAccess
     {
     }
 
-    /**
-     * Clona todos los temas activos de un curso origen hacia un curso destino,
-     * respetando su título, descripción y orden (`+ clonarTemario() : boolean`).
-     * Utiliza una transacción PDO para garantizar atomicidad.
-     *
-     * @param PDO $pdo Conexión activa
-     * @param int $idCursoOrigen ID de asignación docente del curso fuente
-     * @param int $idCursoDestino ID de asignación docente del curso receptor
-     * @return bool True si la clonación se completó exitosamente
-     */
     public static function clonarTemario(
         PDO $pdo,
         int $idCursoOrigen,
@@ -488,14 +386,6 @@ class Tema implements ArrayAccess
         }
     }
 
-    /**
-     * Clona una selección específica de temas (y sus actividades activas) hacia el curso destino (RF4-8).
-     *
-     * @param PDO $pdo Conexión activa
-     * @param array<int, int|string> $idsTemasOrigen Arreglo de IDs de temas seleccionados
-     * @param int $idCursoDestino ID del curso receptor (`id_asignacion_docente`)
-     * @return bool True si se clonaron correctamente
-     */
     public static function clonarSeleccion(
         PDO $pdo,
         array $idsTemasOrigen,
@@ -547,8 +437,7 @@ class Tema implements ArrayAccess
                 }
                 $titulosExistentes[] = $tituloNorm;
 
-                // Si el curso destino ya tiene un tema desactivado con este título, reactivarlo en cascada
-                // en lugar de crear un tema duplicado vacío que oculte sus entregas y calificaciones previas
+                // Reactivar tema inactivo homónimo en destino en lugar de crear un duplicado vacío
                 $stmtInactivoLocal->execute([
                     ':curso_actual' => $idCursoDestino,
                     ':titulo_norm'  => $tituloNorm,
@@ -598,18 +487,6 @@ class Tema implements ArrayAccess
         }
     }
 
-    // =========================================================================
-    // 4. Métodos Estáticos de Consulta (Lectura Hidratada)
-    // =========================================================================
-
-    /**
-     * Obtiene todos los temas activos pertenecientes a un curso específico,
-     * ordenados ascendentemente por la columna `orden`.
-     *
-     * @param PDO $pdo Conexión activa
-     * @param int $idAsignacionDocente Identificador del curso (`id_asignacion_docente`)
-     * @return array<int, self> Arreglo de objetos Tema
-     */
     public static function obtenerPorCurso(PDO $pdo, int $idAsignacionDocente): array
     {
         $sql = "
@@ -637,14 +514,6 @@ class Tema implements ArrayAccess
         );
     }
 
-    /**
-     * Busca un tema específico por su llave primaria (`tema_id`).
-     *
-     * @param PDO $pdo Conexión activa
-     * @param int $temaId Identificador del tema
-     * @param bool $soloActivo Si es true, solo devuelve el tema si `activo = 1`
-     * @return self|null Objeto Tema hidratado o null si no existe
-     */
     public static function obtenerPorId(PDO $pdo, int $temaId, bool $soloActivo = true): ?self
     {
         $sql = "
@@ -678,14 +547,9 @@ class Tema implements ArrayAccess
     }
 
     /**
-     * Obtiene los temas activos de cursos previos del mismo docente y mismo nivel
-     * que sean candidatos a clonarse hacia el curso actual (RF4-4).
+     * Temas activos de cursos previos del mismo docente y nivel candidatos a clonación.
      *
-     * @param PDO $pdo Conexión activa a la base de datos
-     * @param string|int $docenteId Identificador del docente (`numero_docente`)
-     * @param string $nivel Nombre del nivel (ej. 'A1-1' o 'Nivel A1-1')
-     * @param int $cursoActualId ID del curso actual (`id_asignacion_docente`) a excluir
-     * @return array<int, array<string, mixed>> Arreglo de temas clonables con metadatos
+     * @return array<int, array<string, mixed>>
      */
     public static function obtenerTemariosClonables(
         PDO $pdo,

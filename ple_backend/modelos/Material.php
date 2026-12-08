@@ -1,25 +1,8 @@
 <?php
-/**
- * PLATAFORMA DE LENGUAS EXTRANJERAS (PLE)
- * Archivo: ple_backend/modelos/Material.php
- *
- * Patrón de Diseño: Active Record
- * Responsabilidad: Representar una fila de la tabla `material` en memoria y
- * encapsular sus operaciones de persistencia (INSERT, UPDATE, Soft-Delete)
- * y consulta discriminada (por Tema general o por Actividad específica) mediante PDO.
- *
- * Regla de Negocio: Prohibido usar DELETE FROM. La baja lógica se aplica
- * exclusivamente actualizando la columna `activo = 0`.
- */
-
 declare(strict_types=1);
 
 class Material implements ArrayAccess
 {
-    // =========================================================================
-    // 1. Propiedades del Modelo (Mutables para Active Record)
-    // =========================================================================
-
     public ?int $material_id = null;
     public int $tema_id = 0;
     public ?int $actividad_id = null;
@@ -30,13 +13,7 @@ class Material implements ArrayAccess
     public string $fecha_subida = '';
     public bool $activo = true;
 
-    /**
-     * Constructor con hidratación opcional.
-     * Si `actividad_id` viene vacío, nulo o menor/igual a cero, se conserva como `null`
-     * respetando la cardinalidad opcional (0..1) del diagrama E-R.
-     *
-     * @param array<string, mixed> $datos Arreglo asociativo opcional
-     */
+    /** Conserva `actividad_id` en null si viene <= 0 (cardinalidad opcional 0..1). */
     public function __construct(array $datos = [])
     {
         if (empty($datos)) {
@@ -65,25 +42,6 @@ class Material implements ArrayAccess
             : true;
     }
 
-    // =========================================================================
-    // 2. Métodos Operativos Active Record (Persistencia y Baja Lógica)
-    // =========================================================================
-
-    /**
-     * Persiste el estado actual del objeto en la tabla `material`.
-     * - Si `$this->material_id` es null, ejecuta un INSERT y asigna el ID autogenerado.
-     * - Si `$this->material_id` ya existe, ejecuta un UPDATE sobre esa fila.
-     *
-     * @param PDO $pdo Conexión activa a la base de datos
-     * @return bool True si la operación tuvo éxito
-     */
-    /**
-     * Crea y persiste directamente un nuevo registro de Material en la base de datos.
-     *
-     * @param PDO $pdo Conexión activa a la base de datos
-     * @param array<string, mixed> $datos Datos del material
-     * @return bool True si la inserción tuvo éxito
-     */
     public static function crear(PDO $pdo, array $datos): bool
     {
         $material = new self($datos);
@@ -175,13 +133,7 @@ class Material implements ArrayAccess
         return $exito;
     }
 
-    /**
-     * Aplica la baja lógica (Soft-Delete) sobre el material actual.
-     * Actualiza `activo = 0` sin borrar el registro físico en la base de datos.
-     *
-     * @param PDO $pdo Conexión activa a la base de datos
-     * @return bool True si se desactivó correctamente
-     */
+    /** Baja lógica (activo = 0). */
     public function eliminar(PDO $pdo): bool
     {
         if ($this->material_id === null || $this->material_id <= 0) {
@@ -204,35 +156,16 @@ class Material implements ArrayAccess
         return $exito;
     }
 
-    // =========================================================================
-    // 3. Métodos del Diagrama de Clases UML (Dominio Operativo)
-    // =========================================================================
-
-    /**
-     * Registra un material en la base de datos (`+ subirMaterial() : boolean`).
-     * Delega la persistencia al método Active Record `guardar()`.
-     */
     public function subirMaterial(PDO $pdo): bool
     {
         return $this->guardar($pdo);
     }
 
-    /**
-     * Desactiva lógicamente el material (`+ eliminarMaterial() : boolean`).
-     * Delega el Soft-Delete al método `eliminar()`.
-     */
     public function eliminarMaterial(PDO $pdo): bool
     {
         return $this->eliminar($pdo);
     }
 
-    /**
-     * Retorna la ruta normalizada del archivo lista para ser utilizada por el
-     * frontend o el controlador de descarga (`+ descargarArchivo() : string`).
-     *
-     * @param string $prefijoBase Prefijo relativo opcional (ej. '../../') según la vista
-     * @return string Ruta lista para descarga o enlace seguro
-     */
     public function descargarArchivo(string $prefijoBase = ''): string
     {
         $rutaLimpia = ltrim(str_replace('\\', '/', trim($this->ruta)), '/');
@@ -243,18 +176,7 @@ class Material implements ArrayAccess
         return rtrim(str_replace('\\', '/', $prefijoBase), '/') . '/' . $rutaLimpia;
     }
 
-    // =========================================================================
-    // 4. Métodos Estáticos de Consulta (Lectura Hidratada)
-    // =========================================================================
-
-    /**
-     * Obtiene los materiales activos vinculados directamente a un tema general,
-     * excluyendo aquellos que pertenecen a una actividad específica (`actividad_id IS NULL`).
-     *
-     * @param PDO $pdo Conexión activa
-     * @param int $temaId Identificador del tema (`tema_id`)
-     * @return array<int, self> Arreglo de objetos Material
-     */
+    /** Materiales de tema general (actividad_id IS NULL). */
     public static function obtenerPorTema(PDO $pdo, int $temaId): array
     {
         $sql = "
@@ -285,14 +207,6 @@ class Material implements ArrayAccess
         );
     }
 
-    /**
-     * Obtiene los materiales activos adjuntos específicamente a una actividad
-     * (`actividad_id = :actividad_id`).
-     *
-     * @param PDO $pdo Conexión activa
-     * @param int $actividadId Identificador de la actividad (`actividad_id`)
-     * @return array<int, self> Arreglo de objetos Material
-     */
     public static function obtenerPorActividad(PDO $pdo, int $actividadId): array
     {
         $sql = "
@@ -322,14 +236,6 @@ class Material implements ArrayAccess
         );
     }
 
-    /**
-     * Busca un material específico por su llave primaria (`material_id`).
-     *
-     * @param PDO $pdo Conexión activa
-     * @param int $materialId Identificador del material
-     * @param bool $soloActivo Si es true, solo devuelve el material si `activo = 1`
-     * @return self|null Objeto Material hidratado o null si no existe
-     */
     public static function obtenerPorId(PDO $pdo, int $materialId, bool $soloActivo = true): ?self
     {
         $sql = "
@@ -363,10 +269,6 @@ class Material implements ArrayAccess
 
         return new self($fila);
     }
-
-    // =========================================================================
-    // 5. Soporte ArrayAccess para Vistas Frontend
-    // =========================================================================
 
     public function offsetExists(mixed $offset): bool
     {

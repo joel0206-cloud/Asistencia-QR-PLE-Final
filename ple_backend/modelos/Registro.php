@@ -1,26 +1,12 @@
 <?php
 /**
- * PLATAFORMA DE LENGUAS EXTRANJERAS (PLE)
- * Archivo: ple_backend/modelos/Registro.php
- *
- * Patrón de Diseño: Active Record Inmutable (Append-Only Audit Log)
- * Responsabilidad: Representar una fila de la bitácora de auditoría `registros`
- * para el historial de modificaciones sobre calificaciones.
- *
- * Regla de Negocio Estricta:
- * - Esta entidad es INMUTABLE: carece de columna `activo` y de método `eliminar()`.
- * - Su método `guardar()` solo permite la operación `INSERT` para nuevos eventos
- *   de auditoría; bloquea cualquier intento de `UPDATE` sobre un registro existente.
+ * Bitácora inmutable (append-only) de cambios sobre calificaciones (`registros`).
  */
 
 declare(strict_types=1);
 
 class Registro
 {
-    // =========================================================================
-    // 1. Propiedades del Modelo de Auditoría
-    // =========================================================================
-
     public ?int $registro_id = null;
     public int $calificacion_id = 0;
     public float $nota_anterior = 0.0;
@@ -29,11 +15,6 @@ class Registro
     public ?string $comentario_nuevo = null;
     public string $fecha_modificacion = '';
 
-    /**
-     * Constructor con hidratación opcional.
-     *
-     * @param array<string, mixed> $datos Arreglo asociativo opcional
-     */
     public function __construct(array $datos = [])
     {
         if (empty($datos)) {
@@ -56,18 +37,7 @@ class Registro
         $this->fecha_modificacion  = (string) ($datos['fecha_modificacion'] ?? '');
     }
 
-    // =========================================================================
-    // 2. Persistencia Inmutable (Solo INSERT, prohibido UPDATE y DELETE)
-    // =========================================================================
-
-    /**
-     * Inserta un nuevo registro inmutable en la bitácora `registros`.
-     * Si el objeto ya posee un `$registro_id`, rechaza la operación para impedir
-     * cualquier alteración histórica (prohibido UPDATE).
-     *
-     * @param PDO $pdo Conexión activa a la base de datos
-     * @return bool True si se insertó el evento de auditoría
-     */
+    /** Solo inserta registros nuevos; rechaza actualizaciones si ya existe registro_id. */
     public function guardar(PDO $pdo): bool
     {
         if ($this->registro_id !== null) {
@@ -114,32 +84,11 @@ class Registro
         return $exito;
     }
 
-    // =========================================================================
-    // 3. Método del Diagrama de Clases UML (Dominio de Auditoría)
-    // =========================================================================
-
-    /**
-     * Registra un cambio de calificación en la bitácora de auditoría
-     * (`+ registrarCambio() : void`).
-     * Delega la inserción al método inmutable `guardar()`.
-     */
     public function registrarCambio(PDO $pdo): void
     {
         $this->guardar($pdo);
     }
 
-    // =========================================================================
-    // 4. Métodos Estáticos de Consulta (Lectura de Historial)
-    // =========================================================================
-
-    /**
-     * Obtiene todo el historial de auditoría asociado a una calificación específica,
-     * ordenado desde el cambio más reciente hasta el más antiguo.
-     *
-     * @param PDO $pdo Conexión activa
-     * @param int $calificacionId Identificador de la calificación (`calificacion_id`)
-     * @return array<int, self> Arreglo de objetos Registro
-     */
     public static function obtenerAuditoriaPorCalificacion(
         PDO $pdo,
         int $calificacionId
@@ -168,15 +117,6 @@ class Registro
         );
     }
 
-    /**
-     * Obtiene todo el historial de auditoría de un curso/acta (`id_asignacion_docente`),
-     * enriquecido con datos del alumno, actividad, unidad y docente titular,
-     * ordenado desde el cambio más reciente hasta el más antiguo.
-     *
-     * @param PDO $pdo Conexión activa
-     * @param int $idAsignacionDocente Identificador de la asignación docente (curso/grupo)
-     * @return array<int, array<string, mixed>>
-     */
     public static function obtenerAuditoriaPorCurso(
         PDO $pdo,
         int $idAsignacionDocente

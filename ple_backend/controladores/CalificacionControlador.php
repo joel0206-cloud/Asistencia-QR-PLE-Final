@@ -1,12 +1,4 @@
 <?php
-/**
- * PLATAFORMA DE LENGUAS EXTRANJERAS (PLE)
- * Archivo: ple_backend/controladores/CalificacionControlador.php
- *
- * Responsabilidad: Procesar el asentamiento y modificación de calificaciones
- * con integridad transaccional PDO y bitácora inmutable de auditoría (RF7).
- */
-
 declare(strict_types=1);
 
 require_once __DIR__ . '/../../includes/auth_docente.php';
@@ -99,7 +91,6 @@ try {
                 throw new RuntimeException('Error al actualizar la calificación en la base de datos.');
             }
 
-            // Registrar evento inmutable en la bitácora de auditoría (RF7)
             $registro = new Registro([
                 'calificacion_id'     => $calificacionExistente->calificacion_id,
                 'nota_anterior'       => $notaAnterior,

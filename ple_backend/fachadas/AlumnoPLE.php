@@ -1,25 +1,12 @@
 <?php
 /**
- * PLATAFORMA DE LENGUAS EXTRANJERAS (PLE)
- * Archivo: ple_backend/fachadas/AlumnoPLE.php
- *
- * Patrón de Diseño: Facade (Fachada de Solo Lectura)
- * Responsabilidad: Unificar de forma no invasiva las tablas existentes del sistema
- * (`alumnos`, `carreras`, `asignaciones_alumno` y `asignaciones_docente`)
- * exponiendo una entidad de dominio inmutable (`AlumnoPLE`) para los módulos de la PLE.
- *
- * Regla de Negocio: Esta clase NUNCA realiza INSERT, UPDATE o DELETE sobre las
- * tablas del sistema original de Asistencia-QR.
+ * Fachada de solo lectura para alumnos (no modifica tablas base del sistema).
  */
 
 declare(strict_types=1);
 
 class AlumnoPLE
 {
-    // =========================================================================
-    // 1. Propiedades del Dominio (Tipado Estricto e Inmutable PHP 8.2)
-    // =========================================================================
-
     public readonly string $matricula;
     public readonly string $nombre;
     public readonly string $apellidoPaterno;
@@ -32,11 +19,6 @@ class AlumnoPLE
     public readonly string $grupoAcademico;
     public readonly string $estado;
 
-    /**
-     * Hidrata un objeto AlumnoPLE a partir de una fila obtenida por PDO::FETCH_ASSOC.
-     *
-     * @param array<string, mixed> $fila Datos crudos de la consulta unificada
-     */
     public function __construct(array $fila)
     {
         $this->matricula       = (string) $fila['matricula'];
@@ -58,37 +40,18 @@ class AlumnoPLE
         $this->estado          = (string) ($fila['estado'] ?? 'Inactivo');
     }
 
-    // =========================================================================
-    // 2. Métodos de Comportamiento y Dominio
-    // =========================================================================
-
-    /**
-     * Indica si el alumno se encuentra dado de alta y activo en el padrón institucional.
-     */
     public function estaActivo(): bool
     {
         return $this->estado === 'Activo';
     }
 
-    /**
-     * Devuelve el nombre en formato "Apellidos, Nombre" ideal para listas de asistencia
-     * y sábanas o actas de calificaciones ordenadas alfabéticamente.
-     */
+    /** Formato "Apellidos, Nombre" para listas y actas ordenadas. */
     public function obtenerNombreFormatoLista(): string
     {
         $apellidos = trim($this->apellidoPaterno . ' ' . $this->apellidoMaterno);
         return sprintf('%s, %s', $apellidos, $this->nombre);
     }
 
-    // =========================================================================
-    // 3. Consultas de Fachada (Encapsulamiento de JOINs)
-    // =========================================================================
-
-    /**
-     * Fragmento SQL base que une `alumnos` con el catálogo de `carreras`.
-     * Se utiliza `a.*` para garantizar compatibilidad tanto con el esquema base
-     * como con migraciones posteriores de columnas de contacto.
-     */
     private static function obtenerSqlBase(): string
     {
         return "
@@ -100,13 +63,6 @@ class AlumnoPLE
         ";
     }
 
-    /**
-     * Busca un alumno específico por su llave primaria (`matricula`).
-     *
-     * @param PDO $pdo Conexión activa proveniente de `config/conexion.php`
-     * @param string $matricula Identificador único del estudiante
-     * @return self|null Objeto AlumnoPLE hidratado o null si no existe
-     */
     public static function obtenerPorMatricula(PDO $pdo, string $matricula): ?self
     {
         $matriculaLimpia = trim($matricula);
@@ -131,18 +87,7 @@ class AlumnoPLE
     }
 
     /**
-     * Obtiene la lista de alumnos inscritos en un curso determinado.
-     * - En cursos activos ($incluirHistoricos = false y el curso sigue vigente),
-     *   filtra la inscripción vigente donde `aa.fecha_fin IS NULL`.
-     * - En cursos finalizados/históricos ($incluirHistoricos = true o el periodo/asignación
-     *   ya concluyó), no filtra por `aa.fecha_fin IS NULL` para devolver a todos los
-     *   estudiantes que cursaron dicho grupo.
-     *
-     * @param PDO $pdo Conexión activa
-     * @param int $idAsignacionDocente Identificador del curso (`id_asignacion_docente`)
-     * @param bool $soloAlumnosActivos Si es true en cursos vigentes, filtra `a.estado = 'Activo'`
-     * @param bool $incluirHistoricos Si es true, incluye inscripciones históricas con `fecha_fin`
-     * @return array<int, self> Arreglo de objetos AlumnoPLE ordenados por apellidos
+     * Lista alumnos inscritos en el curso; incluye históricos cuando $incluirHistoricos es true o el periodo ya cerró.
      */
     public static function obtenerAlumnosPorCurso(
         PDO $pdo,
@@ -208,15 +153,7 @@ class AlumnoPLE
     }
 
     /**
-     * Verifica si un alumno específico está inscrito de forma activa en un curso.
-     * Por defecto ($requiereActivo = true) exige que el curso cumpla las 5 reglas de vigencia
-     * (asignación Activa, grupo Activo, nivel Activo, periodo Activo y fecha_fin >= hoy),
-     * bloqueando automáticamente entregas o anulaciones cuando el periodo vence.
-     *
-     * @param PDO $pdo Conexión activa
-     * @param string $matricula Matrícula del alumno en sesión
-     * @param int $idAsignacionDocente ID del curso que intenta consultar/entregar
-     * @param bool $requiereActivo Si es true, exige que el curso y la inscripción estén vigentes
+     * Verifica inscripción del alumno; por defecto exige curso y periodo vigentes.
      */
     public static function estaInscritoEnCurso(
         PDO $pdo,

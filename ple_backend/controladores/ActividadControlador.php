@@ -1,14 +1,4 @@
 <?php
-/**
- * PLATAFORMA DE LENGUAS EXTRANJERAS (PLE)
- * Archivo: ple_backend/controladores/ActividadControlador.php
- *
- * Responsabilidad: Recibir y procesar los formularios POST de los modales de
- * Actividades (`crear`, `editar` y `eliminar` por baja lógica) desde
- * `ple_frontend/docente/aula.php`, validando la sesión del servidor y que la
- * suma de ponderaciones por unidad nunca exceda el 100%.
- */
-
 declare(strict_types=1);
 
 require_once __DIR__ . '/../../includes/auth_docente.php';
@@ -49,7 +39,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     try {
                         $pdo->beginTransaction();
 
-                        // TAREA 2: Validación defensiva de suma de ponderación por unidad (<= 100%)
                         $stmtSuma = $pdo->prepare(
                             'SELECT COALESCE(SUM(ponderacion), 0) FROM actividades WHERE tema_id = :id_tema AND activo = 1 FOR UPDATE'
                         );
@@ -113,7 +102,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             try {
                                 $pdo->beginTransaction();
 
-                                // TAREA 2: Validación defensiva de suma de ponderación excluyendo la tarea actual
                                 $stmtSuma = $pdo->prepare(
                                     'SELECT COALESCE(SUM(ponderacion), 0)
                                        FROM actividades

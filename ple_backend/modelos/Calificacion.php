@@ -1,25 +1,8 @@
 <?php
-/**
- * PLATAFORMA DE LENGUAS EXTRANJERAS (PLE)
- * Archivo: ple_backend/modelos/Calificacion.php
- *
- * Patrón de Diseño: Active Record
- * Responsabilidad: Representar una fila de la tabla `calificaciones` en memoria y
- * encapsular sus operaciones de persistencia (INSERT, UPDATE, Soft-Delete)
- * y consulta mediante PDO.
- *
- * Regla de Negocio: Prohibido usar DELETE FROM. La baja lógica se aplica
- * exclusivamente actualizando la columna `activo = 0`.
- */
-
 declare(strict_types=1);
 
 class Calificacion
 {
-    // =========================================================================
-    // 1. Propiedades del Modelo (Mutables para Active Record)
-    // =========================================================================
-
     public ?int $calificacion_id = null;
     public int $entrega_id = 0;
     public string $matricula = '';
@@ -28,11 +11,6 @@ class Calificacion
     public string $fecha_calificacion = '';
     public bool $activo = true;
 
-    /**
-     * Constructor con hidratación opcional.
-     *
-     * @param array<string, mixed> $datos Arreglo asociativo opcional
-     */
     public function __construct(array $datos = [])
     {
         if (empty($datos)) {
@@ -55,18 +33,6 @@ class Calificacion
             : true;
     }
 
-    // =========================================================================
-    // 2. Métodos Operativos Active Record (Persistencia y Baja Lógica)
-    // =========================================================================
-
-    /**
-     * Persiste el estado actual del objeto en la tabla `calificaciones`.
-     * - Si `$this->calificacion_id` es null, ejecuta un INSERT y asigna el ID autogenerado.
-     * - Si `$this->calificacion_id` ya existe, ejecuta un UPDATE sobre esa fila.
-     *
-     * @param PDO $pdo Conexión activa a la base de datos
-     * @return bool True si la operación tuvo éxito
-     */
     public function guardar(PDO $pdo): bool
     {
         if ($this->calificacion_id === null) {
@@ -131,13 +97,7 @@ class Calificacion
         ]);
     }
 
-    /**
-     * Aplica la baja lógica (Soft-Delete) sobre la calificación actual.
-     * Actualiza `activo = 0` sin eliminar el registro físico en la base de datos.
-     *
-     * @param PDO $pdo Conexión activa a la base de datos
-     * @return bool True si se desactivó correctamente
-     */
+    /** Baja lógica (activo = 0). */
     public function eliminar(PDO $pdo): bool
     {
         if ($this->calificacion_id === null || $this->calificacion_id <= 0) {
@@ -160,30 +120,11 @@ class Calificacion
         return $exito;
     }
 
-    // =========================================================================
-    // 3. Métodos del Diagrama de Clases UML (Dominio Operativo)
-    // =========================================================================
-
-    /**
-     * Asienta la nota y retroalimentación de una entrega (`+ asentarNota() : void`).
-     * Delega la persistencia al método Active Record `guardar()`.
-     */
     public function asentarNota(PDO $pdo): void
     {
         $this->guardar($pdo);
     }
 
-    // =========================================================================
-    // 4. Métodos Estáticos de Consulta (Lectura Hidratada)
-    // =========================================================================
-
-    /**
-     * Obtiene la calificación activa (`activo = 1`) correspondiente a una entrega.
-     *
-     * @param PDO $pdo Conexión activa
-     * @param int $entregaId Identificador de la entrega (`entrega_id`)
-     * @return self|null Objeto Calificacion hidratado o null si aún no ha sido calificada
-     */
     public static function obtenerPorEntrega(PDO $pdo, int $entregaId): ?self
     {
         $sql = "
@@ -212,14 +153,6 @@ class Calificacion
         return new self($fila);
     }
 
-    /**
-     * Busca una calificación específica por su llave primaria (`calificacion_id`).
-     *
-     * @param PDO $pdo Conexión activa
-     * @param int $calificacionId Identificador de la calificación
-     * @param bool $soloActiva Si es true, solo devuelve la calificación si `activo = 1`
-     * @return self|null Objeto Calificacion hidratado o null si no existe
-     */
     public static function obtenerPorId(PDO $pdo, int $calificacionId, bool $soloActiva = true): ?self
     {
         $sql = "
@@ -252,18 +185,6 @@ class Calificacion
         return new self($fila);
     }
 
-    /**
-     * Obtiene todas las entregas que ya cuentan con calificación activa en un curso (RF7-3).
-     *
-     * Reglas de Negocio:
-     * - Une con INNER JOIN `calificaciones`, `entregas`, `actividades`, `temas` y `alumnos` (usuarios).
-     * - Filtra exclusivamente registros donde `entregas.activo = 1` y `calificaciones.activo = 1`.
-     * - Ordena por Unidad (`temas.orden ASC`), `tema_id`, `actividad_id` y por fecha de calificación DESC.
-     *
-     * @param PDO $pdo Conexión activa a la base de datos
-     * @param int $cursoId Identificador del curso (`id_asignacion_docente`)
-     * @return array<int, array<string, mixed>> Lista de entregas evaluadas agrupables
-     */
     public static function obtenerEntregasCalificadas(PDO $pdo, int $cursoId): array
     {
         if ($cursoId <= 0) {
