@@ -48,7 +48,7 @@ Asistencia-QR/
 ├── assets/                 # Recursos estáticos (CSS, JS, fuentes e imágenes institucionales)
 ├── config/                 # Conexión PDO, rutas de carga, inicialización y utilidades base
 ├── coordinador/            # Portal del Coordinador (catálogos, asignaciones, asistencias y actas)
-├── database/               # Esquema base SQL, migraciones incrementales y esquema PLE
+├── database/               # Script único oficial de instalación limpia (instalacion_limpia_asistencia_ple.sql)
 ├── docs/                   # Documentación técnica, navegación e instalación/despliegue
 ├── docentes/               # Portal del Docente (escáner QR, sesiones de asistencia y menú)
 ├── estudiante/             # Portal del Estudiante (información personal, QR y asistencias)
@@ -68,5 +68,5 @@ Asistencia-QR/
 
 ## Documentación de entrega
 
-- **[Guía de Instalación y Despliegue](docs/GUIA_INSTALACION_DESPLIEGUE.md):** Requisitos del servidor, instalación de Composer, configuración de `config/conexion.php`, orden exacto de importación SQL en `database/`, permisos de `uploads/` y creación del coordinador inicial.
+- **[Guía de Instalación y Despliegue](docs/GUIA_INSTALACION_DESPLIEGUE.md):** Requisitos del servidor, instalación de Composer, configuración de `config/conexion.php`, importación del script único `database/instalacion_limpia_asistencia_ple.sql`, permisos de `uploads/` y creación del coordinador inicial.
 - **[Estándar de Navegación del Sistema](docs/NAVEGACION_ESTANDAR.md):** Reglas de arquitectura e integración del menú universal RBAC y navegación por portal.

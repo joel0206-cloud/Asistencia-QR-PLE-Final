@@ -63,32 +63,25 @@ CREATE DATABASE `plataforma_asistencia_ple_ingles`
 
 ## 4. Importación del esquema SQL (`database/`)
 
-Selecciona el escenario que corresponda e importa los scripts **en el orden exacto indicado**:
+La carpeta `database/` contiene un **único script oficial de instalación limpia**:
 
-### Opción A: Instalación limpia desde cero (recomendada para producción)
+- **`database/instalacion_limpia_asistencia_ple.sql`**
 
-Incluye todas las tablas base, catálogo de grupos académicos, periodos CLE (`Activo`, `Pausado`, `Cerrado`) y tablas operativas de la PLE sin entregas ni actividades de prueba:
+Este script está listo para ejecutarse desde cero en una base de datos vacía (compatible con **MySQL 8.0+** y **MariaDB 10.6+**, codificación `utf8mb4` y zona horaria `-06:00`) e incluye:
 
-1. `database/control_asistencia_ingles.sql` — Esquema base (11 tablas base + catálogos iniciales de `roles` 1–2 y `niveles` 1–10).
-   - **Paso previo recomendado antes de continuar:** Si vas a inicializar el sistema limpio en producción, vacía los registros de demostración de `grupos` y `usuarios`, y asegúrate de poblar tu catálogo de `carreras` conservando `id_carrera = 1` (ISC) e `id_carrera = 2` (IGE), ya que el paso 4 inserta grupos académicos vinculados por llave foránea a ambos IDs.
-2. `database/migrations/20261023_asignaciones_integridad_up.sql` — Restricciones de unicidad e integridad para asignaciones activas de alumnos y docentes por periodo.
-3. `database/migrations/20261116_sincronizar_esquema_horarios_y_roles_up.sql` — Agrega roles `3 = Alumno` y `4 = Jefatura`, campos de activación/contacto en `alumnos` y columnas de horario (`dias_semana`, `hora_inicio`, `hora_fin`) en `asignaciones_docente`.
-4. `database/migrations/20261122_grupos_academicos_up.sql` — Agrega `codigo_terminacion` en `carreras`, crea `grupos_academicos` con grupos iniciales y vincula `id_grupo_academico` en `alumnos`.
-5. `database/migrations/20261202_periodos_cle_pausa_cierre_up.sql` — Homologa niveles `A2-4` y `A2-5`, crea `catalogo_periodos_cle`, `catalogo_periodo_niveles` y `periodo_escolar_niveles`, amplía `periodos_escolares.estado` a `('Activo','Pausado','Cerrado')` y agrega `id_plantilla_cle`.
-6. `database/ple_migraciones/01_esquema_ple.sql` — Crea las 6 tablas de la PLE (`temas`, `actividades`, `material`, `entregas`, `calificaciones`, `registros`).
-7. `database/ple_migraciones/02_entregas_tardias_extensiones.sql` — Agrega `permite_entrega_tardia` en `actividades` y crea la tabla `extensiones_tarea`.
+- La estructura completa de las **23 tablas** del sistema (Asistencia QR + módulo PLE + periodos CLE + grupos académicos), con sus llaves primarias, foráneas, índices y contadores `AUTO_INCREMENT` reiniciados.
+- **Únicamente los catálogos institucionales esenciales** (`roles`, `niveles`, `carreras`, `catalogo_periodos_cle`, `catalogo_periodo_niveles` y `grupos_academicos`), sin usuarios de prueba ni registros operativos.
 
-> **Scripts que NO deben ejecutarse en una instalación nueva:**
-> - `database/migrations/20261101_renombrar_usuarios_numero_identificador_up.sql` (solo fue para esquemas heredados anteriores; `control_asistencia_ingles.sql` ya utiliza `numero_identificador`).
-> - Ninguno de los archivos `*_down.sql` ni `*_verify.sql`.
+### Formas de importación
 
-### Opción B: Entorno de pruebas o demostración con datos precargados
-
-Si deseas levantar el sistema con datos de ejemplo de alumnos, grupos, sesiones y actividades PLE:
-
-1. `database/control_asistencia_ingles_ple.sql` — Volcado completo con 20 tablas (esquema base + PLE + `grupos_academicos` + `extensiones_tarea`) y datos de muestra.
-   - *(Si utilizas **MariaDB** y aparece error de colación desconocida, reemplaza `utf8mb4_0900_ai_ci` por `utf8mb4_unicode_ci` en el archivo antes de importarlo).*
-2. `database/migrations/20261202_periodos_cle_pausa_cierre_up.sql` — **Obligatorio** también en esta opción, ya que el volcado de demostración no incluye el catálogo CLE ni el estado `Pausado` en `periodos_escolares`.
+- **Desde línea de comandos (MySQL / MariaDB):**
+  ```bash
+  mysql -u root -p --default-character-set=utf8mb4 plataforma_asistencia_ple_ingles < database/instalacion_limpia_asistencia_ple.sql
+  ```
+- **Desde phpMyAdmin o HeidiSQL:**
+  1. Selecciona la base de datos vacía (`plataforma_asistencia_ple_ingles`).
+  2. Abre la pestaña **Importar** (o **Cargar archivo SQL**).
+  3. Selecciona `database/instalacion_limpia_asistencia_ple.sql` y ejecuta la importación.
 
 ---
 
@@ -166,7 +159,7 @@ Options -Indexes
 
 ## 7. Inicialización del Coordinador (`config/inicializar_coordinador.php`)
 
-Si realizaste una **instalación limpia (Opción A)** sin usuarios registrados en la tabla `usuarios`, puedes crear la cuenta inicial de Coordinador mediante `config/inicializar_coordinador.php`:
+Tras importar `database/instalacion_limpia_asistencia_ple.sql` (donde la tabla `usuarios` inicia vacía), puedes crear la cuenta inicial de Coordinador mediante `config/inicializar_coordinador.php`:
 
 1. Verifica que exista el rol `1` (`Coordinador`) en la tabla `roles` y que **no exista ningún usuario** con `id_rol = 1` en `usuarios`.
 2. Por seguridad, este asistente web **solo responde desde `127.0.0.1` o `::1`**.
