@@ -106,6 +106,7 @@ if (in_array($accionSolicitada, ['otorgar_prorroga_lote', 'prorroga_lote', 'exte
 // ============================================================================
 require_once __DIR__ . '/../../includes/auth_alumno.php';
 require_once __DIR__ . '/../../config/conexion.php';
+require_once __DIR__ . '/../../config/rutas_uploads.php';
 require_once __DIR__ . '/../fachadas/AlumnoPLE.php';
 require_once __DIR__ . '/../modelos/Actividad.php';
 require_once __DIR__ . '/../modelos/Tema.php';
@@ -230,16 +231,16 @@ if (!in_array($extension, $extensionesPermitidas, true)) {
     exit;
 }
 
-$directorioDestino = __DIR__ . '/../../uploads/ple_entregas';
-if (!is_dir($directorioDestino) && !mkdir($directorioDestino, 0755, true) && !is_dir($directorioDestino)) {
+$directorioDestino = asegurarDirectorioUpload(UPLOADS_DIR_ENTREGAS);
+if ($directorioDestino === null) {
     header('Location: ' . $urlRetorno . '&error=directorio_inaccesible');
     exit;
 }
 
 $nombreLimpio = preg_replace('/[^a-zA-Z0-9._-]/', '_', $nombreOriginal) ?: ('entrega.' . $extension);
 $nombreFisico = sprintf('ent_%d_%s_%s_%s', $idActividad, $matriculaSesion, date('YmdHis'), $nombreLimpio);
-$rutaFisica   = $directorioDestino . '/' . $nombreFisico;
-$rutaRelativa = 'uploads/ple_entregas/' . $nombreFisico;
+$rutaFisica   = $directorioDestino . DIRECTORY_SEPARATOR . $nombreFisico;
+$rutaRelativa = construirRutaRelativaUpload(UPLOADS_REL_ENTREGAS, $nombreFisico);
 
 if (!move_uploaded_file($archivoTmp, $rutaFisica)) {
     header('Location: ' . $urlRetorno . '&error=fallo_almacenamiento');

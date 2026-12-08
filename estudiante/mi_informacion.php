@@ -3,6 +3,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/notificaciones.php';
 require_once __DIR__ . '/../config/conexion.php';
+require_once __DIR__ . '/../config/rutas_uploads.php';
 
 iniciarSesionSegura();
 if (!estaAutenticado()) {
@@ -61,17 +62,12 @@ $inicialesAlumno = strtoupper(mb_substr((string) $alumnoActual['nombre'], 0, 1) 
 
 // Resolver fotografía de perfil del alumno
 $imagenAlumnoRel = trim((string) ($alumnoActual['imagen_alumno'] ?? ''));
-$fotoAlumnoUrl = '';
-if ($imagenAlumnoRel !== '') {
-    $nombreArchivoFoto = basename($imagenAlumnoRel);
-    $rutaFisicaFoto = __DIR__ . '/../assets/img/alumnos/' . $nombreArchivoFoto;
-    if (is_file($rutaFisicaFoto)) {
-        $fotoAlumnoUrl = '../assets/img/alumnos/' . rawurlencode($nombreArchivoFoto) . '?v=' . obtenerVersionRecurso($rutaFisicaFoto);
-        $_SESSION['imagen_alumno'] = 'assets/img/alumnos/' . $nombreArchivoFoto;
-    } else {
-        unset($_SESSION['imagen_alumno']);
-    }
+$fotoResuelta = resolverFotoAlumnoUpload($imagenAlumnoRel, '../');
+if ($fotoResuelta !== null) {
+    $fotoAlumnoUrl = $fotoResuelta['url'];
+    $_SESSION['imagen_alumno'] = $fotoResuelta['ruta_relativa'];
 } else {
+    $fotoAlumnoUrl = '';
     unset($_SESSION['imagen_alumno']);
 }
 

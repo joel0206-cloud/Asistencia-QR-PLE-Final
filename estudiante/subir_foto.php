@@ -10,6 +10,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/notificaciones.php';
 require_once __DIR__ . '/../config/conexion.php';
+require_once __DIR__ . '/../config/rutas_uploads.php';
 
 iniciarSesionSegura();
 
@@ -62,18 +63,14 @@ if (!$alumno || strtolower((string) $alumno['estado']) !== 'activo') {
     exit;
 }
 
-$directorioBase = realpath(__DIR__ . '/../assets/img/alumnos');
-if ($directorioBase === false) {
-    $rutaCrear = __DIR__ . '/../assets/img/alumnos';
-    if (!is_dir($rutaCrear) && !mkdir($rutaCrear, 0755, true) && !is_dir($rutaCrear)) {
-        notificarError('No se pudo preparar el directorio de imágenes en el servidor.');
-        redirigirPRG('mi_informacion.php');
-    }
-    $directorioBase = realpath($rutaCrear);
+$directorioBase = asegurarDirectorioUpload(UPLOADS_DIR_ALUMNOS);
+if ($directorioBase === null) {
+    notificarError('No se pudo preparar el directorio de imágenes en el servidor.');
+    redirigirPRG('mi_informacion.php');
 }
 
 /**
- * Elimina de forma segura un archivo previo dentro de assets/img/alumnos/.
+ * Elimina de forma segura un archivo previo dentro de uploads/alumnos/.
  */
 function eliminarArchivoFotoAnterior(?string $rutaRelativa, string $directorioBase): void
 {
@@ -171,7 +168,7 @@ if ($infoImagen === false || empty($infoImagen[0]) || empty($infoImagen[1])) {
 $matriculaSegura = preg_replace('/[^A-Za-z0-9_-]/', '', $matricula) ?: 'alumno';
 $nombreNuevo = 'alumno_' . $matriculaSegura . '_' . bin2hex(random_bytes(6)) . '.webp';
 $rutaDestinoFisica = $directorioBase . DIRECTORY_SEPARATOR . $nombreNuevo;
-$rutaRelativaBD = 'assets/img/alumnos/' . $nombreNuevo;
+$rutaRelativaBD = construirRutaRelativaUpload(UPLOADS_REL_ALUMNOS, $nombreNuevo);
 
 if (!function_exists('imagewebp')) {
     notificarError('El servidor no tiene habilitada la conversión a WebP.');

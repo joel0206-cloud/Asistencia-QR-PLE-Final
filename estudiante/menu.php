@@ -6,6 +6,8 @@ if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
     exit;
 }
 
+require_once __DIR__ . '/../config/rutas_uploads.php';
+
 /**
  * Componente Centralizado de Navegación del Portal Estudiantil
  * ASISTENCIA QR - Módulo de Estudiante
@@ -54,14 +56,8 @@ $navAlumnoNombre = $nombreCompleto ?? trim((string) ($_SESSION['nombre'] ?? '') 
 $navAlumnoMatricula = (string) ($alumnoActual['matricula'] ?? ($_SESSION['matricula'] ?? ($_SESSION['numero_identificador'] ?? '')));
 $navAlumnoIniciales = $inicialesAlumno ?? strtoupper(mb_substr((string) ($_SESSION['nombre'] ?? 'A'), 0, 1) . mb_substr((string) ($_SESSION['apellido_paterno'] ?? 'L'), 0, 1));
 $navFotoRel = trim((string) ($alumnoActual['imagen_alumno'] ?? ($_SESSION['imagen_alumno'] ?? '')));
-$navAlumnoFotoUrl = '';
-if ($navFotoRel !== '') {
-    $navFotoNombre = basename($navFotoRel);
-    $navFotoFisica = __DIR__ . '/../assets/img/alumnos/' . $navFotoNombre;
-    if (is_file($navFotoFisica)) {
-        $navAlumnoFotoUrl = $urlBaseRaizAlumno . 'assets/img/alumnos/' . rawurlencode($navFotoNombre) . '?v=' . filemtime($navFotoFisica);
-    }
-}
+$navFotoResuelta = resolverFotoAlumnoUpload($navFotoRel, $urlBaseRaizAlumno);
+$navAlumnoFotoUrl = $navFotoResuelta['url'] ?? '';
 $navDias = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
 $navMeses = ['', 'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 $navFechaHoy = $fechaHoyEsp ?? ($navDias[(int) date('w')] . ', ' . date('j') . ' de ' . $navMeses[(int) date('n')] . ' de ' . date('Y'));

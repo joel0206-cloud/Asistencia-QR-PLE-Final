@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../includes/auth_docente.php';
 require_once __DIR__ . '/../../config/conexion.php';
+require_once __DIR__ . '/../../config/rutas_uploads.php';
 require_once __DIR__ . '/../fachadas/Curso.php';
 require_once __DIR__ . '/../modelos/Tema.php';
 require_once __DIR__ . '/../modelos/Actividad.php';
@@ -113,46 +114,44 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if ($temaObj !== null && Curso::perteneceADocente($pdo, $temaObj->id_asignacion_docente, $numeroDocente)) {
                     $idCurso            = $temaObj->id_asignacion_docente;
                     $comentarioMaterial = trim((string) ($_POST['comentario'] ?? ''));
-                    $directorioDestino  = __DIR__ . '/../../uploads/ple/materiales';
+                    $directorioDestino  = asegurarDirectorioUpload(UPLOADS_DIR_MATERIALES);
 
-                    if (!is_dir($directorioDestino)) {
-                        mkdir($directorioDestino, 0775, true);
-                    }
+                    if ($directorioDestino !== null) {
+                        $nombresArchivos = $_FILES['archivos_material']['name'];
+                        $rutasTemporales = $_FILES['archivos_material']['tmp_name'];
+                        $codigosError    = $_FILES['archivos_material']['error'];
+                        $totalArchivos   = count($nombresArchivos);
 
-                    $nombresArchivos = $_FILES['archivos_material']['name'];
-                    $rutasTemporales = $_FILES['archivos_material']['tmp_name'];
-                    $codigosError    = $_FILES['archivos_material']['error'];
-                    $totalArchivos   = count($nombresArchivos);
+                        for ($i = 0; $i < $totalArchivos; $i++) {
+                            if (($codigosError[$i] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+                                continue;
+                            }
 
-                    for ($i = 0; $i < $totalArchivos; $i++) {
-                        if (($codigosError[$i] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
-                            continue;
-                        }
+                            $archivoTmp            = (string) ($rutasTemporales[$i] ?? '');
+                            $nombreOriginalArchivo = basename((string) ($nombresArchivos[$i] ?? ''));
 
-                        $archivoTmp            = (string) ($rutasTemporales[$i] ?? '');
-                        $nombreOriginalArchivo = basename((string) ($nombresArchivos[$i] ?? ''));
+                            if ($archivoTmp === '' || $nombreOriginalArchivo === '') {
+                                continue;
+                            }
 
-                        if ($archivoTmp === '' || $nombreOriginalArchivo === '') {
-                            continue;
-                        }
+                            // REGLA DE NEGOCIO: Extraer nombre sin extensión, formatear y usar como título
+                            $tituloFormateado = formatearTituloDesdeArchivo($nombreOriginalArchivo);
+                            $extension        = strtolower((string) pathinfo($nombreOriginalArchivo, PATHINFO_EXTENSION));
 
-                        // REGLA DE NEGOCIO: Extraer nombre sin extensión, formatear y usar como título
-                        $tituloFormateado = formatearTituloDesdeArchivo($nombreOriginalArchivo);
-                        $extension        = strtolower((string) pathinfo($nombreOriginalArchivo, PATHINFO_EXTENSION));
+                            $nombreFisico = sprintf('mat_%d_%s.%s', $idActividad, bin2hex(random_bytes(6)), $extension);
+                            $rutaFisica   = $directorioDestino . DIRECTORY_SEPARATOR . $nombreFisico;
+                            $rutaRelativa = construirRutaRelativaUpload(UPLOADS_REL_MATERIALES, $nombreFisico);
 
-                        $nombreFisico = sprintf('mat_%d_%s.%s', $idActividad, bin2hex(random_bytes(6)), $extension);
-                        $rutaFisica   = $directorioDestino . '/' . $nombreFisico;
-                        $rutaRelativa = 'uploads/ple/materiales/' . $nombreFisico;
-
-                        if (move_uploaded_file($archivoTmp, $rutaFisica)) {
-                            Material::crear($pdo, [
-                                'tema_id'        => $actividad->tema_id,
-                                'actividad_id'   => $idActividad,
-                                'nombre_archivo' => $tituloFormateado,
-                                'ruta'           => $rutaRelativa,
-                                'tipo_archivo'   => strtoupper($extension !== '' ? $extension : 'ARCHIVO'),
-                                'comentario'     => $comentarioMaterial !== '' ? $comentarioMaterial : null,
-                            ]);
+                            if (move_uploaded_file($archivoTmp, $rutaFisica)) {
+                                Material::crear($pdo, [
+                                    'tema_id'        => $actividad->tema_id,
+                                    'actividad_id'   => $idActividad,
+                                    'nombre_archivo' => $tituloFormateado,
+                                    'ruta'           => $rutaRelativa,
+                                    'tipo_archivo'   => strtoupper($extension !== '' ? $extension : 'ARCHIVO'),
+                                    'comentario'     => $comentarioMaterial !== '' ? $comentarioMaterial : null,
+                                ]);
+                            }
                         }
                     }
                 }
