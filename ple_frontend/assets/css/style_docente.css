@@ -4500,6 +4500,529 @@ html[data-theme="oscuro"] body.portal-docente .ple-fab-item-icon {
 }
 
 /* =========================================================================
+   Homologación de Tarjetas por Nivel y Filtros de Historial (Portal Docente)
+   ========================================================================= */
+body.portal-docente .ple-main-content > .ple-empty-state {
+  background: var(--ple-bg-card, #ffffff);
+  border: 1px solid var(--ple-border, #dde7e0);
+  border-radius: 16px;
+  padding: 2.75rem 1.5rem;
+  font-style: normal;
+  box-shadow: 0 2px 10px rgba(8, 122, 61, 0.04);
+}
+
+body.portal-docente .ple-main-content > .ple-empty-state h3 {
+  margin: 0 0 0.45rem;
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: var(--ple-text-main, #17251d);
+}
+
+body.portal-docente .ple-main-content > .ple-empty-state p {
+  margin: 0;
+  font-size: 0.94rem;
+  color: var(--ple-text-muted, #66756b);
+}
+
+.ple-empty-state-actions {
+  margin-top: 1.15rem;
+  display: flex;
+  justify-content: center;
+}
+
+/* Barra de búsqueda y filtros en Historial (paleta verde Docente) */
+.ple-toolbar-historial {
+  background: var(--ple-bg-card, #ffffff);
+  border: 1px solid var(--ple-border, #dde7e0);
+  border-radius: 16px;
+  padding: 1rem 1.2rem;
+  margin-bottom: 1.35rem;
+  box-shadow: 0 2px 10px rgba(8, 122, 61, 0.04);
+}
+
+.ple-historial-filtros-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.85rem;
+  width: 100%;
+}
+
+.ple-campo-filtro {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.ple-campo-filtro label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ple-text-muted, #66756b);
+}
+
+.ple-campo-filtro-periodo {
+  flex: 1.2 1 230px;
+  min-width: 205px;
+}
+
+.ple-campo-filtro-nivel {
+  flex: 0.85 1 170px;
+  min-width: 155px;
+}
+
+.ple-campo-busqueda {
+  flex: 1.6 1 240px;
+  min-width: 210px;
+}
+
+.ple-campo-filtro select,
+.ple-campo-filtro input[type="text"] {
+  width: 100%;
+  height: 42px;
+  padding: 0 0.85rem;
+  border-radius: 10px;
+  border: 1px solid var(--ple-border-subtle, #cbd5e1);
+  background: var(--ple-bg-card, #ffffff);
+  color: var(--ple-text-main, #17251d);
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 500;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ple-campo-filtro select:focus,
+.ple-campo-filtro input[type="text"]:focus {
+  outline: none;
+  border-color: var(--ple-primary, #087a3d);
+  box-shadow: 0 0 0 3px rgba(8, 122, 61, 0.14);
+}
+
+.ple-input-busqueda-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.ple-input-busqueda-icon {
+  position: absolute;
+  left: 0.85rem;
+  color: var(--ple-text-muted, #66756b);
+  pointer-events: none;
+}
+
+.ple-input-busqueda-wrap input[type="text"] {
+  padding-left: 2.35rem;
+}
+
+.ple-historial-filtros-acciones {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-shrink: 0;
+}
+
+.ple-historial-btn-buscar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  height: 42px;
+  padding: 0 1.15rem;
+  border-radius: 12px;
+  border: none;
+  background: var(--ple-primary-gradient, linear-gradient(135deg, #073b25 0%, #087a3d 55%, #149447 100%));
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(8, 122, 61, 0.24);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  white-space: nowrap;
+}
+
+.ple-historial-btn-buscar:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(8, 122, 61, 0.34);
+}
+
+.ple-historial-btn-limpiar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  height: 42px;
+  padding: 0 1rem;
+  border-radius: 12px;
+  border: 1.5px solid var(--ple-primary-border, #bce8cb);
+  background: rgba(233, 247, 238, 0.6);
+  backdrop-filter: blur(8px);
+  color: var(--ple-primary, #087a3d);
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+  white-space: nowrap;
+}
+
+.ple-historial-btn-limpiar:hover {
+  transform: translateX(-2px);
+  border-color: var(--ple-primary, #087a3d);
+  background: var(--ple-primary-light, #e9f7ee);
+  box-shadow: 0 4px 12px rgba(8, 122, 61, 0.14);
+}
+
+/* Secciones por Nivel y Tarjetas de Grupo Homologadas */
+.ple-niveles-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+
+.ple-nivel-section {
+  background: var(--ple-bg-card, #ffffff);
+  border: 1px solid var(--ple-border, #dde7e0);
+  border-radius: 16px;
+  padding: 1.05rem 1.2rem 1.2rem;
+  box-shadow: 0 2px 10px rgba(8, 122, 61, 0.04);
+}
+
+.ple-nivel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding-bottom: 0.72rem;
+  margin-bottom: 0.95rem;
+  border-bottom: 1px solid var(--ple-border, #dde7e0);
+}
+
+.ple-nivel-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.ple-nivel-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.55rem;
+  border-radius: 7px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  background: var(--ple-primary-light, #e9f7ee);
+  color: var(--ple-primary, #087a3d);
+  border: 1px solid var(--ple-primary-border, #bce8cb);
+  flex-shrink: 0;
+}
+
+.ple-nivel-title {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--ple-text-main, #17251d);
+}
+
+.ple-nivel-count {
+  font-size: 0.79rem;
+  font-weight: 700;
+  color: var(--ple-text-muted, #66756b);
+  background: #f5f9f6;
+  border: 1px solid var(--ple-border, #dde7e0);
+  padding: 0.24rem 0.68rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.ple-grupos-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 0.95rem;
+  width: 100%;
+}
+
+.ple-grupo-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.8rem;
+  padding: 1rem 1.05rem;
+  border-radius: 14px;
+  border: 1px solid var(--ple-border, #dde7e0);
+  background: #f7fbf8;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.ple-grupo-card:hover {
+  border-color: var(--ple-primary-border, #bce8cb);
+  box-shadow: 0 8px 20px rgba(8, 122, 61, 0.09);
+  transform: translateY(-2px);
+}
+
+.ple-grupo-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.ple-grupo-heading {
+  min-width: 0;
+}
+
+.ple-grupo-nombre {
+  margin: 0 0 0.18rem;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ple-text-main, #17251d);
+  line-height: 1.3;
+}
+
+.ple-grupo-schedule {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--ple-text-muted, #66756b);
+  line-height: 1.35;
+}
+
+.ple-grupo-status-tag.is-finalizado {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: #f1f5f9;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.ple-grupo-meta {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.ple-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.ple-meta-row dt {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ple-text-muted, #66756b);
+}
+
+.ple-meta-row dt svg {
+  color: var(--ple-primary, #087a3d);
+  flex-shrink: 0;
+}
+
+.ple-meta-row dd {
+  margin: 0;
+  font-size: 0.84rem;
+  font-weight: 700;
+  text-align: right;
+}
+
+.ple-alumnos-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.18rem 0.6rem;
+  border-radius: 999px;
+  background: var(--ple-primary-light, #e9f7ee);
+  color: var(--ple-primary, #087a3d);
+  border: 1px solid var(--ple-primary-border, #bce8cb);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.ple-grupo-footer {
+  margin-top: auto;
+  padding-top: 0.7rem;
+  border-top: 1px dashed var(--ple-border, #cfe2d5);
+  display: flex;
+}
+
+.ple-btn-ver-grupo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  width: 100%;
+  min-height: 38px;
+  padding: 0.5rem 0.95rem;
+  border-radius: 12px;
+  background: var(--ple-primary-gradient, linear-gradient(135deg, #073b25 0%, #087a3d 55%, #149447 100%));
+  color: #ffffff;
+  font-size: 0.87rem;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 3px 10px rgba(8, 122, 61, 0.24);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.ple-btn-ver-grupo:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(8, 122, 61, 0.34);
+  filter: brightness(1.04);
+}
+
+/* Modo Oscuro (Portal Docente - Verde Esmeralda) */
+html[data-theme="oscuro"] body.portal-docente .ple-toolbar-historial,
+html[data-theme="oscuro"] body.portal-docente .ple-nivel-section {
+  background: var(--bg-card, #14211c);
+  border-color: var(--border-color, #243b31);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+
+html[data-theme="oscuro"] body.portal-docente .ple-nivel-header {
+  border-bottom-color: var(--border-color, #243b31);
+}
+
+html[data-theme="oscuro"] body.portal-docente .ple-nivel-title,
+html[data-theme="oscuro"] body.portal-docente .ple-grupo-nombre {
+  color: var(--text-main, #f8fafc);
+}
+
+html[data-theme="oscuro"] body.portal-docente .ple-nivel-badge,
+html[data-theme="oscuro"] body.portal-docente .ple-alumnos-pill {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(52, 211, 153, 0.38);
+  color: #6ee7b7;
+}
+
+html[data-theme="oscuro"] body.portal-docente .ple-nivel-count {
+  background: var(--bg-input, #0f1a16);
+  border-color: var(--border-subtle, #314f42);
+  color: var(--text-muted, #a7c0b4);
+}
+
+html[data-theme="oscuro"] body.portal-docente .ple-grupo-card {
+  background: var(--bg-elevated, #1c2e27);
+  border-color: var(--border-color, #243b31);
+}
+
+html[data-theme="oscuro"] body.portal-docente .ple-grupo-card:hover {
+  border-color: rgba(52, 211, 153, 0.45);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+}
+
+html[data-theme="oscuro"] body.portal-docente .ple-grupo-schedule,
+html[data-theme="oscuro"] body.portal-docente .ple-meta-row dt,
+html[data-theme="oscuro"] body.portal-docente .ple-campo-filtro label,
+html[data-theme="oscuro"] body.portal-docente .ple-input-busqueda-icon {
+  color: var(--text-muted, #a7c0b4);
+}
+
+html[data-theme="oscuro"] body.portal-docente .ple-meta-row dt svg {
+  color: #34d399;
+}
+
+html[data-theme="oscuro"] body.portal-docente .ple-grupo-status-tag.is-finalizado {
+  background: rgba(148, 163, 184, 0.14);
+  border-color: var(--border-subtle, #314f42);
+  color: var(--text-muted, #cbd5e1);
+}
+
+html[data-theme="oscuro"] body.portal-docente .ple-grupo-footer {
+  border-top-color: var(--border-subtle, #314f42);
+}
+
+html[data-theme="oscuro"] body.portal-docente .ple-campo-filtro select,
+html[data-theme="oscuro"] body.portal-docente .ple-campo-filtro input[type="text"] {
+  background: var(--bg-input, #0f1a16);
+  border-color: var(--border-subtle, #314f42);
+  color: var(--text-main, #f8fafc);
+}
+
+html[data-theme="oscuro"] body.portal-docente .ple-campo-filtro select:focus,
+html[data-theme="oscuro"] body.portal-docente .ple-campo-filtro input[type="text"]:focus {
+  border-color: #34d399;
+  box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.18);
+}
+
+html[data-theme="oscuro"] body.portal-docente .ple-btn-ver-grupo,
+html[data-theme="oscuro"] body.portal-docente .ple-historial-btn-buscar {
+  background: linear-gradient(135deg, #065f46 0%, #059669 55%, #10b981 100%);
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.28);
+}
+
+html[data-theme="oscuro"] body.portal-docente .ple-btn-ver-grupo:hover,
+html[data-theme="oscuro"] body.portal-docente .ple-historial-btn-buscar:hover {
+  box-shadow: 0 6px 18px rgba(16, 185, 129, 0.4);
+}
+
+html[data-theme="oscuro"] body.portal-docente .ple-historial-btn-limpiar {
+  background: rgba(16, 185, 129, 0.12);
+  border-color: rgba(52, 211, 153, 0.4);
+  color: #6ee7b7;
+}
+
+html[data-theme="oscuro"] body.portal-docente .ple-historial-btn-limpiar:hover {
+  background: rgba(16, 185, 129, 0.22);
+  border-color: #34d399;
+  box-shadow: 0 0 14px rgba(52, 211, 153, 0.24);
+}
+
+@media (max-width: 767px) {
+  .ple-toolbar-historial {
+    padding: 0.9rem 1rem;
+    border-radius: 14px;
+  }
+
+  .ple-historial-filtros-form {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ple-campo-filtro-periodo,
+  .ple-campo-filtro-nivel,
+  .ple-campo-busqueda {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: 100%;
+  }
+
+  .ple-historial-filtros-acciones {
+    width: 100%;
+  }
+
+  .ple-historial-btn-buscar,
+  .ple-historial-btn-limpiar {
+    flex: 1 1 0;
+  }
+
+  .ple-nivel-section {
+    padding: 0.95rem;
+    border-radius: 14px;
+  }
+
+  .ple-grupos-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* =========================================================================
    Impresión / PDF nativo (window.print): solo queda la tabla al 100%
    ========================================================================= */
 @media print {

@@ -36,6 +36,9 @@ class Curso implements ArrayAccess
     public readonly string $estadoPeriodo;
     public readonly string $estadoAsignacion;
     public readonly int $totalAlumnosActivos;
+    public readonly ?string $diasSemana;
+    public readonly ?string $horaInicio;
+    public readonly ?string $horaFin;
 
     /**
      * Constructor semánticamente hidratado desde la consulta SQL unificada.
@@ -61,6 +64,15 @@ class Curso implements ArrayAccess
         $this->estadoPeriodo       = (string) $fila['estado_periodo'];
         $this->estadoAsignacion    = (string) $fila['estado_asignacion'];
         $this->totalAlumnosActivos = (int) ($fila['total_alumnos'] ?? 0);
+        $this->diasSemana          = isset($fila['dias_semana']) && trim((string) $fila['dias_semana']) !== ''
+            ? trim((string) $fila['dias_semana'])
+            : null;
+        $this->horaInicio          = isset($fila['hora_inicio']) && trim((string) $fila['hora_inicio']) !== ''
+            ? trim((string) $fila['hora_inicio'])
+            : null;
+        $this->horaFin             = isset($fila['hora_fin']) && trim((string) $fila['hora_fin']) !== ''
+            ? trim((string) $fila['hora_fin'])
+            : null;
     }
 
     // =========================================================================
@@ -133,6 +145,10 @@ class Curso implements ArrayAccess
             'estado_periodo'                    => $this->estadoPeriodo,
             'estado_asignacion'                 => $this->estadoAsignacion,
             'total_alumnos'                     => $this->totalAlumnosActivos,
+            'dias_semana'                       => $this->diasSemana,
+            'hora_inicio'                       => $this->horaInicio,
+            'hora_fin'                          => $this->horaFin,
+            'nombre_nivel_raw'                  => $this->nombreNivel,
             default                             => null,
         };
     }
@@ -163,6 +179,9 @@ class Curso implements ArrayAccess
                 ad.numero_docente,
                 ad.id_grupo,
                 ad.id_periodo,
+                ad.dias_semana,
+                ad.hora_inicio,
+                ad.hora_fin,
                 ad.estado AS estado_asignacion,
                 g.nombre_grupo,
                 g.estado AS estado_grupo,

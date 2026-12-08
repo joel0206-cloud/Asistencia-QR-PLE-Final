@@ -17,6 +17,7 @@ require_once __DIR__ . '/../../includes/auth_docente.php';
 // 2. Conexión a Base de Datos y Fachadas del PLE
 require_once __DIR__ . '/../../config/conexion.php';
 require_once __DIR__ . '/../../ple_backend/fachadas/Curso.php';
+require_once __DIR__ . '/partials/tarjetas_grupos_nivel.php';
 
 // 3. Obtener los cursos del docente logueado
 $numeroDocente = (string) $usuarioSesion['numero_docente'];
@@ -47,37 +48,19 @@ require __DIR__ . '/partials/layout_docente_inicio.php';
                 </div>
             </section>
 
-            <div class="ple-cursos-grid">
-                <?php if (empty($cursosActivos)): ?>
-                    <p>No tienes grupos asignados en este periodo.</p>
-                <?php else: ?>
-                    <?php foreach ($cursosActivos as $curso): ?>
-                        <?php
-                        $nombreGrupoRaw = trim((string) ($curso['nombre_grupo'] ?? 'N/A'));
-                        $nivelPrefijo   = trim((string) preg_replace('/^nivel\s+/iu', '', trim((string) ($curso['nivel_idioma'] ?? ''))));
-                        if ($nivelPrefijo !== '' && mb_stripos($nombreGrupoRaw, $nivelPrefijo, 0, 'UTF-8') === 0) {
-                            $recortado = ltrim(mb_substr($nombreGrupoRaw, mb_strlen($nivelPrefijo, 'UTF-8'), null, 'UTF-8'), " \t\n\r\0\x0B-–—");
-                            if ($recortado !== '') {
-                                $nombreGrupoRaw = $recortado;
-                            }
-                        }
-                        $etiquetaGrupo  = (stripos($nombreGrupoRaw, 'grupo') === 0)
-                            ? $nombreGrupoRaw
-                            : ('Grupo ' . $nombreGrupoRaw);
-                        $totalAlumnosCard = (int) ($curso['total_alumnos'] ?? 0);
-                        ?>
-                        <article class="ple-curso-card">
-                            <div class="ple-curso-card-head">
-                                <span class="ple-curso-nivel" title="<?= htmlspecialchars((string) ($curso['nivel_idioma'] ?? 'N/A'), ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars((string) ($curso['nivel_idioma'] ?? 'N/A'), ENT_QUOTES, 'UTF-8') ?></span>
-                                <h3 class="ple-curso-grupo" title="<?= htmlspecialchars($etiquetaGrupo, ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($etiquetaGrupo, ENT_QUOTES, 'UTF-8') ?></h3>
-                            </div>
-                            <div class="ple-curso-info">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
-                                <span><?= $totalAlumnosCard ?> <?= $totalAlumnosCard === 1 ? 'estudiante' : 'estudiantes' ?></span>
-                            </div>
-                            <a href="aula.php?id=<?= (int) $curso['id_curso'] ?>" class="ple-curso-btn">Ir al aula &rarr;</a>
-                        </article>
-                    <?php endforeach; ?>
-                <?php endif; ?>
-            </div>
+            <?php if (empty($cursosActivos)): ?>
+                <div class="ple-empty-state">
+                    <h3>No tienes grupos asignados en este periodo</h3>
+                    <p>Cuando se te asigne un grupo en el periodo escolar vigente aparecerá listado aquí por nivel.</p>
+                </div>
+            <?php else: ?>
+                <?php
+                pleDocenteRenderizarGruposPorNivel($cursosActivos, [
+                    'url_base'           => 'aula.php?id=',
+                    'texto_boton'        => 'Ir al aula',
+                    'mostrar_finalizado' => false,
+                    'id_prefijo'         => 'cursos',
+                ]);
+                ?>
+            <?php endif; ?>
 <?php require __DIR__ . '/partials/layout_docente_fin.php'; ?>
