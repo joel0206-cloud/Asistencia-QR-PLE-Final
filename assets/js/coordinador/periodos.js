@@ -170,15 +170,15 @@ document.addEventListener('DOMContentLoaded', () => {
     btnCancelarCrear.addEventListener('click', () => cerrarModal(modalCrear));
   }
 
-  if (formCrear) {
-    const fechaActualMexico = () => {
-      const partes = new Intl.DateTimeFormat('es-MX', {
-        timeZone: 'America/Mexico_City', year: 'numeric', month: '2-digit', day: '2-digit'
-      }).formatToParts(new Date());
-      const valor = (tipo) => partes.find((parte) => parte.type === tipo)?.value || '';
-      return `${valor('year')}-${valor('month')}-${valor('day')}`;
-    };
+  const fechaActualMexico = () => {
+    const partes = new Intl.DateTimeFormat('es-MX', {
+      timeZone: 'America/Mexico_City', year: 'numeric', month: '2-digit', day: '2-digit'
+    }).formatToParts(new Date());
+    const valor = (tipo) => partes.find((parte) => parte.type === tipo)?.value || '';
+    return `${valor('year')}-${valor('month')}-${valor('day')}`;
+  };
 
+  if (formCrear) {
     formCrear.addEventListener('submit', (evento) => {
       const inicio = document.getElementById('crear_fecha_inicio');
       const fin = document.getElementById('crear_fecha_fin');
@@ -515,6 +515,26 @@ document.addEventListener('DOMContentLoaded', () => {
         ' – ' + formatearFechaCorta(inputFin ? inputFin.value : '');
     }
 
+    const concluido = Boolean(inputFin && inputFin.value && inputFin.value < fechaActualMexico());
+    tarjeta.dataset.concluido = concluido ? '1' : '0';
+    tarjeta.classList.toggle('is-expired', concluido);
+    tarjeta.style.opacity = concluido ? '0.6' : '';
+
+    const checkbox = tarjeta.querySelector('.cle-template-checkbox');
+    if (checkbox) {
+      if (concluido) {
+        checkbox.checked = false;
+        checkbox.disabled = true;
+      } else {
+        checkbox.disabled = false;
+      }
+    }
+
+    const badgeConcluido = tarjeta.querySelector('.js-iniciar-concluido-badge');
+    if (badgeConcluido) {
+      badgeConcluido.style.display = concluido ? 'inline-block' : 'none';
+    }
+
     actualizarBadgeExistente(tarjeta);
   };
 
@@ -572,7 +592,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!botonDetalle) return;
       const tarjeta = botonDetalle.closest('.cle-template-card');
       const checkbox = tarjeta ? tarjeta.querySelector('.cle-template-checkbox') : null;
-      if (!tarjeta || !checkbox) return;
+      if (!tarjeta || !checkbox || checkbox.disabled) return;
       checkbox.checked = !checkbox.checked;
       sincronizarTarjeta(tarjeta);
       mostrarErrorIniciar('');
@@ -644,6 +664,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
 
+      const hoy = fechaActualMexico();
       const nombresVistos = new Set();
       let primerCampoInvalido = null;
       let mensaje = '';
@@ -685,8 +706,13 @@ document.addEventListener('DOMContentLoaded', () => {
           primerCampoInvalido = inicio === '' ? inicioInput : finInput;
           break;
         }
-        if (fin < inicio) {
-          mensaje = 'La fecha de fin no puede ser anterior a la fecha de inicio en "' + nombre + '".';
+        if (fin < hoy) {
+          mensaje = 'No se puede iniciar "' + nombre + '" porque su fecha de fin (' + formatearFechaCorta(fin) + ') ya concluyó.';
+          primerCampoInvalido = finInput;
+          break;
+        }
+        if (fin <= inicio) {
+          mensaje = 'La fecha de fin debe ser posterior a la fecha de inicio en "' + nombre + '".';
           primerCampoInvalido = finInput;
           break;
         }

@@ -53,8 +53,10 @@ $plantillasCle = $plantillasCle ?? obtenerPlantillasPredefinidasCle($pdo);
 $catalogoNiveles = $catalogoNiveles ?? obtenerCatalogoNivelesConSemestre($pdo);
 $nombresExistentes = $nombresExistentes ?? obtenerMapaNombresPeriodosExistentes($pdo);
 
-$anioActual = (int) (new DateTimeImmutable('now', new DateTimeZone('America/Mexico_City')))->format('Y');
-$aniosDisponibles = [$anioActual - 1, $anioActual, $anioActual + 1, $anioActual + 2];
+$hoyMexicoObj = new DateTimeImmutable('now', new DateTimeZone('America/Mexico_City'));
+$hoyMexico = $hoyMexicoObj->format('Y-m-d');
+$anioActual = (int) $hoyMexicoObj->format('Y');
+$aniosDisponibles = [$anioActual, $anioActual + 1, $anioActual + 2];
 ?>
 <!-- ==========================================================================
      PANEL INLINE: Iniciar Periodo(s) Predefinidos CLE-ITSJC sobre la tabla principal
@@ -105,6 +107,7 @@ $aniosDisponibles = [$anioActual - 1, $anioActual, $anioActual + 1, $anioActual 
             $nombreSugerido = "{$bloque} {$anioActual}";
             $fechaInicioSug = "{$anioActual}-{$mesIni}-{$diaIni}";
             $fechaFinSug = "{$anioActual}-{$mesFin}-{$diaFin}";
+            $esConcluido = ($fechaFinSug < $hoyMexico);
 
             $estadoExistente = $nombresExistentes[mb_strtoupper($nombreSugerido, 'UTF-8')] ?? null;
             if ($estadoExistente === 'Cerrado') {
@@ -126,13 +129,15 @@ $aniosDisponibles = [$anioActual - 1, $anioActual, $anioActual + 1, $anioActual 
 
             $rangoTexto = date('d/m/Y', strtotime($fechaInicioSug)) . ' – ' . date('d/m/Y', strtotime($fechaFinSug));
           ?>
-            <div class="cle-template-card"
+            <div class="cle-template-card<?= $esConcluido ? ' is-expired' : '' ?>"
                  data-plantilla-id="<?= $idPl ?>"
                  data-bloque-base="<?= htmlspecialchars($bloque, ENT_QUOTES, 'UTF-8') ?>"
                  data-mes-inicio="<?= $mesIni ?>"
                  data-dia-inicio="<?= $diaIni ?>"
                  data-mes-fin="<?= $mesFin ?>"
-                 data-dia-fin="<?= str_pad((string) $diaFinNum, 2, '0', STR_PAD_LEFT) ?>">
+                 data-dia-fin="<?= str_pad((string) $diaFinNum, 2, '0', STR_PAD_LEFT) ?>"
+                 data-concluido="<?= $esConcluido ? '1' : '0' ?>"
+                 <?= $esConcluido ? 'style="opacity: 0.6;"' : '' ?>>
               <div class="cle-template-header" role="row">
                 <div class="cle-col-check" role="cell">
                   <input type="checkbox"
@@ -140,6 +145,7 @@ $aniosDisponibles = [$anioActual - 1, $anioActual, $anioActual + 1, $anioActual 
                          id="chk_plantilla_<?= $idPl ?>"
                          name="plantillas_seleccionadas[]"
                          value="<?= $idPl ?>"
+                         <?= $esConcluido ? 'disabled' : '' ?>
                          aria-label="Seleccionar el periodo <?= htmlspecialchars($bloque, ENT_QUOTES, 'UTF-8') ?>">
                 </div>
 
@@ -172,6 +178,7 @@ $aniosDisponibles = [$anioActual - 1, $anioActual, $anioActual + 1, $anioActual 
 
                 <div class="cle-col-fechas" role="cell">
                   <span class="js-iniciar-rango cle-date-range"><?= htmlspecialchars($rangoTexto, ENT_QUOTES, 'UTF-8') ?></span>
+                  <span class="js-iniciar-concluido-badge" style="display: <?= $esConcluido ? 'inline-block' : 'none' ?>; margin-left: 0.4rem; padding: 0.15rem 0.5rem; border-radius: 999px; font-size: 0.72rem; font-weight: 700; background: rgba(148, 163, 184, 0.2); color: #64748b;">Periodo concluido</span>
                 </div>
 
               </div>

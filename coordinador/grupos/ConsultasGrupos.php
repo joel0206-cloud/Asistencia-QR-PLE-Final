@@ -46,17 +46,6 @@ function contarGrupos(PDO $pdo, string $busqueda = '', string $filtroNivel = '',
         $params[':estado'] = $filtroEstado;
     }
 
-    // Excluir grupos que pertenecen a periodos escolares cerrados (archivados en historial)
-    $sql .= " AND NOT EXISTS (
-        SELECT 1 FROM asignaciones_docente ad 
-        JOIN periodos_escolares p ON p.id_periodo = ad.id_periodo 
-        WHERE ad.id_grupo = g.id_grupo AND p.estado = 'Cerrado'
-    ) AND NOT EXISTS (
-        SELECT 1 FROM asignaciones_alumno aa 
-        JOIN periodos_escolares p2 ON p2.id_periodo = aa.id_periodo 
-        WHERE aa.id_grupo = g.id_grupo AND p2.estado = 'Cerrado'
-    )";
-
     $stmt = $pdo->prepare($sql);
     $stmt->execute($params);
 
@@ -64,17 +53,27 @@ function contarGrupos(PDO $pdo, string $busqueda = '', string $filtroNivel = '',
 }
 function obtenerGrupos(PDO $pdo, string $busqueda = '', string $filtroNivel = '', string $filtroEstado = '', ?int $limite = null, int $desplazamiento = 0): array
 {
-    $sql = 'SELECT g.id_grupo,
+    $sql = "SELECT g.id_grupo,
                    g.id_nivel,
                    g.nombre_grupo,
                    g.estado,
                    n.nombre_level,
                    n.estado AS estado_nivel,
-                   (SELECT COUNT(*) FROM asignaciones_alumno aa WHERE aa.id_grupo = g.id_grupo) AS total_alumnos,
-                   (SELECT COUNT(*) FROM asignaciones_docente ad WHERE ad.id_grupo = g.id_grupo) AS total_docentes
+                   (SELECT COUNT(*)
+                      FROM asignaciones_alumno aa
+                      INNER JOIN periodos_escolares p ON p.id_periodo = aa.id_periodo
+                     WHERE aa.id_grupo = g.id_grupo
+                       AND aa.fecha_fin IS NULL
+                       AND p.estado IN ('Activo', 'Pausado')) AS total_alumnos,
+                   (SELECT COUNT(*)
+                      FROM asignaciones_docente ad
+                      INNER JOIN periodos_escolares p ON p.id_periodo = ad.id_periodo
+                     WHERE ad.id_grupo = g.id_grupo
+                       AND ad.estado = 'Activa'
+                       AND p.estado IN ('Activo', 'Pausado')) AS total_docentes
               FROM grupos g
          LEFT JOIN niveles n ON g.id_nivel = n.id_nivel
-             WHERE 1=1';
+             WHERE 1=1";
 
     $params = [];
 
@@ -95,17 +94,6 @@ function obtenerGrupos(PDO $pdo, string $busqueda = '', string $filtroNivel = ''
         $sql .= ' AND g.estado = :estado';
         $params[':estado'] = $filtroEstado;
     }
-
-    // Excluir grupos que pertenecen a periodos escolares cerrados (archivados en historial)
-    $sql .= " AND NOT EXISTS (
-        SELECT 1 FROM asignaciones_docente ad 
-        JOIN periodos_escolares p ON p.id_periodo = ad.id_periodo 
-        WHERE ad.id_grupo = g.id_grupo AND p.estado = 'Cerrado'
-    ) AND NOT EXISTS (
-        SELECT 1 FROM asignaciones_alumno aa 
-        JOIN periodos_escolares p2 ON p2.id_periodo = aa.id_periodo 
-        WHERE aa.id_grupo = g.id_grupo AND p2.estado = 'Cerrado'
-    )";
 
     $sql .= ' ORDER BY n.id_nivel ASC, g.nombre_grupo ASC, g.id_grupo ASC';
 
@@ -214,11 +202,25 @@ function contarDependenciasGrupo(PDO $pdo, int $idGrupo): array
         return ['alumnos' => 0, 'docentes' => 0, 'total' => 0];
     }
 
-    $stmtAlumnos = $pdo->prepare('SELECT COUNT(*) FROM asignaciones_alumno WHERE id_grupo = :id');
+    $stmtAlumnos = $pdo->prepare("
+        SELECT COUNT(*)
+          FROM asignaciones_alumno aa
+          INNER JOIN periodos_escolares p ON p.id_periodo = aa.id_periodo
+         WHERE aa.id_grupo = :id
+           AND aa.fecha_fin IS NULL
+           AND p.estado IN ('Activo', 'Pausado')
+    ");
     $stmtAlumnos->execute([':id' => $idGrupo]);
     $totalAlumnos = (int) $stmtAlumnos->fetchColumn();
 
-    $stmtDocentes = $pdo->prepare('SELECT COUNT(*) FROM asignaciones_docente WHERE id_grupo = :id');
+    $stmtDocentes = $pdo->prepare("
+        SELECT COUNT(*)
+          FROM asignaciones_docente ad
+          INNER JOIN periodos_escolares p ON p.id_periodo = ad.id_periodo
+         WHERE ad.id_grupo = :id
+           AND ad.estado = 'Activa'
+           AND p.estado IN ('Activo', 'Pausado')
+    ");
     $stmtDocentes->execute([':id' => $idGrupo]);
     $totalDocentes = (int) $stmtDocentes->fetchColumn();
 
@@ -251,15 +253,6 @@ function obtenerEstadisticasGrupos(PDO $pdo): array
                    SUM(CASE WHEN g.estado = 'Inactivo' THEN 1 ELSE 0 END) AS inactivos,
                    COUNT(DISTINCT g.id_nivel) AS niveles_con_grupos
               FROM grupos g
-             WHERE NOT EXISTS (
-                 SELECT 1 FROM asignaciones_docente ad 
-                 JOIN periodos_escolares p ON p.id_periodo = ad.id_periodo 
-                 WHERE ad.id_grupo = g.id_grupo AND p.estado = 'Cerrado'
-             ) AND NOT EXISTS (
-                 SELECT 1 FROM asignaciones_alumno aa 
-                 JOIN periodos_escolares p2 ON p2.id_periodo = aa.id_periodo 
-                 WHERE aa.id_grupo = g.id_grupo AND p2.estado = 'Cerrado'
-             )
         ");
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
         if ($row) {

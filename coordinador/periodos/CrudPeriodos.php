@@ -234,6 +234,7 @@ function procesarIniciarPeriodosPredefinidos(PDO $pdo): array
     $aInsertar = [];
     $nombresEnLote = [];
     $errores = [];
+    $hoyMexico = (new DateTimeImmutable('now', new DateTimeZone('America/Mexico_City')))->format('Y-m-d');
 
     foreach ($seleccionadosRaw as $idPlRaw) {
         $idPl = (int) $idPlRaw;
@@ -273,8 +274,12 @@ function procesarIniciarPeriodosPredefinidos(PDO $pdo): array
             $errores[] = "La fecha de fin de '{$nombre}' no es válida.";
             continue;
         }
-        if ($fechaInicio > $fechaFin) {
-            $errores[] = "En '{$nombre}', la fecha de inicio no puede ser posterior a la fecha de fin.";
+        if ($fechaFin < $hoyMexico) {
+            $errores[] = "No se puede iniciar el periodo '{$nombre}' porque su fecha de fin ({$fechaFin}) ya concluyó.";
+            continue;
+        }
+        if ($fechaFin <= $fechaInicio) {
+            $errores[] = "En '{$nombre}', la fecha de fin debe ser posterior a la fecha de inicio.";
             continue;
         }
         if (empty($idsNiveles)) {
