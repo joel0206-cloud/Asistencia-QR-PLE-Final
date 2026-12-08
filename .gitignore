@@ -31,3 +31,11 @@ dump_*.sql
 *.sql.gz
 *.sql.bak
 *.bak
+
+# Archivos subidos por usuarios (conservando .htaccess y .gitkeep)
+uploads/**
+!uploads/
+!uploads/**/
+!uploads/**/.gitkeep
+!uploads/**/.htaccess
+assets/img/alumnos/*.webp
