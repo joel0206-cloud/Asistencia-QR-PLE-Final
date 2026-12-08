@@ -8,6 +8,24 @@ document.addEventListener('DOMContentLoaded', function () {
   const inputConfirm = document.getElementById('confirmar_contrasena');
   const feedbackMatch = document.getElementById('feedbackPasswordMatch');
 
+  // Mostrar / ocultar contraseña en campos de activación
+  document.querySelectorAll('[data-toggle-password]').forEach(function (btnToggle) {
+    btnToggle.addEventListener('click', function () {
+      const selector = btnToggle.getAttribute('data-toggle-password');
+      const targetInput = selector ? document.querySelector(selector) : null;
+      if (!targetInput) return;
+
+      const mostrar = targetInput.type === 'password';
+      targetInput.type = mostrar ? 'text' : 'password';
+      btnToggle.setAttribute('aria-pressed', String(mostrar));
+
+      const eye = btnToggle.querySelector('.icon-eye');
+      const eyeOff = btnToggle.querySelector('.icon-eye-off');
+      if (eye) eye.style.display = mostrar ? 'none' : 'block';
+      if (eyeOff) eyeOff.style.display = mostrar ? 'block' : 'none';
+    });
+  });
+
   // Limpiar campos de contraseña al salir de la página (anti-caché por navegación hacia atrás)
   window.addEventListener('pagehide', function () {
     if (inputPass) inputPass.value = '';

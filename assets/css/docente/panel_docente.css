@@ -1201,6 +1201,10 @@ html[data-theme="oscuro"] .teacher-horario-horas {
   transition: var(--transition);
 }
 
+html:not([data-theme="oscuro"]) .teacher-hero-unified-card {
+  border: 1.5px solid #10b981;
+}
+
 /* Capa de fondo con la imagen del edificio enfocada en el letrero */
 .teacher-hero-bg-image {
   position: absolute;

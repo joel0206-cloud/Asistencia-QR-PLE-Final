@@ -2,7 +2,7 @@
 /**
  * ASISTENCIA QR - Módulo de Periodos Escolares
  * Archivo: Crear.php
- * Responsabilidad: Vista del modal de registro y controlador de creación de periodos escolares.
+ * Responsabilidad: Vista del modal de registro manual / extraordinario y controlador de creación de periodos escolares.
  */
 
 declare(strict_types=1);
@@ -13,7 +13,6 @@ require_once __DIR__ . '/../../includes/notificaciones.php';
 require_once __DIR__ . '/ConsultasPeriodos.php';
 require_once __DIR__ . '/CrudPeriodos.php';
 
-// Si la petición es POST, procesar la creación y redirigir
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $params = [];
     $busq = trim((string) ($_POST['busqueda_actual'] ?? ''));
@@ -21,7 +20,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     if ($busq !== '') {
         $params['busqueda'] = $busq;
     }
-    if (in_array($est, ['Activo', 'Cerrado'], true)) {
+    if (in_array($est, ['vigentes', 'Activo', 'Pausado', 'Cerrado'], true)) {
         $params['estado'] = $est;
     }
     $urlRetorno = 'Index.php' . (!empty($params) ? '?' . http_build_query($params) : '');
@@ -30,26 +29,24 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     if ($resCreacion['exito']) {
         notificarCreacionExitosa('el periodo escolar', (string) ($_POST['nombre'] ?? ''));
     } elseif (!empty($resCreacion['errores'])) {
-        notificarError(implode('. ', $resCreacion['errores']));
+        notificarError(implode(' ', $resCreacion['errores']));
     } else {
         notificarError($resCreacion['mensaje'] ?? 'Error al registrar el periodo escolar.');
     }
     redirigirPRG($urlRetorno);
 }
 
-// Si se accede directamente por GET en el navegador, redirigir al listado principal
 if (basename($_SERVER['SCRIPT_FILENAME'] ?? '') === basename(__FILE__)) {
     redirigirPRG('Index.php');
 }
 
-// Variables necesarias para renderizar la interfaz modal
 $csrfToken = $csrfToken ?? obtenerCsrfTokenPeriodos();
 $busqueda = $busqueda ?? '';
-$filtroEstado = $filtroEstado ?? '';
-$hoyCreacion = new DateTimeImmutable('now', new DateTimeZone('America/Mexico_City'));
+$filtroEstado = $filtroEstado ?? 'vigentes';
+$catalogoNiveles = $catalogoNiveles ?? obtenerCatalogoNivelesConSemestre($pdo);
 ?>
 <!-- ==========================================================================
-     MODAL 1: Crear Nuevo Periodo Escolar
+     MODAL: Crear Periodo Personalizado / Extraordinario
      ========================================================================== -->
 <div class="modal-overlay" id="modalCrearPeriodo" role="dialog" aria-modal="true" aria-labelledby="tituloModalCrear" aria-hidden="true">
   <div class="modal-card">
@@ -61,7 +58,7 @@ $hoyCreacion = new DateTimeImmutable('now', new DateTimeZone('America/Mexico_Cit
           <line x1="8" y1="2" x2="8" y2="6"></line>
           <line x1="3" y1="10" x2="21" y2="10"></line>
         </svg>
-        Nuevo Periodo Escolar
+        Registrar Periodo Personalizado
       </h3>
       <button type="button" class="modal-close-btn" id="btnCerrarCrearPeriodo" aria-label="Cerrar ventana">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -81,8 +78,8 @@ $hoyCreacion = new DateTimeImmutable('now', new DateTimeZone('America/Mexico_Cit
         <div class="form-group">
           <label for="crear_nombre" class="form-label">Nombre del Periodo Escolar *</label>
           <input type="text" id="crear_nombre" name="nombre" class="form-input"
-            placeholder="Ej. Febrero - Julio 2026, Ago - Dic 2026" maxlength="80" required data-validar="nombre_periodo">
-          <span class="form-hint">Máximo 80 caracteres. Debe ser único en el sistema.</span>
+            placeholder="Ej. VERANO INTENSIVO 2026, NIVELACIÓN ENERO 2027" maxlength="80" required data-validar="nombre_periodo">
+          <span class="form-hint">Para periodos ordinarios use el botón <strong>Iniciar Periodo</strong>. Aquí puede registrar cursos de verano, intensivos o especiales.</span>
         </div>
 
         <div class="form-row">
@@ -96,6 +93,24 @@ $hoyCreacion = new DateTimeImmutable('now', new DateTimeZone('America/Mexico_Cit
             <input type="date" id="crear_fecha_fin" name="fecha_fin" class="form-input" required data-validar="fecha_fin">
           </div>
         </div>
+        <div class="form-group">
+          <span class="form-label">Niveles de Inglés Vinculados (Opcional)</span>
+          <div class="cle-levels-checkbox-grid">
+            <?php foreach ($catalogoNiveles as $nivCat): ?>
+              <label class="cle-level-check-item">
+                <input type="checkbox" name="niveles_periodo[]" value="<?= (int) $nivCat['id_nivel'] ?>">
+                <span>
+                  <strong><?= htmlspecialchars($nivCat['nombre_level'], ENT_QUOTES, 'UTF-8') ?></strong>
+                  <?php if (!empty($nivCat['semestre_romano'])): ?>
+                    <small>(Sem. <?= htmlspecialchars($nivCat['semestre_romano'], ENT_QUOTES, 'UTF-8') ?>)</small>
+                  <?php endif; ?>
+                </span>
+              </label>
+            <?php endforeach; ?>
+          </div>
+          <span class="form-hint">Alumnos de semestres avanzados podrán inscribirse para recursar cualquiera de los niveles habilitados.</span>
+        </div>
+
         <p class="form-hint">Solo se pueden registrar periodos con fecha de inicio a partir de hoy.</p>
 
         <div class="form-group" style="display: none;">
@@ -105,7 +120,7 @@ $hoyCreacion = new DateTimeImmutable('now', new DateTimeZone('America/Mexico_Cit
 
       <div class="modal-footer">
         <button type="button" class="btn-secondary" id="btnCancelarCrearPeriodo">Cancelar</button>
-        <button type="submit" class="btn-primary">Registrar Periodo</button>
+        <button type="submit" class="btn-primary-action">Registrar Periodo</button>
       </div>
     </form>
   </div>

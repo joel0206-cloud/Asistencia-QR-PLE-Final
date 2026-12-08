@@ -169,13 +169,72 @@ function obtenerAsignacionPorId(PDO $pdo, int $id): ?array
 }
 
 /**
- * Obtiene los periodos escolares disponibles para asignar.
+ * Obtiene los niveles vinculados a cada periodo desde `periodo_escolar_niveles`.
+ * Devuelve un mapa [id_periodo => [ ['id_nivel', 'nombre_level', 'semestre_romano'], ... ]].
+ * Si la tabla pivote aún no existe, responde con un mapa vacío sin romper la vista.
+ *
+ * @param int[] $idsPeriodos
+ * @return array<int, array<int, array{id_nivel:int, nombre_level:string, semestre_romano:string}>>
+ */
+function obtenerNivelesVinculadosPeriodosAsignaciones(PDO $pdo, array $idsPeriodos): array
+{
+    $ids = array_values(array_unique(array_filter(array_map('intval', $idsPeriodos), static fn(int $id): bool => $id > 0)));
+    if (empty($ids)) {
+        return [];
+    }
+
+    $mapa = [];
+    foreach ($ids as $idP) {
+        $mapa[$idP] = [];
+    }
+
+    $placeholders = implode(',', array_fill(0, count($ids), '?'));
+    $romanos = [1 => 'I', 2 => 'II', 3 => 'III', 4 => 'IV', 5 => 'V', 6 => 'VI'];
+
+    try {
+        $stmt = $pdo->prepare(
+            "SELECT pen.id_periodo, n.id_nivel, n.nombre_level, pen.semestre_sugerido
+               FROM periodo_escolar_niveles pen
+               INNER JOIN niveles n ON n.id_nivel = pen.id_nivel
+              WHERE pen.id_periodo IN ({$placeholders})
+              ORDER BY n.nombre_level ASC"
+        );
+        $stmt->execute($ids);
+        foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $fila) {
+            $idP = (int) $fila['id_periodo'];
+            $sem = $fila['semestre_sugerido'] !== null ? (int) $fila['semestre_sugerido'] : 0;
+            $mapa[$idP][] = [
+                'id_nivel'        => (int) $fila['id_nivel'],
+                'nombre_level'    => (string) $fila['nombre_level'],
+                'semestre_romano' => $romanos[$sem] ?? '',
+            ];
+        }
+    } catch (PDOException $e) {
+        error_log('[BD] obtenerNivelesVinculadosPeriodosAsignaciones: ' . $e->getMessage());
+    }
+
+    return $mapa;
+}
+
+/**
+ * Obtiene los periodos escolares disponibles para asignar (solo Activo).
  */
 function obtenerPeriodosAsignables(PDO $pdo): array
 {
     return $pdo->query("SELECT id_periodo, nombre, fecha_inicio, fecha_fin, estado 
                           FROM periodos_escolares 
                          WHERE estado = 'Activo' 
+                         ORDER BY fecha_inicio DESC")->fetchAll(PDO::FETCH_ASSOC);
+}
+
+/**
+ * Obtiene los periodos vigentes (Activo y Pausado) para filtros y consultas operativas.
+ */
+function obtenerPeriodosOperativos(PDO $pdo): array
+{
+    return $pdo->query("SELECT id_periodo, nombre, fecha_inicio, fecha_fin, estado 
+                          FROM periodos_escolares 
+                         WHERE estado IN ('Activo', 'Pausado') 
                          ORDER BY fecha_inicio DESC")->fetchAll(PDO::FETCH_ASSOC);
 }
 
@@ -250,11 +309,11 @@ function obtenerSiglaCarreraAsignacion(?string $nombreCarrera): string
     if (str_contains($c, 'VETERINARIA') || str_contains($c, 'ZOOTECNIA') || $c === 'LMVZ') {
         return 'LMVZ';
     }
-    if (str_contains($c, 'FORESTAL') || $c === 'IGF') {
-        return 'IGF';
+    if (str_contains($c, 'FORESTAL') || $c === 'IGFO' || $c === 'IGF') {
+        return 'IGFO';
     }
-    if (str_contains($c, 'AGRONOM') || str_contains($c, 'AGRONOMÍA') || $c === 'IAGR') {
-        return 'IAGR';
+    if (str_contains($c, 'AGRONOM') || str_contains($c, 'AGRONOMÍA') || $c === 'IAGRO' || $c === 'IAGR') {
+        return 'IAGRO';
     }
     return mb_substr($nombreCarrera, 0, 5, 'UTF-8');
 }
@@ -357,13 +416,13 @@ function obtenerEstadisticasAsignaciones(PDO $pdo): array
                                COUNT(DISTINCT CASE WHEN ad.estado = 'Activa' THEN ad.numero_docente END) AS docentes 
                           FROM asignaciones_docente ad
                           JOIN periodos_escolares p ON p.id_periodo = ad.id_periodo
-                         WHERE p.estado = 'Activo'")->fetch(PDO::FETCH_ASSOC) ?: [];
+                         WHERE p.estado IN ('Activo', 'Pausado')")->fetch(PDO::FETCH_ASSOC) ?: [];
 
     $alumnos = (int) $pdo->query("
         SELECT COUNT(*) 
           FROM asignaciones_alumno aa
           JOIN periodos_escolares p ON p.id_periodo = aa.id_periodo
-         WHERE aa.fecha_fin IS NULL AND p.estado = 'Activo'
+         WHERE aa.fecha_fin IS NULL AND p.estado IN ('Activo', 'Pausado')
     ")->fetchColumn();
 
     return [

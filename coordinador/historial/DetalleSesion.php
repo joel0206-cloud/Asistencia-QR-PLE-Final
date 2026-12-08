@@ -280,7 +280,7 @@ $iniciales = $usuarioSesion['iniciales'] ?? strtoupper(substr($nombreCoordinador
                       <td><?= htmlspecialchars((string) $al['grupo_academico'], ENT_QUOTES, 'UTF-8') ?></td>
                       <td><span class="asist-pill <?= $clasePill ?>"><?= htmlspecialchars($est, ENT_QUOTES, 'UTF-8') ?></span></td>
                       <td><?= htmlspecialchars((string) $al['metodo'], ENT_QUOTES, 'UTF-8') ?></td>
-                      <td><?= !empty($al['fecha_hora']) ? htmlspecialchars(date('H:i:s', strtotime((string) $al['fecha_hora'])), ENT_QUOTES, 'UTF-8') : '--' ?></td>
+                      <td><?= !empty($al['fecha_hora']) ? htmlspecialchars(date('d/m/Y H:i', strtotime((string) $al['fecha_hora'])) . ' hrs', ENT_QUOTES, 'UTF-8') : '--' ?></td>
                     </tr>
                   <?php endforeach; ?>
                 <?php endif; ?>

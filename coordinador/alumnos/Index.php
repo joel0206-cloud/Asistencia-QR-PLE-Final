@@ -103,14 +103,14 @@ function abreviarCarreraAlumno(string $carrera): string
     if (str_contains($limpio, 'GESTION') || str_contains($limpio, 'GESTIÓN') || str_contains($limpio, 'IGEM')) {
         return 'IGEM';
     }
-    if (str_contains($limpio, 'AGRONOMIA') || str_contains($limpio, 'AGRONOMÍA') || str_contains($limpio, 'IAGR')) {
-        return 'IAGR';
+    if (str_contains($limpio, 'AGRONOMIA') || str_contains($limpio, 'AGRONOMÍA') || str_contains($limpio, 'IAGRO') || str_contains($limpio, 'IAGR')) {
+        return 'IAGRO';
     }
     if (str_contains($limpio, 'VETERINARIA') || str_contains($limpio, 'ZOOTECNIA') || str_contains($limpio, 'LMVZ')) {
         return 'LMVZ';
     }
-    if (str_contains($limpio, 'FORESTAL') || str_contains($limpio, 'IGF')) {
-        return 'IGF';
+    if (str_contains($limpio, 'FORESTAL') || str_contains($limpio, 'IGFO') || str_contains($limpio, 'IGF')) {
+        return 'IGFO';
     }
     return $carrera !== '' ? $carrera : 'S/C';
 }
@@ -480,7 +480,7 @@ function abreviarCarreraAlumno(string $carrera): string
                         data-estado="<?= htmlspecialchars($al['estado'], ENT_QUOTES, 'UTF-8') ?>"
                         data-telefono="<?= htmlspecialchars($al['telefono'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
                       <td class="col-num" style="font-weight: 700; color: var(--text-muted);">
-                        #<?= $numAlumno++ ?>
+                        <?= $numAlumno++ ?>
                       </td>
                       <td class="col-mat">
                         <strong class="matricula-col"><?= htmlspecialchars($al['matricula'], ENT_QUOTES, 'UTF-8') ?></strong>
@@ -545,6 +545,21 @@ function abreviarCarreraAlumno(string $carrera): string
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                               <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
                               <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                            </svg>
+                          </button>
+
+                          <!-- Botón Gestionar Contraseña -->
+                          <button type="button" class="btn-table-action key btn-contrasena-alumno"
+                            data-tooltip="Cambiar contraseña"
+                            title="Cambiar contraseña"
+                            aria-label="Cambiar contraseña de <?= htmlspecialchars($nombreCompleto, ENT_QUOTES, 'UTF-8') ?>"
+                            data-matricula="<?= htmlspecialchars($al['matricula'], ENT_QUOTES, 'UTF-8') ?>"
+                            data-nombre="<?= htmlspecialchars($nombreCompleto, ENT_QUOTES, 'UTF-8') ?>"
+                            data-correo="<?= htmlspecialchars($correoAlumno, ENT_QUOTES, 'UTF-8') ?>"
+                            data-pass-visible="<?= htmlspecialchars((string) ($al['contrasena_visible'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"
+                            data-tiene-cuenta="<?= !empty($al['tiene_cuenta_usuario']) ? '1' : '0' ?>">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                              <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path>
                             </svg>
                           </button>
 
@@ -619,6 +634,7 @@ function abreviarCarreraAlumno(string $carrera): string
     include __DIR__ . '/Crear.php';
     include __DIR__ . '/Editar.php';
     include __DIR__ . '/Estado.php';
+    include __DIR__ . '/Contrasena.php';
   ?>
 
   <!-- Scripts Globales del Coordinador y Específicos de Alumnos -->

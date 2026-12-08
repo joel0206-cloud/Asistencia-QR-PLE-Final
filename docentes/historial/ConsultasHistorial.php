@@ -8,13 +8,36 @@
 declare(strict_types=1);
 
 /**
- * Obtiene el periodo escolar activo actual, o null si no hay ninguno activo.
+ * Obtiene el periodo escolar vigente actual (Activo, o Pausado si no hay Activo).
  */
 function obtenerPeriodoActivoDocente(PDO $pdo): ?array
 {
-    $stmt = $pdo->query("SELECT id_periodo, nombre, fecha_inicio, fecha_fin, estado FROM periodos_escolares WHERE estado = 'Activo' LIMIT 1");
+    $stmt = $pdo->query("SELECT id_periodo, nombre, fecha_inicio, fecha_fin, estado
+                           FROM periodos_escolares
+                          WHERE estado IN ('Activo', 'Pausado')
+                          ORDER BY FIELD(estado, 'Activo', 'Pausado'), fecha_inicio DESC
+                          LIMIT 1");
     $fila = $stmt->fetch(PDO::FETCH_ASSOC);
     return $fila ?: null;
+}
+
+/**
+ * Obtiene los periodos vigentes (Activo y Pausado) donde el docente tiene asignaciones.
+ */
+function obtenerPeriodosVigentesDocente(PDO $pdo, string $numeroDocente): array
+{
+    $stmt = $pdo->prepare(
+        "SELECT p.id_periodo, p.nombre, p.fecha_inicio, p.fecha_fin, p.estado
+           FROM periodos_escolares p
+           INNER JOIN asignaciones_docente ad ON ad.id_periodo = p.id_periodo
+          WHERE ad.numero_docente = :docente
+            AND ad.estado = 'Activa'
+            AND p.estado IN ('Activo', 'Pausado')
+          GROUP BY p.id_periodo, p.nombre, p.fecha_inicio, p.fecha_fin, p.estado
+          ORDER BY FIELD(p.estado, 'Activo', 'Pausado'), p.fecha_inicio DESC"
+    );
+    $stmt->execute([':docente' => $numeroDocente]);
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
 
 /**
@@ -66,7 +89,7 @@ function obtenerGruposHistorialDocente(PDO $pdo, string $numeroDocente, int $idP
         $params[':periodo'] = $idPeriodo;
     }
     if ($soloActivos) {
-        $sql .= " AND p.estado = 'Activo' AND ad.estado = 'Activa' AND g.estado = 'Activo'";
+        $sql .= " AND p.estado IN ('Activo', 'Pausado') AND ad.estado = 'Activa' AND g.estado = 'Activo'";
     }
 
     $sql .= " ORDER BY n.nombre_level ASC, g.nombre_grupo ASC";
@@ -102,7 +125,9 @@ function condicionesHistorialDocente(
         $params[':periodo'] = $periodo;
     }
 
-    if ($estadoPeriodo !== null && in_array($estadoPeriodo, ['Activo', 'Cerrado'], true)) {
+    if ($estadoPeriodo === 'Vigente') {
+        $where .= " AND p.estado IN ('Activo', 'Pausado')";
+    } elseif ($estadoPeriodo !== null && in_array($estadoPeriodo, ['Activo', 'Pausado', 'Cerrado'], true)) {
         $where .= " AND p.estado = :estado_periodo";
         $params[':estado_periodo'] = $estadoPeriodo;
     }
@@ -271,17 +296,18 @@ function obtenerPeriodosDocenteParaReportes(PDO $pdo, string $numeroDocente): ar
 }
 
 /**
- * Obtiene los periodos escolares activos donde el docente tiene grupos asignados.
+ * Obtiene los periodos vigentes (Activo y Pausado) donde el docente tiene grupos asignados.
  */
 function obtenerPeriodosDocenteParaReportesActivo(PDO $pdo, string $numeroDocente): array
 {
-    $sql = "SELECT DISTINCT p.id_periodo, p.nombre, p.nombre AS nombre_periodo, p.fecha_inicio, p.fecha_fin, p.estado
+    $sql = "SELECT p.id_periodo, p.nombre, p.nombre AS nombre_periodo, p.fecha_inicio, p.fecha_fin, p.estado
               FROM periodos_escolares p
               INNER JOIN asignaciones_docente ad ON ad.id_periodo = p.id_periodo
              WHERE ad.numero_docente = :docente
-               AND p.estado = 'Activo'
+               AND p.estado IN ('Activo', 'Pausado')
                AND ad.estado = 'Activa'
-             ORDER BY p.fecha_inicio DESC";
+             GROUP BY p.id_periodo, p.nombre, p.fecha_inicio, p.fecha_fin, p.estado
+             ORDER BY FIELD(p.estado, 'Activo', 'Pausado'), p.fecha_inicio DESC";
     $stmt = $pdo->prepare($sql);
     $stmt->execute([':docente' => $numeroDocente]);
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -305,7 +331,7 @@ function obtenerGruposDocenteParaReportes(PDO $pdo, string $numeroDocente, int $
         $params[':periodo'] = $idPeriodo;
     }
     if ($soloActivos) {
-        $sql .= " AND p.estado = 'Activo' AND ad.estado = 'Activa' AND g.estado = 'Activo'";
+        $sql .= " AND p.estado IN ('Activo', 'Pausado') AND ad.estado = 'Activa' AND g.estado = 'Activo'";
     }
 
     $sql .= " ORDER BY n.nombre_level ASC, g.nombre_grupo ASC";

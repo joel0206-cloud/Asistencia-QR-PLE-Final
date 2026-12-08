@@ -2,7 +2,7 @@
   --primary: #ec4899;
   --primary-hover: #db2777;
   --primary-subtle: rgba(236, 72, 153, 0.12);
-  --bg: #0b0c13;
+  --bg: #000000;
   --surface: #10111a;
   --surface-border: #1f2130;
   --text-main: #fdf2f8;
@@ -22,8 +22,6 @@
 
 body {
   background-color: var(--bg);
-  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
-  background-size: 24px 24px;
   color: var(--text-main);
   min-height: 100vh;
   display: flex;

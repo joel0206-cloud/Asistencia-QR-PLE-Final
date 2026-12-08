@@ -435,7 +435,7 @@ function exportarPeriodosHistorialPdf(PDO $pdo, string $busqueda = '', string $f
  */
 function exportarSesionesHistorialCoordinadorCsv(
     PDO $pdo,
-    string $estadoPeriodo = 'Activo',
+    string $estadoPeriodo = 'Vigente',
     int $idPeriodo = 0,
     string $busqueda = '',
     string $filtroDocente = '',
@@ -480,7 +480,7 @@ function exportarSesionesHistorialCoordinadorCsv(
 
 function exportarSesionesHistorialCoordinadorXlsx(
     PDO $pdo,
-    string $estadoPeriodo = 'Activo',
+    string $estadoPeriodo = 'Vigente',
     int $idPeriodo = 0,
     string $busqueda = '',
     string $filtroDocente = '',
@@ -528,7 +528,7 @@ function exportarSesionesHistorialCoordinadorXlsx(
 
 function exportarSesionesHistorialCoordinadorPdf(
     PDO $pdo,
-    string $estadoPeriodo = 'Activo',
+    string $estadoPeriodo = 'Vigente',
     int $idPeriodo = 0,
     string $busqueda = '',
     string $filtroDocente = '',
@@ -559,7 +559,7 @@ function exportarSesionesHistorialCoordinadorPdf(
     $offsets[4] = strlen($pdf);
     $pdf .= "4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>\nendobj\n";
 
-    $subtitulo = $estadoPeriodo === 'Activo' ? 'Historial de Pases de Lista - Ciclo Activo' : 'Historial de Pases de Lista - Periodos Concluidos';
+    $subtitulo = $estadoPeriodo === 'Vigente' ? 'Historial de Pases de Lista - Ciclo Vigente' : 'Historial de Pases de Lista - Periodos Concluidos';
 
     for ($p = 1; $p <= $totalPaginas; $p++) {
         $pageObjId = 4 + ($p * 2 - 1);

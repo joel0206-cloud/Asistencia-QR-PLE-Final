@@ -11,6 +11,8 @@
   // Referencias del DOM
   const inputBusq = document.getElementById('busqAlumnoManual');
   const selectCarrera = document.getElementById('filtroCarreraManual');
+  const selectSemestre = document.getElementById('filtroSemestreManual');
+  const selectGrupo = document.getElementById('filtroGrupoAcademicoManual');
   const tbody = document.getElementById('tbodyAlumnosDisponibles');
   const chkTodos = document.getElementById('chkTodosDisponibles');
   const badgeContador = document.getElementById('contadorSeleccionadosManual');
@@ -43,8 +45,8 @@
     if (c.includes('SISTEMAS') || c === 'ISC') return 'ISC';
     if (c.includes('GESTION') || c === 'IGE' || c === 'IGEM') return 'IGE';
     if (c.includes('VETERINARIA') || c.includes('ZOOTECNIA') || c === 'LMVZ') return 'LMVZ';
-    if (c.includes('FORESTAL') || c === 'IGF') return 'IGF';
-    if (c.includes('AGRONOM') || c === 'IAGR') return 'IAGR';
+    if (c.includes('FORESTAL') || c === 'IGFO' || c === 'IGF') return 'IGFO';
+    if (c.includes('AGRONOM') || c === 'IAGRO' || c === 'IAGR') return 'IAGRO';
 
     // Sigla genérica por palabras principales
     const omitir = ['EN', 'DE', 'DEL', 'Y', 'LA', 'LAS', 'EL', 'LOS', 'LICENCIATURA', 'INGENIERIA'];
@@ -132,12 +134,42 @@
     return html;
   }
 
+  function actualizarOpcionesGrupoAcademico() {
+    if (!selectGrupo) return;
+    const carreraFiltro = selectCarrera ? selectCarrera.value.trim() : '';
+    const semestreFiltro = selectSemestre ? selectSemestre.value.trim() : '';
+    const valorPrevio = selectGrupo.value.trim();
+
+    const gruposSet = new Set();
+    catalogoDisponibles.forEach((alu) => {
+      const sigAlu = String(alu.sigla_carrera || obtenerSiglaCarrera(alu.nombre_carrera) || '');
+      if (carreraFiltro !== '' && sigAlu !== carreraFiltro) return;
+      if (semestreFiltro !== '' && String(alu.semestre_actual || '') !== semestreFiltro) return;
+      const grp = String(alu.grupo_academico || '').trim();
+      if (grp !== '') gruposSet.add(grp);
+    });
+
+    const gruposOrdenados = Array.from(gruposSet).sort((a, b) => a.localeCompare(b, 'es', { numeric: true }));
+    selectGrupo.innerHTML = '<option value="">Todos los grupos</option>';
+    gruposOrdenados.forEach((grp) => {
+      const opt = document.createElement('option');
+      opt.value = grp;
+      opt.textContent = grp;
+      selectGrupo.appendChild(opt);
+    });
+    selectGrupo.value = gruposSet.has(valorPrevio) ? valorPrevio : '';
+  }
+
   // Sincronizar catálogo al cargarse los datos de una asignación
   document.addEventListener('asignacion:cargada', (e) => {
     asignacionActiva = e.detail.asignacion;
     catalogoDisponibles = e.detail.disponibles || [];
     seleccionados.clear();
     paginaActual = 1;
+    if (selectCarrera) selectCarrera.value = '';
+    if (selectSemestre) selectSemestre.value = '';
+    if (selectGrupo) selectGrupo.value = '';
+    actualizarOpcionesGrupoAcademico();
     if (inputBusq) inputBusq.value = '';
     if (selectCarrera) {
       selectCarrera.value = '';
@@ -197,14 +229,16 @@
     if (['ISC', 'SISTEMAS', 'COMPUTACIONALES'].some(k => t === k || t.includes(k))) return 'ISC';
     if (['IGE', 'IGEM', 'GESTION', 'EMPRESARIAL'].some(k => t === k || t.includes(k))) return 'IGE';
     if (['LMVZ', 'VETERINARIA', 'ZOOTECNIA'].some(k => t === k || t.includes(k))) return 'LMVZ';
-    if (['IGF', 'FORESTAL'].some(k => t === k || t.includes(k))) return 'IGF';
-    if (['IAGR', 'AGRONOMIA', 'AGRONOMA', 'AGRONOMO'].some(k => t === k || t.includes(k))) return 'IAGR';
+    if (['IGFO', 'IGF', 'FORESTAL'].some(k => t === k || t.includes(k))) return 'IGFO';
+    if (['IAGRO', 'IAGR', 'AGRONOMIA', 'AGRONOMA', 'AGRONOMO'].some(k => t === k || t.includes(k))) return 'IAGRO';
     return null;
   }
 
   function filtrarYRenderizar() {
     const termino = inputBusq ? inputBusq.value.trim().toLowerCase() : '';
     const carreraFiltro = selectCarrera ? selectCarrera.value.trim() : '';
+    const semestreFiltro = selectSemestre ? selectSemestre.value.trim() : '';
+    const grupoFiltro = selectGrupo ? selectGrupo.value.trim() : '';
 
     alumnosVisibles = catalogoDisponibles.filter((alu) => {
       const sigAlu = String(alu.sigla_carrera || obtenerSiglaCarrera(alu.nombre_carrera) || '');
@@ -212,6 +246,16 @@
 
       // 1. Filtro por carrera (sigla)
       if (carreraFiltro !== '' && sigAlu !== carreraFiltro) {
+        return false;
+      }
+
+      // 1b. Filtro por semestre
+      if (semestreFiltro !== '' && String(alu.semestre_actual || '') !== semestreFiltro) {
+        return false;
+      }
+
+      // 1c. Filtro por grupo académico
+      if (grupoFiltro !== '' && String(alu.grupo_academico || '').trim() !== grupoFiltro) {
         return false;
       }
 
@@ -384,6 +428,15 @@
         selectCarrera.selectedIndex = 0;
         selectCarrera.value = '';
       }
+      if (selectSemestre) {
+        selectSemestre.selectedIndex = 0;
+        selectSemestre.value = '';
+      }
+      if (selectGrupo) {
+        selectGrupo.selectedIndex = 0;
+        selectGrupo.value = '';
+      }
+      actualizarOpcionesGrupoAcademico();
       paginaActual = 1;
       filtrarYRenderizar();
     }
@@ -399,6 +452,24 @@
           inputBusq.value = '';
         }
       }
+      actualizarOpcionesGrupoAcademico();
+      paginaActual = 1;
+      filtrarYRenderizar();
+    });
+  }
+
+  // Evento de filtrado por semestre
+  if (selectSemestre) {
+    selectSemestre.addEventListener('change', () => {
+      actualizarOpcionesGrupoAcademico();
+      paginaActual = 1;
+      filtrarYRenderizar();
+    });
+  }
+
+  // Evento de filtrado por grupo académico
+  if (selectGrupo) {
+    selectGrupo.addEventListener('change', () => {
       paginaActual = 1;
       filtrarYRenderizar();
     });

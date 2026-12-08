@@ -18,7 +18,7 @@ function gruposDisponiblesParaClase(PDO $pdo, string $docente): array
               JOIN periodos_escolares p ON p.id_periodo = ad.id_periodo
              WHERE ad.numero_docente = :docente AND ad.estado = 'Activa'
                AND g.estado = 'Activo'
-               AND p.estado = 'Activo'
+               AND p.estado IN ('Activo', 'Pausado')
              ORDER BY p.fecha_inicio DESC, n.nombre_level, g.nombre_grupo";
     $stmt = $pdo->prepare($sql);
     $stmt->execute([':docente' => $docente]);

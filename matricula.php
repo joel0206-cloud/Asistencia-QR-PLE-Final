@@ -56,7 +56,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $stmtUser = $pdo->prepare('SELECT COUNT(*) FROM usuarios WHERE numero_identificador = :mat');
                     $stmtUser->execute([':mat' => $matricula]);
                     if ((int) $stmtUser->fetchColumn() > 0) {
-                        notificarActualizacionExitosa('la cuenta del alumno', 'ya se encuentra registrada. Por favor, inicia sesión con tu correo y contraseña');
+                        agregarMensajeFlash('warning', 'La cuenta asociada a esta matrícula ya se encuentra registrada. Por favor, inicia sesión con tu correo y contraseña.');
                         redirigirPRG('login.php');
                     }
 

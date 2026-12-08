@@ -58,7 +58,7 @@ foreach ($alumnos as $al) {
         $stats['pendientes']++;
     }
 
-    $horaFormatted = !empty($al['fecha_hora_escaneo']) ? substr((string) $al['fecha_hora_escaneo'], 11, 5) . ' hrs' : '—';
+    $horaFormatted = !empty($al['fecha_hora_escaneo']) ? date('d/m/Y H:i', strtotime((string) $al['fecha_hora_escaneo'])) . ' hrs' : '—';
 
     $listaJson[] = [
         'matricula'   => (string) $al['matricula'],

@@ -859,16 +859,16 @@ function manejarExportacionesHistorialDocente(PDO $pdo, string $numeroDocente): 
         $estadoPeriodo = 'Cerrado';
     } else {
         $busqueda = trim((string) ($_GET['busqueda'] ?? ''));
-        $periodo = (int) ($_GET['periodo'] ?? 0);
+        $periodo = (int) ($_GET['periodo'] ?? $_GET['id_periodo'] ?? 0);
         $grupo = (int) ($_GET['grupo'] ?? 0);
         $estado = trim((string) ($_GET['estado'] ?? ''));
-        $estadoPeriodo = ($tabOrigen === 'clases') ? 'Activo' : null;
+        $estadoPeriodo = ($tabOrigen === 'clases') ? 'Vigente' : null;
     }
 
     $fechaDesde = trim((string) ($_GET['fecha_desde'] ?? ''));
     $fechaHasta = trim((string) ($_GET['fecha_hasta'] ?? ''));
 
-    if (isset($_GET['estado_periodo']) && in_array($_GET['estado_periodo'], ['Activo', 'Cerrado'], true)) {
+    if (isset($_GET['estado_periodo']) && in_array($_GET['estado_periodo'], ['Vigente', 'Activo', 'Pausado', 'Cerrado'], true)) {
         $estadoPeriodo = (string) $_GET['estado_periodo'];
     }
 

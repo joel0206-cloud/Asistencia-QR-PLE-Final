@@ -54,7 +54,7 @@ if (isset($_GET['exportar'])) {
     }
 }
 
-$esPeriodoConcluido = (($sesion['estado_periodo'] ?? '') !== 'Activo');
+$esPeriodoConcluido = (($sesion['estado_periodo'] ?? '') === 'Cerrado');
 $tabSolicitado = is_string($_GET['tab'] ?? null) ? trim($_GET['tab']) : '';
 if (in_array($tabSolicitado, ['clases', 'general'], true)) {
     $origenTab = $tabSolicitado;

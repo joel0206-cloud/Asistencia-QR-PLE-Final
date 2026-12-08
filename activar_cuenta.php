@@ -337,14 +337,36 @@ $nombreCompleto = trim($alumnoInfo['nombre'] . ' ' . $alumnoInfo['apellido_pater
         <div class="form-group">
           <label for="contrasena_nueva" class="form-label">Contraseña nueva</label>
           <div class="input-wrapper input-no-icon">
-            <input type="password" id="contrasena_nueva" name="contrasena_nueva" class="form-input form-input-clean" placeholder="Crea una contraseña" required minlength="8" maxlength="72" autocomplete="new-password" data-validar="contrasena" data-etiqueta="La contraseña nueva">
+            <input type="password" id="contrasena_nueva" name="contrasena_nueva" class="form-input form-input-clean" style="padding-right: 2.75rem;" placeholder="Crea una contraseña" required minlength="8" maxlength="72" autocomplete="new-password" data-validar="contrasena" data-etiqueta="La contraseña nueva">
+            <button type="button" class="btn-toggle-password" data-toggle-password="#contrasena_nueva" aria-label="Mostrar u ocultar contraseña nueva" aria-pressed="false" style="position: absolute; right: 0.75rem; top: 50%; transform: translateY(-50%); z-index: 5; pointer-events: auto; background: transparent; border: none; color: #9499ad; cursor: pointer; padding: 0.35rem; display: inline-flex; align-items: center; justify-content: center;">
+              <svg class="icon-eye" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: static; transform: none; pointer-events: none;">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+              <svg class="icon-eye-off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: none; position: static; transform: none; pointer-events: none;">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
+                <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
+                <line x1="1" y1="1" x2="23" y2="23"></line>
+              </svg>
+            </button>
           </div>
         </div>
 
         <div class="form-group">
           <label for="confirmar_contrasena" class="form-label">Confirmar contraseña</label>
           <div class="input-wrapper input-no-icon">
-            <input type="password" id="confirmar_contrasena" name="confirmar_contrasena" class="form-input form-input-clean" placeholder="Repite la contraseña" required minlength="8" maxlength="72" autocomplete="new-password" data-validar="contrasena" data-etiqueta="La confirmación de contraseña" data-coincide-con="#contrasena_nueva">
+            <input type="password" id="confirmar_contrasena" name="confirmar_contrasena" class="form-input form-input-clean" style="padding-right: 2.75rem;" placeholder="Repite la contraseña" required minlength="8" maxlength="72" autocomplete="new-password" data-validar="contrasena" data-etiqueta="La confirmación de contraseña" data-coincide-con="#contrasena_nueva">
+            <button type="button" class="btn-toggle-password" data-toggle-password="#confirmar_contrasena" aria-label="Mostrar u ocultar confirmación de contraseña" aria-pressed="false" style="position: absolute; right: 0.75rem; top: 50%; transform: translateY(-50%); z-index: 5; pointer-events: auto; background: transparent; border: none; color: #9499ad; cursor: pointer; padding: 0.35rem; display: inline-flex; align-items: center; justify-content: center;">
+              <svg class="icon-eye" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: static; transform: none; pointer-events: none;">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+              <svg class="icon-eye-off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: none; position: static; transform: none; pointer-events: none;">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
+                <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
+                <line x1="1" y1="1" x2="23" y2="23"></line>
+              </svg>
+            </button>
           </div>
           <div id="feedbackPasswordMatch" style="font-size: 0.8rem; margin-top: 6px; min-height: 18px;"></div>
         </div>

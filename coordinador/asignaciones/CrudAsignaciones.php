@@ -68,6 +68,10 @@ function validarContextoAsignable(PDO $pdo, int $periodo, int $grupo): ?string
         return 'El periodo escolar o grupo seleccionado no existe en el sistema.';
     }
 
+    if ($fila['periodo_estado'] === 'Pausado') {
+        return 'El periodo escolar se encuentra en pausa. Reanude el periodo para realizar nuevas asignaciones o inscripciones.';
+    }
+
     if ($fila['periodo_estado'] !== 'Activo') {
         return 'Solo es posible realizar o modificar asignaciones en periodos escolares activos.';
     }
@@ -387,8 +391,8 @@ function darBajaAlumno(PDO $pdo, int $idAsignacionAlumno): array
         return resultadoAsignacion(false, 'La inscripción seleccionada no existe o ya fue desactivada.');
     }
 
-    if ($fila['periodo_estado'] !== 'Activo') {
-        return resultadoAsignacion(false, 'Solo es posible desactivar inscripciones en periodos escolares activos.');
+    if (!in_array((string) $fila['periodo_estado'], ['Activo', 'Pausado'], true)) {
+        return resultadoAsignacion(false, 'Solo es posible desactivar inscripciones en periodos escolares vigentes.');
     }
 
     try {

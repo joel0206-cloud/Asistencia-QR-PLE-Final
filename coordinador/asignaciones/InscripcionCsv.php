@@ -152,6 +152,16 @@ function procesarYValidarCsvAlumnos(PDO $pdo, int $idAsignacion, string $rutaArc
         ];
     }
 
+    if ($asig['estado_periodo'] === 'Pausado') {
+        return [
+            'exito'                  => false,
+            'mensaje'                => 'El periodo escolar se encuentra en pausa. Reanude el periodo para realizar nuevas asignaciones o inscripciones.',
+            'advertencia_encabezado' => null,
+            'resumen'                => [],
+            'alumnos'                => [],
+        ];
+    }
+
     if ($asig['estado_periodo'] !== 'Activo') {
         return [
             'exito'                  => false,

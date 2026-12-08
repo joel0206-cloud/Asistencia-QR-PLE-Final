@@ -757,7 +757,7 @@ $csrfToken = obtenerCsrfTokenAlumnos();
                       <tr>
                         <td><code>CARRERA</code></td>
                         <td><span class="ia-badge-req">Obligatorio</span></td>
-                        <td>Nombre o sigla institucional (ISC, IGE, LMVZ, IGF, IAGR).</td>
+                        <td>Nombre o sigla institucional (ISC, IGEM, LMVZ, IGFO, IAGRO).</td>
                       </tr>
                       <tr>
                         <td><code>SEMESTRE</code></td>

@@ -227,16 +227,21 @@
         if (contadorGlobal && datos.estadisticas) {
           contadorGlobal.textContent = Number(datos.estadisticas.alumnos || 0).toLocaleString('es-MX');
         }
+        // Actualizar cabecera superior del modal con el grupo y total de inscritos
+        const headerGrupo = document.getElementById('headerGrupoNombreModal');
+        const headerTotal = document.getElementById('headerTotalInscritosModal');
+        if (headerGrupo) {
+          headerGrupo.textContent = `${asignacionActual.nombre_level} — ${asignacionActual.nombre_grupo}`;
+          headerGrupo.hidden = false;
+        }
+        if (headerTotal) {
+          headerTotal.textContent = `${totalInscritos} alumno(s) inscrito(s)`;
+          headerTotal.hidden = false;
+        }
         if (resumenBox) {
           resumenBox.innerHTML = `
             <div>
-              <h4>${escaparHtml(asignacionActual.nombre_level)} — ${escaparHtml(asignacionActual.nombre_grupo)}</h4>
               <span>Periodo: <strong>${escaparHtml(asignacionActual.nombre_periodo)}</strong> | Docente: <strong>${escaparHtml(asignacionActual.docente_nombre)}</strong></span>
-            </div>
-            <div>
-              <span class="alumnos-count-badge" id="badgeTotalInscritosModal">
-                ${totalInscritos} alumno(s) inscrito(s)
-              </span>
             </div>
           `;
         }
@@ -345,8 +350,8 @@
       if (c.includes('SISTEMAS') || c === 'ISC') return 'ISC';
       if (c.includes('GESTION') || c === 'IGE' || c === 'IGEM') return 'IGE';
       if (c.includes('VETERINARIA') || c.includes('ZOOTECNIA') || c === 'LMVZ') return 'LMVZ';
-      if (c.includes('FORESTAL') || c === 'IGF') return 'IGF';
-      if (c.includes('AGRONOM') || c === 'IAGR') return 'IAGR';
+      if (c.includes('FORESTAL') || c === 'IGFO' || c === 'IGF') return 'IGFO';
+      if (c.includes('AGRONOM') || c === 'IAGRO' || c === 'IAGR') return 'IAGRO';
       return c.slice(0, 5);
     }
 

@@ -429,15 +429,15 @@ function obtenerAniosPeriodosHistorial(PDO $pdo): array
 }
 
 /**
- * Obtiene el periodo escolar activo vigente, o null si no existe ninguno activo.
+ * Obtiene el periodo escolar vigente (Activo, o Pausado si no hay Activo).
  */
 function obtenerPeriodoActivoCoordinador(PDO $pdo): ?array
 {
     $stmt = $pdo->query("
         SELECT id_periodo, nombre, fecha_inicio, fecha_fin, estado
           FROM periodos_escolares
-         WHERE estado = 'Activo'
-         ORDER BY id_periodo DESC
+         WHERE estado IN ('Activo', 'Pausado')
+         ORDER BY FIELD(estado, 'Activo', 'Pausado'), fecha_inicio DESC, id_periodo DESC
          LIMIT 1
     ");
     $fila = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -445,12 +445,41 @@ function obtenerPeriodoActivoCoordinador(PDO $pdo): ?array
 }
 
 /**
- * Obtiene los docentes que tienen asignaciones/sesiones en un periodo o estado de periodo.
+ * Obtiene todos los periodos vigentes (Activo y Pausado) para selectores de historial.
  */
-function obtenerDocentesConSesionesHistorial(PDO $pdo, int $idPeriodo = 0, string $estadoPeriodo = 'Activo'): array
+function obtenerPeriodosVigentesCoordinador(PDO $pdo): array
 {
+    return $pdo->query("
+        SELECT id_periodo, nombre, fecha_inicio, fecha_fin, estado
+          FROM periodos_escolares
+         WHERE estado IN ('Activo', 'Pausado')
+         ORDER BY FIELD(estado, 'Activo', 'Pausado'), fecha_inicio DESC, id_periodo DESC
+    ")->fetchAll(PDO::FETCH_ASSOC);
+}
+
+/**
+ * Construye las condiciones de estado del periodo para consultas operativas.
+ * 'Vigente' equivale a Activo + Pausado.
+ */
+function condicionesEstadoPeriodoHistorial(string $estadoPeriodo, array &$params, array &$where): void
+{
+    if ($estadoPeriodo === 'Vigente') {
+        $where = ["p.estado IN ('Activo', 'Pausado')"];
+        $params = [];
+        return;
+    }
     $where = ["p.estado = :estado_periodo"];
     $params = [':estado_periodo' => $estadoPeriodo];
+}
+
+/**
+ * Obtiene los docentes que tienen asignaciones/sesiones en un periodo o estado de periodo.
+ */
+function obtenerDocentesConSesionesHistorial(PDO $pdo, int $idPeriodo = 0, string $estadoPeriodo = 'Vigente'): array
+{
+    $params = [];
+    $where = [];
+    condicionesEstadoPeriodoHistorial($estadoPeriodo, $params, $where);
 
     if ($idPeriodo > 0) {
         $where[] = "p.id_periodo = :id_periodo";
@@ -475,10 +504,11 @@ function obtenerDocentesConSesionesHistorial(PDO $pdo, int $idPeriodo = 0, strin
 /**
  * Obtiene los grupos de inglés con asignaciones en un periodo o estado de periodo.
  */
-function obtenerGruposConSesionesHistorial(PDO $pdo, int $idPeriodo = 0, string $estadoPeriodo = 'Activo'): array
+function obtenerGruposConSesionesHistorial(PDO $pdo, int $idPeriodo = 0, string $estadoPeriodo = 'Vigente'): array
 {
-    $where = ["p.estado = :estado_periodo"];
-    $params = [':estado_periodo' => $estadoPeriodo];
+    $params = [];
+    $where = [];
+    condicionesEstadoPeriodoHistorial($estadoPeriodo, $params, $where);
 
     if ($idPeriodo > 0) {
         $where[] = "p.id_periodo = :id_periodo";
@@ -506,15 +536,16 @@ function obtenerGruposConSesionesHistorial(PDO $pdo, int $idPeriodo = 0, string 
  * Construye dinámicamente la cláusula WHERE y parámetros para consultar sesiones de asistencia del coordinador.
  */
 function construirWhereSesionesCoordinador(
-    string $estadoPeriodo = 'Activo',
+    string $estadoPeriodo = 'Vigente',
     int $idPeriodo = 0,
     string $busqueda = '',
     string $filtroDocente = '',
     int $filtroGrupo = 0,
     string $filtroEstado = ''
 ): array {
-    $where = ["p.estado = :estado_periodo"];
-    $params = [':estado_periodo' => $estadoPeriodo];
+    $where = [];
+    $params = [];
+    condicionesEstadoPeriodoHistorial($estadoPeriodo, $params, $where);
 
     if ($idPeriodo > 0) {
         $where[] = "p.id_periodo = :id_periodo";
@@ -560,7 +591,7 @@ function construirWhereSesionesCoordinador(
  */
 function contarSesionesHistorialCoordinador(
     PDO $pdo,
-    string $estadoPeriodo = 'Activo',
+    string $estadoPeriodo = 'Vigente',
     int $idPeriodo = 0,
     string $busqueda = '',
     string $filtroDocente = '',
@@ -590,7 +621,7 @@ function contarSesionesHistorialCoordinador(
  */
 function obtenerSesionesHistorialCoordinador(
     PDO $pdo,
-    string $estadoPeriodo = 'Activo',
+    string $estadoPeriodo = 'Vigente',
     int $idPeriodo = 0,
     string $busqueda = '',
     string $filtroDocente = '',

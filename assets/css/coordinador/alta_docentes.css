@@ -1400,15 +1400,15 @@ html[data-theme="oscuro"] .ad-top-nav-btn.active {
 }
 
 .btn-table-action.key {
-  color: #d97706;
-  background: #fffbeb;
-  border-color: #fde68a;
+  color: #b45309;
+  background: rgba(245, 158, 11, 0.14);
+  border: 1.5px solid #d97706 !important;
 }
 
 .btn-table-action.key:hover {
-  background: #fef3c7;
-  color: #b45309;
-  border-color: #fcd34d;
+  background: rgba(245, 158, 11, 0.24);
+  color: #92400e;
+  border-color: #b45309 !important;
   transform: translateY(-1px);
   box-shadow: 0 2px 6px rgba(217, 119, 6, 0.15);
 }

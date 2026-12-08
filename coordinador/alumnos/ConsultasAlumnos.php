@@ -130,6 +130,8 @@ function obtenerAlumnos(
                    a.fecha_registro,
                    c.nombre AS nombre_carrera,
                    c.estado AS estado_carrera,
+                   u.contrasena_visible,
+                   (u.numero_identificador IS NOT NULL) AS tiene_cuenta_usuario,
                    (SELECT COUNT(*) FROM asignaciones_alumno aa WHERE aa.matricula = a.matricula AND aa.asignacion_activa = 1) AS tiene_asignacion_activa,
                    (SELECT COUNT(*) FROM asignaciones_alumno aa WHERE aa.matricula = a.matricula) AS total_asignaciones_historicas,
                    (SELECT CASE 
@@ -146,7 +148,8 @@ function obtenerAlumnos(
                      LIMIT 1) AS nombre_grupo_ingles
               FROM alumnos a
          LEFT JOIN carreras c ON a.id_carrera = c.id_carrera
-         LEFT JOIN grupos_academicos ga ON a.id_grupo_academico = ga.id_grupo_academico';
+         LEFT JOIN grupos_academicos ga ON a.id_grupo_academico = ga.id_grupo_academico
+         LEFT JOIN usuarios u ON u.numero_identificador = a.matricula AND u.id_rol = 3';
 
     [$where, $params] = construirFiltroAlumnos($busqueda, $filtroCarrera, $filtroEstado, $filtroGrupo, $filtroInscripcion, $filtroGrupoAcad);
     $sql .= $where;

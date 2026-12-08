@@ -188,9 +188,15 @@ function analizarArchivoActualizacionMasiva(PDO $pdo, array $filasRaw): array
         $nomUpper = mb_strtoupper(trim($c['nombre_carrera']), 'UTF-8');
         if (str_contains($nomUpper, 'SISTEMAS') || $nomUpper === 'ISC') $carreraMap['isc'] = $idCar;
         if (str_contains($nomUpper, 'GESTION') || str_contains($nomUpper, 'GESTIÓN') || $nomUpper === 'IGE') $carreraMap['ige'] = $idCar;
-        if (str_contains($nomUpper, 'AGRONOMIA') || str_contains($nomUpper, 'AGRONOMÍA') || $nomUpper === 'IAGR') $carreraMap['iagr'] = $idCar;
+        if (str_contains($nomUpper, 'AGRONOMIA') || str_contains($nomUpper, 'AGRONOMÍA') || $nomUpper === 'IAGRO' || $nomUpper === 'IAGR') {
+            $carreraMap['iagro'] = $idCar;
+            $carreraMap['iagr'] = $idCar;
+        }
         if (str_contains($nomUpper, 'VETERINARIA') || str_contains($nomUpper, 'ZOOTECNIA') || $nomUpper === 'LMVZ') $carreraMap['lmvz'] = $idCar;
-        if (str_contains($nomUpper, 'FORESTAL') || $nomUpper === 'IGF') $carreraMap['igf'] = $idCar;
+        if (str_contains($nomUpper, 'FORESTAL') || $nomUpper === 'IGFO' || $nomUpper === 'IGF') {
+            $carreraMap['igfo'] = $idCar;
+            $carreraMap['igf'] = $idCar;
+        }
     }
 
     $stmtGA = $pdo->query("SELECT id_grupo_academico, id_carrera, semestre, sede, codigo FROM grupos_academicos WHERE estado = 'Activo'");

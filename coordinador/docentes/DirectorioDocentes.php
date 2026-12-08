@@ -146,7 +146,7 @@ $totalDocentesCatalogo = $totalDocentesCatalogo ?? (isset($pdo) ? contarDocentes
                                 data-correo="<?= e($doc['correo_institucional']) ?>"
                                 data-telefono="<?= e($doc['telefono'] ?? '') ?>"
                                 data-estado="<?= strtolower($doc['estado']) ?>">
-                                <td style="text-align: center; font-weight: 700; color: var(--text-muted);">#<?= $numDocente++ ?></td>
+                                <td style="text-align: center; font-weight: 700; color: var(--text-muted);"><?= $numDocente++ ?></td>
                                 <td><span class="ad-doc-number"><?= e($doc['numero_docente']) ?></span></td>
                                 <td><strong><?= e($nomDoc) ?></strong></td>
                                 <td><?= e($doc['correo_institucional']) ?></td>

@@ -1,5 +1,4 @@
 <?php
-
 /**
  * Procedimiento Temporal de Inicialización - ASISTENCIA QR
  * Cuenta Provisional de Desarrollo para Coordinador

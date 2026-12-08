@@ -2483,3 +2483,109 @@ tbody.busqueda-cargando {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   }
 }
+
+/* ==========================================================================
+   PERIODOS ESCOLARES — CATÁLOGO CLE, PAUSA Y CIERRE (RESPONSIVO)
+   ========================================================================== */
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .cle-templates-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+@media (max-width: 767px) {
+  .periodos-container .module-header-actions {
+    width: 100% !important;
+    margin-left: 0 !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 0.55rem !important;
+  }
+
+  .periodos-container .module-header-actions > button,
+  .periodos-container .module-header-actions > a {
+    width: 100% !important;
+    justify-content: center !important;
+    min-height: 46px !important;
+  }
+
+  .periodos-container #tablaPeriodos {
+    min-width: 580px !important;
+    font-size: 0.84rem !important;
+  }
+
+  .periodos-container #tablaPeriodos th,
+  .periodos-container #tablaPeriodos td {
+    padding: 0.7rem 0.55rem !important;
+  }
+
+  .periodos-container #tablaPeriodos .cell-acciones,
+  .periodos-container #tablaPeriodos .cell-estado,
+  .periodos-container #tablaPeriodos .cell-asignaciones {
+    text-align: center !important;
+  }
+
+  .periodos-container #tablaPeriodos .table-actions-cell {
+    justify-content: center !important;
+  }
+
+  .periodos-container .table-responsive {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+
+  #modalIniciarPeriodo .modal-card-wide,
+  #modalTerminarPeriodo .modal-card-wide {
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: calc(100dvh - 1.5rem) !important;
+  }
+
+  #modalIniciarPeriodo .modal-body,
+  #modalTerminarPeriodo .modal-body {
+    padding: 0.85rem !important;
+  }
+
+  #modalIniciarPeriodo .cle-templates-grid,
+  #modalIniciarPeriodo .cle-levels-checkbox-grid,
+  #modalTerminarPeriodo .cle-terminate-list {
+    grid-template-columns: 1fr !important;
+  }
+
+  #modalIniciarPeriodo .cle-info-banner {
+    flex-direction: column !important;
+    align-items: stretch !important;
+  }
+
+  #modalIniciarPeriodo .cle-year-selector-box,
+  #modalIniciarPeriodo .cle-year-select {
+    width: 100% !important;
+  }
+
+  #modalIniciarPeriodo .modal-footer,
+  #modalTerminarPeriodo .modal-footer {
+    flex-wrap: wrap !important;
+  }
+
+  #modalIniciarPeriodo .modal-footer > button,
+  #modalTerminarPeriodo .modal-footer > button {
+    width: 100% !important;
+    min-height: 46px !important;
+  }
+}
+
+/* Catalogo CLE inline: smartphones y tablets */
+@media (max-width: 1023px) {
+  .periodos-container .cle-start-panel { min-width: 0; max-width: 100%; }
+  .cle-start-panel .cle-catalog-scroll { max-width: 100%; overflow-x: auto; }
+  .cle-start-panel .cle-templates-table { min-width: 880px; }
+  .cle-start-panel .cle-col-accion { justify-content: center; }
+}
+@media (max-width: 767px) {
+  .cle-start-panel .cle-start-panel-title,
+  .cle-start-panel .cle-start-hint { flex-basis: auto; }
+  .cle-start-panel .cle-templates-head,
+  .cle-start-panel .cle-template-header { padding: 0.7rem 0.55rem; }
+  .cle-start-panel .cle-start-actions > button { min-height: 46px; }
+}

@@ -11,12 +11,6 @@ declare(strict_types=1);
 require_once __DIR__ . '/ConsultasPeriodos.php';
 
 if (!function_exists('sanitizarParaFormula')) {
-    /**
-     * Sanitiza valores de texto para prevenir inyección de fórmulas en CSV y hojas de cálculo.
-     *
-     * @param string $valor Texto original.
-     * @return string Texto neutralizado.
-     */
     function sanitizarParaFormula(string $valor): string
     {
         if ($valor !== '' && in_array($valor[0], ['=', '+', '-', '@'], true)) {
@@ -27,9 +21,36 @@ if (!function_exists('sanitizarParaFormula')) {
 }
 
 /**
+ * Formatea los niveles vinculados de un periodo como texto plano legible para exportaciones.
+ */
+function formatearNivelesExportPeriodo(array $periodo): string
+{
+    $niveles = $periodo['niveles_vinculados'] ?? [];
+    if (empty($niveles) || !is_array($niveles)) {
+        return 'General / Todos';
+    }
+    $etiquetas = [];
+    foreach ($niveles as $nv) {
+        $nom = (string) ($nv['nombre_level'] ?? '');
+        $sem = (string) ($nv['semestre_romano'] ?? '');
+        $etiquetas[] = $sem !== '' ? "{$nom} (Sem. {$sem})" : $nom;
+    }
+    return implode(', ', $etiquetas);
+}
+
+/**
+ * Convierte texto UTF-8 a WinAnsi (ISO-8859-1) seguro para flujos PDF nativos.
+ */
+function textoPdfWinAnsiPeriodos(string $texto): string
+{
+    $conv = @iconv('UTF-8', 'WINDOWS-1252//TRANSLIT//IGNORE', $texto);
+    return $conv !== false ? $conv : $texto;
+}
+
+/**
  * Exporta el catálogo de periodos escolares en formato CSV respetando filtros y búsqueda.
  */
-function exportarPeriodosCsv(PDO $pdo, string $busqueda = '', string $filtroEstado = ''): void
+function exportarPeriodosCsv(PDO $pdo, string $busqueda = '', string $filtroEstado = 'vigentes'): void
 {
     $periodos = obtenerPeriodos($pdo, $busqueda, $filtroEstado);
     $fechaHoy = date('Y-m-d');
@@ -41,20 +62,19 @@ function exportarPeriodosCsv(PDO $pdo, string $busqueda = '', string $filtroEsta
     header('Pragma: no-cache');
     header('Expires: 0');
 
-    // Marca BOM para compatibilidad completa con Microsoft Excel en UTF-8
     echo "\xEF\xBB\xBF";
 
     $salida = fopen('php://output', 'w');
     if ($salida) {
-        // Encabezados descriptivos
         fputcsv($salida, [
             'ID Periodo',
             'Nombre del Periodo',
+            'Niveles y Semestres CLE',
             'Fecha de Inicio',
             'Fecha de Fin',
             'Estado',
-            'Docentes Asignados',
-            'Alumnos Asignados',
+            'Docentes Activos',
+            'Alumnos Activos',
             'Fecha de Exportación',
         ]);
 
@@ -62,11 +82,12 @@ function exportarPeriodosCsv(PDO $pdo, string $busqueda = '', string $filtroEsta
             fputcsv($salida, [
                 $p['id_periodo'],
                 sanitizarParaFormula((string) $p['nombre']),
+                sanitizarParaFormula(formatearNivelesExportPeriodo($p)),
                 $p['fecha_inicio'],
                 $p['fecha_fin'],
                 sanitizarParaFormula((string) $p['estado']),
-                (int) ($p['total_docentes'] ?? 0),
-                (int) ($p['total_alumnos'] ?? 0),
+                (int) ($p['total_docentes_activos'] ?? $p['total_docentes'] ?? 0),
+                (int) ($p['total_alumnos_activos'] ?? $p['total_alumnos'] ?? 0),
                 $fechaHoy,
             ]);
         }
@@ -79,19 +100,27 @@ function exportarPeriodosCsv(PDO $pdo, string $busqueda = '', string $filtroEsta
 /**
  * Genera un archivo OpenXML (.xlsx) auténtico y válido mediante empaquetado ZIP en memoria.
  */
-function exportarPeriodosXlsx(PDO $pdo, string $busqueda = '', string $filtroEstado = ''): void
+function exportarPeriodosXlsx(PDO $pdo, string $busqueda = '', string $filtroEstado = 'vigentes'): void
 {
     $periodos = obtenerPeriodos($pdo, $busqueda, $filtroEstado);
     $fechaHoy = date('Y-m-d');
     $nombreArchivo = 'periodos_' . $fechaHoy . '.xlsx';
 
-    // 1. Construir xl/worksheets/sheet1.xml
     $sheetXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' . "\n";
     $sheetXml .= '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' . "\n";
     $sheetXml .= '<sheetData>' . "\n";
 
-    // Encabezados
-    $headers = ['ID Periodo', 'Nombre del Periodo', 'Fecha Inicio', 'Fecha Fin', 'Estado', 'Docentes Asignados', 'Alumnos Asignados', 'Fecha Exportación'];
+    $headers = [
+        'ID Periodo',
+        'Nombre del Periodo',
+        'Niveles y Semestres CLE',
+        'Fecha Inicio',
+        'Fecha Fin',
+        'Estado',
+        'Docentes Activos',
+        'Alumnos Activos',
+        'Fecha Exportación',
+    ];
     $sheetXml .= '<row r="1">';
     $c = 1;
     foreach ($headers as $h) {
@@ -102,28 +131,26 @@ function exportarPeriodosXlsx(PDO $pdo, string $busqueda = '', string $filtroEst
     }
     $sheetXml .= '</row>' . "\n";
 
-    // Filas de datos
     $r = 2;
     foreach ($periodos as $p) {
         $sheetXml .= '<row r="' . $r . '">';
-        // A: ID (número)
         $sheetXml .= '<c r="A' . $r . '"><v>' . (int) $p['id_periodo'] . '</v></c>';
-        // B: Nombre (string)
+
         $safeNombre = htmlspecialchars(sanitizarParaFormula((string) $p['nombre']), ENT_XML1, 'UTF-8');
         $sheetXml .= '<c r="B' . $r . '" t="inlineStr"><is><t>' . $safeNombre . '</t></is></c>';
-        // C: Fecha Inicio (string)
-        $sheetXml .= '<c r="C' . $r . '" t="inlineStr"><is><t>' . (string) $p['fecha_inicio'] . '</t></is></c>';
-        // D: Fecha Fin (string)
-        $sheetXml .= '<c r="D' . $r . '" t="inlineStr"><is><t>' . (string) $p['fecha_fin'] . '</t></is></c>';
-        // E: Estado (string)
+
+        $safeNiveles = htmlspecialchars(sanitizarParaFormula(formatearNivelesExportPeriodo($p)), ENT_XML1, 'UTF-8');
+        $sheetXml .= '<c r="C' . $r . '" t="inlineStr"><is><t>' . $safeNiveles . '</t></is></c>';
+
+        $sheetXml .= '<c r="D' . $r . '" t="inlineStr"><is><t>' . (string) $p['fecha_inicio'] . '</t></is></c>';
+        $sheetXml .= '<c r="E' . $r . '" t="inlineStr"><is><t>' . (string) $p['fecha_fin'] . '</t></is></c>';
+
         $safeEstado = htmlspecialchars(sanitizarParaFormula((string) $p['estado']), ENT_XML1, 'UTF-8');
-        $sheetXml .= '<c r="E' . $r . '" t="inlineStr"><is><t>' . $safeEstado . '</t></is></c>';
-        // F: Docentes (número)
-        $sheetXml .= '<c r="F' . $r . '"><v>' . (int) ($p['total_docentes'] ?? 0) . '</v></c>';
-        // G: Alumnos (número)
-        $sheetXml .= '<c r="G' . $r . '"><v>' . (int) ($p['total_alumnos'] ?? 0) . '</v></c>';
-        // H: Fecha (string)
-        $sheetXml .= '<c r="H' . $r . '" t="inlineStr"><is><t>' . $fechaHoy . '</t></is></c>';
+        $sheetXml .= '<c r="F' . $r . '" t="inlineStr"><is><t>' . $safeEstado . '</t></is></c>';
+
+        $sheetXml .= '<c r="G' . $r . '"><v>' . (int) ($p['total_docentes_activos'] ?? $p['total_docentes'] ?? 0) . '</v></c>';
+        $sheetXml .= '<c r="H' . $r . '"><v>' . (int) ($p['total_alumnos_activos'] ?? $p['total_alumnos'] ?? 0) . '</v></c>';
+        $sheetXml .= '<c r="I' . $r . '" t="inlineStr"><is><t>' . $fechaHoy . '</t></is></c>';
         $sheetXml .= '</row>' . "\n";
         $r++;
     }
@@ -131,7 +158,6 @@ function exportarPeriodosXlsx(PDO $pdo, string $busqueda = '', string $filtroEst
     $sheetXml .= '</sheetData>' . "\n";
     $sheetXml .= '</worksheet>';
 
-    // 2. Archivos estándar OpenXML
     $contentTypesXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' . "\n"
         . '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
         . '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
@@ -165,7 +191,6 @@ function exportarPeriodosXlsx(PDO $pdo, string $busqueda = '', string $filtroEst
         'xl/worksheets/sheet1.xml'   => $sheetXml,
     ];
 
-    // Empaquetador ZIP estándar PKZIP 2.0 (compatible con zlib nativo)
     $zipData = '';
     $cdData = '';
     $offset = 0;
@@ -203,157 +228,142 @@ function exportarPeriodosXlsx(PDO $pdo, string $busqueda = '', string $filtroEst
 /**
  * Genera un documento PDF 1.4 auténtico, multi-página y estructurado para impresión oficial.
  */
-function exportarPeriodosPdf(PDO $pdo, string $busqueda = '', string $filtroEstado = ''): void
+function exportarPeriodosPdf(PDO $pdo, string $busqueda = '', string $filtroEstado = 'vigentes'): void
 {
     $periodos = obtenerPeriodos($pdo, $busqueda, $filtroEstado);
     $fechaHoy = date('Y-m-d H:i:s');
     $nombreArchivo = 'periodos_' . date('Y-m-d') . '.pdf';
 
-    $filtroTexto = 'Todos los estados';
+    $filtroTexto = 'Vigentes (Activos y Pausados)';
     if ($filtroEstado === 'Activo') {
         $filtroTexto = 'Solo Activos';
+    } elseif ($filtroEstado === 'Pausado') {
+        $filtroTexto = 'Solo Pausados';
     } elseif ($filtroEstado === 'Cerrado') {
         $filtroTexto = 'Solo Cerrados';
+    } elseif ($filtroEstado === '') {
+        $filtroTexto = 'Todos los estados';
     }
     if ($busqueda !== '') {
-        $filtroTexto .= ' (Búsqueda: "' . $busqueda . '")';
+        $filtroTexto .= ' (Busqueda: "' . $busqueda . '")';
     }
 
-    // Paginación: 28 registros por página para garantizar legibilidad y márgenes de impresión
-    $registrosPorPagina = 28;
+    $registrosPorPagina = 25;
     $paginas = !empty($periodos) ? array_chunk($periodos, $registrosPorPagina) : [[]];
     $totalPaginas = count($paginas);
 
     $pdf = "%PDF-1.4\n";
     $offsets = [];
 
-    // Objeto 1: Catálogo principal
     $offsets[1] = strlen($pdf);
     $pdf .= "1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n";
 
-    // IDs de páginas: cada página i tendrá su Page Object y su Contents Stream Object
-    // Objetos 3 y 4 son las fuentes globales
     $pageKids = [];
     for ($p = 1; $p <= $totalPaginas; $p++) {
         $pageObjId = 4 + ($p * 2 - 1);
         $pageKids[] = $pageObjId . ' 0 R';
     }
 
-    // Objeto 2: Árbol de Páginas
     $offsets[2] = strlen($pdf);
     $pdf .= "2 0 obj\n<< /Type /Pages /Kids [" . implode(' ', $pageKids) . "] /Count " . $totalPaginas . " >>\nendobj\n";
 
-    // Objeto 3: Fuente Helvetica Normal
     $offsets[3] = strlen($pdf);
     $pdf .= "3 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>\nendobj\n";
 
-    // Objeto 4: Fuente Helvetica Negrita
     $offsets[4] = strlen($pdf);
     $pdf .= "4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>\nendobj\n";
 
-    // Generar cada una de las páginas y sus streams de contenido
     for ($p = 1; $p <= $totalPaginas; $p++) {
         $pageObjId = 4 + ($p * 2 - 1);
         $streamObjId = 4 + ($p * 2);
         $itemsPagina = $paginas[$p - 1];
 
-        // Construcción del stream de contenido
         $stream = "BT\n";
 
         if ($p === 1) {
-            // Título Principal
-            $stream .= "/F2 16 Tf\n50 740 Td\n(CONTROL DE ASISTENCIA QR - PROGRAMA DE INGLES) Tj\n";
-            // Subtítulo
-            $stream .= "/F2 12 Tf\n0 -20 Td\n(Catalogo Oficial de Periodos Escolares) Tj\n";
-            // Metadatos del reporte
-            $stream .= "/F1 9 Tf\n0 -16 Td\n(Fecha de emision: " . $fechaHoy . "   |   Filtros: " . addcslashes($filtroTexto, "()\\") . "   |   Total: " . count($periodos) . ") Tj\n";
+            $stream .= "/F2 15 Tf\n40 740 Td\n(CONTROL DE ASISTENCIA QR - PROGRAMA DE INGLES CLE-ITSJC) Tj\n";
+            $stream .= "/F2 11 Tf\n0 -18 Td\n(Catalogo Oficial de Periodos Escolares y Niveles Vinculados) Tj\n";
+            $stream .= "/F1 8.5 Tf\n0 -15 Td\n(Emision: " . $fechaHoy . "   |   Filtro: " . addcslashes(textoPdfWinAnsiPeriodos($filtroTexto), "()\\") . "   |   Total: " . count($periodos) . ") Tj\n";
             $stream .= "ET\n";
 
-            // Línea separadora institucional
-            $stream .= "0.85 0.25 0.45 RG\n1.5 w\n50 690 m 562 690 l S\n";
-            $y = 660;
+            $stream .= "0.85 0.25 0.45 RG\n1.5 w\n40 692 m 572 692 l S\n";
+            $y = 665;
         } else {
-            // Encabezado compacto en páginas continuas
-            $stream .= "/F2 11 Tf\n50 745 Td\n(CONTROL DE ASISTENCIA QR - Periodos Escolares - Continuacion) Tj\n";
-            $stream .= "/F1 8 Tf\n0 -14 Td\n(Emision: " . $fechaHoy . "   |   Filtros: " . addcslashes($filtroTexto, "()\\") . ") Tj\n";
+            $stream .= "/F2 11 Tf\n40 745 Td\n(CONTROL DE ASISTENCIA QR - Periodos Escolares - Continuacion) Tj\n";
+            $stream .= "/F1 8 Tf\n0 -14 Td\n(Emision: " . $fechaHoy . "   |   Filtro: " . addcslashes(textoPdfWinAnsiPeriodos($filtroTexto), "()\\") . ") Tj\n";
             $stream .= "ET\n";
 
-            $stream .= "0.85 0.25 0.45 RG\n1.0 w\n50 722 m 562 722 l S\n";
+            $stream .= "0.85 0.25 0.45 RG\n1.0 w\n40 722 m 572 722 l S\n";
             $y = 695;
         }
 
-        // Encabezado de la tabla (Caja de fondo azul marino institucional)
-        $stream .= "0.12 0.16 0.24 rg\n50 " . ($y - 5) . " 512 22 re\nf\n";
+        $stream .= "0.12 0.16 0.24 rg\n40 " . ($y - 5) . " 532 20 re\nf\n";
 
-        // Texto de encabezados de columna
-        $stream .= "1 1 1 rg\nBT\n/F2 9 Tf\n";
-        $stream .= "58 " . ($y + 2) . " Td (ID) Tj\n";
-        $stream .= "40 0 Td (NOMBRE DEL PERIODO) Tj\n";
-        $stream .= "150 0 Td (FECHA INICIO) Tj\n";
-        $stream .= "80 0 Td (FECHA FIN) Tj\n";
-        $stream .= "80 0 Td (ESTADO) Tj\n";
-        $stream .= "70 0 Td (ASIGNACIONES) Tj\n";
+        $stream .= "1 1 1 rg\nBT\n/F2 8 Tf\n";
+        $stream .= "45 " . ($y + 2) . " Td (ID) Tj\n";
+        $stream .= "25 0 Td (PERIODO ESCOLAR) Tj\n";
+        $stream .= "130 0 Td (NIVELES CLE) Tj\n";
+        $stream .= "135 0 Td (VIGENCIA) Tj\n";
+        $stream .= "105 0 Td (ESTADO) Tj\n";
+        $stream .= "50 0 Td (CARGA) Tj\n";
         $stream .= "ET\n";
 
-        // Filas de datos
-        $y -= 22;
+        $y -= 20;
         $zebra = false;
 
         if (empty($itemsPagina)) {
-            $stream .= "0.5 0.5 0.5 rg\nBT\n/F1 10 Tf\n";
-            $stream .= "180 " . ($y - 10) . " Td (No hay periodos escolares registrados con los filtros aplicados.) Tj\n";
+            $stream .= "0.5 0.5 0.5 rg\nBT\n/F1 9.5 Tf\n";
+            $stream .= "150 " . ($y - 10) . " Td (No hay periodos escolares registrados con los filtros aplicados.) Tj\n";
             $stream .= "ET\n";
         } else {
             foreach ($itemsPagina as $item) {
                 if ($zebra) {
-                    $stream .= "0.96 0.97 0.99 rg\n50 " . ($y - 4) . " 512 18 re\nf\n";
+                    $stream .= "0.96 0.97 0.99 rg\n40 " . ($y - 4) . " 532 18 re\nf\n";
                 }
                 $zebra = !$zebra;
 
-                $stream .= "0.15 0.18 0.25 rg\nBT\n/F1 9 Tf\n";
-                $stream .= "58 " . ($y + 1) . " Td (" . (int) $item['id_periodo'] . ") Tj\n";
+                $stream .= "0.15 0.18 0.25 rg\nBT\n/F1 8 Tf\n";
+                $stream .= "45 " . ($y + 1) . " Td (" . (int) $item['id_periodo'] . ") Tj\n";
 
-                $nombreTxt = (string) $item['nombre'];
-                $stream .= "40 0 Td (" . addcslashes($nombreTxt, "()\\") . ") Tj\n";
+                $nombreTxt = mb_substr((string) $item['nombre'], 0, 26, 'UTF-8');
+                $stream .= "25 0 Td (" . addcslashes(textoPdfWinAnsiPeriodos($nombreTxt), "()\\") . ") Tj\n";
 
-                $fInicioTxt = (string) $item['fecha_inicio'];
-                $stream .= "150 0 Td (" . addcslashes($fInicioTxt, "()\\") . ") Tj\n";
+                $nivelesCodigos = array_map(static fn(array $nv): string => (string) $nv['nombre_level'], $item['niveles_vinculados'] ?? []);
+                $nivelesTxt = !empty($nivelesCodigos) ? implode(', ', $nivelesCodigos) : 'General';
+                $nivelesTxt = mb_substr($nivelesTxt, 0, 28, 'UTF-8');
+                $stream .= "130 0 Td (" . addcslashes(textoPdfWinAnsiPeriodos($nivelesTxt), "()\\") . ") Tj\n";
 
-                $fFinTxt = (string) $item['fecha_fin'];
-                $stream .= "80 0 Td (" . addcslashes($fFinTxt, "()\\") . ") Tj\n";
+                $vigenciaTxt = (string) $item['fecha_inicio'] . ' a ' . (string) $item['fecha_fin'];
+                $stream .= "135 0 Td (" . addcslashes($vigenciaTxt, "()\\") . ") Tj\n";
 
                 $estadoTxt = (string) $item['estado'];
-                $stream .= "80 0 Td (" . addcslashes($estadoTxt, "()\\") . ") Tj\n";
+                $stream .= "105 0 Td (" . addcslashes(textoPdfWinAnsiPeriodos($estadoTxt), "()\\") . ") Tj\n";
 
-                $asigTxt = (int) ($item['total_docentes'] ?? 0) . " Docentes / " . (int) ($item['total_alumnos'] ?? 0) . " Alumnos";
-                $stream .= "70 0 Td (" . addcslashes($asigTxt, "()\\") . ") Tj\n";
+                $docCnt = (int) ($item['total_docentes_activos'] ?? $item['total_docentes'] ?? 0);
+                $aluCnt = (int) ($item['total_alumnos_activos'] ?? $item['total_alumnos'] ?? 0);
+                $asigTxt = "{$docCnt}D / {$aluCnt}A";
+                $stream .= "50 0 Td (" . addcslashes($asigTxt, "()\\") . ") Tj\n";
                 $stream .= "ET\n";
 
-                // Línea sutil divisoria
-                $stream .= "0.90 0.92 0.95 RG\n0.5 w\n50 " . ($y - 4) . " m 562 " . ($y - 4) . " l S\n";
-
+                $stream .= "0.90 0.92 0.95 RG\n0.5 w\n40 " . ($y - 4) . " m 572 " . ($y - 4) . " l S\n";
                 $y -= 18;
             }
         }
 
-        // Pie de página con numeración dinámica "Página p de N"
-        $stream .= "BT\n/F1 8 Tf\n50 35 Td\n(Documento oficial de la Coordinacion del Programa de Ingles. ASISTENCIA QR.) Tj\n";
-        $stream .= "/F2 8 Tf\n420 0 Td\n(Pagina " . $p . " de " . $totalPaginas . ") Tj\n";
+        $stream .= "BT\n/F1 8 Tf\n40 35 Td\n(Documento oficial de la Coordinacion de Lenguas Extranjeras ITSJC. ASISTENCIA QR.) Tj\n";
+        $stream .= "/F2 8 Tf\n440 0 Td\n(Pagina " . $p . " de " . $totalPaginas . ") Tj\n";
         $stream .= "ET\n";
-        $stream .= "0.85 0.85 0.85 RG\n0.5 w\n50 48 m 562 48 l S\n";
+        $stream .= "0.85 0.85 0.85 RG\n0.5 w\n40 48 m 572 48 l S\n";
 
-        // Objeto Page
         $offsets[$pageObjId] = strlen($pdf);
         $pdf .= $pageObjId . " 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents " . $streamObjId . " 0 R /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> >>\nendobj\n";
 
-        // Objeto Content Stream
         $offsets[$streamObjId] = strlen($pdf);
         $pdf .= $streamObjId . " 0 obj\n<< /Length " . strlen($stream) . " >>\nstream\n" . $stream . "\nendstream\nendobj\n";
     }
 
     $totalObjetos = 4 + ($totalPaginas * 2);
 
-    // Tabla de referencias cruzadas (XREF)
     $xrefOffset = strlen($pdf);
     $pdf .= "xref\n0 " . ($totalObjetos + 1) . "\n0000000000 65535 f \n";
     for ($i = 1; $i <= $totalObjetos; $i++) {
@@ -383,9 +393,9 @@ function manejarExportacionesPeriodos(PDO $pdo): void
 
     $formato = strtolower(trim((string) $_GET['exportar']));
     $busqueda = trim((string) ($_GET['busqueda'] ?? ''));
-    $filtroEstado = trim((string) ($_GET['estado'] ?? ''));
-    if (!in_array($filtroEstado, ['Activo', 'Cerrado'], true)) {
-        $filtroEstado = '';
+    $filtroEstado = trim((string) ($_GET['estado'] ?? 'vigentes'));
+    if (!in_array($filtroEstado, ['vigentes', 'Activo', 'Pausado', 'Cerrado'], true)) {
+        $filtroEstado = 'vigentes';
     }
 
     if ($formato === 'csv') {

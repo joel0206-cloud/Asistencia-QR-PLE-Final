@@ -21,10 +21,31 @@ require_once __DIR__ . '/../../includes/reportes_academicos_helper.php';
 
 $tabActivo = in_array($_GET['tab'] ?? '', ['activo', 'reportes', 'general', 'reportes_terminados'], true) ? (string) $_GET['tab'] : 'activo';
 
-// Datos compartidos de periodo activo
-$periodoActivo = obtenerPeriodoActivoCoordinador($pdo);
-$idPeriodoActivo = $periodoActivo !== null ? (int) $periodoActivo['id_periodo'] : 0;
-$nombrePeriodoActivo = $periodoActivo !== null ? (string) $periodoActivo['nombre'] : 'Sin ciclo activo';
+// Datos compartidos de periodo activo (vigente: Activo o Pausado)
+$periodosVigentesCoord = obtenerPeriodosVigentesCoordinador($pdo);
+$idsVigentesCoord = array_map(static fn(array $p): int => (int) $p['id_periodo'], $periodosVigentesCoord);
+$idPeriodoSeleccionadoCoord = (int) ($_GET['id_periodo'] ?? 0);
+if ($idPeriodoSeleccionadoCoord > 0 && !in_array($idPeriodoSeleccionadoCoord, $idsVigentesCoord, true)) {
+    $idPeriodoSeleccionadoCoord = 0;
+}
+if ($idPeriodoSeleccionadoCoord === 0 && !empty($periodosVigentesCoord)) {
+    $idPeriodoSeleccionadoCoord = (int) $periodosVigentesCoord[0]['id_periodo'];
+}
+
+$periodoActivo = null;
+foreach ($periodosVigentesCoord as $pvItem) {
+    if ((int) $pvItem['id_periodo'] === $idPeriodoSeleccionadoCoord) {
+        $periodoActivo = $pvItem;
+        break;
+    }
+}
+if ($periodoActivo === null && empty($periodosVigentesCoord)) {
+    $periodoActivo = obtenerPeriodoActivoCoordinador($pdo);
+    $idPeriodoSeleccionadoCoord = $periodoActivo !== null ? (int) $periodoActivo['id_periodo'] : 0;
+}
+
+$idPeriodoActivo = $idPeriodoSeleccionadoCoord;
+$nombrePeriodoActivo = $periodoActivo !== null ? (string) $periodoActivo['nombre'] : 'Sin ciclo vigente';
 
 // Parámetros de filtro para Ciclo Activo
 $busqueda = trim((string) ($_GET['busqueda'] ?? ''));
@@ -142,7 +163,7 @@ if (isset($_GET['exportar'])) {
     } elseif ($tabActivo === 'reportes') {
         $docExp = trim((string) ($_GET['rep_docente'] ?? ''));
         $grpExp = (int) ($_GET['rep_grupo'] ?? 0);
-        $perExp = $idPeriodoActivo; // Exclusivamente Ciclo Activo
+        $perExp = $idPeriodoActivo; // Exclusivamente Ciclo Vigente (Activo o Pausado)
         $alcanceExp = trim((string) ($_GET['alcance'] ?? 'todo'));
         $valorExp = trim((string) ($_GET['valor'] ?? ''));
 
@@ -177,11 +198,11 @@ if (isset($_GET['exportar'])) {
         }
     } elseif ($idPeriodoActivo > 0) {
         if ($tipoExp === 'xlsx') {
-            exportarSesionesHistorialCoordinadorXlsx($pdo, 'Activo', $idPeriodoActivo, $busqueda, $filtroDocente, $filtroGrupo, $filtroEstado);
+            exportarSesionesHistorialCoordinadorXlsx($pdo, 'Vigente', $idPeriodoActivo, $busqueda, $filtroDocente, $filtroGrupo, $filtroEstado);
         } elseif ($tipoExp === 'pdf') {
-            exportarSesionesHistorialCoordinadorPdf($pdo, 'Activo', $idPeriodoActivo, $busqueda, $filtroDocente, $filtroGrupo, $filtroEstado);
+            exportarSesionesHistorialCoordinadorPdf($pdo, 'Vigente', $idPeriodoActivo, $busqueda, $filtroDocente, $filtroGrupo, $filtroEstado);
         } elseif ($tipoExp === 'csv') {
-            exportarSesionesHistorialCoordinadorCsv($pdo, 'Activo', $idPeriodoActivo, $busqueda, $filtroDocente, $filtroGrupo, $filtroEstado);
+            exportarSesionesHistorialCoordinadorCsv($pdo, 'Vigente', $idPeriodoActivo, $busqueda, $filtroDocente, $filtroGrupo, $filtroEstado);
         }
     }
 }
@@ -196,7 +217,7 @@ $paginacion = calcularParametrosPaginacion(0, $pagina, 5);
 
 // Conteos globales para badges de pestañas
 $totalSesionesActivasBadge = $idPeriodoActivo > 0
-    ? contarSesionesHistorialCoordinador($pdo, 'Activo', $idPeriodoActivo)
+    ? contarSesionesHistorialCoordinador($pdo, 'Vigente', $idPeriodoActivo)
     : 0;
 $totalPeriodosCerradosBadge = contarPeriodosHistorial($pdo);
 
@@ -380,13 +401,13 @@ if ($tabActivo === 'reportes') {
     $totalPeriodos = 0;
     $aniosDisponibles = [];
     if ($idPeriodoActivo > 0) {
-        $docentesFiltro = obtenerDocentesConSesionesHistorial($pdo, $idPeriodoActivo, 'Activo');
-        $gruposFiltro = obtenerGruposConSesionesHistorial($pdo, $idPeriodoActivo, 'Activo');
-        $totalSesiones = contarSesionesHistorialCoordinador($pdo, 'Activo', $idPeriodoActivo, $busqueda, $filtroDocente, $filtroGrupo, $filtroEstado);
+        $docentesFiltro = obtenerDocentesConSesionesHistorial($pdo, $idPeriodoActivo, 'Vigente');
+        $gruposFiltro = obtenerGruposConSesionesHistorial($pdo, $idPeriodoActivo, 'Vigente');
+        $totalSesiones = contarSesionesHistorialCoordinador($pdo, 'Vigente', $idPeriodoActivo, $busqueda, $filtroDocente, $filtroGrupo, $filtroEstado);
         $paginacion = calcularParametrosPaginacion($totalSesiones, $pagina, 5);
         $sesiones = obtenerSesionesHistorialCoordinador(
             $pdo,
-            'Activo',
+            'Vigente',
             $idPeriodoActivo,
             $busqueda,
             $filtroDocente,
@@ -602,9 +623,9 @@ $tituloPagina = $tabActivo === 'reportes_terminados'
                     <line x1="12" y1="16" x2="12.01" y2="16"></line>
                   </svg>
                 </div>
-                <h3 style="font-size: 1.15rem; font-weight: 700; color: var(--text-main); margin: 0 0 0.5rem 0;">El periodo escolar ha concluido</h3>
+                <h3 style="font-size: 1.15rem; font-weight: 700; color: var(--text-main); margin: 0 0 0.5rem 0;">No hay un ciclo escolar vigente</h3>
                 <p style="font-size: 0.92rem; color: var(--text-muted); line-height: 1.5; margin: 0;">
-                  Actualmente no hay un ciclo escolar activo. Todos los pases de lista y registros de periodos concluidos se encuentran archivados en la pestaña <strong>Historial General</strong>.
+                  Actualmente no hay un ciclo escolar activo o en pausa. Todos los pases de lista y registros de periodos concluidos se encuentran archivados en la pestaña <strong>Historial General</strong>.
                 </p>
               </div>
             </div>
@@ -623,6 +644,18 @@ $tituloPagina = $tabActivo === 'reportes_terminados'
                       placeholder="Buscar docente, grupo o nivel..." value="<?= htmlspecialchars($busqueda, ENT_QUOTES, 'UTF-8') ?>"
                       aria-label="Buscar sesiones activas" autocomplete="off">
                   </div>
+
+                  <?php if (count($periodosVigentesCoord) > 1): ?>
+                  <select name="id_periodo" class="filter-select" aria-label="Filtrar por periodo vigente" onchange="var d=this.form.querySelector('[name=docente]'); if(d){d.selectedIndex=0;} var g=this.form.querySelector('[name=grupo]'); if(g){g.selectedIndex=0;} this.form.submit()">
+                    <?php foreach ($periodosVigentesCoord as $pv): ?>
+                      <option value="<?= (int) $pv['id_periodo'] ?>" <?= $idPeriodoActivo === (int) $pv['id_periodo'] ? 'selected' : '' ?>>
+                        <?= htmlspecialchars((string) $pv['nombre'], ENT_QUOTES, 'UTF-8') ?><?= $pv['estado'] === 'Pausado' ? ' (Pausado)' : '' ?>
+                      </option>
+                    <?php endforeach; ?>
+                  </select>
+                  <?php else: ?>
+                  <input type="hidden" name="id_periodo" value="<?= $idPeriodoActivo ?>">
+                  <?php endif; ?>
 
                   <?php if (!empty($docentesFiltro)): ?>
                   <select name="docente" class="filter-select" aria-label="Filtrar por docente" onchange="this.form.submit()">
@@ -662,15 +695,15 @@ $tituloPagina = $tabActivo === 'reportes_terminados'
                 <!-- Exportaciones -->
                 <div class="toolbar-actions">
                   <span class="export-label">Exportar:</span>
-                  <a href="Index.php?tab=activo&exportar=xlsx&busqueda=<?= urlencode($busqueda) ?>&docente=<?= urlencode($filtroDocente) ?>&grupo=<?= $filtroGrupo ?>&estado=<?= urlencode($filtroEstado) ?>" class="btn-export excel" title="Exportar a Excel (.xlsx)">
+                  <a href="Index.php?tab=activo&exportar=xlsx&id_periodo=<?= (int) $idPeriodoActivo ?>&busqueda=<?= urlencode($busqueda) ?>&docente=<?= urlencode($filtroDocente) ?>&grupo=<?= $filtroGrupo ?>&estado=<?= urlencode($filtroEstado) ?>" class="btn-export excel" title="Exportar a Excel (.xlsx)">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="16" y2="17"></line></svg>
                     <span>Excel</span>
                   </a>
-                  <a href="Index.php?tab=activo&exportar=pdf&busqueda=<?= urlencode($busqueda) ?>&docente=<?= urlencode($filtroDocente) ?>&grupo=<?= $filtroGrupo ?>&estado=<?= urlencode($filtroEstado) ?>" class="btn-export pdf" title="Exportar a PDF (.pdf)">
+                  <a href="Index.php?tab=activo&exportar=pdf&id_periodo=<?= (int) $idPeriodoActivo ?>&busqueda=<?= urlencode($busqueda) ?>&docente=<?= urlencode($filtroDocente) ?>&grupo=<?= $filtroGrupo ?>&estado=<?= urlencode($filtroEstado) ?>" class="btn-export pdf" title="Exportar a PDF (.pdf)">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><path d="M9 15h6"></path><path d="M9 11h6"></path></svg>
                     <span>PDF</span>
                   </a>
-                  <a href="Index.php?tab=activo&exportar=csv&busqueda=<?= urlencode($busqueda) ?>&docente=<?= urlencode($filtroDocente) ?>&grupo=<?= $filtroGrupo ?>&estado=<?= urlencode($filtroEstado) ?>" class="btn-export csv" title="Exportar a CSV (.csv)">
+                  <a href="Index.php?tab=activo&exportar=csv&id_periodo=<?= (int) $idPeriodoActivo ?>&busqueda=<?= urlencode($busqueda) ?>&docente=<?= urlencode($filtroDocente) ?>&grupo=<?= $filtroGrupo ?>&estado=<?= urlencode($filtroEstado) ?>" class="btn-export csv" title="Exportar a CSV (.csv)">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
                     <span>CSV</span>
                   </a>
@@ -812,9 +845,24 @@ $tituloPagina = $tabActivo === 'reportes_terminados'
             <section class="rep-filter-bar" aria-label="Seleccionar docente y grupo para reporte académico">
               <form method="get" action="Index.php" class="rep-filter-form" id="formReporteCoord">
                 <input type="hidden" name="tab" value="reportes">
+                <?php if (count($periodosVigentesCoord) <= 1): ?>
+                  <input type="hidden" name="id_periodo" value="<?= (int) $repPeriodoCoord ?>">
+                <?php endif; ?>
                 <input type="hidden" name="rep_periodo" value="<?= (int) $repPeriodoCoord ?>">
 
                 <div class="rep-filter-controls">
+                  <?php if (count($periodosVigentesCoord) > 1): ?>
+                    <div class="rep-field-group">
+                      <label for="repPeriodoCoordSelect" class="rep-field-label">Periodo:</label>
+                      <select id="repPeriodoCoordSelect" name="id_periodo" class="rep-field-select" onchange="var d=document.getElementById('repDocenteCoordSelect'); if(d){d.selectedIndex=-1;} var g=document.getElementById('repGrupoCoordSelect'); if(g){g.selectedIndex=-1;} this.form.submit()">
+                        <?php foreach ($periodosVigentesCoord as $pv): ?>
+                          <option value="<?= (int) $pv['id_periodo'] ?>" <?= $repPeriodoCoord === (int) $pv['id_periodo'] ? 'selected' : '' ?>>
+                            <?= htmlspecialchars((string) $pv['nombre'], ENT_QUOTES, 'UTF-8') ?><?= $pv['estado'] === 'Pausado' ? ' (Pausado)' : '' ?>
+                          </option>
+                        <?php endforeach; ?>
+                      </select>
+                    </div>
+                  <?php endif; ?>
                   <div class="rep-field-group">
                     <label for="repDocenteCoordSelect" class="rep-field-label">Docente:</label>
                     <select id="repDocenteCoordSelect" name="rep_docente" class="rep-field-select" onchange="var g=document.getElementById('repGrupoCoordSelect'); if(g){g.value='0';} this.form.submit();">
@@ -1066,12 +1114,46 @@ $tituloPagina = $tabActivo === 'reportes_terminados'
                 <input type="hidden" name="tab" value="reportes_terminados">
 
                 <div class="rep-filter-controls">
+                  <?php
+                  $periodosPorAnio = [];
+                  foreach ($periodosTerminadosDisponibles as $pt) {
+                      $anioGrupo = !empty($pt['fecha_inicio']) ? substr((string) $pt['fecha_inicio'], 0, 4) : 'Otros';
+                      $periodosPorAnio[$anioGrupo][] = $pt;
+                  }
+                  krsort($periodosPorAnio);
+                  $anioTermSeleccionado = trim((string) ($_GET['rep_term_anio'] ?? ''));
+                  if ($anioTermSeleccionado === '' && $idPeriodoTerminado > 0) {
+                      foreach ($periodosTerminadosDisponibles as $pt) {
+                          if ((int) $pt['id_periodo'] === $idPeriodoTerminado && !empty($pt['fecha_inicio'])) {
+                              $anioTermSeleccionado = substr((string) $pt['fecha_inicio'], 0, 4);
+                              break;
+                          }
+                      }
+                  }
+                  $periodosFiltradosPorAnio = $anioTermSeleccionado !== ''
+                      ? ($periodosPorAnio[$anioTermSeleccionado] ?? [])
+                      : $periodosTerminadosDisponibles;
+                  ?>
+
+                  <!-- Selector de Año -->
+                  <div class="rep-field-group" style="min-width: 170px;">
+                    <label for="repTermAnioSelect" class="rep-field-label">Año:</label>
+                    <select name="rep_term_anio" id="repTermAnioSelect" class="rep-field-select" onchange="var p=document.getElementById('repTermPeriodoSelect'); if(p){p.value='0';} var d=document.getElementById('repTermDocenteSelect'); if(d){d.value='';} var g=document.getElementById('repTermGrupoSelect'); if(g){g.value='0';} this.form.submit();">
+                      <option value="" <?= $anioTermSeleccionado === '' ? 'selected' : '' ?>>Selecciona un año</option>
+                      <?php foreach (array_keys($periodosPorAnio) as $anioOpt): ?>
+                        <option value="<?= htmlspecialchars((string) $anioOpt, ENT_QUOTES, 'UTF-8') ?>" <?= $anioTermSeleccionado === (string) $anioOpt ? 'selected' : '' ?>>
+                          <?= htmlspecialchars((string) $anioOpt, ENT_QUOTES, 'UTF-8') ?>
+                        </option>
+                      <?php endforeach; ?>
+                    </select>
+                  </div>
+
                   <!-- Periodo Concluido -->
                   <div class="rep-field-group" style="min-width: 240px;">
                     <label for="repTermPeriodoSelect" class="rep-field-label">Periodo Concluido:</label>
                     <select name="rep_term_periodo" id="repTermPeriodoSelect" class="rep-field-select" onchange="var d=document.getElementById('repTermDocenteSelect'); if(d){d.value='';} var g=document.getElementById('repTermGrupoSelect'); if(g){g.value='0';} this.form.submit();">
                       <option value="0" <?= $idPeriodoTerminado <= 0 ? 'selected' : '' ?>>Selecciona un periodo</option>
-                      <?php foreach ($periodosTerminadosDisponibles as $pt): ?>
+                      <?php foreach ($periodosFiltradosPorAnio as $pt): ?>
                         <option value="<?= (int) $pt['id_periodo'] ?>" <?= $idPeriodoTerminado === (int) $pt['id_periodo'] ? 'selected' : '' ?>>
                           📁 <?= htmlspecialchars((string) $pt['nombre'], ENT_QUOTES, 'UTF-8') ?>
                         </option>

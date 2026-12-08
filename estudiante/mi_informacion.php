@@ -1,36 +1,13 @@
 <?php
-/**
- * Destino Provisional del Alumno - ASISTENCIA QR
- * Archivo: estudiante/mi_informacion.php
- *
- * NOTA TÉCNICA PARA COMPAÑERO DE EQUIPO:
- * - Esta vista es provisional como destino protegido tras el inicio de sesión del estudiante.
- * - CONTRATO DE SESIÓN VIGENTE:
- *     $_SESSION['usuario_id']           => Matrícula institucional (string, clave primaria en usuarios)
- *     $_SESSION['numero_identificador'] => Matrícula institucional (string)
- *     $_SESSION['matricula']            => Matrícula institucional (string)
- *     $_SESSION['id_rol']               => ID numérico del rol Alumno (int)
- *     $_SESSION['rol_nombre']           => 'Alumno'
- *     $_SESSION['nombre']               => Nombre de pila del alumno (string)
- *     $_SESSION['apellido_paterno']     => Primer apellido (string)
- *     $_SESSION['apellido_materno']     => Segundo apellido (string)
- *     $_SESSION['correo']               => Correo institucional @itsjc.edu.mx (string)
- * - SEGURIDAD POR PETICIÓN:
- *     Esta vista comprueba en CADA carga que el registro del alumno siga en estado 'Activo'
- *     en la tabla `alumnos`. Si coordinación lo desactiva, la sesión se expulsa inmediatamente.
- */
 declare(strict_types=1);
-
 require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/notificaciones.php';
 require_once __DIR__ . '/../config/conexion.php';
 
 iniciarSesionSegura();
-
 if (!estaAutenticado()) {
     redirigirLogin();
 }
-
 $usuarioSesion = obtenerUsuarioSesion();
 if ($usuarioSesion === null) {
     redirigirLogin();
@@ -42,7 +19,6 @@ $stmtRol->execute();
 $idRolAlumno = (int) $stmtRol->fetchColumn();
 
 if ($usuarioSesion['id_rol'] !== $idRolAlumno) {
-    // Si no es alumno, redirigir al login o a su panel correspondiente
     if ($usuarioSesion['id_rol'] === 1) {
         header('Location: ../coordinador/PanelCoordinador.php');
         exit;
@@ -57,7 +33,7 @@ if ($usuarioSesion['id_rol'] !== $idRolAlumno) {
 $matricula = (string) ($usuarioSesion['matricula'] ?? $usuarioSesion['usuario_id']);
 $stmtEstado = $pdo->prepare('SELECT a.matricula, a.nombre, a.apellido_paterno, a.apellido_materno,
                                     a.correo_institucional, a.telefono, a.semestre_actual,
-                                    a.grupo_academico, a.sede_modalidad, a.estado,
+                                    a.grupo_academico, a.sede_modalidad, a.imagen_alumno, a.estado,
                                     c.nombre AS nombre_carrera
                                FROM alumnos a
                           LEFT JOIN carreras c ON c.id_carrera = a.id_carrera
@@ -82,6 +58,26 @@ if (!$alumnoActual || strtolower((string) $alumnoActual['estado']) !== 'activo')
 
 $nombreCompleto = trim($alumnoActual['nombre'] . ' ' . $alumnoActual['apellido_paterno'] . ' ' . ($alumnoActual['apellido_materno'] ?? ''));
 $inicialesAlumno = strtoupper(mb_substr((string) $alumnoActual['nombre'], 0, 1) . mb_substr((string) $alumnoActual['apellido_paterno'], 0, 1));
+
+// Resolver fotografía de perfil del alumno
+$imagenAlumnoRel = trim((string) ($alumnoActual['imagen_alumno'] ?? ''));
+$fotoAlumnoUrl = '';
+if ($imagenAlumnoRel !== '') {
+    $nombreArchivoFoto = basename($imagenAlumnoRel);
+    $rutaFisicaFoto = __DIR__ . '/../assets/img/alumnos/' . $nombreArchivoFoto;
+    if (is_file($rutaFisicaFoto)) {
+        $fotoAlumnoUrl = '../assets/img/alumnos/' . rawurlencode($nombreArchivoFoto) . '?v=' . obtenerVersionRecurso($rutaFisicaFoto);
+        $_SESSION['imagen_alumno'] = 'assets/img/alumnos/' . $nombreArchivoFoto;
+    } else {
+        unset($_SESSION['imagen_alumno']);
+    }
+} else {
+    unset($_SESSION['imagen_alumno']);
+}
+
+if (empty($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+}
 
 // Formateo de fecha institucional en español
 $diasSemana = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
@@ -197,7 +193,7 @@ $sqlGrupoInglesActivo = "SELECT g.nombre_grupo, COALESCE(n.nombre_level, 'Inglé
                           WHERE aa.matricula = :mat
                             AND aa.fecha_fin IS NULL
                             AND g.estado = 'Activo'
-                            AND p.estado = 'Activo'
+                            AND p.estado IN ('Activo', 'Pausado')
                             AND p.fecha_inicio <= :hoy_ini
                             AND p.fecha_fin    >= :hoy_fin
                           ORDER BY aa.fecha_inicio DESC, aa.id_asignacion_alumno DESC
@@ -227,7 +223,7 @@ if ($grupoInglesActual === null) {
                                WHERE aa.matricula = :mat
                                  AND aa.fecha_fin IS NULL
                                  AND g.estado = 'Activo'
-                                 AND p.estado = 'Activo'
+                                 AND p.estado IN ('Activo', 'Pausado')
                                  AND p.fecha_inicio > :hoy_fut
                                ORDER BY p.fecha_inicio ASC, aa.id_asignacion_alumno DESC
                                LIMIT 1";
@@ -442,6 +438,7 @@ if ($estadoCicloIngles === 'activo') {
 $claseActiva = obtenerPaseListaAlumno($pdo, $matricula);
 $porcentajeAsistencia = $metricasAlumno['porcentaje'];
 ?>
+
 <!DOCTYPE html>
 <html lang="es">
 
@@ -488,22 +485,6 @@ $porcentajeAsistencia = $metricasAlumno['porcentaje'];
           <p>Consulta tus datos escolares, nivel de inglés y registra tu asistencia en tus clases.</p>
         </div>
       </div>
-
-      <!-- Lado Derecho: Avatar, Nombre + Matrícula arriba y Fecha debajo -->
-      <div class="student-hero-user">
-        <div class="student-hero-avatar" aria-hidden="true">
-          <span><?= htmlspecialchars($inicialesAlumno, ENT_QUOTES, 'UTF-8') ?></span>
-        </div>
-        <div class="student-hero-user-data">
-          <div class="student-hero-name-row">
-            <h3 class="student-hero-fullname" title="<?= htmlspecialchars($nombreCompleto, ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($nombreCompleto, ENT_QUOTES, 'UTF-8') ?></h3>
-            <span class="student-matricula-badge"><?= htmlspecialchars((string) $alumnoActual['matricula'], ENT_QUOTES, 'UTF-8') ?></span>
-          </div>
-          <div class="student-hero-meta">
-            <span><?= htmlspecialchars($fechaHoyEsp, ENT_QUOTES, 'UTF-8') ?></span>
-          </div>
-        </div>
-      </div>
     </header>
 
     <!-- Alerta en vivo si hay un pase de lista activo en este momento -->
@@ -536,9 +517,6 @@ $porcentajeAsistencia = $metricasAlumno['porcentaje'];
           </svg>
           <span>Resumen de Asistencia en el Periodo</span>
         </div>
-        <span style="font-size: 0.78rem; font-weight: 700; color: var(--student-primary); background: var(--student-accent-light); padding: 0.2rem 0.65rem; border-radius: 99px; border: 1px solid var(--student-border-accent);">
-          Récord Global: <?= (int) $porcentajeAsistencia ?>% Cumplimiento
-        </span>
       </div>
 
       <div class="student-metrics-banner">
@@ -579,6 +557,12 @@ $porcentajeAsistencia = $metricasAlumno['porcentaje'];
           </span>
         </div>
 
+        <form action="subir_foto.php" method="POST" enctype="multipart/form-data" id="formSubirFotoAlumno" hidden>
+          <input type="hidden" name="csrf_token" value="<?= htmlspecialchars((string) $_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
+          <input type="hidden" name="accion" value="subir">
+          <input type="file" name="foto_perfil" id="inputFotoPerfilAlumno" accept="image/jpeg,image/png,image/webp">
+        </form>
+
         <div class="student-info-rows">
           <div class="student-info-row">
             <span class="student-info-label">Matrícula institucional</span>
@@ -590,11 +574,21 @@ $porcentajeAsistencia = $metricasAlumno['porcentaje'];
           </div>
           <div class="student-info-row">
             <span class="student-info-label">Correo institucional</span>
-            <span class="student-info-value" style="color: var(--student-primary);"><?= htmlspecialchars((string) $alumnoActual['correo_institucional'], ENT_QUOTES, 'UTF-8') ?></span>
+            <span class="student-info-value"><?= htmlspecialchars((string) $alumnoActual['correo_institucional'], ENT_QUOTES, 'UTF-8') ?></span>
           </div>
           <div class="student-info-row">
             <span class="student-info-label">Teléfono de contacto</span>
             <span class="student-info-value"><?= !empty($alumnoActual['telefono']) ? htmlspecialchars((string) $alumnoActual['telefono'], ENT_QUOTES, 'UTF-8') : 'No registrado' ?></span>
+          </div>
+          <div class="student-info-row" style="border-top: 1px dashed var(--student-border); padding-top: 0.75rem; margin-top: 0.35rem;">
+            <span class="student-info-label">Seguridad</span>
+            <a href="cambiar_contrasena.php" class="btn-back-link student-nav-link" style="min-height: 36px; padding: 0.45rem 0.95rem; font-size: 0.84rem; border: 1.5px solid var(--student-primary); border-radius: 10px; background: var(--student-accent-light); color: var(--student-primary); font-weight: 600;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              </svg>
+              <span>Cambiar contraseña</span>
+            </a>
           </div>
         </div>
       </section>
@@ -613,7 +607,7 @@ $porcentajeAsistencia = $metricasAlumno['porcentaje'];
 
         <div class="student-info-rows">
           <div class="student-info-row">
-            <span class="student-info-label">Carrera asignada</span>
+            <span class="student-info-label">Carrera</span>
             <span class="student-info-value"><?= htmlspecialchars((string) ($alumnoActual['nombre_carrera'] ?? 'Sin asignar'), ENT_QUOTES, 'UTF-8') ?></span>
           </div>
           <div class="student-info-row">
@@ -621,7 +615,7 @@ $porcentajeAsistencia = $metricasAlumno['porcentaje'];
             <span class="student-info-value"><?= htmlspecialchars((string) $alumnoActual['semestre_actual'], ENT_QUOTES, 'UTF-8') ?>° Semestre</span>
           </div>
           <div class="student-info-row">
-            <span class="student-info-label">Grupo de origen</span>
+            <span class="student-info-label">Grupo académico</span>
             <span class="student-info-value"><?= htmlspecialchars((string) $alumnoActual['grupo_academico'], ENT_QUOTES, 'UTF-8') ?></span>
           </div>
           <div class="student-info-row">
@@ -763,6 +757,26 @@ $porcentajeAsistencia = $metricasAlumno['porcentaje'];
   </div>
 
   <script src="../assets/js/compartido/mensajes_efimeros.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../assets/js/compartido/mensajes_efimeros.js') ?>"></script>
+  <script src="../assets/js/estudiante/aviso_pase_lista.js?v=<?= obtenerVersionRecurso(__DIR__ . '/../assets/js/estudiante/aviso_pase_lista.js') ?>"></script>
+  <script>
+    (function () {
+      const input = document.getElementById('inputFotoPerfilAlumno');
+      const formFoto = document.getElementById('formSubirFotoAlumno');
+      if (!input || !formFoto) return;
+
+      const tiposPermitidos = ['image/jpeg', 'image/png', 'image/webp'];
+      input.addEventListener('change', function () {
+        const file = input.files && input.files[0];
+        if (!file) return;
+        if (!tiposPermitidos.includes(file.type)) {
+          input.value = '';
+          alert('Formato no válido. Selecciona una imagen JPG, PNG o WEBP.');
+          return;
+        }
+        formFoto.submit();
+      });
+    })();
+  </script>
 </body>
 
 </html>
